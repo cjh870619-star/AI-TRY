@@ -1,10 +1,10 @@
 {
   "bench": "chordcheck",
-  "date": "2026-12-06T09:13:50.163Z",
-  "commit": "03bf354",
+  "date": "2026-12-06T10:50:15.477Z",
+  "commit": "cc81a5d",
   "quick": false,
-  "seconds": 457,
-  "path": "실시간 스트리밍: createChordCheck.push(128샘플 블록) — 온셋 검출 → 온셋 후 30~200ms 분석 → 판정(앱 워커와 같은 경로)",
+  "seconds": 701,
+  "path": "실시간 스트리밍: createChordCheck.push(128샘플 블록) — 온셋 검출 → 소리 커짐 확인 → 온셋 후 30~530ms(분석 창 0.5초) 분석 → 판정(앱 워커와 같은 경로)",
   "set": {
     "chords": [
       "C",
@@ -71,6 +71,8 @@
     "normalStringFalseMuted": "정상 클립에서 판정 가능한 울린 줄을 muted로 표시한 비율",
     "clipsWithExtraResult": "스트럼 한 번에 결과가 2개 이상 나온 클립(울림 중 가짜 온셋)",
     "noiseOnlyFalseTrigger": "잡음만 2초 넣었을 때 결과가 나온 비율",
+    "falseMutedClip": "정상 연주 클립 중 울린 줄을 안 울림(신뢰도 high·medium, 화면이 고칠 점으로 보여 줌)으로 표시한 클립 비율. 조건(기본·약한 −12dB·업·기초 밖 코드 × 보정 있음/없음, 실제 악기 튜닝 다름)마다 기준 ≤2%",
+    "rapidRestrum": "빠른 다시 치기: fix = 다른 코드 → 손바닥 끊고 0.15~0.8초 뒤 기대 코드, again = 같은 코드를 0.15~0.8초 뒤 다시(울리는 중). secondNoResult = 두 번째 스트럼 결과 없음(보고)",
     "ghostRate": "유령 결과 세트(끊김·끊긴 뒤 잔향·6초 감쇠·울리는 중 다시 치기)에서 진짜 스트럼(−30~+100ms) 밖 결과가 하나라도 나온 클립 비율. 기준 0%(유령 결과율 = 이것·한 번 치기 추가 결과·잡음만 결과 모두 0)",
     "realStrumMissed": "유령 결과 세트의 진짜 스트럼(첫·두 번째) 중 결과가 없는 비율",
     "secondMatch": "두 번째(진짜) 스트럼이 맞음인 비율"
@@ -92,10 +94,15 @@
     "mutedRecheck": false,
     "rescue": true,
     "overlapZeroDb": -80,
-    "holdS": 0.35,
+    "holdS": 0.15,
     "windowS": 0.5,
     "minRiseDb": 2,
     "minGainDb": 4,
+    "restrumHfGainDb": 7,
+    "likelyDelta": 0.01,
+    "tuningCheck": true,
+    "tuningMarginDb": 20,
+    "weakHeadroomDb": 30,
     "warmupS": 0.25
   },
   "trainWithShipped": {
@@ -109,10 +116,10 @@
     "confusionFalseAccept": 0.9,
     "confusionDetected": 87.8,
     "confusionUncertain": 11.4,
-    "confusionLikelyCorrect": 93.2,
-    "muteDetectDeterminable": 86.4,
-    "muteDetectOverall": 66.9,
-    "muteUndeterminable": 22.6,
+    "confusionLikelyCorrect": 99.3,
+    "muteDetectDeterminable": 83.6,
+    "muteDetectOverall": 63.1,
+    "muteUndeterminable": 24.6,
     "muteOtherStringFalseMuted": 0.4,
     "muteChordVerdicts": {
       "match": 834,
@@ -124,9 +131,9 @@
     "normalStringFalseMuted": 0.2,
     "normalClipAnyFalseMuted": 0.8,
     "counts": {
-      "mDet": 1070,
-      "mMiss": 169,
-      "mUnk": 361,
+      "mDet": 1009,
+      "mMiss": 198,
+      "mUnk": 393,
       "mNone": 0
     }
   },
@@ -141,10 +148,10 @@
     "confusionFalseAccept": 0.9,
     "confusionDetected": 91.1,
     "confusionUncertain": 8,
-    "confusionLikelyCorrect": 91.5,
-    "muteDetectDeterminable": 83.5,
-    "muteDetectOverall": 65.3,
-    "muteUndeterminable": 21.8,
+    "confusionLikelyCorrect": 97.7,
+    "muteDetectDeterminable": 79.3,
+    "muteDetectOverall": 60.3,
+    "muteUndeterminable": 23.9,
     "muteOtherStringFalseMuted": 0.5,
     "muteChordVerdicts": {
       "match": 869,
@@ -156,9 +163,9 @@
     "normalStringFalseMuted": 0.4,
     "normalClipAnyFalseMuted": 1.5,
     "counts": {
-      "mDet": 1045,
-      "mMiss": 206,
-      "mUnk": 349,
+      "mDet": 965,
+      "mMiss": 252,
+      "mUnk": 383,
       "mNone": 0
     }
   },
@@ -174,8 +181,8 @@
       "clips": 1600,
       "ghostRate": 0,
       "ghostResults": 0,
-      "realStrumMissed": 0.4,
-      "secondMatch": 95.9,
+      "realStrumMissed": 0.2,
+      "secondMatch": 96.4,
       "secondFalseReject": 0.1
     },
     "byCalibration": {
@@ -183,16 +190,16 @@
         "clips": 800,
         "ghostRate": 0,
         "ghostResults": 0,
-        "realStrumMissed": 0.4,
-        "secondMatch": 95.1,
+        "realStrumMissed": 0.2,
+        "secondMatch": 95.6,
         "secondFalseReject": 0
       },
       "none": {
         "clips": 800,
         "ghostRate": 0,
         "ghostResults": 0,
-        "realStrumMissed": 0.4,
-        "secondMatch": 96.6,
+        "realStrumMissed": 0.2,
+        "secondMatch": 97.1,
         "secondFalseReject": 0.1
       }
     },
@@ -225,8 +232,8 @@
         "clips": 400,
         "ghostRate": 0,
         "ghostResults": 0,
-        "realStrumMissed": 1.5,
-        "secondMatch": 94,
+        "realStrumMissed": 0.5,
+        "secondMatch": 96,
         "secondFalseReject": 0
       }
     },
@@ -237,8 +244,8 @@
       "clips": 1600,
       "ghostRate": 0,
       "ghostResults": 0,
-      "realStrumMissed": 0.3,
-      "secondMatch": 97.8,
+      "realStrumMissed": 0.2,
+      "secondMatch": 98,
       "secondFalseReject": 0
     },
     "byCalibration": {
@@ -246,16 +253,16 @@
         "clips": 800,
         "ghostRate": 0,
         "ghostResults": 0,
-        "realStrumMissed": 0.3,
-        "secondMatch": 97.6,
+        "realStrumMissed": 0.2,
+        "secondMatch": 97.9,
         "secondFalseReject": 0
       },
       "none": {
         "clips": 800,
         "ghostRate": 0,
         "ghostResults": 0,
-        "realStrumMissed": 0.3,
-        "secondMatch": 97.9,
+        "realStrumMissed": 0.2,
+        "secondMatch": 98.1,
         "secondFalseReject": 0
       }
     },
@@ -288,12 +295,675 @@
         "clips": 400,
         "ghostRate": 0,
         "ghostResults": 0,
-        "realStrumMissed": 1.3,
-        "secondMatch": 95.8,
+        "realStrumMissed": 0.8,
+        "secondMatch": 96.8,
         "secondFalseReject": 0
       }
     },
     "ghostList": []
+  },
+  "evalFalseMutedByCondition": {
+    "base-cal": {
+      "clips": 400,
+      "falseMutedClip": 1.5,
+      "normalMatch": 97.8,
+      "falseReject": 0,
+      "noResult": 0,
+      "tuningSuspect": 0
+    },
+    "base-none": {
+      "clips": 400,
+      "falseMutedClip": 0.5,
+      "normalMatch": 98.5,
+      "falseReject": 0.3,
+      "noResult": 0,
+      "tuningSuspect": 0
+    },
+    "weak-cal": {
+      "clips": 200,
+      "falseMutedClip": 2.5,
+      "normalMatch": 96,
+      "falseReject": 0,
+      "noResult": 0,
+      "tuningSuspect": 2
+    },
+    "weak-none": {
+      "clips": 200,
+      "falseMutedClip": 1.5,
+      "normalMatch": 97.5,
+      "falseReject": 0,
+      "noResult": 0,
+      "tuningSuspect": 0
+    },
+    "up-cal": {
+      "clips": 200,
+      "falseMutedClip": 2.5,
+      "normalMatch": 99,
+      "falseReject": 0,
+      "noResult": 0,
+      "tuningSuspect": 0.5
+    },
+    "up-none": {
+      "clips": 200,
+      "falseMutedClip": 1,
+      "normalMatch": 98.5,
+      "falseReject": 0.5,
+      "noResult": 0,
+      "tuningSuspect": 0
+    },
+    "other-cal": {
+      "clips": 100,
+      "falseMutedClip": 5,
+      "normalMatch": 98,
+      "falseReject": 1,
+      "noResult": 0,
+      "tuningSuspect": 0
+    },
+    "other-none": {
+      "clips": 100,
+      "falseMutedClip": 2,
+      "normalMatch": 100,
+      "falseReject": 0,
+      "noResult": 0,
+      "tuningSuspect": 0
+    },
+    "tuning-none": {
+      "clips": 200,
+      "falseMutedClip": 1,
+      "normalMatch": 93.5,
+      "falseReject": 0.5,
+      "noResult": 0,
+      "tuningSuspect": 20
+    }
+  },
+  "evalFalseMutedCases": [
+    {
+      "id": "6-standard-30-Bm-n",
+      "cond": "base",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -37
+      ],
+      "refBandSnrDb": 44.6
+    },
+    {
+      "id": "6-standard-20-G7-n",
+      "cond": "base",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -41.2
+      ],
+      "refBandSnrDb": 40
+    },
+    {
+      "id": "6-standard-20-C7-n",
+      "cond": "base",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -34.9
+      ],
+      "refBandSnrDb": 39.7
+    },
+    {
+      "id": "7-standard-30-E7-n",
+      "cond": "base",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.7
+      ],
+      "refBandSnrDb": 44.5
+    },
+    {
+      "id": "8-lowG-30-Em-n",
+      "cond": "base",
+      "cal": "cal",
+      "strings": [
+        3
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.3
+      ],
+      "refBandSnrDb": 38.7
+    },
+    {
+      "id": "9-lowG-20-Am-n",
+      "cond": "base",
+      "cal": "cal",
+      "strings": [
+        1
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -34.1
+      ],
+      "refBandSnrDb": 50.3
+    },
+    {
+      "id": "5-standard-30-Am7-n",
+      "cond": "base",
+      "cal": "none",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -32.7
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "9-lowG-20-Am-n",
+      "cond": "base",
+      "cal": "none",
+      "strings": [
+        1
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -36.4
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-5-standard-C-weak",
+      "cond": "weak",
+      "cal": "cal",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -37.5
+      ],
+      "refBandSnrDb": 36.1
+    },
+    {
+      "id": "k-5-standard-C-weak",
+      "cond": "weak",
+      "cal": "none",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -37.8
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-5-standard-C-up",
+      "cond": "up",
+      "cal": "none",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.3
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-5-standard-Dm-weak",
+      "cond": "weak",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -35.7
+      ],
+      "refBandSnrDb": 32.4
+    },
+    {
+      "id": "k-5-standard-E-up",
+      "cond": "up",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.8
+      ],
+      "refBandSnrDb": 31.6
+    },
+    {
+      "id": "k-5-lowG-Am7-tun",
+      "cond": "tuning",
+      "cal": "none",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -37.2
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-6-standard-Fmaj7-other",
+      "cond": "other",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.8
+      ],
+      "refBandSnrDb": 33.1
+    },
+    {
+      "id": "k-6-lowG-C-weak",
+      "cond": "weak",
+      "cal": "none",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -36.3
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-6-lowG-Am7-tun",
+      "cond": "tuning",
+      "cal": "none",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.5
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-7-lowG-C7-up",
+      "cond": "up",
+      "cal": "cal",
+      "strings": [
+        1
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -37.9
+      ],
+      "refBandSnrDb": 49.1
+    },
+    {
+      "id": "k-7-lowG-C7-up",
+      "cond": "up",
+      "cal": "none",
+      "strings": [
+        1
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -39.8
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-8-standard-Am7-weak",
+      "cond": "weak",
+      "cal": "cal",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -110.6
+      ],
+      "refBandSnrDb": 32.4
+    },
+    {
+      "id": "k-8-standard-Am7-weak",
+      "cond": "weak",
+      "cal": "none",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -35.7
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-8-standard-D7-weak",
+      "cond": "weak",
+      "cal": "cal",
+      "strings": [
+        3
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -35
+      ],
+      "refBandSnrDb": 33.7
+    },
+    {
+      "id": "k-8-standard-Abdim7-other",
+      "cond": "other",
+      "cal": "cal",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -39.4
+      ],
+      "refBandSnrDb": 45.5
+    },
+    {
+      "id": "k-8-lowG-Dm-up",
+      "cond": "up",
+      "cal": "cal",
+      "strings": [
+        0
+      ],
+      "confidence": [
+        "medium"
+      ],
+      "relDb": [
+        -36.3
+      ],
+      "refBandSnrDb": 31.2
+    },
+    {
+      "id": "k-8-lowG-Bb-up",
+      "cond": "up",
+      "cal": "cal",
+      "strings": [
+        3
+      ],
+      "confidence": [
+        "medium"
+      ],
+      "relDb": [
+        -47.2
+      ],
+      "refBandSnrDb": 35.3
+    },
+    {
+      "id": "k-8-lowG-Eb7sus4-other",
+      "cond": "other",
+      "cal": "cal",
+      "strings": [
+        3
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -123.4
+      ],
+      "refBandSnrDb": 35.5
+    },
+    {
+      "id": "k-8-lowG-Eb7sus4-other",
+      "cond": "other",
+      "cal": "none",
+      "strings": [
+        3
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -36.2
+      ],
+      "refBandSnrDb": null
+    },
+    {
+      "id": "k-8-lowG-Bm7b5-other",
+      "cond": "other",
+      "cal": "cal",
+      "strings": [
+        3
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -32.7
+      ],
+      "refBandSnrDb": 39.8
+    },
+    {
+      "id": "k-9-standard-Dm7-weak",
+      "cond": "weak",
+      "cal": "cal",
+      "strings": [
+        3
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.9
+      ],
+      "refBandSnrDb": 34.2
+    },
+    {
+      "id": "k-9-lowG-D7-up",
+      "cond": "up",
+      "cal": "cal",
+      "strings": [
+        2
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -33.2
+      ],
+      "refBandSnrDb": 53.9
+    },
+    {
+      "id": "k-9-lowG-Bsus2-other",
+      "cond": "other",
+      "cal": "cal",
+      "strings": [
+        1
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -39.9
+      ],
+      "refBandSnrDb": 50.1
+    },
+    {
+      "id": "k-9-lowG-Bsus2-other",
+      "cond": "other",
+      "cal": "none",
+      "strings": [
+        1
+      ],
+      "confidence": [
+        "high"
+      ],
+      "relDb": [
+        -41.2
+      ],
+      "refBandSnrDb": null
+    }
+  ],
+  "evalRapidGhosts": [
+    {
+      "seed": 5,
+      "tuning": "standard",
+      "chord": "Fm",
+      "kind": "again",
+      "gap": 0.248,
+      "cal": "none",
+      "ghosts": 1
+    }
+  ],
+  "evalRapidRestrum": {
+    "all": {
+      "clips": 400,
+      "secondNoResult": 16,
+      "secondMatch": 82.5,
+      "secondMismatch": 0,
+      "ghostRate": 0.3
+    },
+    "byKind": {
+      "fix": {
+        "clips": 200,
+        "secondNoResult": 0,
+        "secondMatch": 98.5,
+        "secondMismatch": 0,
+        "ghostRate": 0
+      },
+      "again": {
+        "clips": 200,
+        "secondNoResult": 32,
+        "secondMatch": 66.5,
+        "secondMismatch": 0,
+        "ghostRate": 0.5
+      }
+    },
+    "byGap": {
+      "0.15-0.3s": {
+        "clips": 97,
+        "secondNoResult": 39.2,
+        "secondMatch": 59.8,
+        "secondMismatch": 0,
+        "ghostRate": 1
+      },
+      "0.3-0.5s": {
+        "clips": 118,
+        "secondNoResult": 16.9,
+        "secondMatch": 81.4,
+        "secondMismatch": 0,
+        "ghostRate": 0
+      },
+      "0.5-0.8s": {
+        "clips": 185,
+        "secondNoResult": 3.2,
+        "secondMatch": 95.1,
+        "secondMismatch": 0,
+        "ghostRate": 0
+      }
+    }
+  },
+  "trainRapidRestrum": {
+    "all": {
+      "clips": 400,
+      "secondNoResult": 18.8,
+      "secondMatch": 79.5,
+      "secondMismatch": 0.5,
+      "ghostRate": 0
+    },
+    "byKind": {
+      "fix": {
+        "clips": 200,
+        "secondNoResult": 0.5,
+        "secondMatch": 98.5,
+        "secondMismatch": 0,
+        "ghostRate": 0
+      },
+      "again": {
+        "clips": 200,
+        "secondNoResult": 37,
+        "secondMatch": 60.5,
+        "secondMismatch": 1,
+        "ghostRate": 0
+      }
+    },
+    "byGap": {
+      "0.15-0.3s": {
+        "clips": 99,
+        "secondNoResult": 43.4,
+        "secondMatch": 55.6,
+        "secondMismatch": 1,
+        "ghostRate": 0
+      },
+      "0.3-0.5s": {
+        "clips": 126,
+        "secondNoResult": 14.3,
+        "secondMatch": 84.9,
+        "secondMismatch": 0,
+        "ghostRate": 0
+      },
+      "0.5-0.8s": {
+        "clips": 175,
+        "secondNoResult": 8,
+        "secondMatch": 89.1,
+        "secondMismatch": 0.6,
+        "ghostRate": 0
+      }
+    }
   },
   "evalByTuning": {
     "standard": {
@@ -307,10 +977,10 @@
       "confusionFalseAccept": 0.8,
       "confusionDetected": 90.5,
       "confusionUncertain": 8.8,
-      "confusionLikelyCorrect": 90.6,
-      "muteDetectDeterminable": 87.3,
-      "muteDetectOverall": 63.8,
-      "muteUndeterminable": 27,
+      "confusionLikelyCorrect": 97.2,
+      "muteDetectDeterminable": 83.2,
+      "muteDetectOverall": 60.6,
+      "muteUndeterminable": 27.1,
       "muteOtherStringFalseMuted": 0.5,
       "muteChordVerdicts": {
         "match": 440,
@@ -322,9 +992,9 @@
       "normalStringFalseMuted": 0.7,
       "normalClipAnyFalseMuted": 2,
       "counts": {
-        "mDet": 510,
-        "mMiss": 74,
-        "mUnk": 216,
+        "mDet": 485,
+        "mMiss": 98,
+        "mUnk": 217,
         "mNone": 0
       }
     },
@@ -339,10 +1009,10 @@
       "confusionFalseAccept": 1,
       "confusionDetected": 91.8,
       "confusionUncertain": 7.3,
-      "confusionLikelyCorrect": 92.4,
-      "muteDetectDeterminable": 80.2,
-      "muteDetectOverall": 66.9,
-      "muteUndeterminable": 16.6,
+      "confusionLikelyCorrect": 98.1,
+      "muteDetectDeterminable": 75.7,
+      "muteDetectOverall": 60,
+      "muteUndeterminable": 20.8,
       "muteOtherStringFalseMuted": 0.5,
       "muteChordVerdicts": {
         "match": 429,
@@ -354,9 +1024,9 @@
       "normalStringFalseMuted": 0.3,
       "normalClipAnyFalseMuted": 1,
       "counts": {
-        "mDet": 535,
-        "mMiss": 132,
-        "mUnk": 133,
+        "mDet": 480,
+        "mMiss": 154,
+        "mUnk": 166,
         "mNone": 0
       }
     }
@@ -373,11 +1043,11 @@
       "confusionFalseAccept": 0.8,
       "confusionDetected": 89.8,
       "confusionUncertain": 9.5,
-      "confusionLikelyCorrect": 90.8,
-      "muteDetectDeterminable": 74.2,
-      "muteDetectOverall": 60.1,
-      "muteUndeterminable": 19,
-      "muteOtherStringFalseMuted": 0.6,
+      "confusionLikelyCorrect": 97.5,
+      "muteDetectDeterminable": 70.3,
+      "muteDetectOverall": 54.6,
+      "muteUndeterminable": 22.3,
+      "muteOtherStringFalseMuted": 0.5,
       "muteChordVerdicts": {
         "match": 434,
         "uncertain": 250,
@@ -388,9 +1058,9 @@
       "normalStringFalseMuted": 0.4,
       "normalClipAnyFalseMuted": 1.5,
       "counts": {
-        "mDet": 481,
-        "mMiss": 167,
-        "mUnk": 152,
+        "mDet": 437,
+        "mMiss": 185,
+        "mUnk": 178,
         "mNone": 0
       }
     },
@@ -405,11 +1075,11 @@
       "confusionFalseAccept": 1,
       "confusionDetected": 92.5,
       "confusionUncertain": 6.5,
-      "confusionLikelyCorrect": 92.2,
-      "muteDetectDeterminable": 93.5,
-      "muteDetectOverall": 70.5,
-      "muteUndeterminable": 24.6,
-      "muteOtherStringFalseMuted": 0.5,
+      "confusionLikelyCorrect": 97.8,
+      "muteDetectDeterminable": 88.7,
+      "muteDetectOverall": 66,
+      "muteUndeterminable": 25.6,
+      "muteOtherStringFalseMuted": 0.4,
       "muteChordVerdicts": {
         "match": 435,
         "uncertain": 224,
@@ -420,9 +1090,9 @@
       "normalStringFalseMuted": 0.4,
       "normalClipAnyFalseMuted": 1.5,
       "counts": {
-        "mDet": 564,
-        "mMiss": 39,
-        "mUnk": 197,
+        "mDet": 528,
+        "mMiss": 67,
+        "mUnk": 205,
         "mNone": 0
       }
     }
@@ -439,9 +1109,9 @@
       "confusionFalseAccept": 1,
       "confusionDetected": 91.5,
       "confusionUncertain": 7.5,
-      "confusionLikelyCorrect": 90.7,
-      "muteDetectDeterminable": 97.9,
-      "muteDetectOverall": 70.3,
+      "confusionLikelyCorrect": 96.7,
+      "muteDetectDeterminable": 92.7,
+      "muteDetectOverall": 66.5,
       "muteUndeterminable": 28.3,
       "muteOtherStringFalseMuted": 0.5,
       "muteChordVerdicts": {
@@ -454,8 +1124,8 @@
       "normalStringFalseMuted": 0.7,
       "normalClipAnyFalseMuted": 2,
       "counts": {
-        "mDet": 281,
-        "mMiss": 6,
+        "mDet": 266,
+        "mMiss": 21,
         "mUnk": 113,
         "mNone": 0
       }
@@ -471,10 +1141,10 @@
       "confusionFalseAccept": 0.5,
       "confusionDetected": 89.5,
       "confusionUncertain": 10,
-      "confusionLikelyCorrect": 90.5,
-      "muteDetectDeterminable": 77.1,
-      "muteDetectOverall": 57.3,
-      "muteUndeterminable": 25.8,
+      "confusionLikelyCorrect": 97.8,
+      "muteDetectDeterminable": 74,
+      "muteDetectOverall": 54.8,
+      "muteUndeterminable": 26,
       "muteOtherStringFalseMuted": 0.5,
       "muteChordVerdicts": {
         "match": 220,
@@ -486,9 +1156,9 @@
       "normalStringFalseMuted": 0.7,
       "normalClipAnyFalseMuted": 2,
       "counts": {
-        "mDet": 229,
-        "mMiss": 68,
-        "mUnk": 103,
+        "mDet": 219,
+        "mMiss": 77,
+        "mUnk": 104,
         "mNone": 0
       }
     },
@@ -503,11 +1173,11 @@
       "confusionFalseAccept": 1,
       "confusionDetected": 93.5,
       "confusionUncertain": 5.5,
-      "confusionLikelyCorrect": 93.6,
-      "muteDetectDeterminable": 89.6,
-      "muteDetectOverall": 70.8,
-      "muteUndeterminable": 21,
-      "muteOtherStringFalseMuted": 0.4,
+      "confusionLikelyCorrect": 98.9,
+      "muteDetectDeterminable": 85.1,
+      "muteDetectOverall": 65.5,
+      "muteUndeterminable": 23,
+      "muteOtherStringFalseMuted": 0.3,
       "muteChordVerdicts": {
         "match": 215,
         "uncertain": 125,
@@ -518,9 +1188,9 @@
       "normalStringFalseMuted": 0.3,
       "normalClipAnyFalseMuted": 1,
       "counts": {
-        "mDet": 283,
-        "mMiss": 33,
-        "mUnk": 84,
+        "mDet": 262,
+        "mMiss": 46,
+        "mUnk": 92,
         "mNone": 0
       }
     },
@@ -535,11 +1205,11 @@
       "confusionFalseAccept": 1,
       "confusionDetected": 90,
       "confusionUncertain": 9,
-      "confusionLikelyCorrect": 91.1,
-      "muteDetectDeterminable": 71.8,
-      "muteDetectOverall": 63,
-      "muteUndeterminable": 12.3,
-      "muteOtherStringFalseMuted": 0.7,
+      "confusionLikelyCorrect": 97.2,
+      "muteDetectDeterminable": 66.9,
+      "muteDetectOverall": 54.5,
+      "muteUndeterminable": 18.5,
+      "muteOtherStringFalseMuted": 0.6,
       "muteChordVerdicts": {
         "match": 214,
         "uncertain": 143,
@@ -550,9 +1220,9 @@
       "normalStringFalseMuted": 0.3,
       "normalClipAnyFalseMuted": 1,
       "counts": {
-        "mDet": 252,
-        "mMiss": 99,
-        "mUnk": 49,
+        "mDet": 218,
+        "mMiss": 108,
+        "mUnk": 74,
         "mNone": 0
       }
     }
@@ -562,147 +1232,147 @@
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 10,
-      "muteDetectDeterminable": 66.7,
+      "muteDetectDeterminable": 65.1,
       "normalStringFalseMuted": 0
     },
     "Am": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 72,
+      "muteDetectDeterminable": 68.1,
       "normalStringFalseMuted": 1.8
     },
     "F": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 82,
+      "muteDetectDeterminable": 76.1,
       "normalStringFalseMuted": 0
     },
     "G7": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 90,
+      "muteDetectDeterminable": 83.5,
       "normalStringFalseMuted": 1.3
     },
     "C7": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 90,
+      "muteDetectDeterminable": 85,
       "normalStringFalseMuted": 1.3
     },
     "Am7": {
       "normalMatch": 90,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 87.5,
+      "muteDetectDeterminable": 82.3,
       "normalStringFalseMuted": 0
     },
     "A7": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 92.5,
+      "muteDetectDeterminable": 90,
       "normalStringFalseMuted": 0
     },
     "G": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 75.5,
+      "muteDetectDeterminable": 63,
       "normalStringFalseMuted": 0
     },
     "Dm": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 2.5,
-      "muteDetectDeterminable": 77.6,
+      "muteDetectDeterminable": 73.9,
       "normalStringFalseMuted": 0
     },
     "Em": {
       "normalMatch": 95,
       "falseReject": 0,
       "confusionFalseAccept": 2.5,
-      "muteDetectDeterminable": 70.8,
+      "muteDetectDeterminable": 68.8,
       "normalStringFalseMuted": 1.8
     },
     "A": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 84.3,
+      "muteDetectDeterminable": 80.4,
       "normalStringFalseMuted": 0
     },
     "Cmaj7": {
       "normalMatch": 95,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 88.8,
+      "muteDetectDeterminable": 85,
       "normalStringFalseMuted": 0
     },
     "Dm7": {
       "normalMatch": 95,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 96.3,
+      "muteDetectDeterminable": 93.8,
       "normalStringFalseMuted": 0
     },
     "D": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 2.5,
-      "muteDetectDeterminable": 79.2,
+      "muteDetectDeterminable": 77.3,
       "normalStringFalseMuted": 0
     },
     "D7": {
       "normalMatch": 95,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 88.8,
+      "muteDetectDeterminable": 80,
       "normalStringFalseMuted": 0
     },
     "E7": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 88.8,
+      "muteDetectDeterminable": 87.5,
       "normalStringFalseMuted": 1.3
     },
     "Fm": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 71.7,
+      "muteDetectDeterminable": 66.1,
       "normalStringFalseMuted": 0
     },
     "Bm": {
       "normalMatch": 90,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 82.6,
+      "muteDetectDeterminable": 79.1,
       "normalStringFalseMuted": 1.9
     },
     "Bb": {
       "normalMatch": 100,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 81.6,
+      "muteDetectDeterminable": 77.8,
       "normalStringFalseMuted": 0
     },
     "E": {
       "normalMatch": 95,
       "falseReject": 0,
       "confusionFalseAccept": 0,
-      "muteDetectDeterminable": 77.1,
+      "muteDetectDeterminable": 73.9,
       "normalStringFalseMuted": 0
     }
   },
   "evalUncalibratedInfo": {
     "nNormal": 400,
     "nConfusion": 800,
-    "nMute1": 0,
+    "nMute1": 1600,
     "normalMatch": 98.5,
     "falseReject": 0.3,
     "normalUncertain": 1.3,
@@ -710,28 +1380,28 @@
     "confusionFalseAccept": 0.8,
     "confusionDetected": 93,
     "confusionUncertain": 6.3,
-    "confusionLikelyCorrect": 91.8,
-    "muteDetectDeterminable": null,
-    "muteDetectOverall": null,
-    "muteUndeterminable": null,
-    "muteOtherStringFalseMuted": null,
+    "confusionLikelyCorrect": 97.3,
+    "muteDetectDeterminable": 75.5,
+    "muteDetectOverall": 61.6,
+    "muteUndeterminable": 18.4,
+    "muteOtherStringFalseMuted": 0.2,
     "muteChordVerdicts": {
-      "match": 0,
-      "uncertain": 0,
-      "mismatch": 0,
+      "match": 844,
+      "uncertain": 548,
+      "mismatch": 208,
       "none": 0
     },
-    "muteChordMismatch": null,
-    "normalStringFalseMuted": 0.2,
-    "normalClipAnyFalseMuted": 0.8,
+    "muteChordMismatch": 13,
+    "normalStringFalseMuted": 0.1,
+    "normalClipAnyFalseMuted": 0.5,
     "counts": {
-      "mDet": 0,
-      "mMiss": 0,
-      "mUnk": 0,
+      "mDet": 986,
+      "mMiss": 320,
+      "mUnk": 294,
       "mNone": 0
     },
     "extra": {
-      "clips": 1200,
+      "clips": 2800,
       "clipsWithExtraResult": 0,
       "noiseOnlyClips": 400,
       "noiseOnlyFalseTrigger": 0,
@@ -790,14 +1460,16 @@
     "normalMatchMin": 90,
     "confusionFalseAcceptMax": 10,
     "muteDetectDeterminableMin": 80,
-    "ghostRateMax": 0
+    "ghostRateMax": 0,
+    "falseMutedClipMax": 2
   },
   "checks": {
     "falseReject": true,
     "normalMatch": true,
     "confusionFalseAccept": true,
-    "muteDetectDeterminable": true,
-    "ghostRate": true
+    "muteDetectDeterminable": false,
+    "ghostRate": false,
+    "falseMutedClip": false
   },
-  "pass": true
+  "pass": false
 }
