@@ -1,0 +1,469 @@
+/**
+ * 연습 평가(11_plan 1.6, 시안 9·10): 준비(보정 확인·BPM 50~100%·스피커/이어폰) → 카운트인 4박 → 실시간 판정 → 결과 → 기록 저장.
+ * 판정은 D 엔진(워커), 클릭은 E 재생기(같은 AudioContext). 박마다 다운 스트로크 1회를 기대한다.
+ */
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import type { AppSettings, Calibration, PracticeSession, Song } from '../store/types.ts';
+import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
+import { lyricText, parseChordPro, bestShape } from '../music/index.ts';
+import type { TimeSig } from '../accomp/patterns.ts';
+import { PracticeRunner } from '../practice/runner.ts';
+import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict } from '../practice/model.ts';
+import { calibState, toEval } from '../practice/calibration-pick.ts';
+import { finalChordPro, displayChord } from './song-view.ts';
+import { newId } from './import-receive.ts';
+import { ChordDiagram } from './ChordDiagram.tsx';
+import { Banner, ChordText, Seg, Stepper } from './Common.tsx';
+import { Icon } from './Icons.tsx';
+import { EvalMic, newAudioContext } from '../practice/eval-mic.ts';
+import { TUNE_TOL_CENTS, type TuneStatus } from '../practice/tune-check.ts';
+import { useScreenWake, WakeNotice } from './useScreenWake.tsx';
+
+const TUNE_IDLE_MS = 60_000;
+type Phase = 'setup' | 'tune' | 'starting' | 'running' | 'paused' | 'result' | 'error';
+const NAMES = ['G', 'C', 'E', 'A'];
+
+export function chordVerdictView(j: Judgment): { cls: string; icon: string; text: string } {
+  if (j.chord === 'match') return { cls: 'ok', icon: 'i-ok', text: '맞음' };
+  if (j.chord === 'mismatch') return { cls: 'bad', icon: 'i-bad', text: '틀림' };
+  if (j.chord === 'uncertain') return { cls: 'unsure', icon: 'i-unsure', text: '불확실' };
+  if (j.timing === 'missed') return { cls: 'bad', icon: 'i-bad', text: '놓침' };
+  return { cls: 'na', icon: 'i-na', text: '박자만 판정' };
+}
+
+export function timingView(j: Judgment): { cls: string; icon: string; text: string } {
+  const ms = j.onsetOffsetMs === null ? 0 : Math.round(Math.abs(j.onsetOffsetMs));
+  if (j.timing === 'ok') return { cls: 'ok', icon: 'i-ok', text: '박자 정확' };
+  if (j.timing === 'early') return { cls: 'unsure', icon: 'i-early', text: `빠름 ${ms}ms` };
+  if (j.timing === 'late') return { cls: 'unsure', icon: 'i-late', text: `느림 ${ms}ms` };
+  return { cls: 'bad', icon: 'i-bad', text: '소리 없음' };
+}
+
+/** 줄 칸: 신뢰도 high = 진하게, medium = 약하게('안 울림?'), low = 줄 구분 불가(점선) */
+export function stringView(j: Judgment, i: number): { cls: string; icon: string; text: string } {
+  if (j.chord === 'mismatch' || j.strings.length === 0) return { cls: 'skip', icon: 'i-na', text: '판정 없음' };
+  const v = j.strings[i], c = j.stringConf[i];
+  if (v === 'undetermined' || c === 'low') return { cls: 'na', icon: 'i-na', text: '구분 불가' };
+  if (v === 'muted') return c === 'medium' ? { cls: 'bad weak', icon: 'i-bad', text: '안 울림?' } : { cls: 'bad', icon: 'i-bad', text: '안 울림' };
+  return { cls: c === 'medium' ? 'ok weak' : 'ok', icon: 'i-ok', text: '울림' };
+}
+
+const BAR_VIEW: Record<BarVerdict, { cls: string; icon: string; text: string }> = {
+  ok: { cls: 'ok', icon: 'i-ok', text: '맞음' }, bad: { cls: 'bad', icon: 'i-bad', text: '틀림 있음' },
+  unsure: { cls: 'unsure', icon: 'i-unsure', text: '불확실' }, none: { cls: 'na', icon: 'i-na', text: '기록 없음' },
+};
+
+export function PracticeScreen({ song, settings, calibration, onBack, onCalibrate, onSave, onTuner }: {
+  song: Song; settings: AppSettings; calibration: Calibration | undefined;
+  onBack: () => void; onCalibrate: () => void; onSave: (s: PracticeSession) => Promise<void>; onTuner: () => void;
+}) {
+  // 연습 전 튜닝 점검: 'todo' → 점검 중 → 'ok'(통과) / 'skip'(건너뜀·그냥 시작)
+  const [tuneGate, setTuneGate] = useState<'todo' | 'ok' | 'skip'>('todo');
+  const [tune, setTune] = useState<TuneStatus | null>(null);
+  const tuneMic = useRef<EvalMic | null>(null);
+  const tuneCtx = useRef<AudioContext | null>(null);
+  const tuneIdle = useRef(0);
+  const lastMeasured = useRef(0);
+  const [tuneIdleOut, setTuneIdleOut] = useState(false);
+  const range = bpmRange(song.meta.bpm);
+  const [bpm, setBpm] = useState(range.def);
+  const [ear, setEar] = useState<'speaker' | 'earphones'>('speaker');
+  const [skipCal, setSkipCal] = useState(false);
+  const [phase, setPhase] = useState<Phase>('setup');
+  const [err, setErr] = useState('');
+  const [beat, setBeat] = useState(-99);
+  const [all, setAll] = useState<Judgment[]>([]);
+  const [last, setLast] = useState<Judgment | null>(null);
+  const [noisy, setNoisy] = useState(false);
+  const [pausedAt, setPausedAt] = useState(0);
+  const [saved, setSaved] = useState(false);
+  const [runBpm, setRunBpm] = useState(bpm);
+  const runner = useRef<PracticeRunner | null>(null);
+  const sessionId = useRef(newId());
+  const startedAt = useRef(Date.now());
+  const raf = useRef(0);
+  const offsetRef = useRef(0);
+  const calUsed = useRef('');
+
+  const chordpro = useMemo(() => finalChordPro(song.chordpro, song.view), [song.chordpro, song.view.transpose, song.view.easy]);
+  const full = useMemo(() => buildPracticeEvents(chordpro, song.meta.timeSig as TimeSig), [chordpro]);
+  const lines = useMemo(() => parseChordPro(chordpro).doc.lines.map((l) => lyricText(l)), [chordpro]);
+  const [plan, setPlan] = useState(full);
+  const cState = calibState(calibration);
+  const wake = useScreenWake(phase === 'running' || phase === 'starting');
+  const lefty = settings.hand === 'left';
+
+  useEffect(() => () => { cancelAnimationFrame(raf.current); void runner.current?.finish(); void stopTune(); }, []);
+
+  async function stopTune() {
+    await tuneMic.current?.stop();
+    tuneMic.current = null;
+    if (tuneCtx.current && tuneCtx.current.state !== 'closed') await tuneCtx.current.close().catch(() => undefined);
+    tuneCtx.current = null;
+  }
+
+  async function startTune() {
+    setErr('');
+    setTune(null);
+    setPhase('tune');
+    const c = newAudioContext();
+    tuneCtx.current = c;
+    const m = new EvalMic(c, (st) => { if (st === 'denied') setErr('마이크를 쓸 수 없습니다. 설정 앱 > 앱 > Safari > 마이크에서 허용한 뒤 다시 시도하세요.'); });
+    tuneMic.current = m;
+    tuneIdle.current = Date.now();
+    lastMeasured.current = 0;
+    setTuneIdleOut(false);
+    m.on((msg) => {
+      if (msg.type !== 'tuneStatus') return;
+      setTune(msg.status);
+      const measured = msg.status.cents.filter((c) => c !== null).length;
+      if (measured !== lastMeasured.current || msg.status.rejected) { lastMeasured.current = measured; tuneIdle.current = Date.now(); }
+      // 1분 동안 아무 줄도 못 들으면 마이크를 끄고 안내(QA r2 신6)
+      if (Date.now() - tuneIdle.current > TUNE_IDLE_MS) { void stopTune(); setTuneIdleOut(true); return; }
+      if (msg.status.done) {
+        void stopTune();
+        if (msg.status.off.length === 0) setTuneGate('ok');
+      }
+    });
+    try {
+      await m.start('tune', settings.tuning, settings.a4);
+    } catch (e) {
+      setErr((prev) => prev || `소리 입력을 시작하지 못했습니다. ${(e as Error)?.message ?? ''}`);
+      await stopTune();
+    }
+  }
+  useEffect(() => {
+    const onVis = () => { if (document.visibilityState === 'hidden' && runner.current?.phase === 'running') void stop('hidden'); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+
+  function merge(list: Judgment[], offset: number) {
+    if (!list.length) return;
+    const abs = list.map((j) => ({ ...j, beat: j.beat + offset }));
+    setAll((prev) => {
+      const m = new Map(prev.map((j) => [j.beat, j]));
+      for (const j of abs) m.set(j.beat, j);
+      return [...m.values()].sort((a, b) => a.beat - b.beat);
+    });
+    const lastJ = abs.reduce((a, b) => (b.beat > a.beat ? b : a));
+    setLast(lastJ);
+    if (lastJ.missedStreak >= 8 && runner.current?.phase === 'running') {
+      // 소리가 끊긴 첫 박의 마디부터 다시
+      const firstMissed = lastJ.beat - lastJ.missedStreak + 1;
+      setPausedAt(Math.max(0, Math.floor(firstMissed / plan.beatsPerBar)));
+      void stop('pause');
+    }
+  }
+
+  async function begin(bar: number, tempo = bpm) {
+    setErr('');
+    setNoisy(false);
+    setLast(null);
+    const p = buildPracticeEvents(chordpro, song.meta.timeSig as TimeSig, bar, { timingOnly: timingOnlyAt(tempo) });
+    setRunBpm(tempo);
+    setPlan(p);
+    if (bar === 0) { setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false); }
+    else setAll((prev) => prev.filter((j) => j.beat < p.offsetBeats));
+    offsetRef.current = p.offsetBeats;
+    const cal = (sr: number) => {
+      const use = calibration && calibration.sampleRate === sr;
+      calUsed.current = use ? calibration!.id : 'default';
+      return use ? toEval(calibration!) : defaultCalibration(sr, settings.tuning, settings.a4);
+    };
+    const r = new PracticeRunner(
+      { calibration: cal, tuning: settings.tuning, a4: settings.a4, bpm: tempo, beatsPerBar: p.beatsPerBar, events: p.events, earphones: ear === 'earphones' },
+      {
+        onJudgments: (l) => merge(l, p.offsetBeats),
+        onNoisy: setNoisy,
+        onMicState: (s) => { if (s === 'denied') { setErr('마이크를 쓸 수 없습니다. 설정 앱 > 앱 > Safari > 마이크에서 허용한 뒤 다시 시도하세요.'); } },
+      },
+    );
+    runner.current = r;
+    setPhase('starting');
+    try {
+      await r.start();
+    } catch (e) {
+      setErr((prev) => prev || `시작하지 못했습니다. ${(e as Error)?.message ?? ''}`);
+      setPhase('error');
+      return;
+    }
+    setPhase('running');
+    const loop = () => {
+      const rr = runner.current;
+      if (!rr || rr.phase !== 'running') return;
+      const b = Math.floor(rr.beatNow());
+      setBeat((prev) => (prev === b ? prev : b));
+      if (rr.ended) { void stop('end'); return; }
+      raf.current = requestAnimationFrame(loop);
+    };
+    raf.current = requestAnimationFrame(loop);
+  }
+
+  async function stop(why: 'end' | 'user' | 'pause' | 'hidden') {
+    const r = runner.current;
+    if (!r) return;
+    cancelAnimationFrame(raf.current);
+    const { list } = await r.finish();
+    runner.current = null;
+    merge(list, offsetRef.current);
+    setPhase(why === 'pause' ? 'paused' : 'result');
+  }
+
+  // 결과가 나오면 저장(같은 연습은 같은 id로 덮어씀)
+  useEffect(() => {
+    if (phase !== 'result' || !all.length) return;
+    const s = toStoredSession({
+      id: sessionId.current, songId: song.id, startedAt: startedAt.current, bpm, calibrationId: calUsed.current || 'default',
+      tuning: settings.tuning, judgments: all,
+    });
+    void onSave(s).then(() => setSaved(true), () => setSaved(false));
+  }, [phase, all]);
+
+  // ---------- 준비 ----------
+  // ---------- 튜닝 점검: 줄을 하나씩 지시하고 그 줄로 재기(QA r2 신3) ----------
+  if (phase === 'tune') {
+    const cents = tune?.cents ?? [null, null, null, null];
+    const cur = tune ? tune.current : 0;
+    const done = !!tune?.done;
+    const off = tune?.off ?? [];
+    const curOff = off.filter((i) => i !== cur);
+    const fmt = (c: number) => { const r = Math.round(c); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}센트`; };
+    return (
+      <div class="screen" data-testid="tune-check" data-done={done ? '1' : '0'} data-ok={done && !off.length ? '1' : '0'} data-current={cur}>
+        <header class="appbar">
+          <button type="button" class="btn ghost" onClick={async () => { await stopTune(); setPhase('setup'); }}><Icon id="i-back" />준비로</button>
+          <h1 class="small">줄 점검</h1>
+          <span class="appbar-gap" />
+        </header>
+        <div class="body">
+          <p class="cal-say" aria-live="polite" data-testid="tune-say">{done ? (off.length ? '줄이 어긋났습니다' : '줄이 잘 맞습니다') : tuneIdleOut ? '줄 소리를 듣지 못했습니다' : `${4 - cur}번 줄 ${NAMES[cur]}를 한 번 튕기세요`}</p>
+          <div class="cal-strings" aria-label="줄별 음높이">
+            {cents.map((c, i) => {
+              const bad = c !== null && Math.abs(c) > TUNE_TOL_CENTS;
+              const isCur = !done && i === cur && !tuneIdleOut;
+              const cls = c === null ? (isCur ? 'now' : 'na') : bad ? 'bad' : 'ok';
+              return <div key={i} class={cls} data-testid={`tune-${i}`}><span class="nm">{NAMES[i]}</span><Icon id={c === null ? (isCur ? 'i-mic' : 'i-wait') : bad ? 'i-bad' : 'i-ok'} /><span class="lb num">{c === null ? (isCur ? '듣는 중' : '대기') : fmt(c)}</span></div>;
+            })}
+          </div>
+          {err ? <Banner kind="bad" title="시작하지 못했습니다">{err}</Banner> : null}
+          {!done && curOff.length ? (
+            <Banner kind="bad" title={`${curOff.map((i) => `${4 - i}번 줄 ${NAMES[i]} ${fmt(cents[i]!)}`).join(', ')}`} testid="tune-off-now">
+              ±{TUNE_TOL_CENTS}센트 밖입니다. 튜너로 맞추세요. 나머지 줄은 계속 점검합니다.
+              <button type="button" class="btn primary small" onClick={async () => { await stopTune(); onTuner(); }}>튜너 열기</button>
+            </Banner>
+          ) : null}
+          {!done && (tune?.rejected ?? 0) >= 2 ? (
+            <Banner kind="unsure" title={`${4 - cur}번 줄 ${NAMES[cur]} 소리로 알아듣지 못했습니다`} testid="tune-far">
+              다른 줄을 튕겼거나 줄이 반음 두 개 넘게 어긋난 것 같습니다. 튜너로 먼저 맞추세요.
+              <button type="button" class="btn primary small" onClick={async () => { await stopTune(); onTuner(); }}>튜너 열기</button>
+            </Banner>
+          ) : null}
+          {tuneIdleOut ? (
+            <Banner kind="info" title="1분 동안 줄 소리가 없어 마이크를 껐습니다" testid="tune-idle">
+              <button type="button" class="btn primary small" onClick={() => void startTune()}>다시 점검</button>
+            </Banner>
+          ) : null}
+          {done && off.length ? (
+            <Banner kind="bad" title={`${off.map((i) => `${4 - i}번 줄 ${NAMES[i]}`).join(', ')}가 ±${TUNE_TOL_CENTS}센트 밖입니다`} testid="tune-off">
+              줄이 어긋나면 제대로 쳐도 '틀림'으로 나올 수 있습니다. 튜너로 맞추고 시작하세요.
+              <span class="btns2" style={{ marginTop: '8px' }}>
+                <button type="button" class="btn primary" data-testid="tune-open-tuner" onClick={onTuner}>튜너 열기</button>
+                <button type="button" class="btn" data-testid="tune-anyway" onClick={() => { setTuneGate('skip'); setPhase('setup'); }}>그냥 시작</button>
+              </span>
+            </Banner>
+          ) : done ? (
+            <button type="button" class="btn primary l block" data-testid="tune-go" onClick={() => void begin(0)}><Icon id="i-mic" />연습 시작</button>
+          ) : (
+            <>
+              <Banner kind="info" title={`기준음 ${settings.a4} Hz, ±${TUNE_TOL_CENTS}센트 안이면 통과`}>화면이 알려 주는 줄을 한 번 튕기고 소리가 1초쯤 울리게 두세요. 많이 풀린 줄(반음 두 개 남짓)도 알아듣습니다.</Banner>
+              <button type="button" class="btn l block" data-testid="tune-skip" onClick={async () => { await stopTune(); setTuneGate('skip'); setPhase('setup'); }}>점검 건너뛰기</button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'setup' || phase === 'error' || phase === 'starting') {
+    const needCal = cState === 'none' && !skipCal;
+    return (
+      <div class="screen" data-testid="practice-setup">
+        <header class="appbar">
+          <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />악보로</button>
+          <span class="muted">{song.title}</span>
+        </header>
+        <div class="body">
+          <h1 class="song-title">연습 준비</h1>
+          {needCal ? (
+            <Banner kind="info" title="보정을 먼저 해 주세요" testid="need-calib">
+              30초면 됩니다. 이 기기 마이크에 맞춰 판정이 정확해집니다.
+              <span class="btns2" style={{ marginTop: '8px' }}>
+                <button type="button" class="btn primary" data-testid="go-calib" onClick={onCalibrate}>지금 보정</button>
+                <button type="button" class="btn" data-testid="skip-calib" onClick={() => setSkipCal(true)}>보정 없이 시작</button>
+              </span>
+            </Banner>
+          ) : (
+            <>
+              {cState === 'stale' ? <Banner kind="unsure" title="보정한 지 30일이 지났습니다">판정이 이상하면 설정에서 다시 보정하세요.</Banner> : null}
+              {calibration?.latencyMethod === 'tap' ? (
+                calibration.latencyTapSource === 'mic' ? (
+                  <Banner kind="info" title={`두드림 소리로 잰 소리 지연입니다${errTxt(calibration.latencyErrorMs)}`} testid="tap-calib-note">연주와 같은 길로 쟀지만 사람 손의 흔들림이 조금 섞입니다. 이어폰을 빼고 스피커로 다시 보정하면 더 정확합니다.</Banner>
+                ) : (
+                  <Banner kind="info" title={`화면 누르기로 잰 소리 지연입니다${errTxt(calibration.latencyErrorMs)}`} testid="tap-calib-note">화면 터치 반응 시간과 사람이 누르는 시간 차이가 섞여 박자(빠름·느림) 판정이 덜 정확할 수 있습니다. 두드림 소리나 스피커(루프백)로 다시 보정하면 더 정확합니다.</Banner>
+                )
+              ) : calibration?.latencyMethod === 'none' ? (
+                <Banner kind="unsure" title="소리 지연을 재지 않은 보정입니다" testid="tap-calib-note">박자(빠름·느림) 판정이 덜 정확합니다. 설정에서 다시 보정하면 나아집니다.</Banner>
+              ) : null}
+              {cState === 'none' ? <Banner kind="unsure" title="보정 전입니다">기본값으로 판정합니다. 불확실이 많이 나오면 보정하세요.</Banner> : null}
+              <div class="set-group">
+                <div class="set-row"><span class="lbl">빠르기<small>곡 기본 {song.meta.bpm} BPM의 {Math.round((bpm / song.meta.bpm) * 100)}%</small></span>
+                  <Stepper testid="practice-bpm" value={bpm} unit="BPM" min={range.min} max={range.max} step={5} downLabel="느리게" upLabel="빠르게" onChange={setBpm} /></div>
+                <div class="set-row"><span class="lbl">시작 전 줄 점검<small>개방현 4줄을 한 번씩 튕겨 ±{TUNE_TOL_CENTS}센트 안인지 봅니다</small></span></div>
+                <div class="set-pad">
+                  <Seg label="시작 전 줄 점검" value={tuneGate === 'todo' ? 'check' : 'skip'} testid="tune-option"
+                    onChange={(v) => setTuneGate(v === 'check' ? 'todo' : 'skip')}
+                    options={[{ value: 'check', label: tuneGate === 'ok' ? '통과함' : '점검하기' }, { value: 'skip', label: '건너뛰기' }]} />
+                </div>
+                <div class="set-row"><span class="lbl">소리 듣는 곳</span></div>
+                <div class="set-pad">
+                  <Seg label="소리 듣는 곳" value={ear} onChange={setEar} testid="practice-output"
+                    options={[{ value: 'speaker', label: '스피커' }, { value: 'earphones', label: '이어폰' }]} />
+                </div>
+              </div>
+              {timingOnlyAt(bpm) ? (
+                <Banner kind="unsure" title={`${CHORD_JUDGE_MAX_BPM} BPM보다 빠르면 박자만 판정합니다`} testid="timing-only">
+                  빠른 연주에서는 코드와 줄 판정이 부정확해 끕니다. 박자 판정도 느린 곡보다 덜 정확합니다(빠름·느림 경계 근처는 틀릴 수 있음). 코드·줄까지 보려면 {CHORD_JUDGE_MAX_BPM} BPM 이하로 낮추세요.
+                </Banner>
+              ) : null}
+              <Banner kind="info" title="박마다 한 번씩 아래로 치세요">클릭 4번(카운트인) 뒤 시작합니다. 연습 중에는 반주 없이 클릭만 납니다. 이어폰을 쓰면 클릭이 마이크에 섞이지 않아 판정이 더 정확합니다.</Banner>
+              {err ? <Banner kind="bad" title="시작하지 못했습니다" testid="practice-error">{err}</Banner> : null}
+              {tuneGate === 'ok' ? <p class="foot-note" data-testid="tune-passed">줄 점검을 통과했습니다.</p> : null}
+              <button type="button" class="btn primary l block" data-testid="practice-go" disabled={phase === 'starting'} onClick={() => void (tuneGate === 'todo' ? startTune() : begin(0))}>
+                <Icon id="i-mic" />{phase === 'starting' ? '준비 중…' : tuneGate === 'todo' ? '줄 점검 후 시작' : '시작'}
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- 결과 ----------
+  if (phase === 'result' || phase === 'paused') {
+    const s = summarizeJudgments(all);
+    const bars = barVerdicts(all, plan.barCount);
+    return (
+      <div class="screen" data-testid="practice-result" data-saved={saved ? '1' : '0'} data-cal={calUsed.current}>
+        <header class="appbar">
+          <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />악보로</button>
+          <span class="muted">{song.title}, {runBpm} BPM</span>
+        </header>
+        <div class="body">
+          {phase === 'paused' ? (
+            <Banner kind="info" icon="i-pause" title="8박 동안 소리가 없어 멈췄습니다" testid="auto-paused">
+              <button type="button" class="btn primary small" data-testid="resume" onClick={() => void begin(pausedAt)}>{pausedAt + 1}마디부터 이어서 하기</button>
+            </Banner>
+          ) : null}
+          <h1 class="song-title">연습 결과</h1>
+          <div class="metrics">
+            <div class="metric"><div class="k">코드 일치<small>{timingOnlyAt(runBpm) ? `${CHORD_JUDGE_MAX_BPM} BPM보다 빨라 박자만 판정했습니다` : `${s.chord.match + s.chord.mismatch}번 중 ${s.chord.match}번${s.chord.uncertain ? `, 불확실 ${s.chord.uncertain}번은 제외` : ''}`}</small></div>
+              <div class="v num" data-testid="res-chord">{s.chord.rate === null ? '–' : `${Math.round(s.chord.rate * 100)}%`}</div></div>
+            <div class="metric"><div class="k">박자 정확<small>±50ms 안, {all.length}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
+              <div class="v num" data-testid="res-timing">{s.timing.rate === null ? '–' : `${Math.round(s.timing.rate * 100)}%`}</div></div>
+          </div>
+          <div class="h3">자주 안 울린 줄</div>
+          {s.weak.length ? (
+            <div class="weak-list" data-testid="res-weak">
+              {s.weak.map((w) => (
+                <div key={w.stringIdx} data-string={4 - w.stringIdx}><span class="pill-str">{NAMES[w.stringIdx]}</span>{4 - w.stringIdx}번 줄
+                  {w.count ? <span class="cnt num bad">{w.count}번</span> : null}
+                  {w.medium ? <small class="muted" style={w.count ? undefined : { marginLeft: 'auto' }}>{w.count ? `(+약한 판정 ${w.medium})` : `약한 판정 ${w.medium}번`}</small> : null}</div>
+              ))}
+            </div>
+          ) : <p class="foot-note" data-testid="res-weak-none">안 울린 줄이 없었습니다.</p>}
+          {s.undetermined ? <p class="foot-note">F, Am처럼 4번 줄과 1번 줄이 같은 음인 코드는 어느 줄인지 구분할 수 없어 따로 셉니다({s.undetermined}번).</p> : null}
+          <div class="h3">마디별 (누르면 그 마디부터)</div>
+          <div class="bar-cells num" data-testid="res-bars">
+            {bars.map((b, i) => (
+              <button type="button" key={i} class={`bar-cell ${BAR_VIEW[b].cls}`} data-verdict={b} onClick={() => void begin(i)}>
+                <span class="bn">{i + 1}마디</span><Icon id={BAR_VIEW[b].icon} />{BAR_VIEW[b].text}
+              </button>
+            ))}
+          </div>
+          <ol class="rec-list" data-testid="res-detail" aria-label="박별 판정">
+            {all.map((j) => (
+              <li key={j.beat} data-beat={j.beat} data-offset={j.onsetOffsetMs === null ? '' : j.onsetOffsetMs.toFixed(1)} data-chord={j.chord ?? ''} data-timing={j.timing}
+                data-muted={j.strings.map((v, i) => (v === 'muted' && j.stringConf[i] === 'high' && j.chord !== 'mismatch' ? 4 - i : 0)).filter(Boolean).join(',')}>
+                {(j.bar ?? 0) + 1}마디 {(j.beat % plan.beatsPerBar) + 1}박 {j.expected ? displayChord(j.expected) : '–'}: {chordVerdictView(j).text}, {timingView(j).text}
+              </li>
+            ))}
+          </ol>
+          {saved ? <p class="foot-note" data-testid="res-saved">연습 기록을 이 기기에 저장했습니다.</p> : null}
+        </div>
+        <div class="actions">
+          <button type="button" class="btn l" onClick={() => { const t = Math.max(range.min, Math.round(bpm * 0.9)); setBpm(t); void begin(0, t); }}>느리게 다시</button>
+          <button type="button" class="btn primary l" data-testid="again" onClick={() => void begin(0)}><Icon id="i-restart" />다시 연습</button>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- 진행 중 ----------
+  const ev = plan.events;
+  const idx = Math.max(0, Math.min(ev.length - 1, beat));
+  const countIn = beat < 0;
+  const cur = ev[idx];
+  let nextIdx = idx + 1;
+  while (nextIdx < ev.length && ev[nextIdx]!.chord === cur?.chord) nextIdx++;
+  const next = ev[nextIdx];
+  const inBar = countIn ? 4 + beat : idx % plan.beatsPerBar;
+  const absBar = (cur?.bar ?? 0) + 1;
+  const recent = all.filter((j) => j.beat < (last?.beat ?? -1)).slice(-4);
+  const curName = cur?.chord ? displayChord(cur.chord) : '–';
+  return (
+    <div class="screen practice" data-testid="practice-run" data-beat={beat} data-wake={wake}>
+      <div class="p-top">
+        <button type="button" class="btn stop" data-testid="practice-stop" onClick={() => void stop('user')}><Icon id="i-stop" />그만</button>
+        <span class="grow num">마디 {absBar} / {plan.barCount}</span>
+        <span class="tag num">{runBpm} BPM ({Math.round((runBpm / song.meta.bpm) * 100)}%){timingOnlyAt(runBpm) ? ' · 박자만' : ''}</span>
+      </div>
+      <div class="beats num" style={{ '--bpb': countIn ? 4 : plan.beatsPerBar } as Record<string, string | number>} aria-label="박">
+        {Array.from({ length: countIn ? 4 : plan.beatsPerBar }, (_, i) => (
+          <span key={i} class={i < inBar ? 'done' : i === inBar ? 'now' : ''}>{countIn ? 4 - i : i + 1}</span>
+        ))}
+      </div>
+      <div class="p-chord"><ChordText display={curName} /><ChordDiagram name={curName} shape={cur?.chord ? bestShape(cur.chord) : undefined} size={150} lefty={lefty} /></div>
+      <div class="p-next"><span class="lbl">다음</span>{next?.chord ? <ChordText display={displayChord(next.chord)} /> : <span>–</span>}
+        {next ? <span class="lbl" style={{ marginLeft: 'auto' }}>{nextIdx - Math.max(idx, 0) - (countIn ? 0 : 0)}박 뒤</span> : null}</div>
+      {noisy || err || wake === 'unsupported' || wake === 'denied' ? (
+        <div class="p-banners">
+          <WakeNotice state={wake} />
+          {noisy ? <Banner kind="unsure" title="주변이 시끄럽습니다" testid="noisy">판정이 불확실로 나올 수 있습니다. 조용한 곳으로 옮기거나 이어폰을 쓰세요.</Banner> : null}
+          {err ? <Banner kind="bad" title="마이크 문제" >{err}</Banner> : null}
+        </div>
+      ) : null}
+      <div class="verdict" aria-live="polite" data-testid="verdict">
+        {countIn || !last ? <div class="head"><span class="ready">{countIn ? '준비' : '듣는 중'}</span></div> : (
+          <>
+            <div class="head">
+              <span class={`jd ${chordVerdictView(last).cls}`} data-testid="verdict-chord"><Icon id={chordVerdictView(last).icon} />{chordVerdictView(last).text}</span>
+              <span class={`timing ${timingView(last).cls}`}><Icon id={timingView(last).icon} />{timingView(last).text}</span>
+            </div>
+            <div class="strs" aria-hidden="false">
+              {[0, 1, 2, 3].map((i) => { const v = stringView(last, i); return <div key={i} class={v.cls}><span class="nm">{NAMES[i]}</span><Icon id={v.icon} /><span class="lb">{v.text}</span></div>; })}
+            </div>
+          </>
+        )}
+      </div>
+      <div class="recent" aria-label="지난 판정 4개">
+        {recent.map((j) => { const v = chordVerdictView(j); return <div key={j.beat} class={v.cls}><Icon id={v.icon} /><span><span class="cnm">{j.expected ? displayChord(j.expected) : '–'}</span>{v.text}</span></div>; })}
+      </div>
+      <div class="p-lyric">{lines[plan.lineOf[idx] ?? -1] ?? ''}</div>
+    </div>
+  );
+}
+
+function errTxt(ms: number | undefined): string {
+  return ms != null && Number.isFinite(ms) ? ` (예상 오차 ±${Math.round(ms)}ms)` : '';
+}

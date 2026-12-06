@@ -1,0 +1,28 @@
+{title: Mary Had a Little Lamb}
+{lyricist: Sarah Josepha Hale (1788~1879)}
+{composer: 미국 전래 선율("Goodnight, Ladies"의 "Merrily We Roll Along" 부분, E. P. Christy 1815~1862 계열)}
+{key: C}
+{time: 4/4}
+{tempo: 100}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀(2026. 12. 6.) - 초보용 C·G7 두 코드, 마디당 코드 1개
+# 가사: Hale "Mary's Lamb"(1830) 영어 원문, 노래로 부를 때의 되풀이 형태
+{start_of_verse: 1절}
+[C:4]Mary had a [C:4]little lamb,
+[G7:4]little lamb, [C:4]little lamb,
+[C:4]Mary had a [C:4]little lamb, its
+[G7:4]fleece was white as [C:4]snow.
+{end_of_verse}
+
+{start_of_verse: 2절}
+[C:4]And everywhere that [C:4]Mary went,
+[G7:4]Mary went, [C:4]Mary went,
+[C:4]everywhere that [C:4]Mary went, the
+[G7:4]lamb was sure to [C:4]go.
+{end_of_verse}
+
+{start_of_verse: 3절}
+[C:4]It followed her to [C:4]school one day,
+[G7:4]school one day, [C:4]school one day,
+[C:4]It followed her to [C:4]school one day, which was
+[G7:4]against the [C:4]rule.
+{end_of_verse}

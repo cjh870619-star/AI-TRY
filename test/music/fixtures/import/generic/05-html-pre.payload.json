@@ -1,0 +1,6 @@
+{
+ "v": 1,
+ "url": "https://example.invalid/song/1",
+ "title": "가짜 다섯",
+ "html": "<html><head><style>pre{font-family:monospace}</style><script>globalThis.__pwned=1</script></head>\n<body><p>가짜 사이트 소개 문구</p>\n<pre>\nAm        Dm\n하나둘셋 넷다섯\nE7        Am\n여섯일곱 여덟아홉\n</pre>\n<p>가짜 저작권 안내 문구</p></body></html>"
+}

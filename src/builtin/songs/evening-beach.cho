@@ -1,0 +1,37 @@
+{title: 저녁 바닷가}
+{artist: 우쿨렐레 연습 앱 창작곡}
+{lyricist: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{composer: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{key: G}
+{time: 3/4}
+{tempo: 96}
+# 창작곡(2026. 12. 6.). 3/4 왈츠, 마디당 코드 1개(3박), G·Em·C·D7 + 브리지에 Bm·A7
+{start_of_verse: 1절}
+[G:3]노을이 [Em:3]물드는 [C:3]바닷가 [D7:3]에
+[G:3]조개껍 [Em:3]질 하나 [C:3]주워 [D7:3]들고
+{end_of_verse}
+
+{start_of_chorus}
+[G:3]천천히 [C:3]걸어요 [D7:3]바람과 [G:3]함께
+[Em:3]오늘 하[C:3]루도 수[D7:3]고했[G:3]어요
+{end_of_chorus}
+
+{start_of_verse: 2절}
+[G:3]파도가 [Em:3]쓸고 간 [C:3]모래 위 [D7:3]에
+[G:3]먼바다 [Em:3]작은 배 [C:3]불을 [D7:3]켜면
+{end_of_verse}
+
+{start_of_chorus}
+[G:3]천천히 [C:3]걸어요 [D7:3]바람과 [G:3]함께
+[Em:3]오늘 하[C:3]루도 수[D7:3]고했[G:3]어요
+{end_of_chorus}
+
+{start_of_bridge}
+[Em:3]하나 둘 [Bm:3]별이 떠[C:3]오르[G:3]면
+[Em:3]멀리 있[Bm:3]는 그대 [A7:3]얼굴[D7:3]도
+{end_of_bridge}
+
+{start_of_chorus}
+[G:3]천천히 [C:3]걸어요 [D7:3]바람과 [G:3]함께
+[Em:3]오늘 하[C:3]루도 수[D7:3]고했[G:3]어요
+{end_of_chorus}

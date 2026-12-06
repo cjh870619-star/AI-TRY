@@ -1,0 +1,320 @@
+/**
+ * 앱 진입: 하단 탭(튜너/라이브러리/설정) + 전체 화면(악보 보기, 가져오기 미리보기·실패, 붙여넣기, 단축어 안내).
+ * 가져오기 수신: ① URL 해시(#import= / #importraw=, 시작 때와 hashchange) ② 홈 화면 앱 클립보드 배너(누를 때만 읽음).
+ */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { IconDefs, Icon } from './Icons.tsx';
+import { TunerScreen } from './TunerScreen.tsx';
+import { WebMicSource } from '../audio/web-mic-source.ts';
+import { TabBar, type Tab } from './TabBar.tsx';
+import { LibraryScreen } from './LibraryScreen.tsx';
+import { SettingsScreen } from './SettingsScreen.tsx';
+import { SongScreen } from './SongScreen.tsx';
+import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
+import { Banner } from './Common.tsx';
+import {
+  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError,
+  type AppSettings, type PersistState, type Song, type Store,
+} from '../store/index.ts';
+import { fail, type ImportFailure, type ImportPayload, type ImportSuccess } from '../import/index.ts';
+import {
+  isImportHash, isStandalone, receiveFromClipboard, receiveFromHash, receiveFromPaste, shouldOfferClipboard, songFromImport,
+  takeImportHash, type Received, type ReceiveChannel,
+} from './import-receive.ts';
+import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts';
+import { CalibrationScreen } from './CalibrationScreen.tsx';
+import { PracticeScreen } from './PracticeScreen.tsx';
+import { RecordScreen } from './RecordScreen.tsx';
+import { LicensesScreen } from './LicensesScreen.tsx';
+import { pickCalibration } from '../practice/calibration-pick.ts';
+import type { Calibration } from '../store/index.ts';
+
+type ImportSource = ReceiveChannel;
+/** 연습·보정·검증 기록 중에는 링크 가져오기로 화면을 바꾸지 않고 끝난 뒤 연다(보안 검토 하6) */
+const BUSY_SCREENS = new Set(['practice', 'calib', 'record']);
+
+type Screen =
+  | { kind: 'tab' }
+  | { kind: 'song'; id: string }
+  | { kind: 'paste' }
+  | { kind: 'guide' }
+  | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
+  | { kind: 'fail'; failure: ImportFailure }
+  | { kind: 'calib'; back: Screen }
+  | { kind: 'practice'; id: string }
+  | { kind: 'record' }
+  | { kind: 'licenses' };
+
+const SOURCES = loadBuiltinSources();
+
+function clearImportHash() {
+  if (isImportHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
+}
+
+export function App() {
+  const [tab, setTab] = useState<Tab>('tuner');
+  const [screen, setScreen] = useState<Screen>({ kind: 'tab' });
+  const [sheet, setSheet] = useState(false);
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [imported, setImported] = useState<Song[]>([]);
+  const [builtin, setBuiltin] = useState<Song[]>(() => SOURCES.map((b) => builtinToSong(b)));
+  const [storeKind, setStoreKind] = useState<'indexeddb' | 'memory'>('indexeddb');
+  const [persist, setPersist] = useState<PersistState | null>(null);
+  const [cals, setCals] = useState<Calibration[]>([]);
+  const [storeError, setStoreError] = useState<keyof typeof STORE_ERROR_TEXT | null>(null);
+  const [clipOffer, setClipOffer] = useState(false);
+  const [ready, setReady] = useState(false);
+  // 가져오기 해석 중(워커, 최대 2초) 표시
+  const [reading, setReading] = useState(false);
+  // 저장 중인 쓰기 수(시험·디버그용 data-pending 표시)
+  const [pending, setPending] = useState(0);
+  const storeRef = useRef<Promise<Store> | null>(null);
+  const screenRef = useRef(screen);
+  screenRef.current = screen;
+  const pendingLink = useRef<string | null>(null);
+  // 연습 등이 끝나 다른 화면으로 가면 미뤄 둔 링크를 연다
+  useEffect(() => {
+    if (pendingLink.current && !BUSY_SCREENS.has(screen.kind)) {
+      const h = pendingLink.current;
+      pendingLink.current = null;
+      void runReceive(() => receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} } }));
+    }
+  }, [screen.kind]);
+
+  const getStore = () => (storeRef.current ??= openStore());
+
+  async function reloadSongs(store: Store) {
+    setImported(await store.listSongs());
+  }
+
+  // 시작: 저장소 열기 → 설정·곡 읽기 → 영구 저장 요청 → 해시 가져오기 확인
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      try {
+        const store = await getStore();
+        if (!alive) return;
+        setStoreKind(store.kind);
+        setSettings(await loadAppSettings(store));
+        await reloadSongs(store);
+        const views = await Promise.all(SOURCES.map((b) => store.getSetting<Song['view']>(builtinViewKey(b.id))));
+        setBuiltin(SOURCES.map((b, i) => builtinToSong(b, views[i])));
+        setCals(await store.listCalibrations());
+        setPersist(await requestPersistOnce(store));
+      } catch (e) {
+        setStoreError(toStoreError(e).code);
+      }
+      setReady(true);
+    })();
+    void checkHash();
+    const onHash = () => void checkHash();
+    const onVis = () => { if (document.visibilityState === 'visible') offerClipboard(); };
+    window.addEventListener('hashchange', onHash);
+    document.addEventListener('visibilitychange', onVis);
+    offerClipboard();
+    return () => {
+      alive = false;
+      window.removeEventListener('hashchange', onHash);
+      document.removeEventListener('visibilitychange', onVis);
+    };
+  }, []);
+
+  function offerClipboard() {
+    setClipOffer(shouldOfferClipboard({
+      standalone: isStandalone(),
+      hasClipboard: typeof navigator.clipboard?.readText === 'function',
+      busy: screenRef.current.kind !== 'tab',
+    }));
+  }
+
+  async function checkHash() {
+    if (!isImportHash(location.hash)) return;
+    // 연습·보정·검증 기록 중이면 해시만 먼저 지우고(해석 전) 끝난 뒤 연다(보안 검토 하6)
+    if (BUSY_SCREENS.has(screenRef.current.kind)) { pendingLink.current = takeImportHash(); return; }
+    // receiveFromHash: 해시를 해석 전에 지우고(중1 ④) 워커에서 2초 제한으로 해석(중1 ⑤)
+    await runReceive(() => receiveFromHash());
+  }
+
+  async function runReceive(fn: () => Promise<Received | null>) {
+    setSheet(false);
+    setClipOffer(false);
+    setReading(true);
+    let r: Received | null;
+    try {
+      r = await fn();
+    } catch (e) {
+      r = fail('parse-error', e instanceof Error ? e.message : undefined);
+    } finally {
+      setReading(false);
+    }
+    if (r) receive(r);
+  }
+
+  function receive(r: Received) {
+    if (!r.ok) { setScreen({ kind: 'fail', failure: r }); return; }
+    setScreen({ kind: 'preview', payload: r.payload, result: r.result, dup: null, error: null, saving: false, source: r.channel });
+  }
+
+  async function fromClipboard() {
+    setClipOffer(false);
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      receive(fail('empty', "클립보드를 읽지 못했습니다. iOS가 묻는 '붙여넣기'를 눌러 주세요"));
+      return;
+    }
+    await runReceive(() => receiveFromClipboard(text));
+  }
+
+  function closeImport() {
+    clearImportHash();
+    setTab('library');
+    setScreen({ kind: 'tab' });
+  }
+
+  async function saveImport(edits: { title: string; artist: string; key: string }, mode: 'check' | 'overwrite' | 'new') {
+    const cur = screenRef.current;
+    if (cur.kind !== 'preview') return;
+    setScreen({ ...cur, saving: true, error: null });
+    try {
+      const store = await getStore();
+      const song = songFromImport(cur.result, cur.payload, edits);
+      if (mode === 'check' && cur.payload.url) {
+        const dups = await store.findSongsByUrl(cur.payload.url);
+        if (dups.length) { setScreen({ ...cur, dup: dups[0]!, saving: false, error: null }); return; }
+      }
+      if (mode === 'overwrite' && cur.dup) { song.id = cur.dup.id; song.view = cur.dup.view; }
+      await store.putSong(song);
+      await reloadSongs(store);
+      clearImportHash();
+      setTab('library');
+      setScreen({ kind: 'song', id: song.id });
+    } catch (e) {
+      const code = toStoreError(e).code;
+      setScreen({ ...cur, dup: null, saving: false, error: STORE_ERROR_TEXT[code] });
+    }
+  }
+
+  async function guard(fn: (store: Store) => Promise<void>) {
+    setPending((n) => n + 1);
+    try {
+      await fn(await getStore());
+      setStoreError(null);
+    } catch (e) {
+      setStoreError(toStoreError(e).code);
+    } finally {
+      setPending((n) => n - 1);
+    }
+  }
+
+  function changeSettings(next: AppSettings) {
+    setSettings(next);
+    void guard((s) => saveAppSettings(s, next));
+  }
+
+  function changeView(song: Song, view: Song['view']) {
+    if (song.origin.kind === 'builtin') {
+      setBuiltin((list) => list.map((s) => (s.id === song.id ? { ...s, view } : s)));
+      void guard((s) => s.setSetting(builtinViewKey(song.id), view));
+    } else {
+      const next = { ...song, view };
+      setImported((list) => list.map((s) => (s.id === song.id ? next : s)));
+      void guard((s) => s.putSong(next));
+    }
+  }
+
+  const all = [...imported, ...builtin];
+  const openSong = screen.kind === 'song' || screen.kind === 'practice' ? all.find((s) => s.id === screen.id) : undefined;
+  const calibration = pickCalibration(cals, settings.tuning);
+  const storeBanner = storeError
+    ? <Banner kind="bad" title={STORE_ERROR_TEXT[storeError].title} testid="store-error">{STORE_ERROR_TEXT[storeError].body}</Banner>
+    : storeKind === 'memory' && ready
+      ? <Banner kind="unsure" title={STORE_ERROR_TEXT.unavailable.title} testid="store-memory">{STORE_ERROR_TEXT.unavailable.body}</Banner>
+      : null;
+
+  let body;
+  if (screen.kind === 'song' && openSong) {
+    body = <SongScreen song={openSong} settings={settings} onBack={() => setScreen({ kind: 'tab' })} onView={(v) => changeView(openSong, v)}
+      onPractice={() => setScreen({ kind: 'practice', id: openSong.id })} />;
+  } else if (screen.kind === 'practice' && openSong) {
+    body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
+      onBack={() => setScreen({ kind: 'song', id: openSong.id })}
+      onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
+      onSave={(ps) => guard((st) => st.putSession(ps))}
+      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
+  } else if (screen.kind === 'calib') {
+    body = <CalibrationScreen settings={settings}
+      onSave={async (c) => { const st = await getStore(); await st.putCalibration(c); setCals(await st.listCalibrations()); }}
+      onClose={() => setScreen(screen.back)}
+      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
+  } else if (screen.kind === 'licenses') {
+    body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
+  } else if (screen.kind === 'record') {
+    body = <RecordScreen settings={settings} calibration={calibration} onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
+  } else if (screen.kind === 'preview') {
+    body = <ImportPreview result={screen.result} payload={screen.payload} duplicate={screen.dup} saving={screen.saving} error={screen.error} channel={screen.source}
+      onCancel={closeImport} onSave={(e, m) => void saveImport(e, m)} />;
+  } else if (screen.kind === 'fail') {
+    body = <ImportFailScreen failure={screen.failure} onClose={closeImport} />;
+  } else if (screen.kind === 'paste') {
+    body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} onNext={(t) => void runReceive(() => receiveFromPaste(t))} />;
+  } else if (screen.kind === 'guide') {
+    body = <ShortcutGuide onClose={() => setScreen({ kind: 'tab' })} />;
+  } else {
+    body = (
+      <>
+        {tab === 'tuner' ? <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb} /> : null}
+        {tab === 'library' ? (
+          <LibraryScreen builtin={builtin} imported={imported} banner={storeBanner}
+            onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
+            onImport={() => setSheet(true)}
+            onRename={(s, title) => guard(async (st) => { await st.putSong({ ...s, title, updatedAt: Date.now() }); await reloadSongs(st); })}
+            onDelete={(s) => guard(async (st) => { await st.deleteSong(s.id); await reloadSongs(st); })} />
+        ) : null}
+        {tab === 'settings' ? (
+          <SettingsScreen settings={settings} onSettings={changeSettings} storeKind={storeKind} persist={persist} calibration={calibration} calibrationCount={cals.length}
+            onCalibrate={() => setScreen({ kind: 'calib', back: { kind: 'tab' } })}
+            onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
+            onRecordMode={() => setScreen({ kind: 'record' })}
+            onLicenses={() => setScreen({ kind: 'licenses' })}
+            onClearAll={() => guard(async (st) => {
+              await st.clearAll();
+              setImported([]);
+              setSettings(DEFAULT_SETTINGS);
+              setBuiltin(SOURCES.map((b) => builtinToSong(b)));
+              setCals([]);
+              setPersist(null);
+            })} />
+        ) : null}
+        {clipOffer ? (
+          <div class="clip-offer" data-testid="clip-banner">
+            <button type="button" class="clip-main" onClick={() => void fromClipboard()}>
+              <Icon id="i-clip" /><span><b>클립보드에 곡이 있습니다 — 가져오기</b><small>단축어로 복사했다면 누르세요. iOS가 붙여넣기 허용을 묻습니다.</small></span>
+            </button>
+            <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}>✕</button>
+          </div>
+        ) : null}
+        <TabBar tab={tab} onChange={(t) => { setTab(t); setScreen({ kind: 'tab' }); }} />
+        {sheet ? (
+          <ImportSheet onClose={() => setSheet(false)} clipboardAvailable={typeof navigator.clipboard?.readText === 'function'}
+            onClipboard={() => { setSheet(false); void fromClipboard(); }}
+            onPaste={() => { setSheet(false); setScreen({ kind: 'paste' }); }}
+            onGuide={() => { setSheet(false); setScreen({ kind: 'guide' }); }} />
+        ) : null}
+      </>
+    );
+  }
+
+  return (
+    <div class={`app${screen.kind === 'tab' ? ' with-tabs' : ''}`} data-ready={ready ? '1' : '0'} data-pending={pending}>
+      <IconDefs />
+      {body}
+      {reading ? (
+        <div class="reading" role="status" aria-live="polite" data-testid="import-reading">
+          <Icon id="i-wait" /><span>악보를 읽는 중입니다…</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}

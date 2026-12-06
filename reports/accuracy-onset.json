@@ -1,0 +1,1151 @@
+{
+  "bench": "onset",
+  "date": "2026-12-05T20:45:35.911Z",
+  "commit": "no-git",
+  "quick": false,
+  "seconds": 784,
+  "set": {
+    "bpms": [
+      40,
+      60,
+      90,
+      120,
+      160,
+      200
+    ],
+    "patterns": {
+      "quarters": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "island": [
+        0,
+        1,
+        1.5,
+        2.5,
+        3,
+        3.5
+      ],
+      "eighths": [
+        0,
+        0.5,
+        1,
+        1.5,
+        2,
+        2.5,
+        3,
+        3.5
+      ],
+      "calypso": [
+        0,
+        0.5,
+        1,
+        2,
+        2.5,
+        3
+      ]
+    },
+    "seeds": [
+      100,
+      101,
+      102,
+      103,
+      104
+    ],
+    "strokesPerSequence": 64,
+    "offsetsMs": [
+      0,
+      20,
+      -20,
+      40,
+      -40,
+      60,
+      -60,
+      80,
+      -80,
+      120,
+      -120,
+      null
+    ],
+    "latencyMs": 120,
+    "gapMs": "U(8, min(40, 간격/10))",
+    "augment": "줄 레벨 ±6dB, 디튠 ±5센트, 세기 U(−6,0)dB, 시드별 환경(44.1/48k, 마이크 근사, 잔향, 백색/분홍)"
+  },
+  "gate": {
+    "conditions": [
+      "snr30",
+      "snr20"
+    ],
+    "strokes": 15360,
+    "played": 13792,
+    "detectedRate": 99.6,
+    "onsetErrMs": {
+      "p50": 1,
+      "p95": 4.8,
+      "max": 353.7,
+      "signedP5": -0.3,
+      "signedP50": 0.9,
+      "signedP95": 2.7
+    },
+    "decisionAccuracyOutsideBoundary": 98.4,
+    "decisionAccuracyBoundary": 97.3,
+    "nOutside": 9796,
+    "nBoundary": 5564,
+    "confusionOutside": {
+      "ok": {
+        "ok": 4284,
+        "early": 54,
+        "missed": 28,
+        "late": 10
+      },
+      "missed": {
+        "missed": 1544,
+        "early": 19,
+        "ok": 4,
+        "late": 1
+      },
+      "early": {
+        "early": 1714,
+        "ok": 1,
+        "missed": 1
+      },
+      "late": {
+        "late": 2102,
+        "early": 28,
+        "ok": 4,
+        "missed": 2
+      }
+    },
+    "judgmentLatencyMs": {
+      "p50": 201,
+      "p95": 202.5,
+      "max": 202.7
+    },
+    "chordVerdicts": {
+      "match": 12141,
+      "mismatch": 152,
+      "uncertain": 1466
+    }
+  },
+  "appRange": {
+    "scope": "4분음표, BPM ≤120, SNR 30·20 각각",
+    "byCondition": {
+      "40bpm/snr30": {
+        "strokes": 320,
+        "played": 288,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 0.7,
+          "p95": 1.1,
+          "max": 1.8,
+          "signedP5": 0.3,
+          "signedP50": 0.7,
+          "signedP95": 1.1
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 100,
+        "nOutside": 208,
+        "nBoundary": 112,
+        "confusionOutside": {
+          "ok": {
+            "ok": 80
+          },
+          "missed": {
+            "missed": 32
+          },
+          "early": {
+            "early": 41
+          },
+          "late": {
+            "late": 55
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.5,
+          "p95": 202.5,
+          "max": 202.6
+        },
+        "chordVerdicts": {
+          "match": 277,
+          "mismatch": 3,
+          "uncertain": 8
+        }
+      },
+      "40bpm/snr20": {
+        "strokes": 320,
+        "played": 288,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 0.7,
+          "p95": 1.3,
+          "max": 2.2,
+          "signedP5": 0.3,
+          "signedP50": 0.7,
+          "signedP95": 1.3
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 100,
+        "nOutside": 208,
+        "nBoundary": 112,
+        "confusionOutside": {
+          "ok": {
+            "ok": 80
+          },
+          "missed": {
+            "missed": 32
+          },
+          "early": {
+            "early": 41
+          },
+          "late": {
+            "late": 55
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.5,
+          "p95": 202.5,
+          "max": 202.6
+        },
+        "chordVerdicts": {
+          "match": 273,
+          "mismatch": 3,
+          "uncertain": 12
+        }
+      },
+      "60bpm/snr30": {
+        "strokes": 320,
+        "played": 296,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 0.7,
+          "p95": 1.2,
+          "max": 4.3,
+          "signedP5": 0.3,
+          "signedP50": 0.7,
+          "signedP95": 1.2
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 100,
+        "nOutside": 210,
+        "nBoundary": 110,
+        "confusionOutside": {
+          "ok": {
+            "ok": 61
+          },
+          "early": {
+            "early": 55
+          },
+          "late": {
+            "late": 70
+          },
+          "missed": {
+            "missed": 24
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.7,
+          "p95": 202.5,
+          "max": 202.6
+        },
+        "chordVerdicts": {
+          "match": 276,
+          "mismatch": 5,
+          "uncertain": 15
+        }
+      },
+      "60bpm/snr20": {
+        "strokes": 320,
+        "played": 296,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 0.7,
+          "p95": 1.3,
+          "max": 2.6,
+          "signedP5": 0.3,
+          "signedP50": 0.7,
+          "signedP95": 1.3
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 100,
+        "nOutside": 210,
+        "nBoundary": 110,
+        "confusionOutside": {
+          "ok": {
+            "ok": 61
+          },
+          "early": {
+            "early": 55
+          },
+          "late": {
+            "late": 70
+          },
+          "missed": {
+            "missed": 24
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.7,
+          "p95": 202.5,
+          "max": 202.7
+        },
+        "chordVerdicts": {
+          "match": 278,
+          "mismatch": 4,
+          "uncertain": 14
+        }
+      },
+      "90bpm/snr30": {
+        "strokes": 320,
+        "played": 288,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 0.8,
+          "p95": 1.3,
+          "max": 3.7,
+          "signedP5": 0.2,
+          "signedP50": 0.7,
+          "signedP95": 1.3
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 100,
+        "nOutside": 208,
+        "nBoundary": 112,
+        "confusionOutside": {
+          "late": {
+            "late": 49
+          },
+          "ok": {
+            "ok": 73
+          },
+          "early": {
+            "early": 54
+          },
+          "missed": {
+            "missed": 32
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.7,
+          "p95": 202.6,
+          "max": 202.6
+        },
+        "chordVerdicts": {
+          "match": 271,
+          "mismatch": 3,
+          "uncertain": 14
+        }
+      },
+      "90bpm/snr20": {
+        "strokes": 320,
+        "played": 288,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 0.9,
+          "p95": 1.6,
+          "max": 168.3,
+          "signedP5": 0.3,
+          "signedP50": 0.9,
+          "signedP95": 1.4
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 99.1,
+        "nOutside": 208,
+        "nBoundary": 112,
+        "confusionOutside": {
+          "late": {
+            "late": 49
+          },
+          "ok": {
+            "ok": 73
+          },
+          "early": {
+            "early": 54
+          },
+          "missed": {
+            "missed": 32
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.6,
+          "p95": 202.5,
+          "max": 202.6
+        },
+        "chordVerdicts": {
+          "match": 263,
+          "mismatch": 4,
+          "uncertain": 21
+        }
+      },
+      "120bpm/snr30": {
+        "strokes": 320,
+        "played": 289,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 0.8,
+          "p95": 1.7,
+          "max": 122.9,
+          "signedP5": -0.1,
+          "signedP50": 0.7,
+          "signedP95": 1.7
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 100,
+        "nOutside": 226,
+        "nBoundary": 94,
+        "confusionOutside": {
+          "early": {
+            "early": 65
+          },
+          "late": {
+            "late": 50
+          },
+          "ok": {
+            "ok": 80
+          },
+          "missed": {
+            "missed": 31
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.5,
+          "p95": 202.5,
+          "max": 202.6
+        },
+        "chordVerdicts": {
+          "match": 259,
+          "mismatch": 4,
+          "uncertain": 26
+        }
+      },
+      "120bpm/snr20": {
+        "strokes": 320,
+        "played": 289,
+        "detectedRate": 100,
+        "onsetErrMs": {
+          "p50": 1,
+          "p95": 1.9,
+          "max": 12.6,
+          "signedP5": 0.2,
+          "signedP50": 0.9,
+          "signedP95": 1.7
+        },
+        "decisionAccuracyOutsideBoundary": 100,
+        "decisionAccuracyBoundary": 100,
+        "nOutside": 226,
+        "nBoundary": 94,
+        "confusionOutside": {
+          "early": {
+            "early": 65
+          },
+          "late": {
+            "late": 50
+          },
+          "ok": {
+            "ok": 80
+          },
+          "missed": {
+            "missed": 31
+          }
+        },
+        "judgmentLatencyMs": {
+          "p50": 201.5,
+          "p95": 202.5,
+          "max": 202.6
+        },
+        "chordVerdicts": {
+          "match": 253,
+          "mismatch": 4,
+          "uncertain": 32
+        }
+      }
+    },
+    "worstP95": 1.9,
+    "worstAccuracyOutside": 100
+  },
+  "byCondition": {
+    "snr30": {
+      "strokes": 7680,
+      "played": 6896,
+      "detectedRate": 99.7,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 4.7,
+        "max": 353.7,
+        "signedP5": -0.7,
+        "signedP50": 0.8,
+        "signedP95": 2.3
+      },
+      "decisionAccuracyOutsideBoundary": 98.3,
+      "decisionAccuracyBoundary": 97.8,
+      "nOutside": 4898,
+      "nBoundary": 2782,
+      "confusionOutside": {
+        "ok": {
+          "ok": 2139,
+          "early": 32,
+          "missed": 12,
+          "late": 5
+        },
+        "missed": {
+          "missed": 769,
+          "early": 10,
+          "ok": 4,
+          "late": 1
+        },
+        "early": {
+          "early": 857,
+          "ok": 1
+        },
+        "late": {
+          "late": 1049,
+          "early": 17,
+          "ok": 2
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 6125,
+        "mismatch": 71,
+        "uncertain": 694
+      }
+    },
+    "snr20": {
+      "strokes": 7680,
+      "played": 6896,
+      "detectedRate": 99.5,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 5,
+        "max": 315.3,
+        "signedP5": 0,
+        "signedP50": 1,
+        "signedP95": 3
+      },
+      "decisionAccuracyOutsideBoundary": 98.6,
+      "decisionAccuracyBoundary": 96.7,
+      "nOutside": 4898,
+      "nBoundary": 2782,
+      "confusionOutside": {
+        "ok": {
+          "ok": 2145,
+          "early": 22,
+          "missed": 16,
+          "late": 5
+        },
+        "missed": {
+          "missed": 775,
+          "early": 9
+        },
+        "early": {
+          "early": 857,
+          "missed": 1
+        },
+        "late": {
+          "late": 1053,
+          "early": 11,
+          "missed": 2,
+          "ok": 2
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 6016,
+        "mismatch": 81,
+        "uncertain": 772
+      }
+    },
+    "snr10": {
+      "strokes": 7680,
+      "played": 6896,
+      "detectedRate": 97,
+      "onsetErrMs": {
+        "p50": 1.3,
+        "p95": 60.3,
+        "max": 753.7,
+        "signedP5": -33,
+        "signedP50": 1,
+        "signedP95": 23
+      },
+      "decisionAccuracyOutsideBoundary": 91.7,
+      "decisionAccuracyBoundary": 87.6,
+      "nOutside": 4898,
+      "nBoundary": 2782,
+      "confusionOutside": {
+        "ok": {
+          "ok": 1958,
+          "early": 103,
+          "late": 44,
+          "missed": 83
+        },
+        "missed": {
+          "missed": 720,
+          "early": 36,
+          "late": 16,
+          "ok": 12
+        },
+        "early": {
+          "early": 834,
+          "missed": 8,
+          "ok": 15,
+          "late": 1
+        },
+        "late": {
+          "late": 979,
+          "early": 51,
+          "ok": 25,
+          "missed": 13
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 200.8,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 5042,
+        "mismatch": 287,
+        "uncertain": 1423
+      }
+    },
+    "snr20+click": {
+      "strokes": 7680,
+      "played": 6896,
+      "detectedRate": 99.4,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 21.1,
+        "max": 392.5,
+        "signedP5": -2.5,
+        "signedP50": 1,
+        "signedP95": 3.4
+      },
+      "decisionAccuracyOutsideBoundary": 96.3,
+      "decisionAccuracyBoundary": 93.7,
+      "nOutside": 4898,
+      "nBoundary": 2782,
+      "confusionOutside": {
+        "ok": {
+          "ok": 2127,
+          "late": 9,
+          "early": 35,
+          "missed": 17
+        },
+        "missed": {
+          "missed": 728,
+          "early": 16,
+          "ok": 40
+        },
+        "early": {
+          "early": 855,
+          "ok": 2,
+          "missed": 1
+        },
+        "late": {
+          "late": 1005,
+          "early": 15,
+          "ok": 46,
+          "missed": 2
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 6037,
+        "mismatch": 113,
+        "uncertain": 760
+      }
+    }
+  },
+  "gatedByBpm": {
+    "40": {
+      "strokes": 2560,
+      "played": 2330,
+      "detectedRate": 100,
+      "onsetErrMs": {
+        "p50": 0.7,
+        "p95": 1.3,
+        "max": 351.5,
+        "signedP5": 0.3,
+        "signedP50": 0.7,
+        "signedP95": 1.3
+      },
+      "decisionAccuracyOutsideBoundary": 99.9,
+      "decisionAccuracyBoundary": 100,
+      "nOutside": 1666,
+      "nBoundary": 894,
+      "confusionOutside": {
+        "ok": {
+          "ok": 605,
+          "early": 1
+        },
+        "missed": {
+          "missed": 230
+        },
+        "early": {
+          "early": 410
+        },
+        "late": {
+          "late": 420
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201.5,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 2195,
+        "mismatch": 22,
+        "uncertain": 113
+      }
+    },
+    "60": {
+      "strokes": 2560,
+      "played": 2368,
+      "detectedRate": 100,
+      "onsetErrMs": {
+        "p50": 0.7,
+        "p95": 1.7,
+        "max": 353.7,
+        "signedP5": 0.2,
+        "signedP50": 0.7,
+        "signedP95": 1.6
+      },
+      "decisionAccuracyOutsideBoundary": 99.7,
+      "decisionAccuracyBoundary": 99.5,
+      "nOutside": 1688,
+      "nBoundary": 872,
+      "confusionOutside": {
+        "ok": {
+          "ok": 589,
+          "early": 3
+        },
+        "early": {
+          "early": 414
+        },
+        "late": {
+          "late": 488,
+          "early": 2
+        },
+        "missed": {
+          "missed": 192
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201.5,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 2229,
+        "mismatch": 38,
+        "uncertain": 101
+      }
+    },
+    "90": {
+      "strokes": 2560,
+      "played": 2336,
+      "detectedRate": 100,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 2.7,
+        "max": 260.7,
+        "signedP5": -1,
+        "signedP50": 0.9,
+        "signedP95": 1.8
+      },
+      "decisionAccuracyOutsideBoundary": 98,
+      "decisionAccuracyBoundary": 98.1,
+      "nOutside": 1728,
+      "nBoundary": 832,
+      "confusionOutside": {
+        "late": {
+          "late": 408,
+          "early": 13,
+          "ok": 1
+        },
+        "ok": {
+          "ok": 704,
+          "early": 11,
+          "late": 1
+        },
+        "early": {
+          "early": 366
+        },
+        "missed": {
+          "missed": 216,
+          "early": 8
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201.5,
+        "p95": 202.6,
+        "max": 202.6
+      },
+      "chordVerdicts": {
+        "match": 2156,
+        "mismatch": 30,
+        "uncertain": 158
+      }
+    },
+    "120": {
+      "strokes": 2560,
+      "played": 2290,
+      "detectedRate": 100,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 5,
+        "max": 190.3,
+        "signedP5": -1,
+        "signedP50": 1,
+        "signedP95": 2.3
+      },
+      "decisionAccuracyOutsideBoundary": 98.7,
+      "decisionAccuracyBoundary": 97.1,
+      "nOutside": 1642,
+      "nBoundary": 918,
+      "confusionOutside": {
+        "early": {
+          "early": 298
+        },
+        "late": {
+          "late": 266,
+          "early": 2
+        },
+        "ok": {
+          "ok": 790,
+          "early": 15,
+          "missed": 1
+        },
+        "missed": {
+          "missed": 267,
+          "early": 3
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 2098,
+        "mismatch": 25,
+        "uncertain": 169
+      }
+    },
+    "160": {
+      "strokes": 2560,
+      "played": 2240,
+      "detectedRate": 99.8,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 14.7,
+        "max": 300,
+        "signedP5": -1.2,
+        "signedP50": 1,
+        "signedP95": 10.6
+      },
+      "decisionAccuracyOutsideBoundary": 97.7,
+      "decisionAccuracyBoundary": 97.8,
+      "nOutside": 1620,
+      "nBoundary": 940,
+      "confusionOutside": {
+        "late": {
+          "early": 10,
+          "late": 380,
+          "ok": 2,
+          "missed": 2
+        },
+        "ok": {
+          "ok": 731,
+          "early": 11,
+          "missed": 1,
+          "late": 3
+        },
+        "missed": {
+          "missed": 314,
+          "early": 2,
+          "ok": 3,
+          "late": 1
+        },
+        "early": {
+          "early": 158,
+          "ok": 1,
+          "missed": 1
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 200,
+        "p95": 202.5,
+        "max": 202.6
+      },
+      "chordVerdicts": {
+        "match": 1874,
+        "mismatch": 22,
+        "uncertain": 345
+      }
+    },
+    "200": {
+      "strokes": 2560,
+      "played": 2228,
+      "detectedRate": 97.7,
+      "onsetErrMs": {
+        "p50": 1.2,
+        "p95": 25.7,
+        "max": 172.7,
+        "signedP5": -1.7,
+        "signedP50": 1,
+        "signedP95": 19.1
+      },
+      "decisionAccuracyOutsideBoundary": 96.3,
+      "decisionAccuracyBoundary": 92.4,
+      "nOutside": 1452,
+      "nBoundary": 1108,
+      "confusionOutside": {
+        "late": {
+          "late": 140,
+          "ok": 1,
+          "early": 1
+        },
+        "ok": {
+          "ok": 865,
+          "early": 13,
+          "missed": 26,
+          "late": 6
+        },
+        "missed": {
+          "missed": 325,
+          "early": 6,
+          "ok": 1
+        },
+        "early": {
+          "early": 68
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 163.8,
+        "p95": 202.3,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 1589,
+        "mismatch": 15,
+        "uncertain": 580
+      }
+    }
+  },
+  "gatedByPattern": {
+    "quarters": {
+      "strokes": 3840,
+      "played": 3462,
+      "detectedRate": 100,
+      "onsetErrMs": {
+        "p50": 0.8,
+        "p95": 2,
+        "max": 300,
+        "signedP5": 0.2,
+        "signedP50": 0.8,
+        "signedP95": 1.7
+      },
+      "decisionAccuracyOutsideBoundary": 99.2,
+      "decisionAccuracyBoundary": 98.8,
+      "nOutside": 2578,
+      "nBoundary": 1262,
+      "confusionOutside": {
+        "ok": {
+          "ok": 928,
+          "early": 10
+        },
+        "missed": {
+          "missed": 376,
+          "early": 2
+        },
+        "early": {
+          "early": 562
+        },
+        "late": {
+          "late": 692,
+          "early": 6,
+          "ok": 2
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 201.5,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 3208,
+        "mismatch": 43,
+        "uncertain": 213
+      }
+    },
+    "island": {
+      "strokes": 3840,
+      "played": 3452,
+      "detectedRate": 99.6,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 5.3,
+        "max": 351.5,
+        "signedP5": -0.5,
+        "signedP50": 1,
+        "signedP95": 3
+      },
+      "decisionAccuracyOutsideBoundary": 98.8,
+      "decisionAccuracyBoundary": 97.8,
+      "nOutside": 2432,
+      "nBoundary": 1408,
+      "confusionOutside": {
+        "late": {
+          "late": 475,
+          "early": 4,
+          "ok": 1
+        },
+        "ok": {
+          "ok": 1118,
+          "early": 11,
+          "missed": 9,
+          "late": 2
+        },
+        "missed": {
+          "missed": 385,
+          "early": 2,
+          "ok": 1
+        },
+        "early": {
+          "early": 424
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 200.7,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 3038,
+        "mismatch": 43,
+        "uncertain": 361
+      }
+    },
+    "eighths": {
+      "strokes": 3840,
+      "played": 3428,
+      "detectedRate": 99.1,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 12.5,
+        "max": 353.7,
+        "signedP5": -1,
+        "signedP50": 1,
+        "signedP95": 7.2
+      },
+      "decisionAccuracyOutsideBoundary": 97.3,
+      "decisionAccuracyBoundary": 95.6,
+      "nOutside": 2404,
+      "nBoundary": 1436,
+      "confusionOutside": {
+        "early": {
+          "early": 348,
+          "ok": 1,
+          "missed": 1
+        },
+        "late": {
+          "late": 473,
+          "early": 10,
+          "missed": 1
+        },
+        "ok": {
+          "ok": 1119,
+          "early": 20,
+          "missed": 14,
+          "late": 5
+        },
+        "missed": {
+          "missed": 399,
+          "early": 12,
+          "ok": 1
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 200.6,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 2881,
+        "mismatch": 31,
+        "uncertain": 498
+      }
+    },
+    "calypso": {
+      "strokes": 3840,
+      "played": 3450,
+      "detectedRate": 99.6,
+      "onsetErrMs": {
+        "p50": 1,
+        "p95": 5.5,
+        "max": 256.8,
+        "signedP5": -0.3,
+        "signedP50": 1,
+        "signedP95": 3
+      },
+      "decisionAccuracyOutsideBoundary": 98.4,
+      "decisionAccuracyBoundary": 97.1,
+      "nOutside": 2382,
+      "nBoundary": 1458,
+      "confusionOutside": {
+        "ok": {
+          "ok": 1119,
+          "early": 13,
+          "missed": 5,
+          "late": 3
+        },
+        "early": {
+          "early": 380
+        },
+        "late": {
+          "late": 462,
+          "early": 8,
+          "ok": 1,
+          "missed": 1
+        },
+        "missed": {
+          "missed": 384,
+          "early": 3,
+          "ok": 2,
+          "late": 1
+        }
+      },
+      "judgmentLatencyMs": {
+        "p50": 200.8,
+        "p95": 202.5,
+        "max": 202.7
+      },
+      "chordVerdicts": {
+        "match": 3014,
+        "mismatch": 35,
+        "uncertain": 394
+      }
+    }
+  },
+  "criteria": {
+    "onsetErrP95MaxMs": 10,
+    "decisionAccuracyOutsideBoundaryMin": 95,
+    "judgedOn": "appRange 조건별(최악 조건). gate·byCondition·gatedByBpm은 전체 범위 참고"
+  },
+  "pass": true
+}

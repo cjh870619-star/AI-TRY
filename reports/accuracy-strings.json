@@ -1,0 +1,639 @@
+{
+  "bench": "strings",
+  "date": "2026-12-05T20:43:58.095Z",
+  "commit": "no-git",
+  "quick": false,
+  "seconds": 149,
+  "set": {
+    "chords": 30,
+    "kinds": [
+      "normal",
+      "mute1×4",
+      "mute2×2"
+    ],
+    "dirs": [
+      "down",
+      "up"
+    ],
+    "trainSeeds": "0-4",
+    "evalSeeds": "5-9",
+    "mute": "안 울림 = absent(아예 없음) 또는 damped(손가락에 닿아 약 10~30ms 안에 사라짐) 50:50",
+    "snr": "각 표본 30 또는 20dB"
+  },
+  "params": {
+    "shipped": {
+      "tauDb": 22.5,
+      "tauMediumDb": 25,
+      "harmonics": 1,
+      "hWeight": 1,
+      "marginDb": 0,
+      "tolCents": 35
+    },
+    "fittedOnTrain": {
+      "tauDb": 23,
+      "tauMediumDb": 24,
+      "harmonics": 1,
+      "hWeight": 1,
+      "marginDb": 0,
+      "tolCents": 35
+    },
+    "trainWithFitted": {
+      "n": 8400,
+      "determinable": 6720,
+      "accuracyDeterminable": 92.9,
+      "accuracyOverall": 74.3,
+      "precision": 87.5,
+      "recallDeterminable": 87.3,
+      "recallOverall": 69.4,
+      "f1": 87.4,
+      "undeterminedRate": 20,
+      "structuralUndeterminedRate": 20,
+      "falseMutedRateOnSoundingStrings": 4.9,
+      "counts": {
+        "tp": 1666,
+        "fp": 238,
+        "tn": 4574,
+        "fn": 242,
+        "und": 1680
+      }
+    },
+    "trainWithShipped": {
+      "n": 8400,
+      "determinable": 6720,
+      "accuracyDeterminable": 92.8,
+      "accuracyOverall": 74.3,
+      "precision": 86.9,
+      "recallDeterminable": 87.9,
+      "recallOverall": 69.9,
+      "f1": 87.4,
+      "undeterminedRate": 20,
+      "structuralUndeterminedRate": 20,
+      "falseMutedRateOnSoundingStrings": 5.3,
+      "counts": {
+        "tp": 1678,
+        "fp": 253,
+        "tn": 4559,
+        "fn": 230,
+        "und": 1680
+      }
+    }
+  },
+  "eval": {
+    "n": 8400,
+    "determinable": 6720,
+    "accuracyDeterminable": 91.9,
+    "accuracyOverall": 73.5,
+    "precision": 84.7,
+    "recallDeterminable": 87.5,
+    "recallOverall": 70.3,
+    "f1": 86.1,
+    "undeterminedRate": 20,
+    "structuralUndeterminedRate": 20,
+    "falseMutedRateOnSoundingStrings": 6.3,
+    "counts": {
+      "tp": 1687,
+      "fp": 304,
+      "tn": 4487,
+      "fn": 242,
+      "und": 1680
+    }
+  },
+  "evalByOverlap": {
+    "none": {
+      "n": 6006,
+      "determinable": 6006,
+      "accuracyDeterminable": 93.6,
+      "accuracyOverall": 93.6,
+      "precision": 89.1,
+      "recallDeterminable": 88.6,
+      "recallOverall": 88.6,
+      "f1": 88.9,
+      "undeterminedRate": 0,
+      "structuralUndeterminedRate": 0,
+      "falseMutedRateOnSoundingStrings": 4.3,
+      "counts": {
+        "tp": 1526,
+        "fp": 186,
+        "tn": 4097,
+        "fn": 197,
+        "und": 0
+      }
+    },
+    "octave": {
+      "n": 700,
+      "determinable": 700,
+      "accuracyDeterminable": 77.4,
+      "accuracyOverall": 77.4,
+      "precision": 57.8,
+      "recallDeterminable": 79.1,
+      "recallOverall": 79.1,
+      "f1": 66.8,
+      "undeterminedRate": 0,
+      "structuralUndeterminedRate": 0,
+      "falseMutedRateOnSoundingStrings": 23.2,
+      "counts": {
+        "tp": 159,
+        "fp": 116,
+        "tn": 383,
+        "fn": 42,
+        "und": 0
+      }
+    },
+    "unison": {
+      "n": 1680,
+      "determinable": 0,
+      "accuracyDeterminable": null,
+      "accuracyOverall": 0,
+      "precision": null,
+      "recallDeterminable": null,
+      "recallOverall": 0,
+      "f1": null,
+      "undeterminedRate": 100,
+      "structuralUndeterminedRate": 100,
+      "falseMutedRateOnSoundingStrings": null,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "und": 1680
+      }
+    },
+    "harmonic3": {
+      "n": 14,
+      "determinable": 14,
+      "accuracyDeterminable": 64.3,
+      "accuracyOverall": 64.3,
+      "precision": 50,
+      "recallDeterminable": 40,
+      "recallOverall": 40,
+      "f1": 44.4,
+      "undeterminedRate": 0,
+      "structuralUndeterminedRate": 0,
+      "falseMutedRateOnSoundingStrings": 22.2,
+      "counts": {
+        "tp": 2,
+        "fp": 2,
+        "tn": 7,
+        "fn": 3,
+        "und": 0
+      }
+    }
+  },
+  "evalByConfidence": {
+    "high": {
+      "n": 6006,
+      "determinable": 6006,
+      "accuracyDeterminable": 93.6,
+      "accuracyOverall": 93.6,
+      "precision": 89.1,
+      "recallDeterminable": 88.6,
+      "recallOverall": 88.6,
+      "f1": 88.9,
+      "undeterminedRate": 0,
+      "structuralUndeterminedRate": 0,
+      "falseMutedRateOnSoundingStrings": 4.3,
+      "counts": {
+        "tp": 1526,
+        "fp": 186,
+        "tn": 4097,
+        "fn": 197,
+        "und": 0
+      }
+    },
+    "medium": {
+      "n": 714,
+      "determinable": 714,
+      "accuracyDeterminable": 77.2,
+      "accuracyOverall": 77.2,
+      "precision": 57.7,
+      "recallDeterminable": 78.2,
+      "recallOverall": 78.2,
+      "f1": 66.4,
+      "undeterminedRate": 0,
+      "structuralUndeterminedRate": 0,
+      "falseMutedRateOnSoundingStrings": 23.2,
+      "counts": {
+        "tp": 161,
+        "fp": 118,
+        "tn": 390,
+        "fn": 45,
+        "und": 0
+      }
+    },
+    "low": {
+      "n": 1680,
+      "determinable": 0,
+      "accuracyDeterminable": null,
+      "accuracyOverall": 0,
+      "precision": null,
+      "recallDeterminable": null,
+      "recallOverall": 0,
+      "f1": null,
+      "undeterminedRate": 100,
+      "structuralUndeterminedRate": 100,
+      "falseMutedRateOnSoundingStrings": null,
+      "counts": {
+        "tp": 0,
+        "fp": 0,
+        "tn": 0,
+        "fn": 0,
+        "und": 1680
+      }
+    }
+  },
+  "evalByMuteKind": {
+    "sounding": {
+      "n": 6000,
+      "determinable": 4791,
+      "accuracyDeterminable": 93.7,
+      "accuracyOverall": 74.8,
+      "precision": 0,
+      "recallDeterminable": null,
+      "recallOverall": null,
+      "f1": null,
+      "undeterminedRate": 20.2,
+      "structuralUndeterminedRate": 20.2,
+      "falseMutedRateOnSoundingStrings": 6.3,
+      "counts": {
+        "tp": 0,
+        "fp": 304,
+        "tn": 4487,
+        "fn": 0,
+        "und": 1209
+      }
+    },
+    "damped": {
+      "n": 1209,
+      "determinable": 984,
+      "accuracyDeterminable": 78.6,
+      "accuracyOverall": 63.9,
+      "precision": 100,
+      "recallDeterminable": 78.6,
+      "recallOverall": 63.9,
+      "f1": 88,
+      "undeterminedRate": 18.6,
+      "structuralUndeterminedRate": 18.6,
+      "falseMutedRateOnSoundingStrings": null,
+      "counts": {
+        "tp": 773,
+        "fp": 0,
+        "tn": 0,
+        "fn": 211,
+        "und": 225
+      }
+    },
+    "absent": {
+      "n": 1191,
+      "determinable": 945,
+      "accuracyDeterminable": 96.7,
+      "accuracyOverall": 76.7,
+      "precision": 100,
+      "recallDeterminable": 96.7,
+      "recallOverall": 76.7,
+      "f1": 98.3,
+      "undeterminedRate": 20.7,
+      "structuralUndeterminedRate": 20.7,
+      "falseMutedRateOnSoundingStrings": null,
+      "counts": {
+        "tp": 914,
+        "fp": 0,
+        "tn": 0,
+        "fn": 31,
+        "und": 246
+      }
+    }
+  },
+  "evalByKind": {
+    "normal": {
+      "n": 1200,
+      "determinable": 960,
+      "accuracyDeterminable": 91.8,
+      "accuracyOverall": 73.4,
+      "precision": 0,
+      "recallDeterminable": null,
+      "recallOverall": null,
+      "f1": null,
+      "undeterminedRate": 20,
+      "structuralUndeterminedRate": 20,
+      "falseMutedRateOnSoundingStrings": 8.2,
+      "counts": {
+        "tp": 0,
+        "fp": 79,
+        "tn": 881,
+        "fn": 0,
+        "und": 240
+      }
+    },
+    "mute1": {
+      "n": 4800,
+      "determinable": 3840,
+      "accuracyDeterminable": 92.3,
+      "accuracyOverall": 73.9,
+      "precision": 81.9,
+      "recallDeterminable": 89,
+      "recallOverall": 71.2,
+      "f1": 85.3,
+      "undeterminedRate": 20,
+      "structuralUndeterminedRate": 20,
+      "falseMutedRateOnSoundingStrings": 6.6,
+      "counts": {
+        "tp": 854,
+        "fp": 189,
+        "tn": 2691,
+        "fn": 106,
+        "und": 960
+      }
+    },
+    "mute2": {
+      "n": 2400,
+      "determinable": 1920,
+      "accuracyDeterminable": 91,
+      "accuracyOverall": 72.8,
+      "precision": 95.9,
+      "recallDeterminable": 86,
+      "recallOverall": 69.4,
+      "f1": 90.6,
+      "undeterminedRate": 20,
+      "structuralUndeterminedRate": 20,
+      "falseMutedRateOnSoundingStrings": 3.8,
+      "counts": {
+        "tp": 833,
+        "fp": 36,
+        "tn": 915,
+        "fn": 136,
+        "und": 480
+      }
+    }
+  },
+  "evalBySnr": {
+    "20": {
+      "n": 4192,
+      "determinable": 3350,
+      "accuracyDeterminable": 91.7,
+      "accuracyOverall": 73.3,
+      "precision": 84.9,
+      "recallDeterminable": 87.2,
+      "recallOverall": 71.3,
+      "f1": 86,
+      "undeterminedRate": 20.1,
+      "structuralUndeterminedRate": 20.1,
+      "falseMutedRateOnSoundingStrings": 6.4,
+      "counts": {
+        "tp": 852,
+        "fp": 152,
+        "tn": 2221,
+        "fn": 125,
+        "und": 842
+      }
+    },
+    "30": {
+      "n": 4208,
+      "determinable": 3370,
+      "accuracyDeterminable": 92,
+      "accuracyOverall": 73.7,
+      "precision": 84.6,
+      "recallDeterminable": 87.7,
+      "recallOverall": 69.3,
+      "f1": 86.1,
+      "undeterminedRate": 19.9,
+      "structuralUndeterminedRate": 19.9,
+      "falseMutedRateOnSoundingStrings": 6.3,
+      "counts": {
+        "tp": 835,
+        "fp": 152,
+        "tn": 2266,
+        "fn": 117,
+        "und": 838
+      }
+    }
+  },
+  "evalByTuning": {
+    "standard": {
+      "n": 6720,
+      "determinable": 5040,
+      "accuracyDeterminable": 93,
+      "accuracyOverall": 69.7,
+      "precision": 87.8,
+      "recallDeterminable": 87.7,
+      "recallOverall": 66.2,
+      "f1": 87.7,
+      "undeterminedRate": 25,
+      "structuralUndeterminedRate": 25,
+      "falseMutedRateOnSoundingStrings": 4.9,
+      "counts": {
+        "tp": 1271,
+        "fp": 177,
+        "tn": 3414,
+        "fn": 178,
+        "und": 1680
+      }
+    },
+    "lowG": {
+      "n": 1680,
+      "determinable": 1680,
+      "accuracyDeterminable": 88.6,
+      "accuracyOverall": 88.6,
+      "precision": 76.6,
+      "recallDeterminable": 86.7,
+      "recallOverall": 86.7,
+      "f1": 81.3,
+      "undeterminedRate": 0,
+      "structuralUndeterminedRate": 0,
+      "falseMutedRateOnSoundingStrings": 10.6,
+      "counts": {
+        "tp": 416,
+        "fp": 127,
+        "tn": 1073,
+        "fn": 64,
+        "und": 0
+      }
+    }
+  },
+  "evalByChord": {
+    "C": {
+      "acc": 85.7,
+      "und": 0,
+      "prec": 73.8,
+      "rec": 77.5
+    },
+    "Cm": {
+      "acc": 89.3,
+      "und": 40,
+      "prec": 81.6,
+      "rec": 81.6
+    },
+    "C7": {
+      "acc": 92.5,
+      "und": 0,
+      "prec": 85.5,
+      "rec": 88.8
+    },
+    "Cmaj7": {
+      "acc": 94.3,
+      "und": 0,
+      "prec": 92.1,
+      "rec": 87.5
+    },
+    "D": {
+      "acc": 91.1,
+      "und": 40,
+      "prec": 84.8,
+      "rec": 83
+    },
+    "Dm": {
+      "acc": 88.7,
+      "und": 40,
+      "prec": 81.6,
+      "rec": 80
+    },
+    "D7": {
+      "acc": 93.6,
+      "und": 0,
+      "prec": 87.8,
+      "rec": 90
+    },
+    "Dm7": {
+      "acc": 93.6,
+      "und": 0,
+      "prec": 85.2,
+      "rec": 93.8
+    },
+    "E": {
+      "acc": 92.9,
+      "und": 40,
+      "prec": 88.2,
+      "rec": 88.2
+    },
+    "Em": {
+      "acc": 94,
+      "und": 40,
+      "prec": 86.3,
+      "rec": 93.6
+    },
+    "E7": {
+      "acc": 92.5,
+      "und": 0,
+      "prec": 83.9,
+      "rec": 91.3
+    },
+    "Em7": {
+      "acc": 96.4,
+      "und": 0,
+      "prec": 92.7,
+      "rec": 95
+    },
+    "F": {
+      "acc": 93.5,
+      "und": 40,
+      "prec": 88,
+      "rec": 89.8
+    },
+    "Fm": {
+      "acc": 86.8,
+      "und": 0,
+      "prec": 76.5,
+      "rec": 77.5
+    },
+    "F7": {
+      "acc": 91.8,
+      "und": 0,
+      "prec": 83.5,
+      "rec": 88.8
+    },
+    "Fmaj7": {
+      "acc": 95.4,
+      "und": 0,
+      "prec": 91.4,
+      "rec": 92.5
+    },
+    "G": {
+      "acc": 88.7,
+      "und": 40,
+      "prec": 79.6,
+      "rec": 81.3
+    },
+    "Gm": {
+      "acc": 90.5,
+      "und": 40,
+      "prec": 80.7,
+      "rec": 90.2
+    },
+    "G7": {
+      "acc": 92.1,
+      "und": 0,
+      "prec": 88.2,
+      "rec": 83.8
+    },
+    "Gmaj7": {
+      "acc": 91.1,
+      "und": 0,
+      "prec": 82.4,
+      "rec": 87.5
+    },
+    "A": {
+      "acc": 91.1,
+      "und": 40,
+      "prec": 85.7,
+      "rec": 84
+    },
+    "Am": {
+      "acc": 91.7,
+      "und": 40,
+      "prec": 84.6,
+      "rec": 88
+    },
+    "A7": {
+      "acc": 91.4,
+      "und": 0,
+      "prec": 85.9,
+      "rec": 83.8
+    },
+    "Am7": {
+      "acc": 93.6,
+      "und": 0,
+      "prec": 87.8,
+      "rec": 90
+    },
+    "Bb": {
+      "acc": 92.3,
+      "und": 40,
+      "prec": 81.8,
+      "rec": 93.8
+    },
+    "Bm": {
+      "acc": 89.3,
+      "und": 40,
+      "prec": 78.4,
+      "rec": 85.1
+    },
+    "B7": {
+      "acc": 94.3,
+      "und": 0,
+      "prec": 86.4,
+      "rec": 95
+    },
+    "Gsus4": {
+      "acc": 88.7,
+      "und": 40,
+      "prec": 82.6,
+      "rec": 77.6
+    },
+    "Dsus2": {
+      "acc": 89.3,
+      "und": 40,
+      "prec": 78,
+      "rec": 84.8
+    },
+    "Asus4": {
+      "acc": 95.8,
+      "und": 40,
+      "prec": 91.7,
+      "rec": 93.6
+    }
+  },
+  "target": {
+    "accuracyDeterminableMin": 80,
+    "note": "목표 미달이어도 실패로 보지 않음(00_brief)"
+  }
+}

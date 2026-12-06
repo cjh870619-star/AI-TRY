@@ -1,0 +1,47 @@
+/** 앱 설정(튜닝·기준음·손잡이) 읽기/쓰기, 1단계 localStorage 임시 저장값 옮기기 */
+import type { AppSettings, Store } from './types.ts';
+
+export const SETTINGS_KEY = 'app';
+/** 개발팀 A가 쓰던 임시 저장 키(src/ui/settings.ts) */
+export const LEGACY_TUNER_KEY = 'uke.tuner.settings.v1';
+export const A4_MIN = 430;
+export const A4_MAX = 450;
+export const DEFAULT_SETTINGS: AppSettings = { tuning: 'standard', a4: 440, hand: 'right' };
+
+export function normalizeSettings(x: unknown): AppSettings {
+  const o = (typeof x === 'object' && x !== null ? x : {}) as Record<string, unknown>;
+  const a4 = typeof o.a4 === 'number' && Number.isFinite(o.a4) && o.a4 >= A4_MIN && o.a4 <= A4_MAX ? Math.round(o.a4) : DEFAULT_SETTINGS.a4;
+  return {
+    tuning: o.tuning === 'lowG' || o.tuning === 'standard' ? o.tuning : DEFAULT_SETTINGS.tuning,
+    a4,
+    hand: o.hand === 'left' || o.hand === 'right' ? o.hand : DEFAULT_SETTINGS.hand,
+  };
+}
+
+export async function loadAppSettings(store: Store): Promise<AppSettings> {
+  return normalizeSettings(await store.getSetting(SETTINGS_KEY));
+}
+
+export async function saveAppSettings(store: Store, s: AppSettings): Promise<void> {
+  await store.setSetting(SETTINGS_KEY, normalizeSettings(s));
+}
+
+interface KV { getItem(k: string): string | null; removeItem(k: string): void }
+
+/** localStorage의 튜너 설정을 저장소로 옮기고 키를 지운다. 이미 저장소에 설정이 있으면 그것을 유지. 옮겼으면 true */
+export async function migrateLegacySettings(store: Store, ls: KV | undefined): Promise<boolean> {
+  if (!ls) return false;
+  let raw: string | null = null;
+  try { raw = ls.getItem(LEGACY_TUNER_KEY); } catch { return false; }
+  if (raw === null) return false;
+  const existing = await store.getSetting(SETTINGS_KEY);
+  let moved = false;
+  if (existing === undefined) {
+    let v: unknown = null;
+    try { v = JSON.parse(raw); } catch { /* 손상값은 버림 */ }
+    await saveAppSettings(store, { ...normalizeSettings(v), hand: 'right' });
+    moved = true;
+  }
+  try { ls.removeItem(LEGACY_TUNER_KEY); } catch { /* ignore */ }
+  return moved;
+}

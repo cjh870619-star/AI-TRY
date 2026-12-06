@@ -1,0 +1,1795 @@
+{
+  "bench": "session",
+  "date": "2026-12-05T23:40:41.730Z",
+  "commit": "no-git",
+  "quick": false,
+  "seconds": 705,
+  "set": {
+    "path": "createPracticeSession(128샘플 블록)",
+    "pattern": "4분음표 다운(박마다 1회)",
+    "bpms": [
+      40,
+      60,
+      90,
+      120
+    ],
+    "refBpms": [
+      160,
+      200
+    ],
+    "snrs": [
+      30,
+      20
+    ],
+    "tunings": [
+      "standard",
+      "lowG"
+    ],
+    "trainSeeds": [
+      300,
+      301,
+      302,
+      303,
+      304
+    ],
+    "evalSeeds": [
+      305,
+      306,
+      307,
+      308,
+      309
+    ],
+    "beatsPerSequence": 48,
+    "confusionShare": 0.25,
+    "missShare": 0.05,
+    "offsetsMs": [
+      0,
+      0,
+      10,
+      -10,
+      20,
+      -20,
+      30,
+      -30,
+      60,
+      -60,
+      80,
+      -80
+    ],
+    "latencyMs": 120,
+    "calibration": "환경별 1회(줄 4×2회 + 잡음 바닥 2초, 보정 때 잡음 = 기준 스트로크 −25dB)",
+    "augment": "줄 간격 U(8,40)ms, 줄 레벨 ±6dB, 디튠 ±5센트, 세기 U(−6,0)dB, 시드별 44.1/48k·마이크 근사·잔향·백색/분홍"
+  },
+  "params": {
+    "shipped": {
+      "theta": 0.5,
+      "margin": 0.01
+    },
+    "fittedOnTrain": {
+      "theta": 0,
+      "margin": 0.005
+    },
+    "grid14": {
+      "p": {
+        "theta": 0,
+        "margin": 0.005
+      },
+      "m": {
+        "nNormal": 2732,
+        "nConfusion": 926,
+        "normalMatchRate": 93.7,
+        "normalMismatch": 3.4,
+        "normalUncertain": 2.9,
+        "confusionDetected": 99.2,
+        "confusionFalseAccept": 0.4,
+        "balancedAccuracy": 96.5
+      },
+      "grid": "θ 0~0.95(0.01), m 0~0.30(0.005)",
+      "atGridEdge": {
+        "thetaLow": true,
+        "thetaHigh": false,
+        "marginLow": false,
+        "marginHigh": false
+      },
+      "thetaFlatAtFittedMargin": {
+        "from": 0,
+        "to": 0.81,
+        "bestBalanced": 96.5
+      },
+      "thetaCurve": {
+        "0": 96.5,
+        "0.1": 96.5,
+        "0.2": 96.5,
+        "0.3": 96.5,
+        "0.4": 96.5,
+        "0.5": 96.5,
+        "0.6": 96.5,
+        "0.7": 96.5,
+        "0.75": 96.5,
+        "0.8": 96.2,
+        "0.85": 92.9,
+        "0.9": 72,
+        "0.95": 50.4
+      },
+      "marginCurveAtShippedTheta": {
+        "0": {
+          "balanced": 97.4,
+          "normalMismatch": 4.9,
+          "normalMatch": 95.1
+        },
+        "0.005": {
+          "balanced": 96.5,
+          "normalMismatch": 3.4,
+          "normalMatch": 93.7
+        },
+        "0.01": {
+          "balanced": 95.1,
+          "normalMismatch": 2.4,
+          "normalMatch": 91.5
+        },
+        "0.02": {
+          "balanced": 91.6,
+          "normalMismatch": 1.4,
+          "normalMatch": 85.8
+        },
+        "0.03": {
+          "balanced": 86.4,
+          "normalMismatch": 0.5,
+          "normalMatch": 77.9
+        },
+        "0.05": {
+          "balanced": 70.9,
+          "normalMismatch": 0.3,
+          "normalMatch": 54.3
+        },
+        "0.1": {
+          "balanced": 36.6,
+          "normalMismatch": 0,
+          "normalMatch": 9.1
+        },
+        "0.2": {
+          "balanced": 9.3,
+          "normalMismatch": 0,
+          "normalMatch": 0
+        },
+        "0.3": {
+          "balanced": 1.3,
+          "normalMismatch": 0,
+          "normalMatch": 0
+        }
+      },
+      "normalSExp": {
+        "p1": 0.805,
+        "p5": 0.832,
+        "p50": 0.896
+      },
+      "normalExpMinusAlt": {
+        "p1": -0.024,
+        "p5": 0,
+        "p10": 0.014,
+        "p50": 0.053
+      }
+    },
+    "trainWithFitted": {
+      "nNormal": 2732,
+      "nConfusion": 926,
+      "normalMatchRate": 93.7,
+      "normalMismatch": 3.4,
+      "normalUncertain": 2.9,
+      "confusionDetected": 99.2,
+      "confusionFalseAccept": 0.4,
+      "balancedAccuracy": 96.5
+    },
+    "trainWithShipped": {
+      "nNormal": 2732,
+      "nConfusion": 926,
+      "normalMatchRate": 91.5,
+      "normalMismatch": 2.4,
+      "normalUncertain": 6,
+      "confusionDetected": 98.7,
+      "confusionFalseAccept": 0.3,
+      "balancedAccuracy": 95.1
+    }
+  },
+  "chord": {
+    "nNormal": 2736,
+    "nConfusion": 920,
+    "normalMatchRate": 93.3,
+    "normalMismatch": 1.4,
+    "normalUncertain": 5.4,
+    "confusionDetected": 97.3,
+    "confusionFalseAccept": 0.3,
+    "balancedAccuracy": 95.3
+  },
+  "chordByBpm": {
+    "40": {
+      "nNormal": 692,
+      "nConfusion": 214,
+      "normalMatchRate": 94.8,
+      "normalMismatch": 0.6,
+      "normalUncertain": 4.6,
+      "confusionDetected": 98.1,
+      "confusionFalseAccept": 0,
+      "balancedAccuracy": 96.4
+    },
+    "60": {
+      "nNormal": 646,
+      "nConfusion": 272,
+      "normalMatchRate": 91.3,
+      "normalMismatch": 1.9,
+      "normalUncertain": 6.8,
+      "confusionDetected": 98.2,
+      "confusionFalseAccept": 0.7,
+      "balancedAccuracy": 94.8
+    },
+    "90": {
+      "nNormal": 706,
+      "nConfusion": 214,
+      "normalMatchRate": 93.5,
+      "normalMismatch": 1.7,
+      "normalUncertain": 4.8,
+      "confusionDetected": 99.1,
+      "confusionFalseAccept": 0,
+      "balancedAccuracy": 96.3
+    },
+    "120": {
+      "nNormal": 692,
+      "nConfusion": 220,
+      "normalMatchRate": 93.4,
+      "normalMismatch": 1.3,
+      "normalUncertain": 5.3,
+      "confusionDetected": 93.6,
+      "confusionFalseAccept": 0.5,
+      "balancedAccuracy": 93.5
+    }
+  },
+  "chordBySnr": {
+    "20": {
+      "nNormal": 1368,
+      "nConfusion": 460,
+      "normalMatchRate": 92.9,
+      "normalMismatch": 1.4,
+      "normalUncertain": 5.7,
+      "confusionDetected": 97.4,
+      "confusionFalseAccept": 0.4,
+      "balancedAccuracy": 95.2
+    },
+    "30": {
+      "nNormal": 1368,
+      "nConfusion": 460,
+      "normalMatchRate": 93.6,
+      "normalMismatch": 1.3,
+      "normalUncertain": 5,
+      "confusionDetected": 97.2,
+      "confusionFalseAccept": 0.2,
+      "balancedAccuracy": 95.4
+    }
+  },
+  "chordByTuning": {
+    "standard": {
+      "nNormal": 1392,
+      "nConfusion": 432,
+      "normalMatchRate": 91.5,
+      "normalMismatch": 1.7,
+      "normalUncertain": 6.8,
+      "confusionDetected": 97.7,
+      "confusionFalseAccept": 0,
+      "balancedAccuracy": 94.6
+    },
+    "lowG": {
+      "nNormal": 1344,
+      "nConfusion": 488,
+      "normalMatchRate": 95.1,
+      "normalMismatch": 1,
+      "normalUncertain": 3.9,
+      "confusionDetected": 96.9,
+      "confusionFalseAccept": 0.6,
+      "balancedAccuracy": 96
+    }
+  },
+  "chordByExpected": {
+    "D7": {
+      "n": 98,
+      "match": 92.9,
+      "mis": 2,
+      "unc": 5.1
+    },
+    "Cmaj7": {
+      "n": 100,
+      "match": 88,
+      "mis": 1,
+      "unc": 11
+    },
+    "Cm": {
+      "n": 106,
+      "match": 91.5,
+      "mis": 0,
+      "unc": 8.5
+    },
+    "E7": {
+      "n": 114,
+      "match": 91.2,
+      "mis": 1.8,
+      "unc": 7
+    },
+    "Dsus2": {
+      "n": 76,
+      "match": 97.4,
+      "mis": 2.6,
+      "unc": 0
+    },
+    "Gmaj7": {
+      "n": 92,
+      "match": 95.7,
+      "mis": 2.2,
+      "unc": 2.2
+    },
+    "Am7": {
+      "n": 106,
+      "match": 93.4,
+      "mis": 3.8,
+      "unc": 2.8
+    },
+    "Em7": {
+      "n": 84,
+      "match": 92.9,
+      "mis": 0,
+      "unc": 7.1
+    },
+    "C": {
+      "n": 92,
+      "match": 90.2,
+      "mis": 1.1,
+      "unc": 8.7
+    },
+    "B7": {
+      "n": 80,
+      "match": 92.5,
+      "mis": 5,
+      "unc": 2.5
+    },
+    "G7": {
+      "n": 76,
+      "match": 93.4,
+      "mis": 1.3,
+      "unc": 5.3
+    },
+    "Em": {
+      "n": 130,
+      "match": 93.8,
+      "mis": 3.8,
+      "unc": 2.3
+    },
+    "Bb": {
+      "n": 88,
+      "match": 95.5,
+      "mis": 0,
+      "unc": 4.5
+    },
+    "A": {
+      "n": 100,
+      "match": 87,
+      "mis": 2,
+      "unc": 11
+    },
+    "Fmaj7": {
+      "n": 96,
+      "match": 100,
+      "mis": 0,
+      "unc": 0
+    },
+    "D": {
+      "n": 64,
+      "match": 100,
+      "mis": 0,
+      "unc": 0
+    },
+    "Dm": {
+      "n": 144,
+      "match": 88.9,
+      "mis": 3.5,
+      "unc": 7.6
+    },
+    "Asus4": {
+      "n": 86,
+      "match": 96.5,
+      "mis": 0,
+      "unc": 3.5
+    },
+    "Gsus4": {
+      "n": 44,
+      "match": 95.5,
+      "mis": 4.5,
+      "unc": 0
+    },
+    "F7": {
+      "n": 82,
+      "match": 95.1,
+      "mis": 2.4,
+      "unc": 2.4
+    },
+    "F": {
+      "n": 52,
+      "match": 96.2,
+      "mis": 0,
+      "unc": 3.8
+    },
+    "A7": {
+      "n": 96,
+      "match": 96.9,
+      "mis": 0,
+      "unc": 3.1
+    },
+    "G": {
+      "n": 74,
+      "match": 91.9,
+      "mis": 0,
+      "unc": 8.1
+    },
+    "Fm": {
+      "n": 90,
+      "match": 98.9,
+      "mis": 0,
+      "unc": 1.1
+    },
+    "Gm": {
+      "n": 126,
+      "match": 98.4,
+      "mis": 0,
+      "unc": 1.6
+    },
+    "Bm": {
+      "n": 98,
+      "match": 84.7,
+      "mis": 0,
+      "unc": 15.3
+    },
+    "Dm7": {
+      "n": 92,
+      "match": 87,
+      "mis": 2.2,
+      "unc": 10.9
+    },
+    "C7": {
+      "n": 112,
+      "match": 95.5,
+      "mis": 0,
+      "unc": 4.5
+    },
+    "E": {
+      "n": 54,
+      "match": 96.3,
+      "mis": 0,
+      "unc": 3.7
+    },
+    "Am": {
+      "n": 84,
+      "match": 89.3,
+      "mis": 0,
+      "unc": 10.7
+    }
+  },
+  "timing": {
+    "n": 3840,
+    "onsetErrP50": 0.8,
+    "onsetErrP95": 1.7,
+    "onsetErrMax": 583.7,
+    "decisionAccuracyOutsideBoundary": 99.8,
+    "decisionAccuracyAll": 99.8,
+    "detectedRate": 100,
+    "latencyP95": 202.6
+  },
+  "timingByCondition": {
+    "40bpm/snr30": {
+      "n": 480,
+      "onsetErrP50": 0.7,
+      "onsetErrP95": 1.1,
+      "onsetErrMax": 583.7,
+      "decisionAccuracyOutsideBoundary": 99.5,
+      "decisionAccuracyAll": 99.6,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    },
+    "40bpm/snr20": {
+      "n": 480,
+      "onsetErrP50": 0.8,
+      "onsetErrP95": 1.4,
+      "onsetErrMax": 2.6,
+      "decisionAccuracyOutsideBoundary": 99.5,
+      "decisionAccuracyAll": 99.6,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    },
+    "60bpm/snr30": {
+      "n": 480,
+      "onsetErrP50": 0.7,
+      "onsetErrP95": 1.3,
+      "onsetErrMax": 2.3,
+      "decisionAccuracyOutsideBoundary": 100,
+      "decisionAccuracyAll": 100,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    },
+    "60bpm/snr20": {
+      "n": 480,
+      "onsetErrP50": 0.8,
+      "onsetErrP95": 1.5,
+      "onsetErrMax": 3.7,
+      "decisionAccuracyOutsideBoundary": 100,
+      "decisionAccuracyAll": 100,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    },
+    "90bpm/snr30": {
+      "n": 480,
+      "onsetErrP50": 0.7,
+      "onsetErrP95": 1.7,
+      "onsetErrMax": 348,
+      "decisionAccuracyOutsideBoundary": 99.8,
+      "decisionAccuracyAll": 99.8,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    },
+    "90bpm/snr20": {
+      "n": 480,
+      "onsetErrP50": 0.9,
+      "onsetErrP95": 1.7,
+      "onsetErrMax": 41.3,
+      "decisionAccuracyOutsideBoundary": 100,
+      "decisionAccuracyAll": 99.8,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    },
+    "120bpm/snr30": {
+      "n": 480,
+      "onsetErrP50": 1,
+      "onsetErrP95": 2.1,
+      "onsetErrMax": 274,
+      "decisionAccuracyOutsideBoundary": 99.8,
+      "decisionAccuracyAll": 99.6,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    },
+    "120bpm/snr20": {
+      "n": 480,
+      "onsetErrP50": 1,
+      "onsetErrP95": 2,
+      "onsetErrMax": 78.7,
+      "decisionAccuracyOutsideBoundary": 99.8,
+      "decisionAccuracyAll": 99.8,
+      "detectedRate": 100,
+      "latencyP95": 202.6
+    }
+  },
+  "timingWorstConditionP95": 2.1,
+  "timingWorstConditionAccuracy": 99.5,
+  "referenceFastBpm": {
+    "note": "참고 지표(합격 판정 외): 160·200 BPM 4분음표, 박자만 판정, 평가 시드. QA 2차 신8 제안 기준(p95 ≤30ms)과 비교만",
+    "byCondition": {
+      "160bpm/snr30": {
+        "n": 480,
+        "onsetErrP50": 1,
+        "onsetErrP95": 3.4,
+        "onsetErrMax": 258.7,
+        "decisionAccuracyOutsideBoundary": 96.3,
+        "decisionAccuracyAll": 96.9,
+        "detectedRate": 100,
+        "latencyP95": 202.6
+      },
+      "160bpm/snr20": {
+        "n": 480,
+        "onsetErrP50": 1.1,
+        "onsetErrP95": 2.8,
+        "onsetErrMax": 232.3,
+        "decisionAccuracyOutsideBoundary": 98,
+        "decisionAccuracyAll": 98.1,
+        "detectedRate": 100,
+        "latencyP95": 202.6
+      },
+      "200bpm/snr30": {
+        "n": 480,
+        "onsetErrP50": 1.1,
+        "onsetErrP95": 4.6,
+        "onsetErrMax": 229,
+        "decisionAccuracyOutsideBoundary": 96.7,
+        "decisionAccuracyAll": 97.1,
+        "detectedRate": 100,
+        "latencyP95": 202.6
+      },
+      "200bpm/snr20": {
+        "n": 480,
+        "onsetErrP50": 1.2,
+        "onsetErrP95": 4.6,
+        "onsetErrMax": 229,
+        "decisionAccuracyOutsideBoundary": 97.2,
+        "decisionAccuracyAll": 97.3,
+        "detectedRate": 100,
+        "latencyP95": 202.6
+      }
+    }
+  },
+  "latencyError": {
+    "note": "SNR 20dB, 4분음표 40~120 BPM, 평가 시드. 보정값만 실제 지연과 다르게(tap = 일관성 검사 통과 탭 보정 모형), bias = 보정 정확·사용자가 일정하게 늦게/빠르게 침",
+    "table": {
+      "err=0/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 0.9,
+        "onsetErrP95": 1.7,
+        "onsetErrMax": 78.7,
+        "decisionAccuracyOutsideBoundary": 99.8,
+        "decisionAccuracyAll": 99.8,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 0.9,
+        "worstBpmAccuracy": 99.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.4,
+            "onsetErrMax": 2.6,
+            "decisionAccuracyOutsideBoundary": 99.5,
+            "decisionAccuracyAll": 99.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.5,
+            "onsetErrMax": 3.7,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 100,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 0.9,
+            "onsetErrP95": 1.7,
+            "onsetErrMax": 41.3,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.9
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 1,
+            "onsetErrP95": 2,
+            "onsetErrMax": 78.7,
+            "decisionAccuracyOutsideBoundary": 99.8,
+            "decisionAccuracyAll": 99.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 1
+          }
+        },
+        "calErrMs": {
+          "absP50": 0,
+          "absP95": 0,
+          "absMax": 0
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=0/auto=on": {
+        "n": 1920,
+        "onsetErrP50": 0.9,
+        "onsetErrP95": 1.7,
+        "onsetErrMax": 78.7,
+        "decisionAccuracyOutsideBoundary": 99.8,
+        "decisionAccuracyAll": 99.8,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 0.9,
+        "worstBpmAccuracy": 99.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.4,
+            "onsetErrMax": 2.6,
+            "decisionAccuracyOutsideBoundary": 99.5,
+            "decisionAccuracyAll": 99.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.5,
+            "onsetErrMax": 3.7,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 100,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 0.9,
+            "onsetErrP95": 1.7,
+            "onsetErrMax": 41.3,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.9
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 1,
+            "onsetErrP95": 2,
+            "onsetErrMax": 78.7,
+            "decisionAccuracyOutsideBoundary": 99.8,
+            "decisionAccuracyAll": 99.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 1
+          }
+        },
+        "calErrMs": {
+          "absP50": 0,
+          "absP95": 0,
+          "absMax": 0
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=10/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 9.1,
+        "onsetErrP95": 9.7,
+        "onsetErrMax": 88.7,
+        "decisionAccuracyOutsideBoundary": 99.8,
+        "decisionAccuracyAll": 99.6,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": -9.1,
+        "worstBpmAccuracy": 99.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 9.2,
+            "onsetErrP95": 9.7,
+            "onsetErrMax": 11.2,
+            "decisionAccuracyOutsideBoundary": 99.5,
+            "decisionAccuracyAll": 99.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -9.2
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 9.2,
+            "onsetErrP95": 9.7,
+            "onsetErrMax": 13.7,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 100,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -9.2
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 9.1,
+            "onsetErrP95": 9.7,
+            "onsetErrMax": 31.3,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.4,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -9.1
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 9,
+            "onsetErrP95": 9.8,
+            "onsetErrMax": 88.7,
+            "decisionAccuracyOutsideBoundary": 99.8,
+            "decisionAccuracyAll": 99.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -9
+          }
+        },
+        "calErrMs": {
+          "absP50": 10,
+          "absP95": 10,
+          "absMax": 10
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=-10/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 10.9,
+        "onsetErrP95": 11.7,
+        "onsetErrMax": 360.7,
+        "decisionAccuracyOutsideBoundary": 99.7,
+        "decisionAccuracyAll": 92.2,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 10.9,
+        "worstBpmAccuracy": 99.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 10.8,
+            "onsetErrP95": 11.4,
+            "onsetErrMax": 12.6,
+            "decisionAccuracyOutsideBoundary": 99.5,
+            "decisionAccuracyAll": 91.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 10.8
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 10.8,
+            "onsetErrP95": 11.5,
+            "onsetErrMax": 12.5,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 93.3,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 10.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 10.9,
+            "onsetErrP95": 11.7,
+            "onsetErrMax": 360.7,
+            "decisionAccuracyOutsideBoundary": 99.8,
+            "decisionAccuracyAll": 92.1,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 10.9
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 11,
+            "onsetErrP95": 12,
+            "onsetErrMax": 68.7,
+            "decisionAccuracyOutsideBoundary": 99.5,
+            "decisionAccuracyAll": 91.9,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 11
+          }
+        },
+        "calErrMs": {
+          "absP50": 10,
+          "absP95": 10,
+          "absMax": 10
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=25/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 24.1,
+        "onsetErrP95": 24.7,
+        "onsetErrMax": 103.7,
+        "decisionAccuracyOutsideBoundary": 90.6,
+        "decisionAccuracyAll": 85.5,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": -24.1,
+        "worstBpmAccuracy": 88.7,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 24.2,
+            "onsetErrP95": 24.7,
+            "onsetErrMax": 26.2,
+            "decisionAccuracyOutsideBoundary": 88.7,
+            "decisionAccuracyAll": 85.2,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -24.2
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 24.2,
+            "onsetErrP95": 24.7,
+            "onsetErrMax": 28.7,
+            "decisionAccuracyOutsideBoundary": 90.5,
+            "decisionAccuracyAll": 84.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -24.2
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 24.1,
+            "onsetErrP95": 24.7,
+            "onsetErrMax": 29.5,
+            "decisionAccuracyOutsideBoundary": 92,
+            "decisionAccuracyAll": 86.7,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -24.1
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 24,
+            "onsetErrP95": 24.8,
+            "onsetErrMax": 103.7,
+            "decisionAccuracyOutsideBoundary": 91,
+            "decisionAccuracyAll": 85.4,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -24
+          }
+        },
+        "calErrMs": {
+          "absP50": 25,
+          "absP95": 25,
+          "absMax": 25
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=25/auto=on": {
+        "n": 1920,
+        "onsetErrP50": 7.1,
+        "onsetErrP95": 24.7,
+        "onsetErrMax": 103.7,
+        "decisionAccuracyOutsideBoundary": 95.5,
+        "decisionAccuracyAll": 93.1,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": -1.6,
+        "worstBpmAccuracy": 94.9,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 10.3,
+            "onsetErrP95": 24.8,
+            "onsetErrMax": 34.5,
+            "decisionAccuracyOutsideBoundary": 95,
+            "decisionAccuracyAll": 91.9,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -0.7
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 14.6,
+            "onsetErrP95": 24.7,
+            "onsetErrMax": 27.1,
+            "decisionAccuracyOutsideBoundary": 94.9,
+            "decisionAccuracyAll": 92.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -4.6
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 6,
+            "onsetErrP95": 24.7,
+            "onsetErrMax": 36.4,
+            "decisionAccuracyOutsideBoundary": 96.6,
+            "decisionAccuracyAll": 94.2,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -1.2
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 5.6,
+            "onsetErrP95": 24.5,
+            "onsetErrMax": 103.7,
+            "decisionAccuracyOutsideBoundary": 95.6,
+            "decisionAccuracyAll": 94,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -1
+          }
+        },
+        "calErrMs": {
+          "absP50": 25,
+          "absP95": 25,
+          "absMax": 25
+        },
+        "adjustMs": {
+          "p50": -24.6,
+          "min": -33.3,
+          "max": -17.1
+        }
+      },
+      "err=-25/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 25.9,
+        "onsetErrP95": 26.7,
+        "onsetErrMax": 345.7,
+        "decisionAccuracyOutsideBoundary": 90.9,
+        "decisionAccuracyAll": 84.5,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 25.9,
+        "worstBpmAccuracy": 89.6,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 25.8,
+            "onsetErrP95": 26.4,
+            "onsetErrMax": 27.6,
+            "decisionAccuracyOutsideBoundary": 89.7,
+            "decisionAccuracyAll": 82.9,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 25.8
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 25.8,
+            "onsetErrP95": 26.5,
+            "onsetErrMax": 27.5,
+            "decisionAccuracyOutsideBoundary": 91.5,
+            "decisionAccuracyAll": 85.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 25.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 25.9,
+            "onsetErrP95": 26.7,
+            "onsetErrMax": 345.7,
+            "decisionAccuracyOutsideBoundary": 89.6,
+            "decisionAccuracyAll": 83.3,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 25.9
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 26,
+            "onsetErrP95": 27,
+            "onsetErrMax": 53.7,
+            "decisionAccuracyOutsideBoundary": 92.7,
+            "decisionAccuracyAll": 85.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 26
+          }
+        },
+        "calErrMs": {
+          "absP50": 25,
+          "absP95": 25,
+          "absMax": 25
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=-25/auto=on": {
+        "n": 1920,
+        "onsetErrP50": 6.9,
+        "onsetErrP95": 26.3,
+        "onsetErrMax": 53.7,
+        "decisionAccuracyOutsideBoundary": 96.2,
+        "decisionAccuracyAll": 93.4,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 6.2,
+        "worstBpmAccuracy": 94.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 7.4,
+            "onsetErrP95": 26.2,
+            "onsetErrMax": 26.6,
+            "decisionAccuracyOutsideBoundary": 94.5,
+            "decisionAccuracyAll": 90.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 6.2
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 8.9,
+            "onsetErrP95": 26.3,
+            "onsetErrMax": 27.5,
+            "decisionAccuracyOutsideBoundary": 95.4,
+            "decisionAccuracyAll": 93.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 7.2
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 8.4,
+            "onsetErrP95": 26.5,
+            "onsetErrMax": 36.6,
+            "decisionAccuracyOutsideBoundary": 96.9,
+            "decisionAccuracyAll": 94.2,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 5.8
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 5.7,
+            "onsetErrP95": 26.6,
+            "onsetErrMax": 53.7,
+            "decisionAccuracyOutsideBoundary": 98,
+            "decisionAccuracyAll": 95.2,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 5.6
+          }
+        },
+        "calErrMs": {
+          "absP50": 25,
+          "absP95": 25,
+          "absMax": 25
+        },
+        "adjustMs": {
+          "p50": 25.4,
+          "min": 16.7,
+          "max": 32.9
+        }
+      },
+      "err=50/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 49.1,
+        "onsetErrP95": 49.7,
+        "onsetErrMax": 128.7,
+        "decisionAccuracyOutsideBoundary": 60.9,
+        "decisionAccuracyAll": 60.1,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": -49.1,
+        "worstBpmAccuracy": 56.6,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 49.2,
+            "onsetErrP95": 49.7,
+            "onsetErrMax": 51.2,
+            "decisionAccuracyOutsideBoundary": 56.6,
+            "decisionAccuracyAll": 57.3,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -49.2
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 49.2,
+            "onsetErrP95": 49.7,
+            "onsetErrMax": 53.7,
+            "decisionAccuracyOutsideBoundary": 62.4,
+            "decisionAccuracyAll": 60.4,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -49.2
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 49.1,
+            "onsetErrP95": 49.7,
+            "onsetErrMax": 54.5,
+            "decisionAccuracyOutsideBoundary": 62.5,
+            "decisionAccuracyAll": 61.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -49.1
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 49,
+            "onsetErrP95": 49.8,
+            "onsetErrMax": 128.7,
+            "decisionAccuracyOutsideBoundary": 62.3,
+            "decisionAccuracyAll": 61,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -49
+          }
+        },
+        "calErrMs": {
+          "absP50": 50,
+          "absP95": 50,
+          "absMax": 50
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=-50/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 50.9,
+        "onsetErrP95": 51.7,
+        "onsetErrMax": 402.7,
+        "decisionAccuracyOutsideBoundary": 44.3,
+        "decisionAccuracyAll": 44.4,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 50.9,
+        "worstBpmAccuracy": 42.1,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 50.8,
+            "onsetErrP95": 51.4,
+            "onsetErrMax": 52.6,
+            "decisionAccuracyOutsideBoundary": 48.9,
+            "decisionAccuracyAll": 47.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 50.8
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 50.8,
+            "onsetErrP95": 51.5,
+            "onsetErrMax": 52.5,
+            "decisionAccuracyOutsideBoundary": 42.7,
+            "decisionAccuracyAll": 44,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 50.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 50.9,
+            "onsetErrP95": 51.7,
+            "onsetErrMax": 402.7,
+            "decisionAccuracyOutsideBoundary": 42.1,
+            "decisionAccuracyAll": 42.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 50.9
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 51,
+            "onsetErrP95": 52,
+            "onsetErrMax": 75.7,
+            "decisionAccuracyOutsideBoundary": 43.3,
+            "decisionAccuracyAll": 43.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 51
+          }
+        },
+        "calErrMs": {
+          "absP50": 50,
+          "absP95": 50,
+          "absMax": 50
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=tap/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 5.8,
+        "onsetErrP95": 16.4,
+        "onsetErrMax": 67.3,
+        "decisionAccuracyOutsideBoundary": 99.8,
+        "decisionAccuracyAll": 98.4,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 1.6,
+        "worstBpmAccuracy": 99.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 4.8,
+            "onsetErrP95": 15,
+            "onsetErrMax": 15.6,
+            "decisionAccuracyOutsideBoundary": 99.5,
+            "decisionAccuracyAll": 99,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -2.5
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 4.8,
+            "onsetErrP95": 14.7,
+            "onsetErrMax": 15.1,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.4
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 8.9,
+            "onsetErrP95": 16.9,
+            "onsetErrMax": 40,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 97.1,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 5.3
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 8.5,
+            "onsetErrP95": 18.5,
+            "onsetErrMax": 67.3,
+            "decisionAccuracyOutsideBoundary": 99.8,
+            "decisionAccuracyAll": 98.1,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 8.5
+          }
+        },
+        "calErrMs": {
+          "absP50": 5.9,
+          "absP95": 16,
+          "absMax": 17.5
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=tap/auto=on": {
+        "n": 1920,
+        "onsetErrP50": 5.3,
+        "onsetErrP95": 14.5,
+        "onsetErrMax": 67.3,
+        "decisionAccuracyOutsideBoundary": 99.8,
+        "decisionAccuracyAll": 98.7,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 2,
+        "worstBpmAccuracy": 99.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 4.8,
+            "onsetErrP95": 14.2,
+            "onsetErrMax": 15.6,
+            "decisionAccuracyOutsideBoundary": 99.5,
+            "decisionAccuracyAll": 98.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -1.6
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 4.6,
+            "onsetErrP95": 14.4,
+            "onsetErrMax": 15.1,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 7,
+            "onsetErrP95": 14.2,
+            "onsetErrMax": 40,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 98.1,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 3.3
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 8.2,
+            "onsetErrP95": 18.2,
+            "onsetErrMax": 67.3,
+            "decisionAccuracyOutsideBoundary": 99.8,
+            "decisionAccuracyAll": 98.3,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 8.2
+          }
+        },
+        "calErrMs": {
+          "absP50": 5.9,
+          "absP95": 16,
+          "absMax": 17.5
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": -21.1,
+          "max": 19.2
+        }
+      },
+      "err=bias+40/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 0.9,
+        "onsetErrP95": 1.7,
+        "onsetErrMax": 452.7,
+        "decisionAccuracyOutsideBoundary": 99.6,
+        "decisionAccuracyAll": 92,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 0.9,
+        "worstBpmAccuracy": 99.3,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.4,
+            "onsetErrMax": 2.6,
+            "decisionAccuracyOutsideBoundary": 99.4,
+            "decisionAccuracyAll": 91.7,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.5,
+            "onsetErrMax": 3.7,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 92.1,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 0.9,
+            "onsetErrP95": 1.8,
+            "onsetErrMax": 452.7,
+            "decisionAccuracyOutsideBoundary": 99.3,
+            "decisionAccuracyAll": 91.3,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.9
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 1,
+            "onsetErrP95": 2,
+            "onsetErrMax": 78.7,
+            "decisionAccuracyOutsideBoundary": 99.6,
+            "decisionAccuracyAll": 92.9,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 1
+          }
+        },
+        "calErrMs": {
+          "absP50": 0,
+          "absP95": 0,
+          "absMax": 0
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=bias+40/auto=on": {
+        "n": 1920,
+        "onsetErrP50": 35.6,
+        "onsetErrP95": 45.3,
+        "onsetErrMax": 122.9,
+        "decisionAccuracyOutsideBoundary": 81,
+        "decisionAccuracyAll": 76,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": -35.6,
+        "worstBpmAccuracy": 77.5,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 34.4,
+            "onsetErrP95": 45.7,
+            "onsetErrMax": 47.4,
+            "decisionAccuracyOutsideBoundary": 82.8,
+            "decisionAccuracyAll": 77.9,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -34.4
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 35.4,
+            "onsetErrP95": 47.4,
+            "onsetErrMax": 59.7,
+            "decisionAccuracyOutsideBoundary": 81.7,
+            "decisionAccuracyAll": 77.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -35.4
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 36.1,
+            "onsetErrP95": 44.6,
+            "onsetErrMax": 51.5,
+            "decisionAccuracyOutsideBoundary": 77.5,
+            "decisionAccuracyAll": 73.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -36.1
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 36.5,
+            "onsetErrP95": 43.9,
+            "onsetErrMax": 122.9,
+            "decisionAccuracyOutsideBoundary": 81.8,
+            "decisionAccuracyAll": 75.2,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": -36.6
+          }
+        },
+        "calErrMs": {
+          "absP50": 0,
+          "absP95": 0,
+          "absMax": 0
+        },
+        "adjustMs": {
+          "p50": 40.4,
+          "min": 31.7,
+          "max": 47.9
+        }
+      },
+      "err=bias-40/auto=off": {
+        "n": 1920,
+        "onsetErrP50": 0.9,
+        "onsetErrP95": 1.7,
+        "onsetErrMax": 78.7,
+        "decisionAccuracyOutsideBoundary": 99.8,
+        "decisionAccuracyAll": 99.6,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 0.9,
+        "worstBpmAccuracy": 99.3,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.4,
+            "onsetErrMax": 2.6,
+            "decisionAccuracyOutsideBoundary": 99.3,
+            "decisionAccuracyAll": 99.6,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 0.8,
+            "onsetErrP95": 1.5,
+            "onsetErrMax": 3.7,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.8
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 0.9,
+            "onsetErrP95": 1.7,
+            "onsetErrMax": 41.3,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.8,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 0.9
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 1,
+            "onsetErrP95": 2,
+            "onsetErrMax": 78.7,
+            "decisionAccuracyOutsideBoundary": 100,
+            "decisionAccuracyAll": 99.4,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 1
+          }
+        },
+        "calErrMs": {
+          "absP50": 0,
+          "absP95": 0,
+          "absMax": 0
+        },
+        "adjustMs": {
+          "p50": 0,
+          "min": 0,
+          "max": 0
+        }
+      },
+      "err=bias-40/auto=on": {
+        "n": 1920,
+        "onsetErrP50": 39.3,
+        "onsetErrP95": 50.9,
+        "onsetErrMax": 76.4,
+        "decisionAccuracyOutsideBoundary": 81.2,
+        "decisionAccuracyAll": 77.2,
+        "detectedRate": 100,
+        "latencyP95": 202.6,
+        "signedErrMedian": 39.3,
+        "worstBpmAccuracy": 77.3,
+        "byBpm": {
+          "40": {
+            "n": 480,
+            "onsetErrP50": 40.7,
+            "onsetErrP95": 55,
+            "onsetErrMax": 61.3,
+            "decisionAccuracyOutsideBoundary": 77.3,
+            "decisionAccuracyAll": 74.4,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 40.7
+          },
+          "60": {
+            "n": 480,
+            "onsetErrP50": 37.9,
+            "onsetErrP95": 50,
+            "onsetErrMax": 60.4,
+            "decisionAccuracyOutsideBoundary": 82.2,
+            "decisionAccuracyAll": 76.9,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 37.9
+          },
+          "90": {
+            "n": 480,
+            "onsetErrP50": 39.5,
+            "onsetErrP95": 51.2,
+            "onsetErrMax": 76.4,
+            "decisionAccuracyOutsideBoundary": 82.3,
+            "decisionAccuracyAll": 77.5,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 39.5
+          },
+          "120": {
+            "n": 480,
+            "onsetErrP50": 39.3,
+            "onsetErrP95": 46.9,
+            "onsetErrMax": 66.7,
+            "decisionAccuracyOutsideBoundary": 82.7,
+            "decisionAccuracyAll": 80.2,
+            "detectedRate": 100,
+            "latencyP95": 202.6,
+            "signedErrMedian": 39.3
+          }
+        },
+        "calErrMs": {
+          "absP50": 0,
+          "absP95": 0,
+          "absMax": 0
+        },
+        "adjustMs": {
+          "p50": -39.6,
+          "min": -48.3,
+          "max": -32.1
+        }
+      }
+    },
+    "tapModel": {
+      "users": 84,
+      "passRate": 95.2,
+      "attemptsP50": 1,
+      "tapsP50": 14,
+      "tapsP95": 62,
+      "statErrAbsMs": {
+        "p50": 5.2,
+        "p95": 12.7,
+        "max": 21.6
+      },
+      "totalErrAbsMs": {
+        "p50": 5.9,
+        "p95": 16,
+        "max": 18.1
+      },
+      "expectedErrCoverage": 96.3,
+      "failBySd": {
+        "σ<25": 0,
+        "σ25~32": 0,
+        "σ≥32": 14.3
+      }
+    },
+    "tapModelMC": {
+      "users": 2000,
+      "passRate": 96.4,
+      "firstAttemptPass": 83.8,
+      "tapsP50": 13,
+      "tapsP95": 60,
+      "statErrAbsMs": {
+        "p50": 5.3,
+        "p95": 16.9,
+        "p99": 23.7,
+        "max": 35.7
+      },
+      "totalErrAbsMs": {
+        "p50": 7,
+        "p95": 20.3,
+        "p99": 27.2,
+        "max": 38.9
+      },
+      "over25ms": 2,
+      "expectedErrCoverage": 89.4,
+      "expectedErrP50": 14.2,
+      "failBySd": {
+        "σ<25": 0,
+        "σ25~32": 0.4,
+        "σ≥32": 10.3
+      }
+    },
+    "tapConditionWorstBpmAccuracy": 99.5,
+    "autoLatency": {
+      "decision": {
+        "c1WorstAt25": 94.5,
+        "c1ok": false,
+        "c2": {
+          "accDrop": 0,
+          "p95Rise": 0
+        },
+        "c2ok": true,
+        "c3": [
+          {
+            "bias": 40,
+            "accOff": 99.6,
+            "accOn": 81,
+            "signedErrMedianOn": -35.6,
+            "signedErrMedianOff": 0.9,
+            "ok": false
+          },
+          {
+            "bias": -40,
+            "accOff": 99.8,
+            "accOn": 81.2,
+            "signedErrMedianOn": 39.3,
+            "signedErrMedianOff": 0.9,
+            "ok": false
+          }
+        ],
+        "c3ok": false
+      },
+      "adopted": false
+    }
+  },
+  "criteria": {
+    "normalMismatchMax": 5,
+    "normalMatchRateMin": 90,
+    "confusionDetectedMin": 90,
+    "onsetP95MaxPerCondition": 10,
+    "decisionAccuracyOutsideMinPerCondition": 95,
+    "tapCalibratedWorstBpmAccuracyMin": 95
+  },
+  "pass": true
+}

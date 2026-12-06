@@ -1,0 +1,175 @@
+/* =========================================================================
+   우쿨렐레 연습 앱 — 디자인 토큰 (디자인·UX팀, 2026. 12. 5.)
+   - 개발팀은 이 파일을 그대로 가져다 쓴다. 값만 바꾸고 변수 이름은 유지.
+   - 라이트가 기본. 시스템 다크 모드 자동 적용,
+     <html data-theme="light|dark"> 로 강제 지정 가능.
+   - 단위: CSS px = iOS pt (아이폰 390pt 폭 기준).
+   - 판정 색은 절대 단독 사용 금지: 반드시 아이콘(모양) + 글자와 함께 쓴다.
+   ========================================================================= */
+
+:root {
+  color-scheme: light dark;
+
+  /* ---- 글꼴 (시스템 글꼴만, 외부 글꼴 없음) ---- */
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo",
+             "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo",
+                  "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
+  --font-num: var(--font-display);            /* 숫자는 font-variant-numeric: tabular-nums 와 함께 */
+
+  /* ---- 글자 크기 (가까이: 손에 든 거리 30~50cm / 멀리: 보면대 1~1.5m) ---- */
+  --fs-caption: 13px;   /* 보조 설명만. 판정·조작 글자에 사용 금지 */
+  --fs-small: 15px;
+  --fs-body: 17px;      /* 기본 본문 (iOS 기본과 같음) */
+  --fs-lyric: 20px;     /* 악보 가사 */
+  --fs-chord: 18px;     /* 가사 위 코드 이름 (굵게) */
+  --fs-title: 22px;     /* 목록 제목, 시트 제목 */
+  --fs-h1: 30px;        /* 화면 제목 */
+  --fs-far-s: 34px;     /* 멀리서 읽는 보조 정보 (다음 코드, 센트 수치) */
+  --fs-far-m: 44px;     /* 멀리서 읽는 판정 글자 (맞음/틀림 등) */
+  --fs-far-l: 96px;     /* 멀리서 읽는 주 정보 (연습 중 현재 코드) */
+  --fs-far-xl: 128px;   /* 튜너 음 이름, 연습 중 현재 코드 최대 */
+
+  --lh-tight: 1.05;
+  --lh-ui: 1.35;
+  --lh-lyric: 1.5;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-bold: 700;
+  --fw-heavy: 800;
+
+  /* ---- 간격 (4pt 격자) ---- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --screen-pad: 16px;   /* 화면 좌우 여백 */
+
+  /* ---- 둥근 모서리 (위계에 따라 다르게) ---- */
+  --r-xs: 6px;          /* 칩, 작은 표시 */
+  --r-s: 10px;          /* 입력칸, 판정 칸 */
+  --r-m: 16px;          /* 버튼, 목록 묶음 */
+  --r-l: 24px;          /* 아래에서 올라오는 시트 */
+  --r-pill: 999px;
+
+  /* ---- 터치 영역 ---- */
+  --hit-min: 44px;      /* Apple HIG 최소. 이보다 작은 조작 요소 금지 */
+  --hit: 48px;          /* 기본 버튼 높이 */
+  --hit-l: 56px;        /* 주요 동작 버튼 (저장, 연습 시작) */
+  --hit-xl: 72px;       /* 연주 중 누르는 버튼 (재생/일시정지) */
+
+  /* ---- 선 굵기 ---- */
+  --stroke-hair: 1px;
+  --stroke: 2px;
+  --stroke-needle: 6px;
+
+  /* ---- 움직임 ---- */
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* ================= 색: 라이트 ================= */
+  --c-page: #E4E9EF;        /* 시안 페이지 바탕 (앱에서는 미사용) */
+  --c-bg: #EEF2F6;          /* 화면 바탕: 분필빛 회청 */
+  --c-surface: #FFFFFF;     /* 카드·시트·목록 */
+  --c-surface-2: #E2E8EF;   /* 눌림, 보조 칸, 스테퍼 */
+  --c-line: #C3CCD6;        /* 구분선 (장식용, 대비 요건 없음) */
+  --c-line-strong: #7A8796; /* 입력칸 테두리, 운지 프렛 (3:1 이상) */
+
+  --c-ink: #142131;         /* 본문 글자: 깊은 남색 */
+  --c-ink-2: #44546A;       /* 보조 글자 */
+  --c-ink-inv: #FFFFFF;     /* 진한 바탕 위 글자 */
+
+  --c-accent: #2A43C4;      /* 강조: 군청 (버튼, 선택, 코드 이름) */
+  --c-on-accent: #FFFFFF;
+  --c-accent-soft: #DCE2FF; /* 선택된 칸 바탕 */
+  --c-focus: #2A43C4;
+
+  /* 판정 (모양 아이콘과 함께) */
+  --c-ok: #0A7553;          /* 맞음 / 울림 / 박자 정확 : 원 + 체크 */
+  --c-ok-soft: #D5F1E5;
+  --c-bad: #B5360A;         /* 틀림 / 안 울림 : 사각 + X */
+  --c-bad-soft: #FBE1D4;
+  --c-unsure: #835600;      /* 불확실 / 빠름·느림 : 삼각 + ? */
+  --c-unsure-soft: #F7EAC6;
+  --c-na: #55606D;          /* 줄 구분 불가 / 신호 없음 : 점선 원 + = */
+  --c-na-soft: #E3E7EC;
+
+  /* 튜너 */
+  --c-needle: var(--c-ink);
+  --c-zone: var(--c-ok-soft);   /* ±3센트 구간 */
+
+  /* 운지 그림 */
+  --c-dg-line: #4A5868;
+  --c-dg-dot: var(--c-ink);
+  --c-dg-dot-text: #FFFFFF;
+  --c-easy-mark: var(--c-unsure); /* 쉬운 코드로 바뀐 코드의 점선 밑줄 */
+
+  --c-scrim: rgba(10, 18, 30, .45);
+}
+
+/* ================= 색: 다크 (시스템 설정) ================= */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-page: #070C13;
+    --c-bg: #0C1520;
+    --c-surface: #152131;
+    --c-surface-2: #1F2D40;
+    --c-line: #2E3E53;
+    --c-line-strong: #7F8FA3;
+    --c-ink: #F0F4F8;
+    --c-ink-2: #B2BECC;
+    --c-ink-inv: #0C1520;
+    --c-accent: #9DB0FF;
+    --c-on-accent: #0C1520;
+    --c-accent-soft: #24316A;
+    --c-focus: #9DB0FF;
+    --c-ok: #4FD6A5;
+    --c-ok-soft: #0F3A2C;
+    --c-bad: #FF946A;
+    --c-bad-soft: #47200F;
+    --c-unsure: #F3C24F;
+    --c-unsure-soft: #3E3110;
+    --c-na: #A9B5C3;
+    --c-na-soft: #243143;
+    --c-dg-line: #8C9BAE;
+    --c-dg-dot-text: #0C1520;
+    --c-scrim: rgba(0, 0, 0, .6);
+  }
+}
+
+/* ================= 색: 다크 (강제 지정) ================= */
+:root[data-theme="dark"] {
+  --c-page: #070C13;
+  --c-bg: #0C1520;
+  --c-surface: #152131;
+  --c-surface-2: #1F2D40;
+  --c-line: #2E3E53;
+  --c-line-strong: #7F8FA3;
+  --c-ink: #F0F4F8;
+  --c-ink-2: #B2BECC;
+  --c-ink-inv: #0C1520;
+  --c-accent: #9DB0FF;
+  --c-on-accent: #0C1520;
+  --c-accent-soft: #24316A;
+  --c-focus: #9DB0FF;
+  --c-ok: #4FD6A5;
+  --c-ok-soft: #0F3A2C;
+  --c-bad: #FF946A;
+  --c-bad-soft: #47200F;
+  --c-unsure: #F3C24F;
+  --c-unsure-soft: #3E3110;
+  --c-na: #A9B5C3;
+  --c-na-soft: #243143;
+  --c-dg-line: #8C9BAE;
+  --c-dg-dot-text: #0C1520;
+  --c-scrim: rgba(0, 0, 0, .6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur: 0ms; }
+}

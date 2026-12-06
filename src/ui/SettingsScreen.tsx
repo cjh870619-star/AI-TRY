@@ -1,0 +1,86 @@
+/** 설정(시안 11): 튜닝, 기준 A4, 손잡이, 기기 보정(자리만), 저장 위치, 저장 데이터 삭제 */
+import { useRef, useState } from 'preact/hooks';
+import type { AppSettings, Calibration } from '../store/types.ts';
+import { calibState, fmtDateTime } from '../practice/calibration-pick.ts';
+import { APP_VERSION } from './RecordScreen.tsx';
+import { A4_MAX, A4_MIN } from '../store/settings.ts';
+import type { PersistState } from '../store/index.ts';
+import { Banner, Dialog, Seg, Stepper } from './Common.tsx';
+import { Icon } from './Icons.tsx';
+
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses }: {
+  settings: AppSettings; onSettings: (s: AppSettings) => void;
+  storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
+  /** 지금 튜닝의 최근 보정 */
+  calibration: Calibration | undefined; calibrationCount: number;
+  onClearAll: () => Promise<void>; onCalibrate: () => void; onClearCalibrations: () => Promise<void>; onRecordMode: () => void; onLicenses: () => void;
+}) {
+  const [confirm, setConfirm] = useState(false);
+  const [confirmCal, setConfirmCal] = useState(false);
+  const taps = useRef<number[]>([]);
+  const cs = calibState(calibration);
+  const [cleared, setCleared] = useState(false);
+  return (
+    <div class="screen" data-testid="settings-screen">
+      <header class="appbar"><h1>설정</h1></header>
+      <div class="body">
+        <section class="set-group">
+          <div class="set-row"><span class="lbl">튜닝</span></div>
+          <div class="set-pad">
+            <Seg label="튜닝" value={settings.tuning} testid="set-tuning" onChange={(v) => onSettings({ ...settings, tuning: v })}
+              options={[{ value: 'standard', label: '표준 (높은 G)' }, { value: 'lowG', label: '로우 G' }]} />
+          </div>
+          <div class="set-row"><span class="lbl">기준음 A4</span>
+            <Stepper testid="set-a4" value={settings.a4} unit="Hz" min={A4_MIN} max={A4_MAX} downLabel="기준음 내리기" upLabel="기준음 올리기"
+              onChange={(a4) => onSettings({ ...settings, a4 })} />
+          </div>
+          <div class="set-row"><span class="lbl">손잡이<small>왼손이면 운지 그림을 좌우로 뒤집습니다</small></span></div>
+          <div class="set-pad">
+            <Seg label="손잡이" value={settings.hand} testid="set-hand" onChange={(v) => onSettings({ ...settings, hand: v })}
+              options={[{ value: 'right', label: '오른손' }, { value: 'left', label: '왼손' }]} />
+          </div>
+        </section>
+
+        <section class="set-group" data-testid="calib-group" data-state={cs}>
+          <div class="set-row"><span class="lbl">기기 보정<small class="num">{calibration ? `${fmtDateTime(calibration.createdAt)}, 소리 지연 ${Math.round(calibration.latencyMs)}ms` : calibrationCount ? '이 튜닝의 보정 기록이 없습니다' : '연습 평가 전에 한 번 해 주세요(약 30초)'}</small></span>
+            {cs === 'ok' ? <span class="jd ok"><Icon id="i-ok" />보정됨</span> : cs === 'stale' ? <span class="jd unsure"><Icon id="i-unsure" />다시 보정 권장</span> : <span class="jd na"><Icon id="i-na" />보정 전</span>}</div>
+          <div class="set-row"><button type="button" class="btn block" data-testid="calib-open" onClick={onCalibrate}>{calibration ? '보정 다시 하기' : '보정하기'}</button></div>
+          <div class="set-row"><button type="button" class="btn danger block" data-testid="calib-clear" disabled={!calibrationCount} onClick={() => setConfirmCal(true)}>보정 기록 지우기</button></div>
+        </section>
+
+        <section class="set-group">
+          <div class="set-row"><span class="lbl">저장 위치<small data-testid="storage-note">
+            {storeKind === 'memory'
+              ? '이 브라우저에서는 저장되지 않습니다. 앱을 닫으면 가져온 곡이 사라집니다.'
+              : persist === 'denied'
+                ? '곡과 연습 기록은 이 기기에만 저장됩니다. 아이폰 공간이 부족하면 지울 수 있습니다.'
+                : '곡과 연습 기록은 이 기기에만 저장됩니다.'}
+          </small></span></div>
+          <div class="set-row"><button type="button" class="btn danger block" data-testid="clear-all" onClick={() => setConfirm(true)}>저장 데이터 모두 지우기</button></div>
+          <div class="set-row"><button type="button" class="btn block" data-testid="open-licenses" onClick={onLicenses}>오픈소스 라이선스</button></div>
+          <div class="set-row"><button type="button" class="btn ghost block num" data-testid="version" aria-label={`버전 ${APP_VERSION}`}
+            onClick={() => { const now = Date.now(); taps.current = [...taps.current.filter((t) => now - t < 3000), now]; if (taps.current.length >= 7) { taps.current = []; onRecordMode(); } }}>버전 {APP_VERSION}</button></div>
+          {cleared ? <div class="set-pad"><Banner kind="ok" title="모두 지웠습니다" testid="cleared">가져온 곡, 연습 기록, 보정, 설정을 지웠습니다.</Banner></div> : null}
+        </section>
+      </div>
+      {confirmCal ? (
+        <Dialog title="보정 기록 지우기" onClose={() => setConfirmCal(false)} testid="calib-clear-dialog">
+          <Banner kind="unsure" title="보정 기록을 모두 지울까요?">연습 평가 전에 다시 보정해야 합니다.</Banner>
+          <div class="btns2">
+            <button type="button" class="btn danger" data-testid="confirm-calib-clear" onClick={async () => { await onClearCalibrations(); setConfirmCal(false); }}>지우기</button>
+            <button type="button" class="btn" onClick={() => setConfirmCal(false)}>취소</button>
+          </div>
+        </Dialog>
+      ) : null}
+      {confirm ? (
+        <Dialog title="저장 데이터 지우기" onClose={() => setConfirm(false)} testid="clear-dialog">
+          <Banner kind="unsure" title="가져온 곡과 연습 기록, 보정, 설정을 모두 지울까요?">되돌릴 수 없습니다. 기본곡은 남습니다.</Banner>
+          <div class="btns2">
+            <button type="button" class="btn danger" data-testid="confirm-clear" onClick={async () => { await onClearAll(); setConfirm(false); setCleared(true); }}>모두 지우기</button>
+            <button type="button" class="btn" onClick={() => setConfirm(false)}>취소</button>
+          </div>
+        </Dialog>
+      ) : null}
+    </div>
+  );
+}

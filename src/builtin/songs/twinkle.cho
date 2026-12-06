@@ -1,0 +1,25 @@
+{title: Twinkle, Twinkle, Little Star}
+{lyricist: Jane Taylor (1783~1824)}
+{composer: 프랑스 전래 선율 "Ah! vous dirai-je, maman" (1761 출판, 작자 미상)}
+{key: C}
+{time: 4/4}
+{tempo: 92}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀(2026. 12. 6.) - 초보용 C·F·G7, 2박마다 코드
+# 가사: Jane Taylor "The Star"(1806) 1·2연 영어 원문. 부를 때 첫 두 줄을 각 연 뒤에 되풀이
+{start_of_verse: 1절}
+[C:2]Twinkle, [C:2]twinkle, [F:2]little [C:2]star,
+[F:2]How I [C:2]wonder [G7:2]what you [C:2]are!
+[C:2]Up a[F:2]bove the [C:2]world so [G7:2]high,
+[C:2]Like a [F:2]diamond [C:2]in the [G7:2]sky.
+[C:2]Twinkle, [C:2]twinkle, [F:2]little [C:2]star,
+[F:2]How I [C:2]wonder [G7:2]what you [C:2]are!
+{end_of_verse}
+
+{start_of_verse: 2절}
+[C:2]When the [C:2]blazing [F:2]sun is [C:2]gone,
+[F:2]When he [C:2]nothing [G7:2]shines up[C:2]on,
+[C:2]Then you [F:2]show your [C:2]little [G7:2]light,
+[C:2]Twinkle, [F:2]twinkle, [C:2]all the [G7:2]night.
+[C:2]Twinkle, [C:2]twinkle, [F:2]little [C:2]star,
+[F:2]How I [C:2]wonder [G7:2]what you [C:2]are!
+{end_of_verse}

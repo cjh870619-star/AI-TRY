@@ -1,0 +1,22 @@
+{title: 긴 가짜 노래}
+{artist: 연습 합창단}
+{key: A}
+{time: 4/4}
+{tempo: 100}
+
+{start_of_verse: 1절}
+[A]가가 [E]나나 [F#m]다다 [D]라라
+[A]마마 [E]바바 [D]사사 [E7]아아
+{end_of_verse}
+
+{start_of_chorus}
+[D]자자 [E]차차 [C#m]카카 [F#m]타타
+[Bm]파파 [E7]하하 [A]가가
+{end_of_chorus}
+
+{start_of_verse: 2절}
+[A]나나 [E]다다 [F#m]라라 [D]마마
+[A]바바 [E]사사 [D]아아 [E7]자자
+{end_of_verse}
+
+{chorus}

@@ -1,0 +1,43 @@
+{
+  "name": "ukulele-app",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "build": "tsc --noEmit -p tsconfig.build.json && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "bench:tuner": "tsx test/bench/tuner.bench.ts",
+    "fixtures": "tsx test/gen/make-fixtures.ts",
+    "e2e": "npm run fixtures && playwright test",
+    "test:accomp": "vitest run test/unit/accomp-",
+    "e2e:accomp": "playwright test test/e2e/accomp-",
+    "bench:chord": "tsx test/bench/chord.bench.ts",
+    "bench:strings": "tsx test/bench/strings.bench.ts",
+    "bench:onset": "tsx test/bench/onset.bench.ts",
+    "bench:calibration": "tsx test/bench/eval-calibration.bench.ts",
+    "bench:real": "tsx test/bench/real.bench.ts",
+    "bench:session": "tsx test/bench/session.bench.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@preact/preset-vite": "^2.10.6",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^26.1.0",
+    "preact-render-to-string": "^6.8.3",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vite": "^6.4.6",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^3.2.7"
+  },
+  "dependencies": {
+    "@preact/signals": "^2.11.4",
+    "preact": "^11.3.0"
+  }
+}

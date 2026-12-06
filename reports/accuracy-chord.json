@@ -1,0 +1,484 @@
+{
+  "bench": "chord",
+  "date": "2026-12-05T22:11:15.839Z",
+  "commit": "no-git",
+  "quick": false,
+  "seconds": 96,
+  "set": {
+    "chords": 30,
+    "kinds": [
+      "normal",
+      "confusion"
+    ],
+    "dirs": [
+      "down",
+      "up"
+    ],
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "trainSeeds": "0-4",
+    "evalSeeds": "5-9",
+    "snr": "각 표본 30 또는 20dB(무작위)",
+    "augment": "줄 간격 U(8,40)ms, 줄 레벨 U(±6)dB, 디튠 U(±5)센트, 세기 U(−6,0)dB, 시드별 환경: 44.1/48k, 마이크 근사 60%, 잔향 없음/0.3/0.6초, 백색/분홍, 시드 3·8 로우G"
+  },
+  "chroma": {
+    "tolCents": 35,
+    "gamma": 0.5,
+    "fRef": 1000,
+    "midiLo": 52,
+    "midiHi": 100,
+    "fftSize": 16384,
+    "noiseFactor": 2,
+    "fold": false
+  },
+  "params": {
+    "shipped": {
+      "theta": 0.5,
+      "margin": 0.01
+    },
+    "fittedOnTrain": {
+      "theta": 0,
+      "margin": 0.01
+    },
+    "grid": "θ 0~0.98(0.01), m 0~0.30(0.005)",
+    "trainThetaFlat": {
+      "flatThetaFrom": 0,
+      "flatThetaTo": 0.75,
+      "normalSExp": {
+        "min": 0.753,
+        "p1": 0.777,
+        "p5": 0.844,
+        "p50": 0.909
+      }
+    },
+    "trainMetricsWithFitted": {
+      "n": 900,
+      "accuracy": 98.2,
+      "falseReject": 1,
+      "normalUncertain": 3,
+      "normalMatch": 96,
+      "confusionDetected": 99.3,
+      "confusionFalseAccept": 0.3,
+      "confusionUncertain": 0.3,
+      "noOnset": 0,
+      "balancedAccuracy": 97.7,
+      "counts": {
+        "normal": 300,
+        "nMatch": 288,
+        "nMis": 3,
+        "nUnc": 9,
+        "conf": 600,
+        "cMis": 596,
+        "cMatch": 2,
+        "cUnc": 2
+      }
+    },
+    "trainMetricsWithShipped": {
+      "n": 900,
+      "accuracy": 98.2,
+      "falseReject": 1,
+      "normalUncertain": 3,
+      "normalMatch": 96,
+      "confusionDetected": 99.3,
+      "confusionFalseAccept": 0.3,
+      "confusionUncertain": 0.3,
+      "noOnset": 0,
+      "balancedAccuracy": 97.7,
+      "counts": {
+        "normal": 300,
+        "nMatch": 288,
+        "nMis": 3,
+        "nUnc": 9,
+        "conf": 600,
+        "cMis": 596,
+        "cMatch": 2,
+        "cUnc": 2
+      }
+    }
+  },
+  "eval": {
+    "n": 900,
+    "accuracy": 95.8,
+    "falseReject": 3.7,
+    "normalUncertain": 5.3,
+    "normalMatch": 91,
+    "confusionDetected": 98.2,
+    "confusionFalseAccept": 0.3,
+    "confusionUncertain": 1.5,
+    "noOnset": 0,
+    "balancedAccuracy": 94.6,
+    "counts": {
+      "normal": 300,
+      "nMatch": 273,
+      "nMis": 11,
+      "nUnc": 16,
+      "conf": 600,
+      "cMis": 589,
+      "cMatch": 2,
+      "cUnc": 9
+    }
+  },
+  "evalBySnr": {
+    "20": {
+      "n": 461,
+      "accuracy": 95.9,
+      "falseReject": 4.2,
+      "normalUncertain": 5.6,
+      "normalMatch": 90.3,
+      "confusionDetected": 98.4,
+      "confusionFalseAccept": 0.3,
+      "confusionUncertain": 1.3,
+      "noOnset": 0,
+      "balancedAccuracy": 94.4,
+      "counts": {
+        "normal": 144,
+        "nMatch": 130,
+        "nMis": 6,
+        "nUnc": 8,
+        "conf": 317,
+        "cMis": 312,
+        "cMatch": 1,
+        "cUnc": 4
+      }
+    },
+    "30": {
+      "n": 439,
+      "accuracy": 95.7,
+      "falseReject": 3.2,
+      "normalUncertain": 5.1,
+      "normalMatch": 91.7,
+      "confusionDetected": 97.9,
+      "confusionFalseAccept": 0.4,
+      "confusionUncertain": 1.8,
+      "noOnset": 0,
+      "balancedAccuracy": 94.8,
+      "counts": {
+        "normal": 156,
+        "nMatch": 143,
+        "nMis": 5,
+        "nUnc": 8,
+        "conf": 283,
+        "cMis": 277,
+        "cMatch": 1,
+        "cUnc": 5
+      }
+    }
+  },
+  "evalByTuning": {
+    "standard": {
+      "n": 720,
+      "accuracy": 95.7,
+      "falseReject": 3.8,
+      "normalUncertain": 5.8,
+      "normalMatch": 90.4,
+      "confusionDetected": 98.3,
+      "confusionFalseAccept": 0.2,
+      "confusionUncertain": 1.5,
+      "noOnset": 0,
+      "balancedAccuracy": 94.4,
+      "counts": {
+        "normal": 240,
+        "nMatch": 217,
+        "nMis": 9,
+        "nUnc": 14,
+        "conf": 480,
+        "cMis": 472,
+        "cMatch": 1,
+        "cUnc": 7
+      }
+    },
+    "lowG": {
+      "n": 180,
+      "accuracy": 96.1,
+      "falseReject": 3.3,
+      "normalUncertain": 3.3,
+      "normalMatch": 93.3,
+      "confusionDetected": 97.5,
+      "confusionFalseAccept": 0.8,
+      "confusionUncertain": 1.7,
+      "noOnset": 0,
+      "balancedAccuracy": 95.4,
+      "counts": {
+        "normal": 60,
+        "nMatch": 56,
+        "nMis": 2,
+        "nUnc": 2,
+        "conf": 120,
+        "cMis": 117,
+        "cMatch": 1,
+        "cUnc": 2
+      }
+    }
+  },
+  "evalByChord": {
+    "C": {
+      "accuracy": 93.3,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Cm": {
+      "accuracy": 90,
+      "falseReject": 10,
+      "normalUncertain": 20
+    },
+    "C7": {
+      "accuracy": 96.7,
+      "falseReject": 10,
+      "normalUncertain": 0
+    },
+    "Cmaj7": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "D": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Dm": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "D7": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 10
+    },
+    "Dm7": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "E": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Em": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "E7": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Em7": {
+      "accuracy": 93.3,
+      "falseReject": 10,
+      "normalUncertain": 10
+    },
+    "F": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 10
+    },
+    "Fm": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "F7": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 10
+    },
+    "Fmaj7": {
+      "accuracy": 96.7,
+      "falseReject": 10,
+      "normalUncertain": 0
+    },
+    "G": {
+      "accuracy": 86.7,
+      "falseReject": 10,
+      "normalUncertain": 20
+    },
+    "Gm": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "G7": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Gmaj7": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 10
+    },
+    "A": {
+      "accuracy": 86.7,
+      "falseReject": 20,
+      "normalUncertain": 10
+    },
+    "Am": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "A7": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Am7": {
+      "accuracy": 86.7,
+      "falseReject": 0,
+      "normalUncertain": 20
+    },
+    "Bb": {
+      "accuracy": 96.7,
+      "falseReject": 0,
+      "normalUncertain": 10
+    },
+    "Bm": {
+      "accuracy": 83.3,
+      "falseReject": 20,
+      "normalUncertain": 30
+    },
+    "B7": {
+      "accuracy": 93.3,
+      "falseReject": 20,
+      "normalUncertain": 0
+    },
+    "Gsus4": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Dsus2": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    },
+    "Asus4": {
+      "accuracy": 100,
+      "falseReject": 0,
+      "normalUncertain": 0
+    }
+  },
+  "evalSnr10Info": {
+    "n": 900,
+    "accuracy": 93.4,
+    "falseReject": 4.7,
+    "normalUncertain": 9.7,
+    "normalMatch": 85.7,
+    "confusionDetected": 97.3,
+    "confusionFalseAccept": 0.7,
+    "confusionUncertain": 2,
+    "noOnset": 0,
+    "balancedAccuracy": 91.5,
+    "counts": {
+      "normal": 300,
+      "nMatch": 257,
+      "nMis": 14,
+      "nUnc": 29,
+      "conf": 600,
+      "cMis": 584,
+      "cMatch": 4,
+      "cUnc": 12
+    }
+  },
+  "evalFalseRejects": [
+    {
+      "id": "6-Fmaj7-down-n",
+      "sExp": 0.787,
+      "sAlt": 0.847,
+      "bestAlt": "F"
+    },
+    {
+      "id": "6-G-down-n",
+      "sExp": 0.857,
+      "sAlt": 0.882,
+      "bestAlt": "Gadd9"
+    },
+    {
+      "id": "7-Cm-down-n",
+      "sExp": 0.866,
+      "sAlt": 0.897,
+      "bestAlt": "Cm7"
+    },
+    {
+      "id": "7-A-down-n",
+      "sExp": 0.874,
+      "sAlt": 0.895,
+      "bestAlt": "Amaj7"
+    },
+    {
+      "id": "7-Bm-up-n",
+      "sExp": 0.88,
+      "sAlt": 0.89,
+      "bestAlt": "D6"
+    },
+    {
+      "id": "8-Em7-up-n",
+      "sExp": 0.834,
+      "sAlt": 0.845,
+      "bestAlt": "Em"
+    },
+    {
+      "id": "8-B7-up-n",
+      "sExp": 0.834,
+      "sAlt": 0.855,
+      "bestAlt": "Ebdim"
+    },
+    {
+      "id": "9-C7-up-n",
+      "sExp": 0.824,
+      "sAlt": 0.848,
+      "bestAlt": "Edim"
+    },
+    {
+      "id": "9-A-down-n",
+      "sExp": 0.899,
+      "sAlt": 0.913,
+      "bestAlt": "Amaj7"
+    },
+    {
+      "id": "9-Bm-up-n",
+      "sExp": 0.909,
+      "sAlt": 0.921,
+      "bestAlt": "D6"
+    },
+    {
+      "id": "9-B7-down-n",
+      "sExp": 0.889,
+      "sAlt": 0.907,
+      "bestAlt": "Ebdim"
+    }
+  ],
+  "evalFalseAccepts": [
+    {
+      "id": "8-C-up-c-Am7",
+      "sExp": 0.876,
+      "sAlt": 0.84,
+      "bestAlt": "C6"
+    },
+    {
+      "id": "9-Em-down-c-Cmaj7",
+      "sExp": 0.87,
+      "sAlt": 0.856,
+      "bestAlt": "Cmaj7"
+    }
+  ],
+  "criteria": {
+    "accuracyMin": 90,
+    "falseRejectMax": 5
+  },
+  "pass": true
+}

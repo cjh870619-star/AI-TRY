@@ -1,0 +1,111 @@
+// 연습 평가·보정 워커: 마이크 PCM(+AudioContext 시각)을 받아 D 엔진(src/dsp/eval)을 돌린다. 메인 스레드 분석 없음.
+/// <reference lib="webworker" />
+import { createPracticeSession, type EvalCalibration, type Judgment, type PracticeSession, type PracticeSessionOptions, type Tuning } from '../dsp/eval/index.ts';
+import { CalibRecorder } from '../practice/calib-recorder.ts';
+import { NoiseMonitor } from '../practice/noise-monitor.ts';
+import { TuneCheck, type TuneStatus } from '../practice/tune-check.ts';
+import { MicTapDetector } from '../practice/mic-tap.ts';
+
+export type EvalIn =
+  | { type: 'init'; mode: 'calib' | 'practice' | 'tune'; sampleRate: number; port: MessagePort; tuning: Tuning; a4: number }
+  | { type: 'practice'; options: Omit<PracticeSessionOptions, 'sampleRate'> }
+  | { type: 'finish' }
+  | { type: 'resetString'; index: number }
+  | { type: 'loopback'; template: Float32Array; clickTimes: number[] }
+  | { type: 'build'; latency: { latencyMs: number; method: 'loopback' | 'tap' | 'none' } }
+  /** 탭 보정: 마이크로 들린 두드림 시각을 찾기 시작/멈춤 */
+  | { type: 'micTap'; on: boolean };
+
+export type EvalOut =
+  | { type: 'first'; time: number }
+  | { type: 'level'; db: number; time: number }
+  | { type: 'calibStatus'; status: ReturnType<CalibRecorder['status']> }
+  | { type: 'tuneStatus'; status: TuneStatus }
+  | { type: 'latency'; result: ReturnType<CalibRecorder['loopback']> }
+  | { type: 'calibration'; calibration: EvalCalibration | null }
+  | { type: 'judgments'; list: Judgment[] }
+  | { type: 'noisy'; on: boolean }
+  | { type: 'taps'; times: number[] }
+  | { type: 'done'; list: Judgment[]; recording: ReturnType<PracticeSession['getRecording']> };
+
+const post = (m: EvalOut, t?: Transferable[]) => (self as unknown as Worker).postMessage(m, t ?? []);
+let sr = 48000;
+let calib: CalibRecorder | null = null;
+let tune: TuneCheck | null = null;
+let session: PracticeSession | null = null;
+let monitor: NoiseMonitor | null = null;
+let micTap: MicTapDetector | null = null;
+let first = true;
+let sinceStatus = 0;
+let lvAcc = 0, lvN = 0;
+// 소음 감시는 NoiseMonitor(카운트인 동안만. 연주 중에는 줄 울림으로 바닥이 올라가 오경고가 났음)
+
+function onPcm(data: Float32Array, t: number) {
+  if (first) { first = false; post({ type: 'first', time: t }); }
+  for (let i = 0; i < data.length; i++) lvAcc += data[i] * data[i];
+  lvN += data.length;
+  if (lvN >= sr * 0.1) {
+    const d = 10 * Math.log10(lvAcc / lvN + 1e-20);
+    post({ type: 'level', db: d, time: t });
+    const ch = monitor?.push(d, t);
+    if (ch !== null && ch !== undefined) post({ type: 'noisy', on: ch });
+    lvAcc = 0; lvN = 0;
+  }
+  if (calib) {
+    calib.push(data, t);
+    sinceStatus += data.length;
+    if (sinceStatus >= sr * 0.25) {
+      sinceStatus = 0;
+      calib.stepQuiet();
+      calib.stepStrings();
+      post({ type: 'calibStatus', status: calib.status() });
+    }
+  }
+  if (micTap) {
+    const times = micTap.push(data, t);
+    if (times.length) post({ type: 'taps', times });
+  }
+  if (tune) {
+    tune.push(data);
+    sinceStatus += data.length;
+    if (sinceStatus >= sr * 0.25) { sinceStatus = 0; post({ type: 'tuneStatus', status: tune.step() }); }
+  }
+  if (session) {
+    const out = session.push(data, t);
+    if (out.length) post({ type: 'judgments', list: out });
+  }
+}
+
+self.onmessage = (e: MessageEvent<EvalIn>) => {
+  const m = e.data;
+  if (m.type === 'init') {
+    sr = m.sampleRate;
+    if (m.mode === 'calib') calib = new CalibRecorder(sr, m.tuning, m.a4);
+    if (m.mode === 'tune') tune = new TuneCheck(sr, m.tuning, m.a4);
+    let fallbackT = 0;
+    m.port.onmessage = (ev: MessageEvent<{ type: 'pcm'; data: Float32Array; t?: number }>) => {
+      if (ev.data?.type !== 'pcm') return;
+      const t = ev.data.t ?? fallbackT;
+      fallbackT = t + ev.data.data.length / sr;
+      onPcm(ev.data.data, t);
+    };
+  } else if (m.type === 'practice') {
+    const cal = m.options.calibration as EvalCalibration;
+    // 보정 전(기본값)이면 방 잡음을 모르므로 경고하지 않음
+    monitor = cal.isDefault ? null : new NoiseMonitor(cal.noiseRmsDb, m.options.startTime);
+    session = createPracticeSession({ ...m.options, sampleRate: sr });
+  } else if (m.type === 'finish') {
+    const list = session ? session.finish() : [];
+    const rec = session?.getRecording() ?? null;
+    session = null;
+    post({ type: 'done', list, recording: rec }, rec ? [rec.pcm.buffer] : []);
+  } else if (m.type === 'resetString') {
+    calib?.resetString(m.index);
+  } else if (m.type === 'loopback') {
+    if (calib) post({ type: 'latency', result: calib.loopback(m.template, m.clickTimes) });
+  } else if (m.type === 'micTap') {
+    micTap = m.on ? new MicTapDetector(sr) : null;
+  } else if (m.type === 'build') {
+    post({ type: 'calibration', calibration: calib?.build(m.latency) ?? null });
+  }
+};

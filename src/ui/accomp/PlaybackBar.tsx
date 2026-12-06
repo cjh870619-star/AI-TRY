@@ -1,0 +1,184 @@
+/**
+ * P4-3 반주 재생 바(13_design 3.6, 시안 7·8). 개발팀 C의 SongScreen이 자동으로 붙인다(import.meta.glob).
+ *  - 접힘: 재생/일시정지(56pt 원), 현재·다음 코드, BPM·마디·상태 글자, 처음부터, 펼치기
+ *  - 펼침(아래 시트): 현재 코드 96pt + 다음 코드 + 운지 그림 110pt, 처음부터 / 마디 −1 / 재생 72pt / 마디 +1,
+ *    템포 스테퍼(5 단위)·슬라이더(40~200), 스트로크 패턴, 멜로디 같이 재생, 미지원 기기 안내
+ *  - 상태는 색만이 아니라 아이콘 + 글자로 표시. 모든 조작 요소 44pt 이상.
+ */
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { AppSettings, Song } from '../../store/types.ts';
+import { AccompPlayer, type PlayerSnapshot, type PositionInfo } from '../../accomp/player.ts';
+import { patternsFor, TEMPO_MAX, TEMPO_MIN, type TimeSig } from '../../accomp/patterns.ts';
+import { bestShape, parseChord, formatChord } from '../../music/index.ts';
+import { ChordDiagram } from '../ChordDiagram.tsx';
+import { ChordText } from '../Common.tsx';
+import { Icon } from '../Icons.tsx';
+import './playback-bar.css';
+
+export interface PlaybackBarProps {
+  song: Song;
+  /** 조옮김·쉬운 코드를 반영한 최종 ChordPro(박 정보 [C:4] 포함) */
+  chordpro: string;
+  bpm: number;
+  timeSig: TimeSig;
+  strumPatternId: string;
+  settings: AppSettings;
+  /** 박마다 호출(악보 화면 현재 줄 강조용). lineIndex = parseChordPro(chordpro).doc.lines 인덱스 */
+  onPosition?: (p: PositionInfo) => void;
+  /** 처음에 펼친 상태로 */
+  defaultExpanded?: boolean;
+  /** 테스트·연습 평가 공유용: 바깥에서 만든 재생기를 넣을 수 있음(넣으면 이 컴포넌트가 dispose하지 않음) */
+  player?: AccompPlayer;
+}
+
+const STATUS_TEXT: Record<PlayerSnapshot['status'], string> = {
+  idle: '정지', playing: '재생 중', paused: '일시정지', interrupted: '중단됨', ended: '끝',
+};
+
+function disp(name: string | null): string {
+  if (!name) return '—';
+  const c = parseChord(name);
+  return c ? formatChord(c, { unicode: true }) : name;
+}
+
+export function PlaybackBar(props: PlaybackBarProps) {
+  const { song, chordpro, bpm, timeSig, strumPatternId, settings } = props;
+  const own = useRef<AccompPlayer | null>(null);
+  if (!props.player && !own.current) own.current = new AccompPlayer();
+  const player = props.player ?? own.current!;
+  const [snap, setSnap] = useState<PlayerSnapshot>(() => player.getSnapshot());
+  const [expanded, setExpanded] = useState(!!props.defaultExpanded);
+  // 사용자가 바꾼 템포·패턴·멜로디는 조옮김 등으로 곡을 다시 불러도 유지
+  const user = useRef<{ bpm?: number; pattern?: string; melody?: boolean }>({});
+
+  useEffect(() => {
+    player.load({ chordpro, timeSig, bpm, strumPatternId, melody: song.melody }, { tuning: settings.tuning });
+    const u = user.current;
+    if (u.bpm !== undefined) player.setTempo(u.bpm);
+    if (u.pattern !== undefined) player.setPattern(u.pattern);
+    if (u.melody !== undefined) player.setMelody(u.melody);
+  }, [player, chordpro, timeSig, bpm, strumPatternId, song.melody, settings.tuning]);
+
+  useEffect(() => player.subscribe(setSnap), [player]);
+  const onPos = props.onPosition;
+  useEffect(() => (onPos ? player.onPosition(onPos) : undefined), [player, onPos]);
+  useEffect(() => () => { own.current?.dispose(); }, []);
+
+  const playing = snap.status === 'playing';
+  const setTempo = (b: number) => { player.setTempo(b); user.current.bpm = player.getSnapshot().bpm; };
+  const step = (d: 1 | -1) => { player.stepTempo(d); user.current.bpm = player.getSnapshot().bpm; };
+  const shape = snap.chord ? bestShape(snap.chord) : undefined;
+  const lefty = settings.hand === 'left';
+  const pats = patternsFor(timeSig);
+
+  return (
+    <section class={`pb${expanded ? ' pb-open' : ''}`} data-testid="playback-bar" data-status={snap.status}
+      data-melody={snap.melody ? 'on' : 'off'} data-late={snap.stats.late} data-dropped={snap.stats.dropped} data-scheduled={snap.stats.scheduled} aria-label="반주 재생">
+      {snap.status === 'interrupted' ? (
+        <button type="button" class="pb-resume" data-testid="pb-resume" onClick={() => void player.resumeTap()}>
+          <span class="pb-play" aria-hidden="true"><Icon id="i-play" /></span>
+          <span class="pb-grow"><b>탭하여 이어서 재생</b><small>화면 잠금·앱 전환·전화로 반주가 멈췄습니다. 마디 {snap.bar}부터 이어서 칩니다.</small></span>
+        </button>
+      ) : (
+        <div class="pb-mini">
+          <button type="button" class="pb-play" aria-label={playing ? '일시정지' : '재생'} data-testid="pb-toggle" onClick={() => void player.toggle()}>
+            <Icon id={playing ? 'i-pause' : 'i-play'} />
+          </button>
+          <div class="pb-grow">
+            <div class="pb-cur">
+              <span data-testid="pb-chord"><ChordText display={disp(snap.chord)} /></span>
+              {snap.nextChord ? <span class="pb-next" data-testid="pb-next">다음 <ChordText display={disp(snap.nextChord)} /></span> : null}
+            </div>
+            <div class="pb-sub num" data-testid="pb-sub">
+              <span>{snap.bpm} BPM, 마디 {snap.bar}/{snap.barCount} · {STATUS_TEXT[snap.status]}</span>
+              {snap.wakeLockActive ? <span class="pb-tag" data-testid="pb-wake">화면 켜둠</span> : null}
+            </div>
+          </div>
+          <button type="button" class="pb-icon" aria-label="처음부터" onClick={() => player.restart()}><Icon id="i-restart" /></button>
+          <button type="button" class={`pb-icon pb-expand${expanded ? ' on' : ''}`} aria-label={expanded ? '접기' : '펼치기'} aria-expanded={expanded}
+            onClick={() => setExpanded(!expanded)}><Icon id="i-expand" /></button>
+        </div>
+      )}
+
+      {expanded ? (
+        <>
+          <div class="pb-scrim" onClick={() => setExpanded(false)} aria-hidden="true" />
+          <div class="pb-sheet" data-testid="pb-sheet" role="dialog" aria-label="반주 설정">
+            <div class="pb-sheet-top">
+              <span class="pb-grab" aria-hidden="true" />
+              <button type="button" class="pb-close" onClick={() => setExpanded(false)}>접기</button>
+            </div>
+            <div class="pb-now">
+              <div>
+                <div class="pb-lbl">지금</div>
+                <div class="pb-big"><ChordText display={disp(snap.chord)} /></div>
+              </div>
+              <div class="pb-nextbox">
+                <div class="pb-lbl">다음</div>
+                <div class="pb-mid"><ChordText display={disp(snap.nextChord)} /></div>
+              </div>
+              {snap.chord ? <ChordDiagram name={disp(snap.chord)} shape={shape} size={110} lefty={lefty} /> : null}
+            </div>
+            <div class="pb-state num">
+              <Icon id={playing ? 'i-play' : 'i-pause'} /> {STATUS_TEXT[snap.status]} · 마디 {snap.bar}/{snap.barCount} · {snap.beat}박
+            </div>
+            <div class="pb-ctl">
+              <button type="button" class="pb-round" aria-label="처음부터" onClick={() => player.restart()}><Icon id="i-restart" /></button>
+              <button type="button" class="pb-round pb-txt" aria-label="한 마디 뒤로" onClick={() => player.moveBar(-1)}>마디<br />−1</button>
+              <button type="button" class="pb-bigplay" aria-label={playing ? '일시정지' : '재생'} onClick={() => void player.toggle()}>
+                <Icon id={playing ? 'i-pause' : 'i-play'} />
+              </button>
+              <button type="button" class="pb-round pb-txt" aria-label="한 마디 앞으로" onClick={() => player.moveBar(1)}>마디<br />+1</button>
+            </div>
+
+            <div class="pb-field">
+              <b>템포</b>
+              <div class="pb-stepper">
+                <button type="button" aria-label="5 느리게" disabled={snap.bpm <= TEMPO_MIN} onClick={() => step(-1)}><Icon id="i-minus" /></button>
+                <div class="pb-v num" aria-live="polite"><span data-testid="pb-tempo">{snap.bpm}</span><small>BPM</small></div>
+                <button type="button" aria-label="5 빠르게" disabled={snap.bpm >= TEMPO_MAX} onClick={() => step(1)}><Icon id="i-plus" /></button>
+              </div>
+            </div>
+            <input class="pb-slider" data-testid="pb-slider" type="range" min={TEMPO_MIN} max={TEMPO_MAX} step={1} value={snap.bpm}
+              aria-label="템포(BPM)" aria-valuetext={`${snap.bpm} BPM`}
+              onInput={(e) => setTempo(Number((e.currentTarget as HTMLInputElement).value))} />
+            <div class="pb-scale num" aria-hidden="true"><span>40</span><span>80</span><span>120</span><span>160</span><span>200</span></div>
+            <p class="pb-hint">템포 변경은 다음 박부터 적용됩니다.</p>
+
+            <div class="pb-field pb-col">
+              <b>스트로크 패턴</b>
+              <div class="pb-patterns" role="radiogroup" aria-label="스트로크 패턴" data-testid="pb-patterns">
+                {pats.map((p) => (
+                  <button type="button" role="radio" key={p.id} aria-checked={snap.patternId === p.id}
+                    onClick={() => { user.current.pattern = p.id; player.setPattern(p.id); }}>
+                    <span class="pb-arrows" aria-hidden="true">{p.arrows}</span>
+                    <span>{p.name}{snap.patternId === p.id ? ' (선택됨)' : ''}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div class="pb-field">
+              <span>
+                <b>멜로디 같이 재생</b>
+                {!snap.hasMelody ? <small class="pb-sm">멜로디 정보가 없는 곡입니다</small> : null}
+              </span>
+              <button type="button" class="pb-switch" role="switch" data-testid="pb-melody" aria-label="멜로디 같이 재생"
+                aria-checked={snap.melody} disabled={!snap.hasMelody}
+                onClick={() => { user.current.melody = !snap.melody; player.setMelody(!snap.melody); }}>
+                <span class={`switch${snap.melody ? ' on' : ''}`} aria-hidden="true" />
+                <span class="pb-sw-t">{snap.melody ? '켬' : '끔'}</span>
+              </button>
+            </div>
+
+            {snap.notices.length ? (
+              <ul class="pb-notices" data-testid="pb-notices">
+                {snap.notices.map((n) => <li key={n}><Icon id="i-unsure" />{n}</li>)}
+              </ul>
+            ) : null}
+          </div>
+        </>
+      ) : null}
+    </section>
+  );
+}

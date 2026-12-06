@@ -1,0 +1,1004 @@
+{
+  "generatedAt": "2026-12-06T02:08:56.290Z",
+  "commit": null,
+  "engineSha256": "4860058046652d4300af357070625efcd5ea57b3eb481a85cb496db875facb99",
+  "engineFiles": [
+    "tuner.ts",
+    "pitch.ts",
+    "comb.ts",
+    "biquad.ts",
+    "fft.ts",
+    "tuning.ts"
+  ],
+  "mode": "full",
+  "split": "eval",
+  "seeds": {
+    "main": [
+      51,
+      52,
+      53
+    ],
+    "switch": [
+      51,
+      52,
+      53
+    ],
+    "stress": [
+      51,
+      52,
+      53
+    ]
+  },
+  "retiredEvalSeeds": {
+    "round1": [
+      11,
+      12,
+      13
+    ],
+    "qaReview": [
+      21,
+      22,
+      23
+    ],
+    "round2Run1": [
+      31,
+      32,
+      33
+    ],
+    "round2Run2": [
+      41,
+      42,
+      43
+    ]
+  },
+  "engine": {
+    "algorithm": "YIN (FFT difference fn) + parabolic interp + sub-multiple check; onset-triggered harmonic-comb cancellation of displayed/previous note",
+    "frameSize48k": 4096,
+    "hop48k": 1024,
+    "block": 128,
+    "median": 5
+  },
+  "set": {
+    "strings": [
+      "G4(standard)",
+      "C4(standard)",
+      "E4(standard)",
+      "A4(standard)",
+      "G3(lowG)"
+    ],
+    "centsGrid": [
+      -50,
+      50,
+      1
+    ],
+    "sampleRates": [
+      44100,
+      48000
+    ],
+    "seeds": [
+      51,
+      52,
+      53
+    ],
+    "leadSec": 0.3,
+    "toneSec": 1.6,
+    "errorWindowSec": [
+      0.3,
+      1.5
+    ],
+    "ks": "decay U(0.996,0.999), pickPos U(0.1,0.3), B=1e-5, LP 5 kHz",
+    "noise": "SNR measured over tone 0..1.5 s, white/pink alternating by clip"
+  },
+  "definitions": {
+    "centsError": "|displayed cents - true offset| for result frames 0.3-1.5 s after onset",
+    "response": "onset -> 3rd consecutive frame within ±3 cents (and correct string)",
+    "stringId": "all frames in window show the correct open string",
+    "falseDisplay": "frames whose status != none during silence/noise-only input"
+  },
+  "summary": {
+    "clean": {
+      "clips": 3030,
+      "clipsMaxOver3c": 0,
+      "clipsGrossOver50c": 0,
+      "p50": 0.076,
+      "p95": 0.305,
+      "max": 0.608,
+      "missingFrames": 0,
+      "responseP95": 0.141,
+      "responseMax": 0.188,
+      "noResponse": 0,
+      "stringRate": 1,
+      "stringOkClips": 3030
+    },
+    "snr30": {
+      "clips": 3030,
+      "clipsMaxOver3c": 0,
+      "clipsGrossOver50c": 0,
+      "p50": 0.088,
+      "p95": 0.312,
+      "max": 1.808,
+      "missingFrames": 0,
+      "responseP95": 0.141,
+      "responseMax": 0.188,
+      "noResponse": 0,
+      "stringRate": 1,
+      "stringOkClips": 3030
+    },
+    "snr20": {
+      "clips": 3030,
+      "clipsMaxOver3c": 3,
+      "clipsGrossOver50c": 0,
+      "p50": 0.122,
+      "p95": 0.407,
+      "max": 7.897,
+      "missingFrames": 0,
+      "responseP95": 0.141,
+      "responseMax": 0.188,
+      "noResponse": 0,
+      "stringRate": 1,
+      "stringOkClips": 3030
+    }
+  },
+  "switch": {
+    "summary": {
+      "clips": 432,
+      "noResponse": 0,
+      "responseP50": 0.099,
+      "responseP95": 0.11,
+      "responseMax": 0.136,
+      "correctStringRate": 0.999,
+      "clipsBelow95pct": 2,
+      "clipsMaxErrOver3c": 9
+    },
+    "byCondition": {
+      "prev-6dB_clean": {
+        "clips": 72,
+        "noResponse": 0,
+        "responseP50": 0.1,
+        "responseP95": 0.11,
+        "responseMax": 0.112,
+        "correctStringRate": 1,
+        "clipsBelow95pct": 0,
+        "clipsMaxErrOver3c": 0
+      },
+      "prev-6dB_snr20": {
+        "clips": 72,
+        "noResponse": 0,
+        "responseP50": 0.099,
+        "responseP95": 0.11,
+        "responseMax": 0.113,
+        "correctStringRate": 1,
+        "clipsBelow95pct": 0,
+        "clipsMaxErrOver3c": 4
+      },
+      "prev-12dB_clean": {
+        "clips": 72,
+        "noResponse": 0,
+        "responseP50": 0.098,
+        "responseP95": 0.107,
+        "responseMax": 0.111,
+        "correctStringRate": 1,
+        "clipsBelow95pct": 0,
+        "clipsMaxErrOver3c": 0
+      },
+      "prev-12dB_snr20": {
+        "clips": 72,
+        "noResponse": 0,
+        "responseP50": 0.101,
+        "responseP95": 0.11,
+        "responseMax": 0.112,
+        "correctStringRate": 0.995,
+        "clipsBelow95pct": 2,
+        "clipsMaxErrOver3c": 2
+      },
+      "prev-20dB_clean": {
+        "clips": 72,
+        "noResponse": 0,
+        "responseP50": 0.1,
+        "responseP95": 0.11,
+        "responseMax": 0.136,
+        "correctStringRate": 1,
+        "clipsBelow95pct": 0,
+        "clipsMaxErrOver3c": 0
+      },
+      "prev-20dB_snr20": {
+        "clips": 72,
+        "noResponse": 0,
+        "responseP50": 0.098,
+        "responseP95": 0.109,
+        "responseMax": 0.11,
+        "correctStringRate": 0.999,
+        "clipsBelow95pct": 0,
+        "clipsMaxErrOver3c": 3
+      }
+    },
+    "failures": [
+      {
+        "id": "lowG:E4->A4@-12dB/20/s52/48000",
+        "responseSec": 0.1048958333333333,
+        "correct": "41/56",
+        "wrongShown": [
+          "none"
+        ]
+      },
+      {
+        "id": "lowG:A4->E4@-12dB/20/s52/48000",
+        "responseSec": 0.09608333333333352,
+        "correct": "50/56",
+        "wrongShown": [
+          "none"
+        ]
+      }
+    ],
+    "set": "12 ordered pairs x previous string -6/-12/-20 dB (RMS 0.1 s before vs new pluck 0.1 s) x clean/SNR 20 dB x standard/lowG, 44.1/48 kHz alternating, previous string decays naturally, new string offset U(-40,40) c, gap U(0.4,0.9) s",
+    "definitions": {
+      "response": "switch -> 3rd consecutive frame with correct string label and within ±3 c",
+      "correctString": "frames 0.3-1.5 s after switch showing the new string label (none counts as wrong)"
+    }
+  },
+  "stress": {
+    "summary": {
+      "seq3": {
+        "auto": {
+          "clips": 576,
+          "wrongFrames": 0,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 0,
+          "noResponse": 0,
+          "responseP50": 0.102,
+          "responseP95": 0.152,
+          "correctRate": 0.999,
+          "unsureRate": 0.001,
+          "noneRate": 0,
+          "centsP95": 0.628,
+          "centsMax": 8.633
+        },
+        "locked": {
+          "clips": 576,
+          "wrongFrames": 0,
+          "farFrames": 95,
+          "clipsWithWrongOrFar": 3,
+          "noResponse": 5,
+          "responseP50": 0.149,
+          "responseP95": 0.173,
+          "correctRate": 0.989,
+          "unsureRate": 0,
+          "noneRate": 0.008,
+          "centsP95": 1.1,
+          "centsMax": 244.067
+        }
+      },
+      "strum": {
+        "auto": {
+          "clips": 96,
+          "wrongFrames": 40,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 1,
+          "noResponse": 9,
+          "responseP50": 0.151,
+          "responseP95": null,
+          "correctRate": 0.876,
+          "unsureRate": 0.004,
+          "noneRate": 0.112,
+          "centsP95": 0.714,
+          "centsMax": 2.654
+        },
+        "locked": {
+          "clips": 96,
+          "wrongFrames": 0,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 0,
+          "noResponse": 0,
+          "responseP50": 0.144,
+          "responseP95": 0.189,
+          "correctRate": 0.999,
+          "unsureRate": 0,
+          "noneRate": 0.001,
+          "centsP95": 1.018,
+          "centsMax": 6.298
+        }
+      },
+      "loud": {
+        "auto": {
+          "clips": 432,
+          "wrongFrames": 0,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 0,
+          "noResponse": 0,
+          "responseP50": 0.104,
+          "responseP95": 0.12,
+          "correctRate": 1,
+          "unsureRate": 0,
+          "noneRate": 0,
+          "centsP95": 0.477,
+          "centsMax": 6.391
+        },
+        "locked": {
+          "clips": 432,
+          "wrongFrames": 0,
+          "farFrames": 70,
+          "clipsWithWrongOrFar": 4,
+          "noResponse": 8,
+          "responseP50": 0.144,
+          "responseP95": 0.183,
+          "correctRate": 0.977,
+          "unsureRate": 0,
+          "noneRate": 0.021,
+          "centsP95": 1.577,
+          "centsMax": 214.714
+        }
+      },
+      "loud-3dB": {
+        "auto": {
+          "clips": 144,
+          "wrongFrames": 0,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 0,
+          "noResponse": 0,
+          "responseP50": 0.099,
+          "responseP95": 0.11,
+          "correctRate": 1,
+          "unsureRate": 0,
+          "noneRate": 0,
+          "centsP95": 0.391,
+          "centsMax": 4.456
+        },
+        "locked": {
+          "clips": 144,
+          "wrongFrames": 0,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 0,
+          "noResponse": 2,
+          "responseP50": 0.143,
+          "responseP95": 0.182,
+          "correctRate": 0.986,
+          "unsureRate": 0,
+          "noneRate": 0.014,
+          "centsP95": 1.139,
+          "centsMax": 14.123
+        }
+      },
+      "loud+0dB": {
+        "auto": {
+          "clips": 144,
+          "wrongFrames": 0,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 0,
+          "noResponse": 0,
+          "responseP50": 0.103,
+          "responseP95": 0.116,
+          "correctRate": 1,
+          "unsureRate": 0,
+          "noneRate": 0,
+          "centsP95": 0.445,
+          "centsMax": 6.391
+        },
+        "locked": {
+          "clips": 144,
+          "wrongFrames": 0,
+          "farFrames": 13,
+          "clipsWithWrongOrFar": 2,
+          "noResponse": 2,
+          "responseP50": 0.145,
+          "responseP95": 0.178,
+          "correctRate": 0.983,
+          "unsureRate": 0,
+          "noneRate": 0.017,
+          "centsP95": 1.826,
+          "centsMax": 214.714
+        }
+      },
+      "loud+6dB": {
+        "auto": {
+          "clips": 144,
+          "wrongFrames": 0,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 0,
+          "noResponse": 0,
+          "responseP50": 0.11,
+          "responseP95": 0.125,
+          "correctRate": 1,
+          "unsureRate": 0,
+          "noneRate": 0,
+          "centsP95": 0.602,
+          "centsMax": 4.737
+        },
+        "locked": {
+          "clips": 144,
+          "wrongFrames": 0,
+          "farFrames": 57,
+          "clipsWithWrongOrFar": 2,
+          "noResponse": 4,
+          "responseP50": 0.144,
+          "responseP95": 0.185,
+          "correctRate": 0.962,
+          "unsureRate": 0,
+          "noneRate": 0.032,
+          "centsP95": 1.684,
+          "centsMax": 207.994
+        }
+      },
+      "all": {
+        "auto": {
+          "clips": 1104,
+          "wrongFrames": 40,
+          "farFrames": 0,
+          "clipsWithWrongOrFar": 1,
+          "noResponse": 9,
+          "responseP50": 0.103,
+          "responseP95": 0.158,
+          "correctRate": 0.989,
+          "unsureRate": 0.001,
+          "noneRate": 0.01,
+          "centsP95": 0.572,
+          "centsMax": 8.633
+        },
+        "locked": {
+          "clips": 1104,
+          "wrongFrames": 0,
+          "farFrames": 165,
+          "clipsWithWrongOrFar": 7,
+          "noResponse": 13,
+          "responseP50": 0.149,
+          "responseP95": 0.173,
+          "correctRate": 0.985,
+          "unsureRate": 0,
+          "noneRate": 0.013,
+          "centsP95": 1.219,
+          "centsMax": 244.067
+        }
+      }
+    },
+    "failures": {
+      "autoWrongOrFar": [
+        {
+          "id": "strum:lowG:GCEA(-12dB)>A4/20/s52",
+          "wrong": 40,
+          "far": 0,
+          "shown": [
+            "G3+199"
+          ]
+        }
+      ],
+      "locked": [
+        {
+          "id": "loud:standard:C4>E4@6dB/clean/s51",
+          "responseSec": null,
+          "correct": "0/56"
+        },
+        {
+          "id": "loud:standard:G4>E4@0dB/20/s51",
+          "responseSec": 0.16999356442503633,
+          "correct": "31/56"
+        },
+        {
+          "id": "loud:standard:C4>E4@6dB/20/s51",
+          "responseSec": 0.15433971246176714,
+          "correct": "47/57"
+        },
+        {
+          "id": "seq3:lowG:C4>E4>G3@0.35/clean/s51",
+          "responseSec": null,
+          "correct": "0/57"
+        },
+        {
+          "id": "loud:lowG:G3>E4@0dB/clean/s51",
+          "responseSec": 0.1905066544755052,
+          "correct": "33/56"
+        },
+        {
+          "id": "loud:lowG:G3>E4@6dB/clean/s51",
+          "responseSec": 0.18194443386770343,
+          "correct": "39/51"
+        },
+        {
+          "id": "loud:lowG:G3>A4@6dB/clean/s51",
+          "responseSec": 0.1423901567157979,
+          "correct": "32/56"
+        },
+        {
+          "id": "loud:lowG:G3>E4@0dB/20/s51",
+          "responseSec": null,
+          "correct": "0/56"
+        },
+        {
+          "id": "loud:lowG:G3>E4@6dB/20/s51",
+          "responseSec": null,
+          "correct": "0/52"
+        },
+        {
+          "id": "loud:lowG:G3>A4@6dB/20/s51",
+          "responseSec": 0.14742251960653818,
+          "correct": "33/56"
+        },
+        {
+          "id": "loud:lowG:C4>G3@6dB/20/s51",
+          "responseSec": 0.18232196340359574,
+          "correct": "45/51"
+        },
+        {
+          "id": "loud:lowG:C4>E4@-3dB/20/s51",
+          "responseSec": null,
+          "correct": "0/56"
+        },
+        {
+          "id": "loud:lowG:C4>E4@6dB/20/s51",
+          "responseSec": null,
+          "correct": "0/56"
+        },
+        {
+          "id": "loud:lowG:A4>E4@0dB/20/s51",
+          "responseSec": null,
+          "correct": "31/56"
+        },
+        {
+          "id": "loud:lowG:C4>G3@-3dB/20/s52",
+          "responseSec": 0.46699215997973464,
+          "correct": "52/52"
+        },
+        {
+          "id": "loud:lowG:C4>G3@6dB/20/s52",
+          "responseSec": 0.18469423601896962,
+          "correct": "48/52"
+        },
+        {
+          "id": "loud:lowG:E4>G3@-3dB/20/s52",
+          "responseSec": null,
+          "correct": "0/56"
+        },
+        {
+          "id": "loud:lowG:E4>G3@6dB/20/s52",
+          "responseSec": null,
+          "correct": "0/56"
+        },
+        {
+          "id": "loud:lowG:A4>G3@-3dB/20/s52",
+          "responseSec": 0.32945665231003063,
+          "correct": "52/52"
+        },
+        {
+          "id": "seq3:standard:C4>A4>G4@0.35/clean/s53",
+          "responseSec": 0.1519999999999999,
+          "correct": "25/57"
+        },
+        {
+          "id": "seq3:standard:C4>A4>G4@0.35/20/s53",
+          "responseSec": 0.17333333333333334,
+          "correct": "49/57"
+        },
+        {
+          "id": "seq3:standard:E4>A4>G4@0.35/20/s53",
+          "responseSec": null,
+          "correct": "14/57"
+        },
+        {
+          "id": "seq3:lowG:G3>C4>E4@0.35/clean/s53",
+          "responseSec": null,
+          "correct": "0/57"
+        },
+        {
+          "id": "seq3:lowG:C4>G3>E4@0.35/clean/s53",
+          "responseSec": null,
+          "correct": "0/57"
+        },
+        {
+          "id": "strum:lowG:GCEA(-6dB)>C4/clean/s53",
+          "responseSec": 1.052169193465288,
+          "correct": "45/52"
+        },
+        {
+          "id": "seq3:lowG:G3>C4>E4@0.35/20/s53",
+          "responseSec": null,
+          "correct": "0/57"
+        },
+        {
+          "id": "seq3:lowG:C4>G3>E4@0.35/20/s53",
+          "responseSec": 0.17333333333333334,
+          "correct": "34/57"
+        },
+        {
+          "id": "seq3:lowG:C4>G3>E4@0.6/20/s53",
+          "responseSec": 0.1718367346938776,
+          "correct": "46/52"
+        }
+      ]
+    },
+    "set": "seq3: all ordered triples of distinct open strings, gaps 0.35/0.6 s, ±3 dB; strum: 4-string down strum at -12/-6 dB then one string at 0.6-1.0 s; loud: 12 pairs with previous string -3/0/+6 dB in the tuner band at the switch. Each x clean/SNR 20 dB x standard/lowG, 44.1/48 kHz alternating. Re-plucked strings stop their previous vibration.",
+    "definitions": {
+      "wrongFrames": "frames from 0.15 s after the target pluck to the end of the clip (1.6 s) showing another string",
+      "farFrames": "frames (same span) showing the target string with status far",
+      "response": "target pluck -> 3rd consecutive frame on the target string within ±3 c",
+      "correctRate": "frames 0.3-1.5 s showing the target string within ±50 c of the truth (unsure/none count as not correct)",
+      "cents": "|error| of frames showing the target string, 0.3-1.5 s"
+    }
+  },
+  "details": {
+    "clean": {
+      "worst5": [
+        {
+          "clip": "G3+18c@44100/seed52",
+          "maxErr": 0.608
+        },
+        {
+          "clip": "G3-5c@44100/seed52",
+          "maxErr": 0.593
+        },
+        {
+          "clip": "G3-19c@48000/seed53",
+          "maxErr": 0.573
+        },
+        {
+          "clip": "G3+15c@44100/seed52",
+          "maxErr": 0.558
+        },
+        {
+          "clip": "G3-13c@44100/seed53",
+          "maxErr": 0.555
+        }
+      ]
+    },
+    "snr30": {
+      "worst5": [
+        {
+          "clip": "A4-8c@44100/seed52",
+          "maxErr": 1.808
+        },
+        {
+          "clip": "A4-26c@48000/seed52",
+          "maxErr": 1.398
+        },
+        {
+          "clip": "A4+2c@44100/seed52",
+          "maxErr": 1.316
+        },
+        {
+          "clip": "A4+10c@48000/seed52",
+          "maxErr": 1.303
+        },
+        {
+          "clip": "A4+47c@44100/seed51",
+          "maxErr": 1.165
+        }
+      ]
+    },
+    "snr20": {
+      "worst5": [
+        {
+          "clip": "G4+38c@44100/seed53",
+          "maxErr": 7.897
+        },
+        {
+          "clip": "A4-1c@44100/seed52",
+          "maxErr": 4.141
+        },
+        {
+          "clip": "A4+33c@44100/seed52",
+          "maxErr": 3.305
+        },
+        {
+          "clip": "A4-45c@44100/seed52",
+          "maxErr": 2.979
+        },
+        {
+          "clip": "A4-25c@48000/seed51",
+          "maxErr": 2.829
+        }
+      ]
+    }
+  },
+  "falseDisplay": [
+    {
+      "input": "silence(0) [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "silence(0) [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "dither -90dBFS [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "dither -90dBFS [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -60dBFS [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -60dBFS [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -40dBFS [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -40dBFS [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -20dBFS [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -20dBFS [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -50dBFS [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -50dBFS [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS +mic +reverb0.6 [standard]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS +mic +reverb0.6 [lowG]",
+      "sampleRate": 44100,
+      "seconds": 60,
+      "frames": 2580,
+      "falseFrames": 0
+    },
+    {
+      "input": "silence(0) [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "silence(0) [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "dither -90dBFS [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "dither -90dBFS [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -60dBFS [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -60dBFS [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -40dBFS [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -40dBFS [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -20dBFS [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "white -20dBFS [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -50dBFS [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -50dBFS [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS +mic +reverb0.6 [standard]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    },
+    {
+      "input": "pink -30dBFS +mic +reverb0.6 [lowG]",
+      "sampleRate": 48000,
+      "seconds": 60,
+      "frames": 2809,
+      "falseFrames": 0
+    }
+  ],
+  "criteria": [
+    {
+      "id": "clean_max_le_3c",
+      "pass": true,
+      "value": 0.608
+    },
+    {
+      "id": "snr30_p95_le_3c",
+      "pass": true,
+      "value": 0.312
+    },
+    {
+      "id": "snr20_p95_le_3c",
+      "pass": true,
+      "value": 0.407
+    },
+    {
+      "id": "clean_response_p95_le_0.3s",
+      "pass": true,
+      "value": 0.141
+    },
+    {
+      "id": "snr30_response_p95_le_0.3s",
+      "pass": true,
+      "value": 0.141
+    },
+    {
+      "id": "snr20_response_p95_le_0.3s",
+      "pass": true,
+      "value": 0.141
+    },
+    {
+      "id": "clean_string_id_100pct",
+      "pass": true,
+      "value": 1
+    },
+    {
+      "id": "false_display_0",
+      "pass": true,
+      "value": 0
+    },
+    {
+      "id": "switch_response_p95_le_0.3s",
+      "pass": true,
+      "value": 0.11
+    },
+    {
+      "id": "switch_correct_string_ge_95pct",
+      "pass": true,
+      "value": 0.999
+    },
+    {
+      "id": "stress_auto_wrong_or_far_frames_0",
+      "pass": false,
+      "value": 40
+    },
+    {
+      "id": "stress_locked_response_p95_le_0.3s",
+      "pass": true,
+      "value": 0.173
+    },
+    {
+      "id": "stress_locked_correct_ge_95pct",
+      "pass": true,
+      "value": 0.985
+    },
+    {
+      "id": "stress_locked_cents_p95_le_3",
+      "pass": true,
+      "value": 1.219
+    },
+    {
+      "id": "stress_locked_prev-3dB_all3",
+      "pass": true,
+      "value": "p95 0.182s / 0.986 / 1.139c"
+    },
+    {
+      "id": "stress_locked_prev+0dB_all3",
+      "pass": true,
+      "value": "p95 0.178s / 0.983 / 1.826c"
+    },
+    {
+      "id": "stress_locked_prev+6dB_all3",
+      "pass": true,
+      "value": "p95 0.185s / 0.962 / 1.684c"
+    }
+  ],
+  "pass": false,
+  "elapsedSec": 1328
+}
