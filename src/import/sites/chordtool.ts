@@ -18,6 +18,16 @@ const NO_SHEET_TEXT = /아직\s{0,3}코드\s{0,3}악보가\s{0,3}등록되지\s{
 const SITE_SUFFIX = /\s*[-|–—:·]\s*(코드툴|chord\s*tool).*$/i;
 // 공백 상한을 둬 '원키' + 긴 공백에서 되돌아가며 찾지 않게
 const KEY_RE = /원키[ \t ]{0,3}[:：]?[ \t ]{0,3}([A-G][#b♯♭]?m?)(?![a-z])/;
+// 실제 페이지(2026. 12. 6. 확인): 제목 '곡 코드 / 가사 / 악보 - 가수', 원본 머리 '(원키 E → 쉬운 키 Em로 표기)'.
+// 쉬운 키로 옮겨 적은 악보는 그 키가 악보의 실제 키다.
+const TITLE_ARTIST_RE = /^(.*?)\s+코드\s{0,3}\/\s{0,3}가사\s{0,3}\/\s{0,3}악보\s{0,3}[-–—]\s{0,3}(.{1,100})$/;
+const EASY_KEY_RE = /쉬운[ \t]{0,3}키[ \t]{0,3}[:：]?[ \t]{0,3}([A-G][#b♯♭]?m?)(?![a-z])/;
+function splitTitle(raw: string): { title: string; artist?: string } {
+  const t = raw.trim();
+  const m = TITLE_ARTIST_RE.exec(t);
+  return m ? { title: m[1]!.trim(), artist: m[2]!.trim() } : { title: t.replace(SITE_SUFFIX, '').trim() };
+}
+
 
 /** `[코드][박]`이 모두 들어 있는 가장 깊은 요소(선형). 코드가 LIMITS.maxChords를 넘으면 'too-many' */
 export function findSheetElement(root: HElement): HElement | null | 'too-many' {
@@ -58,6 +68,10 @@ function normKey(s: string | undefined): string | undefined {
   return parseKey(s)?.name;
 }
 
+function keyOf(text: string): string | undefined {
+  return normKey(EASY_KEY_RE.exec(text)?.[1] ?? KEY_RE.exec(text)?.[1]);
+}
+
 function trimBlank(lines: string[]): string[] {
   const out = [...lines];
   while (out.length && out[0] === '') out.shift();
@@ -71,7 +85,8 @@ function trimBlank(lines: string[]): string[] {
 export function parseChordtool(payload: ImportPayload, tree?: HtmlTree): SiteParseResult {
   const warnings: string[] = [];
   const warn = (m: string) => warnings.push(m);
-  const title0 = payload.title.replace(SITE_SUFFIX, '').trim();
+  const t0 = splitTitle(payload.title);
+  const title0 = t0.title;
   if (payload.html === undefined && !tree) {
     const text = payload.text ?? '';
     if (countUnescapedOpen(text, LIMITS.maxChords * 2 + 1) > LIMITS.maxChords * 2) return fail('too-large', `코드 ${LIMITS.maxChords}개 초과`);
@@ -79,9 +94,9 @@ export function parseChordtool(payload: ImportPayload, tree?: HtmlTree): SitePar
     if (pairs > LIMITS.maxChords) return fail('too-large', `코드 ${LIMITS.maxChords}개 초과`);
     if (pairs === 0) return NO_SHEET_TEXT.test(text) ? fail('no-chords') : fail('no-sheet');
     const lines = capLines(text.replace(/\r\n?/g, '\n').split('\n').map((l) => l.trim()), warn);
-    const key = normKey(KEY_RE.exec(text)?.[1]);
+    const key = keyOf(text);
     const sheet = lines.filter((l) => l === '' || countBeatPairs(l) > 0);
-    return { ok: true, format: 'chordtool-inline', warnings, chordpro: buildChordPro({ title: title0, key }, trimBlank(sheet)) };
+    return { ok: true, format: 'chordtool-inline', warnings, chordpro: buildChordPro({ title: title0, artist: t0.artist, key }, trimBlank(sheet)) };
   }
   let t = tree;
   if (!t) {
@@ -94,8 +109,8 @@ export function parseChordtool(payload: ImportPayload, tree?: HtmlTree): SitePar
   if (sheetEl === 'too-many') return fail('too-large', `코드 ${LIMITS.maxChords}개 초과`);
   if (!sheetEl) return NO_SHEET_TEXT.test(cleanText(body)) ? fail('no-chords') : fail('no-sheet');
   const title = title0 || cleanText(findAll(body, 'H1')[0]);
-  const artist = findLabelValue(body, '가수');
-  const key = normKey(KEY_RE.exec(cleanText(body))?.[1] ?? findLabelValue(body, '원키'));
+  const artist = findLabelValue(body, '가수') ?? t0.artist;
+  const key = keyOf(cleanText(body)) ?? normKey(findLabelValue(body, '원키'));
   const lines = capLines(treeLines(sheetEl).map((l) => l.text.trim()), warn);
   if (lines.length > LIMITS.maxLines) return fail('too-large', `${LIMITS.maxLines}줄 초과`);
   return { ok: true, format: 'chordtool-inline', warnings, chordpro: buildChordPro({ title, artist, key }, trimBlank(lines)) };

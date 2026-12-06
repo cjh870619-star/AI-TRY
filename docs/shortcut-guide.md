@@ -5,6 +5,7 @@
 - 필요한 것: iOS 16.4 이상 권장(그보다 낮으면 압축 없이 보내며, 아주 긴 페이지는 실패할 수 있습니다), 단축어 앱(기본 설치)
 - 단축어가 보내는 것(이 범위를 넘지 않습니다):
   1. 페이지에서 글을 **길게 눌러 선택해 두었으면 선택한 글자만**
+  1-1. 코드툴 곡 페이지: 페이지 안에 숨겨 둔 악보 원본(`songChordSource`)의 글자만
   2. 코드툴처럼 `[C][4]` 형식 악보가 있으면: 악보 블록 + 제목 글자 + '가수' 값 + 악보 앞 '원키' 한 줄
   3. 그 밖의 사이트: 화면에 보이는 `<pre>` 블록만
   4. 셋 다 없으면 **아무것도 보내지 않고** 앱이 '악보 부분을 찾지 못했습니다 — 코드와 가사 부분을 선택한 뒤 다시 보내세요'를 보여 줍니다(본문 전체를 보내지 않음).
@@ -40,6 +41,7 @@
 //
 // 무엇을 보내나(보낼 범위를 넓히지 않습니다)
 //  1. 페이지에서 글을 길게 눌러 선택해 두었으면: 선택한 글자만.
+//  1-1. 코드툴(chordtool.com) 곡 페이지: 숨은 악보 원본 textarea#songChordSource의 글자만([코드][박] 4개 이상일 때).
 //  2. 코드툴처럼 [C][4] 형식 악보가 있으면: 그 악보 블록 + 제목(h1 글자) + '가수' 값 글자 + 악보 앞의 '원키' 한 줄(40자 이하)만.
 //  3. 그 밖의 사이트: 보이는 <pre> 블록만.
 //  4. 셋 다 없으면 아무것도 보내지 않고 '악보 부분을 찾지 못함'만 앱에 알립니다(본문 전체를 보내지 않음).
@@ -132,11 +134,23 @@ var APP_URL = '__APP_URL__';
     }
     return '';
   }
+  // 코드툴(chordtool.com)은 악보 원본을 숨은 textarea#songChordSource에 `[코드][박]가사` 형식으로 두고 화면 악보는
+  // 별도 앱으로 그린다(2026. 12. 6. 실제 페이지 확인). 숨은 글 제외 규칙의 좁은 예외: 이 사이트·이 id·textarea·
+  // [코드][박] 4개 이상일 때만 그 글자만 보낸다(다른 숨은 요소·입력칸은 여전히 보내지 않음).
+  function chordtoolSource() {
+    if (!/(^|\.)chordtool\.com$/.test(String(location.hostname))) return '';
+    var ta = document.getElementById('songChordSource');
+    if (!ta || String(ta.tagName).toUpperCase() !== 'TEXTAREA') return '';
+    var v = String(ta.value || '');
+    return count(v) >= 4 ? v : '';
+  }
   // 보낼 내용: {html} / {text} / {none: 이유}
   function pick() {
     var sel = window.getSelection ? String(window.getSelection() || '') : '';
     if (sel.trim()) return sel.length > MAX_HTML ? { none: 'too-large' } : { text: sel };
     var body = document.body || document.documentElement;
+    var src = chordtoolSource();
+    if (src) return src.length > MAX_HTML ? { none: 'too-large' } : { text: src };
     var sheet = sheetElement(body);
     var html = '';
     if (sheet && visible(sheet)) {

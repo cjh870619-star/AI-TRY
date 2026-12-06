@@ -1,0 +1,95 @@
+// 실제 코드툴 페이지 구조(2026. 12. 6. 확인): 악보 원본이 숨은 textarea#songChordSource에 `[코드][박]가사` 형식으로 들어 있고,
+// 화면 악보는 별도 앱(div.song-chord-app-wrap)이 그림. 가짜 가사만 사용.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, it, expect } from 'vitest';
+import { JSDOM } from 'jsdom';
+import { importPayload } from '../../src/import/index.ts';
+import { decodeAnyImportHash } from '../../src/ui/import-receive.ts';
+import { shortcutCode } from '../../src/ui/shortcut-code.ts';
+
+const CODE = readFileSync(join(__dirname, '../../docs/shortcut.js'), 'utf8');
+const APP = 'https://uke.example.invalid/app/';
+
+async function run(html: string, url: string): Promise<string> {
+  const dom = new JSDOM(html, { url, runScripts: 'outside-only' });
+  const w = dom.window as unknown as Record<string, unknown> & { eval(s: string): unknown };
+  w.TextEncoder = TextEncoder;
+  w.CompressionStream = CompressionStream;
+  const fn = w.eval(`(function (completion) {\n${shortcutCode(CODE, APP)}\n})`) as (cb: (v: unknown) => void) => void;
+  return new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('no completion')), 10000); fn((v) => { clearTimeout(t); res(String(v)); }); });
+}
+
+const SOURCE = `(원키 E → 쉬운 키 Em로 표기)
+
+[D][2] [G][2] [Em][2] [Em][2]
+[Em][1] [G][1] [C][4] [D][4]
+
+[G][4]가나다라 마바사 아자차
+[B7][4]카타 [C][4]파하 가나다
+[D][4]라마바[G][4]사아 자차`;
+
+function page(opts: { host?: string; id?: string; tag?: 'textarea' | 'div'; source?: string; secret?: boolean } = {}) {
+  const tag = opts.tag ?? 'textarea';
+  return `<!doctype html><html><head><title>가나다 노래? 코드 / 가사 / 악보 - 라마바</title></head><body>
+<header class="ct-header"><a class="ct-logo"><div class="ct-logo-mark">C</div></a></header>
+<main class="ct-main"><div class="ct-container"><h1>가나다 노래?</h1>
+<div class="song-chord-card"><h2 class="song-feature-title">코드 악보</h2>
+<${tag} id="${opts.id ?? 'songChordSource'}" style="display:none">${opts.source ?? SOURCE}</${tag}>
+<div class="song-used-chords"><a class="song-used-chip">D</a><a class="song-used-chip">G</a></div>
+<div class="song-chord-app-wrap"><canvas></canvas></div></div>
+${opts.secret ? '<textarea name="memo" style="display:none">SECRET-MEMO [C][4]비밀</textarea>' : ''}
+</div></main></body></html>`;
+}
+
+describe('단축어: 코드툴 숨은 악보 원본(textarea#songChordSource)', () => {
+  it('실제 구조의 코드툴 곡 페이지 → 악보 원본을 보내고 앱이 박자까지 해석', async () => {
+    const out = await run(page(), 'https://chordtool.com/가수/곡');
+    expect(out).not.toContain('#import-none');
+    const dec = await decodeAnyImportHash(out.slice(APP.length));
+    if (!dec.ok) throw new Error(dec.message);
+    expect(dec.payload.text).toContain('[D][2] [G][2]');
+    expect(JSON.stringify(dec.payload)).not.toMatch(/song-used-chip|ct-logo/);
+    const r = importPayload(dec.payload);
+    if (!r.ok) throw new Error(r.message);
+    expect(r.chordpro).toMatch(/\{title: 가나다 노래\?\}/);
+    expect(r.chordpro).toMatch(/\{artist: 라마바\}/);
+    expect(r.chordpro).toMatch(/\{key: Em\}/); // 표기된 쉬운 키(원키 E 아님)
+    expect(r.chordpro).toContain('[B7:4]');
+  });
+
+  it('다른 사이트의 숨은 textarea는 보내지 않음(코드툴 주소에서만)', async () => {
+    expect(await run(page(), 'https://evil.example.invalid/p')).toBe(APP + '#import-none=no-sheet');
+  });
+
+  it('id가 다르거나 textarea가 아니면 보내지 않음', async () => {
+    expect(await run(page({ id: 'other' }), 'https://chordtool.com/a/b')).toBe(APP + '#import-none=no-sheet');
+    expect(await run(page({ tag: 'div' }), 'https://chordtool.com/a/b')).toBe(APP + '#import-none=no-sheet');
+  });
+
+  it('[코드][박]이 3개 이하인 원본(악보 아님)은 보내지 않음', async () => {
+    expect(await run(page({ source: '메모 [C][4] [G][4] 끝' }), 'https://chordtool.com/a/b')).toBe(APP + '#import-none=no-sheet');
+  });
+
+  it('페이지의 다른 숨은 입력칸은 함께 보내지 않음', async () => {
+    const out = await run(page({ secret: true }), 'https://chordtool.com/a/b');
+    const dec = await decodeAnyImportHash(out.slice(APP.length));
+    if (!dec.ok) throw new Error(dec.message);
+    expect(JSON.stringify(dec.payload)).not.toContain('SECRET-MEMO');
+  });
+
+  it('사용자가 선택한 글이 있으면 여전히 선택한 글만', async () => {
+    const dom = page();
+    const out = await (async () => {
+      const d = new JSDOM(dom, { url: 'https://chordtool.com/a/b', runScripts: 'outside-only' });
+      const w = d.window as unknown as Record<string, unknown> & { eval(s: string): unknown; getSelection: () => unknown };
+      w.TextEncoder = TextEncoder; w.CompressionStream = CompressionStream;
+      w.getSelection = () => ({ toString: () => '[C][4]선택한 글' });
+      const fn = w.eval(`(function (completion) {\n${shortcutCode(CODE, APP)}\n})`) as (cb: (v: unknown) => void) => void;
+      return new Promise<string>((res) => fn((v) => res(String(v))));
+    })();
+    const dec = await decodeAnyImportHash(out.slice(APP.length));
+    if (!dec.ok) throw new Error(dec.message);
+    expect(dec.payload.text).toBe('[C][4]선택한 글');
+  });
+});
