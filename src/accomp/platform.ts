@@ -3,6 +3,8 @@
  * 모두 '지원 시에만' 쓰고, 미지원이면 capabilities로 알려 화면이 안내 문구를 띄운다.
  * 테스트에서는 같은 모양의 가짜 객체를 넣는다.
  */
+import { requestSessionType } from '../audio/audio-session.ts';
+
 export interface WakeLockSentinelLike { release(): Promise<void>; released?: boolean }
 export interface PlatformLike {
   /** navigator.wakeLock 지원 여부 */
@@ -31,7 +33,8 @@ export function browserPlatform(): PlatformLike {
       try { return nav?.wakeLock ? await nav.wakeLock.request('screen') : null; } catch { return null; }
     },
     setAudioSessionType(type) {
-      try { if (nav?.audioSession) nav.audioSession.type = type; } catch { /* 지원 안 하는 값 */ }
+      // 마이크 사용 중에는 'playback'으로 바꾸지 않음(iOS에서 마이크가 끊기거나 다음 마이크 시작이 실패)
+      requestSessionType(type);
     },
     isHidden: () => doc?.visibilityState === 'hidden',
     onVisibility(cb) {
