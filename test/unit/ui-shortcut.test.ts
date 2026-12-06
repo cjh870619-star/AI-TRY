@@ -121,7 +121,7 @@ describe('docs/shortcut.js', () => {
 
   it('N2 ⓐ: 코드툴식도 <pre>도 없는 사이트 → 본문을 보내지 않고 #import-none=no-sheet', async () => {
     const out = await sendFrom(SECRETS_GENERIC);
-    expect(out).toBe(APP + '#import-none=no-sheet');
+    expect(out).toBe(APP + '#import-none=no-sheet~v3.ct0.ta0.app0.vb0');
     const r = await decodeAnyImportHash(out.slice(APP.length));
     expect(!r.ok && r.code).toBe('no-sheet');
   });
@@ -137,7 +137,7 @@ describe('docs/shortcut.js', () => {
 
   it('N2 ⓑ·B 상한: 보낼 HTML이 30만 자 넘으면 innerText 대체 없이 #import-none=too-large', async () => {
     const big = `<!doctype html><html><body><pre>${'C   G7\n가나다라\n'.repeat(26000)}</pre><div contenteditable>EDITABLE</div><div aria-hidden="true">ARIA-HIDDEN</div></body></html>`;
-    expect(await sendFrom(big)).toBe(APP + '#import-none=too-large');
+    expect(await sendFrom(big)).toBe(APP + '#import-none=too-large~v3.ct0.ta0.app0.vb0');
   });
 
   it('N2: <pre>만 보낼 때도 inert·닫힌 details·opacity 0 안의 글은 빠짐', async () => {

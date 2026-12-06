@@ -64,8 +64,13 @@ export async function decodeAnyImportHash(hash: string): Promise<Decoded> {
     if (typeof hash !== 'string') return fail('empty');
     const none = hash.indexOf(NONE_HASH_PREFIX);
     if (none >= 0) {
-      const why = hash.slice(none + NONE_HASH_PREFIX.length).trim();
-      return why === 'too-large' ? fail('too-large', '단축어: 악보 부분이 너무 큼') : fail('no-sheet', '단축어가 악보 부분을 찾지 못함');
+      const rest = hash.slice(none + NONE_HASH_PREFIX.length).trim();
+      const tilde = rest.indexOf('~');
+      const why = tilde >= 0 ? rest.slice(0, tilde) : rest;
+      // 단축어 진단값(판·사이트·원본·화면 악보 박 수). 예전 단축어는 없음 → 새 단축어로 바꾸라는 신호
+      const d = tilde >= 0 ? rest.slice(tilde + 1).replace(/[^a-z0-9.]/gi, '').slice(0, 60) : '';
+      const tag = d ? ` [진단 ${d}]` : ' [진단 없음: 예전 단축어]';
+      return why === 'too-large' ? fail('too-large', '단축어: 악보 부분이 너무 큼' + tag) : fail('no-sheet', '단축어가 악보 부분을 찾지 못함' + tag);
     }
     const raw = hash.indexOf(RAW_HASH_PREFIX);
     if (raw >= 0) return decodeRaw(hash.slice(raw + RAW_HASH_PREFIX.length).trim());

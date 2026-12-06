@@ -5,6 +5,8 @@
 // 무엇을 보내나(보낼 범위를 넓히지 않습니다)
 //  1. 페이지에서 글을 길게 눌러 선택해 두었으면: 선택한 글자만.
 //  1-1. 코드툴(chordtool.com) 곡 페이지: 숨은 악보 원본 textarea#songChordSource의 글자만([코드][박] 4개 이상일 때).
+//       원본이 없으면 화면 악보의 코드 이름·박 수·가사 글자로 같은 형식을 만든다.
+//  못 찾으면 앱 주소 끝에 진단값(~v3.ct1.ta0.app1.vb0: 단축어 판·사이트·원본 박 수·화면 악보·화면 박 수)만 붙인다.
 //  2. 코드툴처럼 [C][4] 형식 악보가 있으면: 그 악보 블록 + 제목(h1 글자) + '가수' 값 글자 + 악보 앞의 '원키' 한 줄(40자 이하)만.
 //  3. 그 밖의 사이트: 보이는 <pre> 블록만.
 //  4. 셋 다 없으면 아무것도 보내지 않고 '악보 부분을 찾지 못함'만 앱에 알립니다(본문 전체를 보내지 않음).
@@ -98,22 +100,58 @@ var APP_URL = '__APP_URL__';
     return '';
   }
   // 코드툴(chordtool.com)은 악보 원본을 숨은 textarea#songChordSource에 `[코드][박]가사` 형식으로 두고 화면 악보는
-  // 별도 앱으로 그린다(2026. 12. 6. 실제 페이지 확인). 숨은 글 제외 규칙의 좁은 예외: 이 사이트·이 id·textarea·
-  // [코드][박] 4개 이상일 때만 그 글자만 보낸다(다른 숨은 요소·입력칸은 여전히 보내지 않음).
+  // 별도 앱(div.song-chord-app-wrap)으로 그린다(2026. 12. 7. 실제 페이지 확인). 숨은 글 제외 규칙의 좁은 예외:
+  // 이 사이트·이 id·textarea·[코드][박] 4개 이상일 때만 그 글자만 보낸다(다른 숨은 요소·입력칸은 여전히 보내지 않음).
+  // 원본이 없으면 화면 악보에서 박 수(#song_rhythm_play_N)와 코드 이름(#song_chord_play_N)을 번호로 짝지어 같은 형식으로 만든다.
+  var DIAG = { v: 'v3', ct: 0, ta: 0, app: 0, vb: 0 };
+  function isChordtool() { return /(^|\.)chordtool\.com$/.test(String(location.hostname)); }
   function chordtoolSource() {
-    if (!/(^|\.)chordtool\.com$/.test(String(location.hostname))) return '';
     var ta = document.getElementById('songChordSource');
     if (!ta || String(ta.tagName).toUpperCase() !== 'TEXTAREA') return '';
     var v = String(ta.value || '');
-    return count(v) >= 4 ? v : '';
+    DIAG.ta = count(v);
+    return DIAG.ta >= 4 ? v : '';
   }
+  function chordtoolVisible() {
+    var wrap = document.querySelector('.song-chord-app-wrap');
+    if (!wrap || !visible(wrap)) return '';
+    DIAG.app = 1;
+    var out = '';
+    function walk(n) {
+      if (n.nodeType === 3) { out += String(n.nodeValue).replace(/[ \t\r\n]+/g, ' '); return; }
+      if (n.nodeType !== 1) return;
+      var tag = String(n.tagName).toUpperCase();
+      if (tag === 'BR') { out += '\n'; return; }
+      if (DROP[tag] || tag === 'CHART' || isHidden(n)) return;
+      var cl = n.classList;
+      if (cl && (cl.contains('musicTitle') || cl.contains('name'))) return; // 제목 줄, 코드 이름(박 칸에서 함께 적음)
+      // 한 칸 = 박 수(i.diagram#song_rhythm_play_N) → 가사 → 코드 이름(i.name#song_chord_play_N). 박 칸에서 [코드][박]을 먼저 적는다
+      var m = /^song_rhythm_play_(\d+)$/.exec(String(n.id || ''));
+      if (m) {
+        var nm = document.getElementById('song_chord_play_' + m[1]);
+        var name = nm ? textOf(nm) : '';
+        var beat = textOf(n);
+        if (/^[A-G]/.test(name) && name.length <= 10 && /^\d{1,2}$/.test(beat)) out += '[' + name + '][' + beat + ']';
+        return;
+      }
+      for (var c = n.firstChild; c; c = c.nextSibling) walk(c);
+    }
+    walk(wrap);
+    out = out.split('\n').map(function (l) { return l.replace(/^ +| +$/g, ''); }).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+    DIAG.vb = count(out);
+    return DIAG.vb >= 4 ? out : '';
+  }
+  function diag() { return '~' + DIAG.v + '.ct' + DIAG.ct + '.ta' + DIAG.ta + '.app' + DIAG.app + '.vb' + DIAG.vb; }
   // 보낼 내용: {html} / {text} / {none: 이유}
   function pick() {
     var sel = window.getSelection ? String(window.getSelection() || '') : '';
     if (sel.trim()) return sel.length > MAX_HTML ? { none: 'too-large' } : { text: sel };
     var body = document.body || document.documentElement;
-    var src = chordtoolSource();
-    if (src) return src.length > MAX_HTML ? { none: 'too-large' } : { text: src };
+    if (isChordtool()) {
+      DIAG.ct = 1;
+      var src = chordtoolSource() || chordtoolVisible();
+      if (src) return src.length > MAX_HTML ? { none: 'too-large' } : { text: src };
+    }
     var sheet = sheetElement(body);
     var html = '';
     if (sheet && visible(sheet)) {
@@ -164,7 +202,7 @@ var APP_URL = '__APP_URL__';
   }
 
   var got = pick();
-  if (got.none) { completion(APP_URL + '#import-none=' + got.none); return; }
+  if (got.none) { completion(APP_URL + '#import-none=' + got.none + diag()); return; }
   var p = { v: 1, url: String(location.origin + location.pathname), title: String(document.title || '') };
   if (got.html) p.html = got.html; else p.text = got.text;
   var json = new TextEncoder().encode(JSON.stringify(p));
