@@ -10,6 +10,7 @@
 //   ③ 네 줄 확인 구제(rescue): 점수가 애매(불확실)해도 울려야 할 줄마다 기대한 음이 들리면 맞음.
 //   ④ 줄 판정 문턱(strings.tauDb·tauMediumDb): 정상 코드의 줄을 '안 울림'으로 잘못 표시하지 않도록 이 화면 전용 값.
 //   ⑤ 겹침 줄 이득 0 → 구분 불가(overlapZeroDb).  ⑥ 스트럼 문턱(minRiseDb), 시작 0.25초 무시(warmupS).
+//   ⑦ 소리 커짐 확인(minGainDb, 재작업 1): 끊김·감쇠·맥놀이로 생긴 온셋(유령 결과) 제거.
 import { createOnsetDetector, type OnsetDetector } from './onset.ts';
 import { createChordMatcher, decideScores, DEFAULT_CHORD_PARAMS, type ChordCandidate, type ChordMatcher, type ChordParams } from './chordmatch.ts';
 import { observedChroma, chromaFromPower, effectiveA4, DEFAULT_CHROMA, type Observed } from './chroma.ts';
@@ -58,6 +59,13 @@ export interface ChordCheckParams {
    * 학습 시드: 가짜 온셋·잡음만 입력의 결과를 모두 없애는 가장 작은 값(2dB, 실제 스트럼 손실 0.1%).
    */
   minRiseDb: number;
+  /**
+   * ⑦ 소리 커짐 문턱(재작업 1): 온셋 뒤 5~35ms 평균 전력 ÷ 온셋 앞 110~10ms 평균 전력(dB)이 이보다 작으면 스트럼이 아님.
+   * 진짜 스트럼은 소리가 커지고, 손바닥으로 끊기·자연 감쇠·울림 중 맥놀이는 그대로거나 작아진다(유령 결과 방지).
+   * 온셋 후 40ms에 판단하므로, 버린 후보 때문에 바로 뒤의 진짜 스트럼을 놓치지 않는다.
+   * 학습 시드(0~4): 진짜 스트럼 손실 ≤ 0.5%·울리는 중 다시 치기 손실 ≤ 5%인 가장 큰 값 = 4dB(학습 유령 결과 최대 −0.3dB, 모두 제거).
+   */
+  minGainDb: number;
   /** 스트림 시작 후 이 시간(초) 안의 온셋은 무시(검출기 잡음 이력이 쌓이기 전 · 마이크 시작 잡음) */
   warmupS: number;
 }
@@ -78,6 +86,7 @@ export const CHORDCHECK_PARAMS: ChordCheckParams = {
   holdS: 0.35,
   windowS: 0.5,
   minRiseDb: 2,
+  minGainDb: 4,
   warmupS: 0.25,
 };
 
@@ -123,6 +132,8 @@ export interface ChordCheckResult {
   /** 온셋 세기(플럭스)·5ms 에너지 상승(dB) */
   onsetStrength: number;
   onsetRiseDb: number;
+  /** 온셋 앞뒤 전력 비(dB, ⑦) */
+  onsetGainDb: number;
   /** 판정 원자료(벤치·검증 기록용) */
   raw: CheckRaw;
 }
@@ -239,12 +250,23 @@ export function createChordCheck(o: ChordCheckOptions): ChordCheck {
   const det: OnsetDetector = createOnsetDetector(calibrated ? { sampleRate: sr, noiseFloorDb: cal.noiseFloorDb, noiseFftSize: cal.noiseFftSize } : { sampleRate: sr });
   const ring = new Float32Array(RING);
   let n = 0;
-  let pending: { onsetSample: number; endSample: number; strength: number; riseDb: number } | null = null;
+  let pending: { onsetSample: number; endSample: number; strength: number; riseDb: number; gainDb: number | null } | null = null;
+  const preA = Math.round(0.11 * sr), preB = Math.round(0.01 * sr), postA = Math.round(0.005 * sr), postB = Math.round(0.035 * sr);
+  /** ring[a, b)의 평균 전력(구간 평균을 뺀 값) */
+  const power = (a: number, b: number) => {
+    let m = 0;
+    for (let k = a; k < b; k++) m += ring[k & (RING - 1)]!;
+    m /= Math.max(1, b - a);
+    let e = 0;
+    for (let k = a; k < b; k++) { const v = ring[k & (RING - 1)]! - m; e += v * v; }
+    return e / Math.max(1, b - a);
+  };
+  const gainAt = (on: number) => 10 * Math.log10((power(on + postA, on + postB) + 1e-20) / (power(Math.max(0, on - preA), Math.max(1, on - preB)) + 1e-20));
   let holdUntil = Math.round(p.warmupS * sr);
   const winEnd = Math.round((ANALYSIS_START_S + Math.max(p.windowS, ANALYSIS_LEN_S)) * sr) + (p.windowS > ANALYSIS_LEN_S ? Math.round(0.005 * sr) : 0);
   const minLen = Math.round(0.06 * sr);
 
-  function evaluate(onsetSample: number, endSample: number, strength: number, riseDb: number): ChordCheckResult {
+  function evaluate(onsetSample: number, endSample: number, strength: number, riseDb: number, gainDb: number): ChordCheckResult {
     const exp = target;
     const len = Math.max(0, endSample - onsetSample);
     const seg = new Float32Array(len);
@@ -269,7 +291,7 @@ export function createChordCheck(o: ChordCheckOptions): ChordCheck {
     const d = decideCheck(raw, p);
     const out: ChordCheckResult = {
       verdict: d.verdict, strings: d.strings, chord: exp.name, frets, stringConfidence: raw.confidence, sExp: d.sExp, sAlt: d.sAlt,
-      mutedRecheck: d.mutedRecheck, calibrated, onsetSample, emittedSample: n, onsetStrength: strength, onsetRiseDb: riseDb, raw,
+      mutedRecheck: d.mutedRecheck, calibrated, onsetSample, emittedSample: n, onsetStrength: strength, onsetRiseDb: riseDb, onsetGainDb: gainDb, raw,
     };
     if (d.likely) out.likely = d.likely;
     if (d.reason) out.reason = d.reason;
@@ -288,11 +310,19 @@ export function createChordCheck(o: ChordCheckOptions): ChordCheck {
       const out: ChordCheckResult[] = [];
       for (const on of ons) {
         if (pending || on.sample < holdUntil || on.riseDb < p.minRiseDb) continue;
-        pending = { onsetSample: on.sample, endSample: on.sample + winEnd, strength: on.strength, riseDb: on.riseDb };
+        pending = { onsetSample: on.sample, endSample: on.sample + winEnd, strength: on.strength, riseDb: on.riseDb, gainDb: null };
         holdUntil = on.sample + Math.max(Math.round(p.holdS * sr), winEnd + Math.round(0.15 * sr));
       }
+      // ⑦ 소리 커짐 확인(온셋 후 40ms): 아니면 후보를 버리고 곧바로 다음 온셋을 받는다
+      if (pending && pending.gainDb === null && n >= pending.onsetSample + postB + Math.round(0.005 * sr)) {
+        pending.gainDb = gainAt(pending.onsetSample);
+        if (pending.gainDb < p.minGainDb) {
+          holdUntil = pending.onsetSample + Math.round(0.06 * sr);
+          pending = null;
+        }
+      }
       if (pending && n >= pending.endSample) {
-        out.push(evaluate(pending.onsetSample, pending.endSample, pending.strength, pending.riseDb));
+        out.push(evaluate(pending.onsetSample, pending.endSample, pending.strength, pending.riseDb, pending.gainDb ?? gainAt(pending.onsetSample)));
         pending = null;
       }
       return out;

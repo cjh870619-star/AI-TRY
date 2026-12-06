@@ -6,6 +6,7 @@ import { bestShape } from '../../src/music/shapes.ts';
 import type { EvalCalibration, Tuning } from '../../src/dsp/eval/types.ts';
 import { karplusStrong, whiteNoise, mulberry32 } from '../gen/index.ts';
 import { strumNotes, renderNotes, augment, type MuteKind, type NoteEvent } from '../gen/strum.ts';
+import { renderGhost } from '../bench/ghost-set.ts';
 
 const SR = 48000;
 
@@ -149,3 +150,51 @@ describe('코드 확인(chordcheck) 스트리밍 엔진', () => {
     expect(() => createChordCheck({ sampleRate: SR, chord: 'Hmaj13' })).toThrow();
   });
 });
+
+// 재작업 1(PM 지적): 소리가 끊기거나 잦아드는 순간을 스트럼으로 잡아 '유령 결과'를 내면 안 된다.
+describe('코드 확인 — 유령 결과 없음(끊김·감쇠·잔향)', () => {
+  const near = (r: ChordCheckResult, t: number) => Math.abs(r.onsetSample / SR - t) < 0.1;
+
+  for (const tuning of ['standard', 'lowG'] as const)
+    it(`PM 재현 사례(${tuning}): C 1.5초 정상·4.5초 줄 막힘, renderNotes 2.0초 끊김 → 결과는 두 스트럼에서만`, () => {
+      const f = [...bestShape('C')!.frets];
+      const notes = [...strumNotes({ frets: f, tuning, direction: 'down', gapMs: 15 }, 1.5, 51),
+        ...strumNotes({ frets: f, tuning, direction: 'down', gapMs: 15, mute: ['none', 'none', 'absent', 'none'] }, 4.5, 52)];
+      const x0 = renderNotes(notes, SR, 7.5, 51);
+      const x = augment(x0, SR, { snrDb: 30, noiseKind: 'pink', rt60: 0.3, mic: true, seed: 52 }, [Math.round(1.5 * SR), x0.length]);
+      const res = feed(createChordCheck({ sampleRate: SR, calibration: null, tuning, chord: 'C' }), x);
+      expect(res.map((r) => (r.onsetSample / SR).toFixed(1))).toEqual(['1.5', '4.5']);
+      expect(res[0]!.verdict).toBe('match');
+    });
+
+  for (const fadeMs of [0, 5, 20]) for (const rt60 of [null, 0.6])
+    it(`갑자기 끊김(페이드 ${fadeMs}ms, 잔향 ${rt60 ?? '없음'}) → 추가 결과 0, 다음 스트럼은 맞음`, () => {
+      const frets = [...bestShape('G')!.frets];
+      const dry = renderGhost({ sr: SR, tuning: 'standard', total: 6, seed: 11 + fadeMs, first: { at: 0.4, frets, gapMs: 15 }, ending: { kind: 'cut', at: 2.0, fadeMs }, second: { at: 4.0, frets, gapMs: 15 } });
+      const x = augment(dry, SR, { snrDb: 30, noiseKind: 'pink', rt60, mic: true, seed: 3 }, [Math.round(0.4 * SR), Math.round(1.0 * SR)]);
+      const res = feed(createChordCheck({ sampleRate: SR, calibration: calibrated('standard'), chord: 'G' }), x);
+      expect(res.length, res.map((r) => (r.onsetSample / SR).toFixed(2)).join(',')).toBe(2);
+      expect(near(res[0]!, 0.4) && near(res[1]!, 4.0)).toBe(true);
+      expect(res[1]!.verdict).toBe('match');
+    });
+
+  it('자연 감쇠 6초 → 추가 결과 0, 그 뒤 스트럼은 맞음', () => {
+    const frets = [...bestShape('C')!.frets];
+    const dry = renderGhost({ sr: SR, tuning: 'lowG', total: 8, seed: 21, decay: 0.999, first: { at: 0.4, frets, gapMs: 20 }, ending: { kind: 'decay' }, second: { at: 6.6, frets, gapMs: 20 } });
+    const x = augment(dry, SR, { snrDb: 30, noiseKind: 'white', rt60: 0.3, mic: true, seed: 4 }, [Math.round(0.4 * SR), Math.round(1.0 * SR)]);
+    const res = feed(createChordCheck({ sampleRate: SR, calibration: calibrated('lowG'), chord: 'C' }), x);
+    expect(res.length, res.map((r) => (r.onsetSample / SR).toFixed(2)).join(',')).toBe(2);
+    expect(near(res[1]!, 6.6)).toBe(true);
+    expect(res[1]!.verdict).toBe('match');
+  });
+
+  it('울리는 중 다시 치기(1.2초 뒤)는 놓치지 않음 → 결과 2개, 둘 다 맞음', () => {
+    const frets = [...bestShape('Am')!.frets];
+    const dry = renderGhost({ sr: SR, tuning: 'standard', total: 3.5, seed: 31, first: { at: 0.4, frets, gapMs: 15 }, ending: { kind: 'decay' }, second: { at: 1.6, frets, gapMs: 15, velocityDb: -4 } });
+    const x = augment(dry, SR, { snrDb: 30, noiseKind: 'pink', rt60: 0.3, mic: true, seed: 5 }, [Math.round(0.4 * SR), Math.round(1.0 * SR)]);
+    const res = feed(createChordCheck({ sampleRate: SR, calibration: calibrated('standard'), chord: 'Am' }), x);
+    expect(res.length).toBe(2);
+    expect(res.map((r) => r.verdict)).toEqual(['match', 'match']);
+  });
+});
+

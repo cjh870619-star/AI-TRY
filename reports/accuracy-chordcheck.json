@@ -1,9 +1,9 @@
 {
   "bench": "chordcheck",
-  "date": "2026-12-06T08:22:47.049Z",
-  "commit": "0813d21",
+  "date": "2026-12-06T09:13:50.163Z",
+  "commit": "03bf354",
   "quick": false,
-  "seconds": 232,
+  "seconds": 457,
   "path": "실시간 스트리밍: createChordCheck.push(128샘플 블록) — 온셋 검출 → 온셋 후 30~200ms 분석 → 판정(앱 워커와 같은 경로)",
   "set": {
     "chords": [
@@ -70,7 +70,10 @@
     "muteDetectOverall": "뮤트한 줄이 muted / 줄 하나 뮤트 클립 전체",
     "normalStringFalseMuted": "정상 클립에서 판정 가능한 울린 줄을 muted로 표시한 비율",
     "clipsWithExtraResult": "스트럼 한 번에 결과가 2개 이상 나온 클립(울림 중 가짜 온셋)",
-    "noiseOnlyFalseTrigger": "잡음만 2초 넣었을 때 결과가 나온 비율"
+    "noiseOnlyFalseTrigger": "잡음만 2초 넣었을 때 결과가 나온 비율",
+    "ghostRate": "유령 결과 세트(끊김·끊긴 뒤 잔향·6초 감쇠·울리는 중 다시 치기)에서 진짜 스트럼(−30~+100ms) 밖 결과가 하나라도 나온 클립 비율. 기준 0%(유령 결과율 = 이것·한 번 치기 추가 결과·잡음만 결과 모두 0)",
+    "realStrumMissed": "유령 결과 세트의 진짜 스트럼(첫·두 번째) 중 결과가 없는 비율",
+    "secondMatch": "두 번째(진짜) 스트럼이 맞음인 비율"
   },
   "params": {
     "chord": {
@@ -92,6 +95,7 @@
     "holdS": 0.35,
     "windowS": 0.5,
     "minRiseDb": 2,
+    "minGainDb": 4,
     "warmupS": 0.25
   },
   "trainWithShipped": {
@@ -164,6 +168,132 @@
     "noiseOnlyClips": 400,
     "noiseOnlyFalseTrigger": 0,
     "onsetLatencyMsP95": 537
+  },
+  "evalGhost": {
+    "all": {
+      "clips": 1600,
+      "ghostRate": 0,
+      "ghostResults": 0,
+      "realStrumMissed": 0.4,
+      "secondMatch": 95.9,
+      "secondFalseReject": 0.1
+    },
+    "byCalibration": {
+      "cal": {
+        "clips": 800,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0.4,
+        "secondMatch": 95.1,
+        "secondFalseReject": 0
+      },
+      "none": {
+        "clips": 800,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0.4,
+        "secondMatch": 96.6,
+        "secondFalseReject": 0.1
+      }
+    },
+    "byKind": {
+      "cut": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0,
+        "secondMatch": 97,
+        "secondFalseReject": 0
+      },
+      "cutReverb": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0.3,
+        "secondMatch": 96.3,
+        "secondFalseReject": 0.3
+      },
+      "decay": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0,
+        "secondMatch": 96.3,
+        "secondFalseReject": 0
+      },
+      "restrum": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 1.5,
+        "secondMatch": 94,
+        "secondFalseReject": 0
+      }
+    },
+    "ghostList": []
+  },
+  "trainGhost": {
+    "all": {
+      "clips": 1600,
+      "ghostRate": 0,
+      "ghostResults": 0,
+      "realStrumMissed": 0.3,
+      "secondMatch": 97.8,
+      "secondFalseReject": 0
+    },
+    "byCalibration": {
+      "cal": {
+        "clips": 800,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0.3,
+        "secondMatch": 97.6,
+        "secondFalseReject": 0
+      },
+      "none": {
+        "clips": 800,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0.3,
+        "secondMatch": 97.9,
+        "secondFalseReject": 0
+      }
+    },
+    "byKind": {
+      "cut": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0,
+        "secondMatch": 97.3,
+        "secondFalseReject": 0
+      },
+      "cutReverb": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0,
+        "secondMatch": 99.3,
+        "secondFalseReject": 0
+      },
+      "decay": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 0,
+        "secondMatch": 98.8,
+        "secondFalseReject": 0
+      },
+      "restrum": {
+        "clips": 400,
+        "ghostRate": 0,
+        "ghostResults": 0,
+        "realStrumMissed": 1.3,
+        "secondMatch": 95.8,
+        "secondFalseReject": 0
+      }
+    },
+    "ghostList": []
   },
   "evalByTuning": {
     "standard": {
@@ -602,7 +732,7 @@
     },
     "extra": {
       "clips": 1200,
-      "clipsWithExtraResult": 0.1,
+      "clipsWithExtraResult": 0,
       "noiseOnlyClips": 400,
       "noiseOnlyFalseTrigger": 0,
       "onsetLatencyMsP95": 537
@@ -659,13 +789,15 @@
     "falseRejectMax": 5,
     "normalMatchMin": 90,
     "confusionFalseAcceptMax": 10,
-    "muteDetectDeterminableMin": 80
+    "muteDetectDeterminableMin": 80,
+    "ghostRateMax": 0
   },
   "checks": {
     "falseReject": true,
     "normalMatch": true,
     "confusionFalseAccept": true,
-    "muteDetectDeterminable": true
+    "muteDetectDeterminable": true,
+    "ghostRate": true
   },
   "pass": true
 }
