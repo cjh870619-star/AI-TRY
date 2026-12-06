@@ -1,13 +1,22 @@
 // 연습 평가·보정 워커: 마이크 PCM(+AudioContext 시각)을 받아 D 엔진(src/dsp/eval)을 돌린다. 메인 스레드 분석 없음.
 /// <reference lib="webworker" />
 import { createPracticeSession, type EvalCalibration, type Judgment, type PracticeSession, type PracticeSessionOptions, type Tuning } from '../dsp/eval/index.ts';
+import { createChordCheck, type ChordCheck, type ChordCheckResult } from '../dsp/eval/chordcheck.ts';
 import { CalibRecorder } from '../practice/calib-recorder.ts';
 import { NoiseMonitor } from '../practice/noise-monitor.ts';
 import { TuneCheck, type TuneStatus } from '../practice/tune-check.ts';
 import { MicTapDetector } from '../practice/mic-tap.ts';
 
 export type EvalIn =
-  | { type: 'init'; mode: 'calib' | 'practice' | 'tune'; sampleRate: number; port: MessagePort; tuning: Tuning; a4: number }
+  | { type: 'init'; mode: 'calib' | 'practice' | 'tune' | 'chordcheck'; sampleRate: number; port: MessagePort; tuning: Tuning; a4: number }
+  /**
+   * 코드 확인(코드 탭, 개발팀 G): 기대 코드로 한 번 치기 확인을 시작/다시 시작한다. 보정이 없거나 sampleRate·튜닝이 다르면 기본 보정.
+   * 결과는 스트럼마다 { type: 'chordcheck', result }. init의 mode는 무엇이든 되지만 'chordcheck' 권장.
+   */
+  | { type: 'chordcheckStart'; chord: string; frets?: number[]; calibration?: EvalCalibration | null; tuning: Tuning; a4: number }
+  /** 확인 중 기대 코드만 바꿈(분석 중이던 스트럼은 버림) */
+  | { type: 'chordcheckTarget'; chord: string; frets?: number[] }
+  | { type: 'chordcheckStop' }
   | { type: 'practice'; options: Omit<PracticeSessionOptions, 'sampleRate'> }
   | { type: 'finish' }
   | { type: 'resetString'; index: number }
@@ -26,7 +35,11 @@ export type EvalOut =
   | { type: 'judgments'; list: Judgment[] }
   | { type: 'noisy'; on: boolean }
   | { type: 'taps'; times: number[] }
-  | { type: 'done'; list: Judgment[]; recording: ReturnType<PracticeSession['getRecording']> };
+  | { type: 'done'; list: Judgment[]; recording: ReturnType<PracticeSession['getRecording']> }
+  | { type: 'chordcheck'; result: ChordCheckResult }
+  /** chordcheckStart 응답: 보정값을 썼는가(false = 기본 보정 → '보정하면 더 정확' 안내) */
+  | { type: 'chordcheckReady'; calibrated: boolean; chord: string }
+  | { type: 'chordcheckError'; message: string };
 
 const post = (m: EvalOut, t?: Transferable[]) => (self as unknown as Worker).postMessage(m, t ?? []);
 let sr = 48000;
@@ -35,6 +48,7 @@ let tune: TuneCheck | null = null;
 let session: PracticeSession | null = null;
 let monitor: NoiseMonitor | null = null;
 let micTap: MicTapDetector | null = null;
+let check: ChordCheck | null = null;
 let first = true;
 let sinceStatus = 0;
 let lvAcc = 0, lvN = 0;
@@ -74,6 +88,7 @@ function onPcm(data: Float32Array, t: number) {
     const out = session.push(data, t);
     if (out.length) post({ type: 'judgments', list: out });
   }
+  if (check) for (const result of check.push(data)) post({ type: 'chordcheck', result });
 }
 
 self.onmessage = (e: MessageEvent<EvalIn>) => {
@@ -105,6 +120,18 @@ self.onmessage = (e: MessageEvent<EvalIn>) => {
     if (calib) post({ type: 'latency', result: calib.loopback(m.template, m.clickTimes) });
   } else if (m.type === 'micTap') {
     micTap = m.on ? new MicTapDetector(sr) : null;
+  } else if (m.type === 'chordcheckStart') {
+    try {
+      check = createChordCheck({ sampleRate: sr, calibration: m.calibration ?? null, tuning: m.tuning, a4: m.a4, chord: m.chord, frets: m.frets });
+      post({ type: 'chordcheckReady', calibrated: check.calibrated, chord: m.chord });
+    } catch (err) {
+      check = null;
+      post({ type: 'chordcheckError', message: err instanceof Error ? err.message : String(err) });
+    }
+  } else if (m.type === 'chordcheckTarget') {
+    try { check?.setTarget(m.chord, m.frets); } catch (err) { post({ type: 'chordcheckError', message: err instanceof Error ? err.message : String(err) }); }
+  } else if (m.type === 'chordcheckStop') {
+    check = null;
   } else if (m.type === 'build') {
     post({ type: 'calibration', calibration: calib?.build(m.latency) ?? null });
   }

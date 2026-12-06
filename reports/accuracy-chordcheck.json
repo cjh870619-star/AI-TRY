@@ -1,0 +1,671 @@
+{
+  "bench": "chordcheck",
+  "date": "2026-12-06T08:22:47.049Z",
+  "commit": "0813d21",
+  "quick": false,
+  "seconds": 232,
+  "path": "실시간 스트리밍: createChordCheck.push(128샘플 블록) — 온셋 검출 → 온셋 후 30~200ms 분석 → 판정(앱 워커와 같은 경로)",
+  "set": {
+    "chords": [
+      "C",
+      "Am",
+      "F",
+      "G7",
+      "C7",
+      "Am7",
+      "A7",
+      "G",
+      "Dm",
+      "Em",
+      "A",
+      "Cmaj7",
+      "Dm7",
+      "D",
+      "D7",
+      "E7",
+      "Fm",
+      "Bm",
+      "Bb",
+      "E"
+    ],
+    "kinds": [
+      "normal",
+      "confusion×2(eval-set confusionPairs, 30코드 중 템플릿 유사 상위 2)",
+      "mute1×4(absent/damped 50:50)"
+    ],
+    "dir": "down",
+    "tunings": [
+      "standard",
+      "lowG"
+    ],
+    "snrDb": [
+      30,
+      20
+    ],
+    "trainSeeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "evalSeeds": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "clipSec": 2,
+    "blockSamples": 128,
+    "augment": "eval-set과 같음: 줄 간격 U(8,40)ms, 줄 레벨 U(±6)dB, 디튠 U(±5)센트, 세기 U(−6,0)dB, 시드별 환경(44.1/48k, 마이크 근사, 잔향, 백색/분홍), 환경별 보정 1회",
+    "nEval": 2800,
+    "nTrain": 2800
+  },
+  "definitions": {
+    "normalMatch": "정상 클립 중 맞음(결과 없음·불확실·불일치는 맞음 아님)",
+    "falseReject": "정상 클립 중 불일치(다른 코드 같음)",
+    "confusionFalseAccept": "다른 코드를 쳤는데 맞음",
+    "muteDetectDeterminable": "줄 하나 뮤트 클립에서 뮤트한 줄이 muted / (muted + rang). unknown(유니즌 등)·결과 없음 제외",
+    "muteDetectOverall": "뮤트한 줄이 muted / 줄 하나 뮤트 클립 전체",
+    "normalStringFalseMuted": "정상 클립에서 판정 가능한 울린 줄을 muted로 표시한 비율",
+    "clipsWithExtraResult": "스트럼 한 번에 결과가 2개 이상 나온 클립(울림 중 가짜 온셋)",
+    "noiseOnlyFalseTrigger": "잡음만 2초 넣었을 때 결과가 나온 비율"
+  },
+  "params": {
+    "chord": {
+      "theta": 0.5,
+      "margin": 0.005
+    },
+    "strings": {
+      "tauDb": 32.5,
+      "tauMediumDb": 35,
+      "harmonics": 1,
+      "hWeight": 1,
+      "marginDb": 0,
+      "tolCents": 35
+    },
+    "mismatchMargin": 0.05,
+    "mutedRecheck": false,
+    "rescue": true,
+    "overlapZeroDb": -80,
+    "holdS": 0.35,
+    "windowS": 0.5,
+    "minRiseDb": 2,
+    "warmupS": 0.25
+  },
+  "trainWithShipped": {
+    "nNormal": 400,
+    "nConfusion": 800,
+    "nMute1": 1600,
+    "normalMatch": 98.5,
+    "falseReject": 0.3,
+    "normalUncertain": 1.3,
+    "normalNoResult": 0,
+    "confusionFalseAccept": 0.9,
+    "confusionDetected": 87.8,
+    "confusionUncertain": 11.4,
+    "confusionLikelyCorrect": 93.2,
+    "muteDetectDeterminable": 86.4,
+    "muteDetectOverall": 66.9,
+    "muteUndeterminable": 22.6,
+    "muteOtherStringFalseMuted": 0.4,
+    "muteChordVerdicts": {
+      "match": 834,
+      "uncertain": 483,
+      "mismatch": 283,
+      "none": 0
+    },
+    "muteChordMismatch": 17.7,
+    "normalStringFalseMuted": 0.2,
+    "normalClipAnyFalseMuted": 0.8,
+    "counts": {
+      "mDet": 1070,
+      "mMiss": 169,
+      "mUnk": 361,
+      "mNone": 0
+    }
+  },
+  "eval": {
+    "nNormal": 400,
+    "nConfusion": 800,
+    "nMute1": 1600,
+    "normalMatch": 97.8,
+    "falseReject": 0,
+    "normalUncertain": 2.3,
+    "normalNoResult": 0,
+    "confusionFalseAccept": 0.9,
+    "confusionDetected": 91.1,
+    "confusionUncertain": 8,
+    "confusionLikelyCorrect": 91.5,
+    "muteDetectDeterminable": 83.5,
+    "muteDetectOverall": 65.3,
+    "muteUndeterminable": 21.8,
+    "muteOtherStringFalseMuted": 0.5,
+    "muteChordVerdicts": {
+      "match": 869,
+      "uncertain": 474,
+      "mismatch": 257,
+      "none": 0
+    },
+    "muteChordMismatch": 16.1,
+    "normalStringFalseMuted": 0.4,
+    "normalClipAnyFalseMuted": 1.5,
+    "counts": {
+      "mDet": 1045,
+      "mMiss": 206,
+      "mUnk": 349,
+      "mNone": 0
+    }
+  },
+  "evalExtra": {
+    "clips": 2800,
+    "clipsWithExtraResult": 0,
+    "noiseOnlyClips": 400,
+    "noiseOnlyFalseTrigger": 0,
+    "onsetLatencyMsP95": 537
+  },
+  "evalByTuning": {
+    "standard": {
+      "nNormal": 200,
+      "nConfusion": 400,
+      "nMute1": 800,
+      "normalMatch": 96.5,
+      "falseReject": 0,
+      "normalUncertain": 3.5,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 0.8,
+      "confusionDetected": 90.5,
+      "confusionUncertain": 8.8,
+      "confusionLikelyCorrect": 90.6,
+      "muteDetectDeterminable": 87.3,
+      "muteDetectOverall": 63.8,
+      "muteUndeterminable": 27,
+      "muteOtherStringFalseMuted": 0.5,
+      "muteChordVerdicts": {
+        "match": 440,
+        "uncertain": 206,
+        "mismatch": 154,
+        "none": 0
+      },
+      "muteChordMismatch": 19.3,
+      "normalStringFalseMuted": 0.7,
+      "normalClipAnyFalseMuted": 2,
+      "counts": {
+        "mDet": 510,
+        "mMiss": 74,
+        "mUnk": 216,
+        "mNone": 0
+      }
+    },
+    "lowG": {
+      "nNormal": 200,
+      "nConfusion": 400,
+      "nMute1": 800,
+      "normalMatch": 99,
+      "falseReject": 0,
+      "normalUncertain": 1,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 1,
+      "confusionDetected": 91.8,
+      "confusionUncertain": 7.3,
+      "confusionLikelyCorrect": 92.4,
+      "muteDetectDeterminable": 80.2,
+      "muteDetectOverall": 66.9,
+      "muteUndeterminable": 16.6,
+      "muteOtherStringFalseMuted": 0.5,
+      "muteChordVerdicts": {
+        "match": 429,
+        "uncertain": 268,
+        "mismatch": 103,
+        "none": 0
+      },
+      "muteChordMismatch": 12.9,
+      "normalStringFalseMuted": 0.3,
+      "normalClipAnyFalseMuted": 1,
+      "counts": {
+        "mDet": 535,
+        "mMiss": 132,
+        "mUnk": 133,
+        "mNone": 0
+      }
+    }
+  },
+  "evalBySnr": {
+    "20": {
+      "nNormal": 200,
+      "nConfusion": 400,
+      "nMute1": 800,
+      "normalMatch": 97,
+      "falseReject": 0,
+      "normalUncertain": 3,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 0.8,
+      "confusionDetected": 89.8,
+      "confusionUncertain": 9.5,
+      "confusionLikelyCorrect": 90.8,
+      "muteDetectDeterminable": 74.2,
+      "muteDetectOverall": 60.1,
+      "muteUndeterminable": 19,
+      "muteOtherStringFalseMuted": 0.6,
+      "muteChordVerdicts": {
+        "match": 434,
+        "uncertain": 250,
+        "mismatch": 116,
+        "none": 0
+      },
+      "muteChordMismatch": 14.5,
+      "normalStringFalseMuted": 0.4,
+      "normalClipAnyFalseMuted": 1.5,
+      "counts": {
+        "mDet": 481,
+        "mMiss": 167,
+        "mUnk": 152,
+        "mNone": 0
+      }
+    },
+    "30": {
+      "nNormal": 200,
+      "nConfusion": 400,
+      "nMute1": 800,
+      "normalMatch": 98.5,
+      "falseReject": 0,
+      "normalUncertain": 1.5,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 1,
+      "confusionDetected": 92.5,
+      "confusionUncertain": 6.5,
+      "confusionLikelyCorrect": 92.2,
+      "muteDetectDeterminable": 93.5,
+      "muteDetectOverall": 70.5,
+      "muteUndeterminable": 24.6,
+      "muteOtherStringFalseMuted": 0.5,
+      "muteChordVerdicts": {
+        "match": 435,
+        "uncertain": 224,
+        "mismatch": 141,
+        "none": 0
+      },
+      "muteChordMismatch": 17.6,
+      "normalStringFalseMuted": 0.4,
+      "normalClipAnyFalseMuted": 1.5,
+      "counts": {
+        "mDet": 564,
+        "mMiss": 39,
+        "mUnk": 197,
+        "mNone": 0
+      }
+    }
+  },
+  "evalByTuningSnr": {
+    "standard-30": {
+      "nNormal": 100,
+      "nConfusion": 200,
+      "nMute1": 400,
+      "normalMatch": 97,
+      "falseReject": 0,
+      "normalUncertain": 3,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 1,
+      "confusionDetected": 91.5,
+      "confusionUncertain": 7.5,
+      "confusionLikelyCorrect": 90.7,
+      "muteDetectDeterminable": 97.9,
+      "muteDetectOverall": 70.3,
+      "muteUndeterminable": 28.3,
+      "muteOtherStringFalseMuted": 0.5,
+      "muteChordVerdicts": {
+        "match": 220,
+        "uncertain": 99,
+        "mismatch": 81,
+        "none": 0
+      },
+      "muteChordMismatch": 20.3,
+      "normalStringFalseMuted": 0.7,
+      "normalClipAnyFalseMuted": 2,
+      "counts": {
+        "mDet": 281,
+        "mMiss": 6,
+        "mUnk": 113,
+        "mNone": 0
+      }
+    },
+    "standard-20": {
+      "nNormal": 100,
+      "nConfusion": 200,
+      "nMute1": 400,
+      "normalMatch": 96,
+      "falseReject": 0,
+      "normalUncertain": 4,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 0.5,
+      "confusionDetected": 89.5,
+      "confusionUncertain": 10,
+      "confusionLikelyCorrect": 90.5,
+      "muteDetectDeterminable": 77.1,
+      "muteDetectOverall": 57.3,
+      "muteUndeterminable": 25.8,
+      "muteOtherStringFalseMuted": 0.5,
+      "muteChordVerdicts": {
+        "match": 220,
+        "uncertain": 107,
+        "mismatch": 73,
+        "none": 0
+      },
+      "muteChordMismatch": 18.3,
+      "normalStringFalseMuted": 0.7,
+      "normalClipAnyFalseMuted": 2,
+      "counts": {
+        "mDet": 229,
+        "mMiss": 68,
+        "mUnk": 103,
+        "mNone": 0
+      }
+    },
+    "lowG-30": {
+      "nNormal": 100,
+      "nConfusion": 200,
+      "nMute1": 400,
+      "normalMatch": 100,
+      "falseReject": 0,
+      "normalUncertain": 0,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 1,
+      "confusionDetected": 93.5,
+      "confusionUncertain": 5.5,
+      "confusionLikelyCorrect": 93.6,
+      "muteDetectDeterminable": 89.6,
+      "muteDetectOverall": 70.8,
+      "muteUndeterminable": 21,
+      "muteOtherStringFalseMuted": 0.4,
+      "muteChordVerdicts": {
+        "match": 215,
+        "uncertain": 125,
+        "mismatch": 60,
+        "none": 0
+      },
+      "muteChordMismatch": 15,
+      "normalStringFalseMuted": 0.3,
+      "normalClipAnyFalseMuted": 1,
+      "counts": {
+        "mDet": 283,
+        "mMiss": 33,
+        "mUnk": 84,
+        "mNone": 0
+      }
+    },
+    "lowG-20": {
+      "nNormal": 100,
+      "nConfusion": 200,
+      "nMute1": 400,
+      "normalMatch": 98,
+      "falseReject": 0,
+      "normalUncertain": 2,
+      "normalNoResult": 0,
+      "confusionFalseAccept": 1,
+      "confusionDetected": 90,
+      "confusionUncertain": 9,
+      "confusionLikelyCorrect": 91.1,
+      "muteDetectDeterminable": 71.8,
+      "muteDetectOverall": 63,
+      "muteUndeterminable": 12.3,
+      "muteOtherStringFalseMuted": 0.7,
+      "muteChordVerdicts": {
+        "match": 214,
+        "uncertain": 143,
+        "mismatch": 43,
+        "none": 0
+      },
+      "muteChordMismatch": 10.8,
+      "normalStringFalseMuted": 0.3,
+      "normalClipAnyFalseMuted": 1,
+      "counts": {
+        "mDet": 252,
+        "mMiss": 99,
+        "mUnk": 49,
+        "mNone": 0
+      }
+    }
+  },
+  "evalByChord": {
+    "C": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 10,
+      "muteDetectDeterminable": 66.7,
+      "normalStringFalseMuted": 0
+    },
+    "Am": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 72,
+      "normalStringFalseMuted": 1.8
+    },
+    "F": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 82,
+      "normalStringFalseMuted": 0
+    },
+    "G7": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 90,
+      "normalStringFalseMuted": 1.3
+    },
+    "C7": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 90,
+      "normalStringFalseMuted": 1.3
+    },
+    "Am7": {
+      "normalMatch": 90,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 87.5,
+      "normalStringFalseMuted": 0
+    },
+    "A7": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 92.5,
+      "normalStringFalseMuted": 0
+    },
+    "G": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 75.5,
+      "normalStringFalseMuted": 0
+    },
+    "Dm": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 2.5,
+      "muteDetectDeterminable": 77.6,
+      "normalStringFalseMuted": 0
+    },
+    "Em": {
+      "normalMatch": 95,
+      "falseReject": 0,
+      "confusionFalseAccept": 2.5,
+      "muteDetectDeterminable": 70.8,
+      "normalStringFalseMuted": 1.8
+    },
+    "A": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 84.3,
+      "normalStringFalseMuted": 0
+    },
+    "Cmaj7": {
+      "normalMatch": 95,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 88.8,
+      "normalStringFalseMuted": 0
+    },
+    "Dm7": {
+      "normalMatch": 95,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 96.3,
+      "normalStringFalseMuted": 0
+    },
+    "D": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 2.5,
+      "muteDetectDeterminable": 79.2,
+      "normalStringFalseMuted": 0
+    },
+    "D7": {
+      "normalMatch": 95,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 88.8,
+      "normalStringFalseMuted": 0
+    },
+    "E7": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 88.8,
+      "normalStringFalseMuted": 1.3
+    },
+    "Fm": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 71.7,
+      "normalStringFalseMuted": 0
+    },
+    "Bm": {
+      "normalMatch": 90,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 82.6,
+      "normalStringFalseMuted": 1.9
+    },
+    "Bb": {
+      "normalMatch": 100,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 81.6,
+      "normalStringFalseMuted": 0
+    },
+    "E": {
+      "normalMatch": 95,
+      "falseReject": 0,
+      "confusionFalseAccept": 0,
+      "muteDetectDeterminable": 77.1,
+      "normalStringFalseMuted": 0
+    }
+  },
+  "evalUncalibratedInfo": {
+    "nNormal": 400,
+    "nConfusion": 800,
+    "nMute1": 0,
+    "normalMatch": 98.5,
+    "falseReject": 0.3,
+    "normalUncertain": 1.3,
+    "normalNoResult": 0,
+    "confusionFalseAccept": 0.8,
+    "confusionDetected": 93,
+    "confusionUncertain": 6.3,
+    "confusionLikelyCorrect": 91.8,
+    "muteDetectDeterminable": null,
+    "muteDetectOverall": null,
+    "muteUndeterminable": null,
+    "muteOtherStringFalseMuted": null,
+    "muteChordVerdicts": {
+      "match": 0,
+      "uncertain": 0,
+      "mismatch": 0,
+      "none": 0
+    },
+    "muteChordMismatch": null,
+    "normalStringFalseMuted": 0.2,
+    "normalClipAnyFalseMuted": 0.8,
+    "counts": {
+      "mDet": 0,
+      "mMiss": 0,
+      "mUnk": 0,
+      "mNone": 0
+    },
+    "extra": {
+      "clips": 1200,
+      "clipsWithExtraResult": 0.1,
+      "noiseOnlyClips": 400,
+      "noiseOnlyFalseTrigger": 0,
+      "onsetLatencyMsP95": 537
+    }
+  },
+  "evalFailures": {
+    "falseRejects": [],
+    "confusionAccepts": [
+      {
+        "id": "5-lowG-20-Em-c-Cmaj7",
+        "sExp": 0.877,
+        "sAlt": 0.881,
+        "recheck": false
+      },
+      {
+        "id": "7-standard-30-D-c-D7",
+        "sExp": 0.923,
+        "sAlt": 0.893,
+        "recheck": false
+      },
+      {
+        "id": "8-standard-30-C-c-Am7",
+        "sExp": 0.821,
+        "sAlt": 0.814,
+        "recheck": false
+      },
+      {
+        "id": "8-standard-20-C-c-Cmaj7",
+        "sExp": 0.876,
+        "sAlt": 0.876,
+        "recheck": false
+      },
+      {
+        "id": "8-lowG-30-C-c-Cmaj7",
+        "sExp": 0.861,
+        "sAlt": 0.856,
+        "recheck": false
+      },
+      {
+        "id": "8-lowG-30-Dm-c-Dm7",
+        "sExp": 0.933,
+        "sAlt": 0.87,
+        "recheck": false
+      },
+      {
+        "id": "8-lowG-20-C-c-Cmaj7",
+        "sExp": 0.842,
+        "sAlt": 0.833,
+        "recheck": false
+      }
+    ]
+  },
+  "criteria": {
+    "falseRejectMax": 5,
+    "normalMatchMin": 90,
+    "confusionFalseAcceptMax": 10,
+    "muteDetectDeterminableMin": 80
+  },
+  "checks": {
+    "falseReject": true,
+    "normalMatch": true,
+    "confusionFalseAccept": true,
+    "muteDetectDeterminable": true
+  },
+  "pass": true
+}

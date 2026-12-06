@@ -7,3 +7,4 @@ export * from './chroma.ts';
 export * from './chordmatch.ts';
 export * from './strings.ts';
 export * from './session.ts';
+export * from './chordcheck.ts';

@@ -20,7 +20,8 @@
     "bench:onset": "tsx test/bench/onset.bench.ts",
     "bench:calibration": "tsx test/bench/eval-calibration.bench.ts",
     "bench:real": "tsx test/bench/real.bench.ts",
-    "bench:session": "tsx test/bench/session.bench.ts"
+    "bench:session": "tsx test/bench/session.bench.ts",
+    "bench:chordcheck": "tsx test/bench/chordcheck.bench.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",
