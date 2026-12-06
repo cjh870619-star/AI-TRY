@@ -27,7 +27,7 @@ npm install
 | 안 울린 줄 정확도 | `npm run bench:strings` | `reports/accuracy-strings.json` (약 2분, 수치 보고용이라 종료 코드 항상 0) |
 | 온셋·박자 정확도 | `npm run bench:onset` | `reports/accuracy-onset.json` (약 7.5분, `-- --quick` 약 45초) |
 | **연습 평가 실시간 경로(정식 지표)** | `npm run bench:session` | 앱과 같은 실시간 세션 경로로 코드 일치·박자를 측정 → `reports/accuracy-session.json`(개발팀 D) |
-| 코드 확인 정확도(코드 탭) | `npm run bench:chordcheck` | 한 번 치기 확인 엔진을 실시간 경로로 측정 → `reports/accuracy-chordcheck.json`(평가 시드 5~9, `-- --quick` 빠른 측정). 한계: 줄 하나 뮤트 탐지(판정 가능 기준)는 합계 83.5%지만 SNR 20dB에서는 표준 77.1%·로우G 71.8%로 목표 80%에 못 미침(합성음 기준). 시끄러운 곳에서는 '안 울림'을 놓칠 수 있음 |
+| 코드 확인 정확도(코드 탭) | `npm run bench:chordcheck` | 한 번 치기 확인 엔진을 실시간 경로로 측정 → `reports/accuracy-chordcheck.json`(평가 시드 5~9, `-- --quick` 빠른 측정). 한계(재작업 2 뒤, 평가 시드, 합성음 기준, 사용자 승인 하에 배포 2026. 12. 6.): 정상 일치 97.8%·오거부 0%·혼동 수용 0.9%는 기준 충족. 미달 3건 — ① 줄 하나 뮤트 탐지(판정 가능 기준) 79.3%(목표 80%, SNR 20dB에서 더 낮음) ② 정상 줄 '안 울림' 오표시(신뢰도 high·medium, 보정 있음) 약한 스트럼 2.5%·업 스트럼 2.5%·기초 밖 코드 5.0%(목표 2%) ③ 0.15~0.8초 안 빠른 다시 치기에서 유령 결과 1/400. 화면은 high가 아니면 '안 울렸을 수 있음'으로 약하게 표시하고, 빨간 고칠 점은 high 또는 같은 줄 연속 2번일 때만 띄움. 실기기 녹음으로 재측정 필요 |
 | 보정 정확도 | `npm run bench:calibration` | 줄 f0·루프백 지연(콘솔 출력) |
 | **실녹음 평가** | `npm run bench:real -- <폴더 또는 .zip>` | 검증 기록 모드로 내보낸 JSON+WAV(또는 묶음 ZIP)를 D 엔진·튜너 엔진으로 다시 판정 → `reports/accuracy-real.json`(개방현 판별, 정상 코드 일치·오거부, 막은 줄 검출, 박자, 기록 당시 판정과 같은 비율). `--out <파일>`로 위치 변경 |
 | 반주 시험만 | `npm run test:accomp` / `npm run e2e:accomp` | 개발팀 E 단위·브라우저 시험 |
