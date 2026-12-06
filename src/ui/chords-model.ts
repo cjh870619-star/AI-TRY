@@ -45,9 +45,16 @@ export type SearchResult =
  * 정확한 코드가 있으면 그 코드를 맨 위(찾은 코드) + 같은 근음 나머지, 없으면 성질 앞부분이 맞는 코드.
  * (G의 소문자 처리는 chordcheck.ts 안 비공개 함수라 가져올 수 없어, 공개 함수 parseNote·normalizeChordName을 재사용한다.)
  */
+export const SEARCH_MAX = 20;
+/** 화면에 다시 보여 줄 검색어(12자 넘으면 12자+…) — 긴 붙여넣기로 가로 넘침 방지(품질검수 하8) */
+export function shortQuery(q: string): string {
+  const a = [...q];
+  return a.length > 12 ? a.slice(0, 12).join('') + '…' : q;
+}
+
 export function searchChords(input: string): SearchResult {
-  const query = input.trim();
-  const s = query.replace(/\s+/g, '');
+  const query = shortQuery(input.trim().slice(0, 200));
+  const s = input.trim().slice(0, SEARCH_MAX * 2).replace(/\s+/g, '');
   if (!s) return { kind: 'empty' };
   const m = /^([A-Ga-g])([#b♯♭]?)(.*)$/.exec(s);
   if (!m) return { kind: 'none', query };
@@ -73,6 +80,8 @@ export type BadgeKind = 'finger' | 'open' | 'mute' | 'move' | 'strum';
 export function stepBadge(step: string): { kind: BadgeKind; label: string } {
   const f = /^(검지|중지|약지|새끼)\((\d)\)/.exec(step);
   if (f) return { kind: 'finger', label: f[2]! };
+  const mv = /(\d+)프렛 위치로 옮깁니다/.exec(step);
+  if (mv) return { kind: 'move', label: `${mv[1]}fr` };
   if (step.includes('(뮤트)')) return { kind: 'mute', label: '×' };
   if (step.includes('누르지 않고 그대로 울립니다')) return { kind: 'open', label: '○' };
   if (step.includes('쳐 봅니다')) return { kind: 'strum', label: '↓' };
@@ -123,4 +132,16 @@ export function josa(word: string, pair: keyof typeof JOSA): string {
 /** 문장 안 음이름의 #·b를 ♯·♭로(예: 'Bb(근음)' → 'B♭(근음)', 'G#4' → 'G♯4'). m7b5 같은 성질의 b는 그대로 */
 export function unicodeNotes(text: string): string {
   return text.replace(/([A-G])([#b])(?![a-z])/g, (_a, l: string, acc: string) => l + (acc === '#' ? '♯' : '♭'));
+}
+
+const POS_TIP = /\d+프렛 (근처|위치)/;
+/**
+ * 화면에 보일 팁(최대 3개, 설계 6.4). 시작 프렛 안내가 잡는 순서에 이미 있으면(G의 '손을 n프렛 위치로 옮깁니다') 같은 뜻의 팁은 빼고,
+ * 없으면 그 팁을 맨 앞으로 올려 3개 제한에 잘리지 않게 한다(품질검수 하9).
+ */
+export function visibleTips(steps: readonly string[], tips: readonly string[]): string[] {
+  const inSteps = steps.some((t) => /위치로 옮깁니다/.test(t));
+  const pos = tips.filter((t) => POS_TIP.test(t));
+  const rest = tips.filter((t) => !POS_TIP.test(t));
+  return (inSteps ? rest : [...pos, ...rest]).slice(0, 3);
 }

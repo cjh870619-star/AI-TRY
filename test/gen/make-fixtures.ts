@@ -41,3 +41,19 @@ if (process.argv[1]?.endsWith('make-fixtures.ts')) {
   writeWav16(new URL('chordcheck_c_lowg_48k.wav', dir).pathname, chordCheckSequence(sr), sr);
   console.log('wrote test/fixtures/chordcheck_c_lowg_48k.wav');
 }
+
+// 코드 확인 튜닝 의심 e2e(재작업 중4): 표준 튜닝 악기로 C 정상 스트럼 2번(1.5초, 3.3초). 앱 설정을 로우G로 두고 확인하면
+// 엔진은 G줄을 'unknown' + tuningSuspect 'standard'로 낸다(Node 확인).
+export function chordCheckStdSequence(sr: number): Float32Array {
+  const frets = [...bestShape('C')!.frets];
+  const notes = [1.5, 3.3].flatMap((t, k) => strumNotes({ frets, tuning: 'standard', direction: 'down', gapMs: 15, levelsDb: [0, -1, 0, -1] }, t, 71 + k));
+  const x0 = renderNotes(notes, sr, 5.0, 71);
+  const a = augment(x0, sr, { snrDb: 30, noiseKind: 'pink', rt60: 0.3, mic: true, seed: 73 }, [Math.round(1.5 * sr), x0.length]);
+  const x = new Float32Array(a.length + sr * 3);
+  x.set(a);
+  return x;
+}
+if (process.argv[1]?.endsWith('make-fixtures.ts')) {
+  writeWav16(new URL('chordcheck_c_std_48k.wav', dir).pathname, chordCheckStdSequence(sr), sr);
+  console.log('wrote test/fixtures/chordcheck_c_std_48k.wav');
+}

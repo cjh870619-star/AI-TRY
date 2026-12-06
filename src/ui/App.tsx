@@ -261,11 +261,13 @@ export function App() {
       onCheck={(i) => setScreen({ kind: 'chordCheck', name: cur.name, shapeIndex: i, back: { ...cur, shapeIndex: i }, ctx: newAudioContext() })} />;
   } else if (screen.kind === 'chordCheck') {
     const cur = screen;
-    body = <ChordCheckScreen key={`${cur.name}-${cur.shapeIndex}`} name={cur.name} shapeIndex={cur.shapeIndex} settings={settings} calibration={calibration}
+    body = <ChordCheckScreen key={`${cur.name}-${cur.shapeIndex}-${settings.tuning}`} name={cur.name} shapeIndex={cur.shapeIndex} settings={settings} calibration={calibration}
       initialContext={cur.ctx}
       onBack={() => setScreen(cur.back)}
       onCalibrate={() => setScreen({ kind: 'calib', back: { ...cur, ctx: null } })}
-      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
+      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }}
+      // 튜닝 설정 의심 안내의 [설정 바꾸기]: 기존 설정 저장 경로 + 누름 안에서 새 AudioContext로 확인 화면을 다시 연다
+      onTuning={(t) => { changeSettings({ ...settings, tuning: t }); setScreen({ ...cur, ctx: newAudioContext() }); }} />;
   } else if (screen.kind === 'practice' && openSong) {
     body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
       onBack={() => setScreen({ kind: 'song', id: openSong.id })}

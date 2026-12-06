@@ -27,7 +27,7 @@ npm install
 | 안 울린 줄 정확도 | `npm run bench:strings` | `reports/accuracy-strings.json` (약 2분, 수치 보고용이라 종료 코드 항상 0) |
 | 온셋·박자 정확도 | `npm run bench:onset` | `reports/accuracy-onset.json` (약 7.5분, `-- --quick` 약 45초) |
 | **연습 평가 실시간 경로(정식 지표)** | `npm run bench:session` | 앱과 같은 실시간 세션 경로로 코드 일치·박자를 측정 → `reports/accuracy-session.json`(개발팀 D) |
-| 코드 확인 정확도(코드 탭) | `npm run bench:chordcheck` | 한 번 치기 확인 엔진을 실시간 경로로 측정 → `reports/accuracy-chordcheck.json`(평가 시드 5~9, `-- --quick` 빠른 측정) |
+| 코드 확인 정확도(코드 탭) | `npm run bench:chordcheck` | 한 번 치기 확인 엔진을 실시간 경로로 측정 → `reports/accuracy-chordcheck.json`(평가 시드 5~9, `-- --quick` 빠른 측정). 한계: 줄 하나 뮤트 탐지(판정 가능 기준)는 합계 83.5%지만 SNR 20dB에서는 표준 77.1%·로우G 71.8%로 목표 80%에 못 미침(합성음 기준). 시끄러운 곳에서는 '안 울림'을 놓칠 수 있음 |
 | 보정 정확도 | `npm run bench:calibration` | 줄 f0·루프백 지연(콘솔 출력) |
 | **실녹음 평가** | `npm run bench:real -- <폴더 또는 .zip>` | 검증 기록 모드로 내보낸 JSON+WAV(또는 묶음 ZIP)를 D 엔진·튜너 엔진으로 다시 판정 → `reports/accuracy-real.json`(개방현 판별, 정상 코드 일치·오거부, 막은 줄 검출, 박자, 기록 당시 판정과 같은 비율). `--out <파일>`로 위치 변경 |
 | 반주 시험만 | `npm run test:accomp` / `npm run e2e:accomp` | 개발팀 E 단위·브라우저 시험 |

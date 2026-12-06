@@ -38,10 +38,12 @@ export default defineConfig({
     timeout: 120_000,
   },
   projects: [
-    { name: 'chromium', testIgnore: /(calib|practice|chords)\.spec\.ts/, use: chrome(process.env.FAKE_WAV ?? fx('a4_plus7c_48k.wav')) },
+    { name: 'chromium', testIgnore: /(calib|practice|chords|chords-tuning)\.spec\.ts/, use: chrome(process.env.FAKE_WAV ?? fx('a4_plus7c_48k.wav')) },
     { name: 'calib', testMatch: /calib\.spec\.ts/, use: chrome(fx('calib_seq_48k.wav')) },
     { name: 'practice', testMatch: /practice\.spec\.ts/, use: chrome(fx('practice_seq_48k.wav') + '%noloop') },
     // 코드 탭(개발팀 F): 로우G C 스트럼 3번(정상 / C줄 막힘 / E줄 막힘), 마이크를 열 때 파일 처음부터 한 번만
-    { name: 'chords', testMatch: /chords\.spec\.ts/, use: chrome(fx('chordcheck_c_lowg_48k.wav') + '%noloop') },
+    { name: 'chords', testMatch: /\/chords\.spec\.ts/, use: chrome(fx('chordcheck_c_lowg_48k.wav') + '%noloop') },
+    // 튜닝 의심(재작업 중4): 표준 튜닝 악기 C 스트럼 2번, 앱 설정은 로우G
+    { name: 'chords-tuning', testMatch: /chords-tuning\.spec\.ts/, use: chrome(fx('chordcheck_c_std_48k.wav') + '%noloop') },
   ],
 });

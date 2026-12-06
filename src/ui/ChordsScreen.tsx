@@ -10,7 +10,7 @@ import { ChordDiagram } from './ChordDiagram.tsx';
 import { ChordText, Seg } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import {
-  BASIC_STAGES, ROOT_CHIPS, chordKind, displayName, lowGNote, namesForRoot, searchChords, shapeOptions, stepBadge, stringNotesView, unicodeNotes,
+  BASIC_STAGES, ROOT_CHIPS, chordKind, displayName, lowGNote, namesForRoot, searchChords, shapeOptions, stepBadge, stringNotesView, unicodeNotes, visibleTips, SEARCH_MAX,
 } from './chords-model.ts';
 import { playChordSound, stopChordSound } from './chord-sound.ts';
 
@@ -67,7 +67,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
         <label class="search">
           <Icon id="i-search" />
           <input type="search" data-testid="chord-search" value={query} placeholder="코드 이름 (예: Am, cm7, Bb)" aria-label="코드 이름으로 찾기"
-            autocomplete="off" autocapitalize="off" spellcheck={false} onInput={(e) => onQuery((e.target as HTMLInputElement).value)} />
+            maxLength={SEARCH_MAX} autocomplete="off" autocapitalize="off" spellcheck={false} onInput={(e) => onQuery((e.target as HTMLInputElement).value.slice(0, SEARCH_MAX))} />
           {query ? <button type="button" class="clear-btn" aria-label="검색어 지우기" data-testid="chord-search-clear" onClick={() => onQuery('')}>×</button> : null}
         </label>
         {res.kind === 'list' ? (
@@ -225,10 +225,10 @@ export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onSha
                 })}
               </ol>
             </section>
-            {how.tips.length ? (
+            {visibleTips(how.steps, how.tips).length ? (
               <section class="sec-card">
                 <h2>잡기 팁</h2>
-                <ul class="tips" data-testid="howto-tips">{how.tips.slice(0, 3).map((t, i) => <li key={i}>{t}</li>)}</ul>
+                <ul class="tips" data-testid="howto-tips">{visibleTips(how.steps, how.tips).map((t, i) => <li key={i}>{t}</li>)}</ul>
               </section>
             ) : null}
             <section class="sec-card">

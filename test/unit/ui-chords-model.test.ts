@@ -1,7 +1,7 @@
 // 코드 탭 순수 계산(개발팀 F, U5): 검색 정규화, 기초 코드 단계, 종류 이름, 잡는 순서 배지, 다른 운지 이름, 조사.
 import { describe, it, expect } from 'vitest';
 import {
-  searchChords, BASIC_STAGES, chordKind, stepBadge, shapeOptions, josa, displayName, namesForRoot, ROOT_CHIPS, stringNotesView, lowGNote,
+  searchChords, SEARCH_MAX, shortQuery, visibleTips, BASIC_STAGES, chordKind, stepBadge, shapeOptions, josa, displayName, namesForRoot, ROOT_CHIPS, stringNotesView, lowGNote,
 } from '../../src/ui/chords-model.ts';
 import { BASIC_CHORDS, chordHowTo } from '../../src/music/howto.ts';
 import { getShapes, bestShape } from '../../src/music/index.ts';
@@ -172,5 +172,33 @@ describe('소리 듣기 순서(playPlan): 4번 줄 → 1번 줄, 뮤트 줄 건�
     plan.forEach((p, k) => expect(p.at).toBeCloseTo(k * 0.6));
     expect(playPlan([-1, 2, 3, 2], 'strum').map((p) => p.string)).toEqual([1, 2, 3]);
     expect(playPlan([-1, 2, 3, 2], 'strum')[2]!.at).toBeCloseTo(2 * STRUM_GAP_S);
+  });
+});
+
+describe('재작업 하8·하9', () => {
+  it('검색어 최대 20자, 빈 결과 표시는 12자+…', () => {
+    expect(SEARCH_MAX).toBe(20);
+    expect(shortQuery('abcdefghijkl')).toBe('abcdefghijkl');
+    expect(shortQuery('abcdefghijklmnop')).toBe('abcdefghijkl…');
+    const r = searchChords('x'.repeat(2000));
+    expect(r.kind).toBe('none');
+    if (r.kind === 'none') expect(r.query.length).toBeLessThanOrEqual(13);
+  });
+  it('자리 옮김 문장 배지 = "{n}fr"', () => {
+    expect(stepBadge('손을 7프렛 위치로 옮깁니다(그림 왼쪽 ‘7fr’이 맨 위 칸).')).toEqual({ kind: 'move', label: '7fr' });
+  });
+  it('시작 프렛 > 1 운지는 보이는 문장(잡는 순서 + 팁 3개)에 자리 안내가 반드시 있다', () => {
+    for (const n of BASIC_CHORDS) for (const sh of getShapes(n).slice(0, 3)) {
+      if (sh.baseFret <= 1) continue;
+      const h = chordHowTo(n, sh, 'lowG');
+      const shown = [...h.steps, ...visibleTips(h.steps, h.tips)];
+      expect(shown.some((t) => new RegExp(`${sh.baseFret}프렛 (위치|근처)`).test(t)), `${n} ${sh.frets.join(',')}`).toBe(true);
+      expect(visibleTips(h.steps, h.tips).length).toBeLessThanOrEqual(3);
+    }
+  });
+  it('잡는 순서에 자리 옮김이 이미 있으면 같은 뜻의 팁은 빼고, 없으면 팁 맨 앞으로', () => {
+    const tips = ['프렛 철사 바로 뒤…', 'A', 'B', '이 운지는 7프렛 근처에서 잡습니다(운지 그림 옆 숫자 = 시작 프렛).'];
+    expect(visibleTips(['검지(1)로 …'], tips)[0]).toContain('7프렛 근처');
+    expect(visibleTips(['손을 7프렛 위치로 옮깁니다.', '검지(1)로 …'], tips)).toEqual(['프렛 철사 바로 뒤…', 'A', 'B']);
   });
 });

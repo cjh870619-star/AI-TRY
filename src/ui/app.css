@@ -415,3 +415,9 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .howto .txt { flex: 1; min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
 .strip .fig-btn.easy .cn { text-decoration: underline dotted var(--c-easy-mark) 3px; text-underline-offset: 5px; }
+/* 재작업(품질검수 중1·중2·하8): 흐린 직전 결과, 주의 톤 줄 칸, 긴 검색어 줄바꿈 */
+.verdict.chk.dim > :not(.listen-head):not(.vh) { opacity: .35; }
+.listen-head { display: flex; align-items: center; gap: 8px; font-weight: var(--fw-heavy); font-size: var(--fs-body); color: var(--c-ink); }
+.listen-head .icon { width: 32px; height: 32px; }
+.strs .unsure { background: var(--c-unsure-soft); }
+.state .st-h, .state p { overflow-wrap: anywhere; }

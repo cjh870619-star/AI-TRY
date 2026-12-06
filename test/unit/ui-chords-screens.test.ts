@@ -46,6 +46,9 @@ describe('코드 목록', () => {
     expect(d.querySelector('[data-testid="search-results"] li .hit-tag')!.textContent).toBe('찾은 코드');
     const e = doc(h(ChordListScreen, { settings: LOWG, query: 'h7', onQuery: noop, onRoot: noop, onChord: noop }));
     expect(e.querySelector('[data-testid="search-empty"]')!.textContent).toContain('‘h7’에 맞는 코드가 없습니다');
+    expect(e.querySelector('[data-testid="chord-search"]')!.getAttribute('maxlength')).toBe('20');
+    const long = doc(h(ChordListScreen, { settings: LOWG, query: 'zzzzzzzzzzzzzzzzzzzz', onQuery: noop, onRoot: noop, onChord: noop }));
+    expect(long.querySelector('[data-testid="search-empty"] .st-h')!.textContent).toBe('‘zzzzzzzzzzzz…’에 맞는 코드가 없습니다');
   });
 });
 

@@ -1,12 +1,12 @@
 /**
  * 코드 확인(13c 설계 4.4, 시안 06~12·16): 마이크로 한 번 치기 → G의 확인 엔진(eval.worker 'chordcheck') 판정을 보여 준다.
- * 대기 → 듣는 중 → 결과(맞음/다른 코드 같음/불확실) + 줄별 3상태, 결과 뒤에도 계속 들어 반복 확인.
- * 마이크 거부, 보정 없음 안내(기본 보정으로 진행), 1분 무음 시 마이크 끔, 그만 듣기.
+ * 대기 → 듣는 중 → 결과(맞음/다른 코드 같음/불확실) + 줄별 상태, 결과 뒤에도 계속 들어 반복 확인.
+ * 스트럼 감지는 워커 신호 chordcheckStrum{active}(재작업 중1): 결과 뒤 새 스트럼이면 직전 결과를 흐리게 하고 '듣는 중'.
+ * 마이크 거부, 보정 없음 안내(기본 보정으로 진행), 튜닝 설정 의심 안내(중4), 1분 무음 시 마이크 끔, 그만 듣기.
  * 이 화면에는 소리 듣기 단추가 없다(재생음이 판정에 섞임). 결과·녹음은 저장하지 않는다(화면 안 최근 4개만).
- * 마이크·워커·보정 연결은 PracticeScreen과 같은 방식(EvalMic + newAudioContext + toEval/defaultCalibration).
  */
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import type { AppSettings, Calibration } from '../store/types.ts';
+import type { AppSettings, Calibration, Tuning } from '../store/types.ts';
 import type { ChordCheckResult } from '../dsp/eval/chordcheck.ts';
 import { getShapes } from '../music/index.ts';
 import { STRING_LABELS } from '../music/howto.ts';
@@ -15,26 +15,29 @@ import { calibState, toEval } from '../practice/calibration-pick.ts';
 import { ChordDiagram } from './ChordDiagram.tsx';
 import { Banner, ChordText } from './Common.tsx';
 import { Icon } from './Icons.tsx';
-import { checkView, nearestShape, type Look } from './chord-check-view.ts';
+import { nearestShape, type CheckInput } from './chord-check-view.ts';
+import { initialCheckState, reduceCheck, strumSignal, type CheckEvent, type CheckState } from './chord-check-state.ts';
 import { displayName, josa } from './chords-model.ts';
 import { stopChordSound } from './chord-sound.ts';
 import { useScreenWake, WakeNotice } from './useScreenWake.tsx';
 
 /** 1분 동안 소리(스트럼)가 없으면 마이크를 끈다(연습 화면과 같은 규칙) */
 export const CHECK_IDLE_MS = 60_000;
-/** 소리가 커진 뒤 이 시간 안에 결과가 없으면 '판정하지 못함' 안내(G 권장 1.5초) */
-export const LISTEN_TIMEOUT_MS = 1500;
+/** 감지 신호(active:true) 뒤 결과도 끝 신호도 없을 때의 안전 시간 */
+export const LISTEN_SAFETY_MS = 3000;
 const NAMES = ['G', 'C', 'E', 'A'];
 const MIC_DENIED = new Set(['denied', 'nodevice', 'unsupported', 'busy']);
 
 type Mic = 'starting' | 'ready' | 'denied' | 'idleOff' | 'stopped' | 'error';
-type Phase = 'ready' | 'listening' | 'result';
+type Result = ChordCheckResult & CheckInput;
 
-export function ChordCheckScreen({ name, shapeIndex, settings, calibration, initialContext, onBack, onCalibrate, onTuner }: {
+export function ChordCheckScreen({ name, shapeIndex, settings, calibration, initialContext, onBack, onCalibrate, onTuner, onTuning }: {
   name: string; shapeIndex: number; settings: AppSettings; calibration: Calibration | undefined;
   /** 누름(사용자 동작) 안에서 만든 AudioContext(iOS 오디오 시작 조건). 없거나 닫혔으면 새로 만든다 */
   initialContext?: AudioContext | null;
   onBack: () => void; onCalibrate: () => void; onTuner: () => void;
+  /** 튜닝 설정 바꾸기(기존 설정 저장 경로). 바뀌면 App이 이 화면을 새 튜닝으로 다시 연다 */
+  onTuning: (t: Tuning) => void;
 }) {
   const shapes = useMemo(() => getShapes(name).slice(0, 3), [name]);
   const shape = shapes[Math.min(shapeIndex, shapes.length - 1)]!;
@@ -42,31 +45,24 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
   const lefty = settings.hand === 'left';
   const order = lefty ? [3, 2, 1, 0] : [0, 1, 2, 3];
   const [mic, setMic] = useState<Mic>('starting');
-  const [phase, setPhase] = useState<Phase>('ready');
-  const [result, setResult] = useState<ChordCheckResult | null>(null);
-  const [recent, setRecent] = useState<{ id: number; look: Look }[]>([]);
+  const [st, setSt] = useState<CheckState<Result>>(() => initialCheckState<Result>(performance.now()));
   const [level, setLevel] = useState(0);
   const [calibrated, setCalibrated] = useState<boolean | null>(null);
   const [err, setErr] = useState('');
-  const [missed, setMissed] = useState(false);
   const [stopNote, setStopNote] = useState('마이크를 껐습니다.');
   const micRef = useRef<EvalMic | null>(null);
   const ctxRef = useRef<AudioContext | null>(null);
   const gen = useRef(0);
-  const phaseRef = useRef<Phase>('ready');
-  phaseRef.current = phase;
-  const floor = useRef(-90);
-  const above = useRef(false);
-  const lastAct = useRef(0);
-  const lastResultAt = useRef(-1e9);
-  const listenTimer = useRef(0);
-  const beforeListen = useRef<Phase>('ready');
-  const nextId = useRef(0);
+  const stRef = useRef(st);
+  stRef.current = st;
+  const safety = useRef(0);
   const wake = useScreenWake(mic === 'ready');
+
+  const dispatch = (e: CheckEvent<Result>) => setSt((s) => { const n = reduceCheck(s, e); stRef.current = n; return n; });
 
   async function stopMic() {
     gen.current++;
-    clearTimeout(listenTimer.current);
+    clearTimeout(safety.current);
     const m = micRef.current, c = ctxRef.current;
     micRef.current = null;
     ctxRef.current = null;
@@ -75,42 +71,24 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
     if (c && c.state !== 'closed') await c.close().catch(() => undefined);
   }
 
-  function onResult(r: ChordCheckResult) {
-    clearTimeout(listenTimer.current);
+  function onStrum(active: boolean) {
     const now = performance.now();
-    lastResultAt.current = now;
-    lastAct.current = now;
-    setMissed(false);
-    setResult(r);
-    setPhase('result');
-    const look = checkView(r, shape).recent;
-    setRecent((prev) => [...prev, { id: nextId.current++, look }].slice(-4));
+    clearTimeout(safety.current);
+    dispatch({ type: 'strum', active, now });
+    if (active) safety.current = window.setTimeout(() => dispatch({ type: 'strum', active: false, now: performance.now() }), LISTEN_SAFETY_MS);
   }
 
   function onLevel(db: number) {
-    const now = performance.now();
-    floor.current = db < floor.current ? db : Math.min(db, floor.current + 0.05);
     setLevel(Math.max(0, Math.min(1, (db + 70) / 60)));
-    const loud = db > -60 && db > floor.current + 12;
-    if (loud && !above.current && now - lastResultAt.current > 900 && phaseRef.current !== 'listening') {
-      lastAct.current = now;
-      beforeListen.current = phaseRef.current;
-      setPhase('listening');
-      clearTimeout(listenTimer.current);
-      listenTimer.current = window.setTimeout(() => {
-        if (phaseRef.current === 'listening') { setPhase(beforeListen.current); setMissed(true); }
-      }, LISTEN_TIMEOUT_MS);
-    }
-    above.current = loud;
-    if (now - lastAct.current > CHECK_IDLE_MS) { void stopMic(); setMic('idleOff'); }
+    if (performance.now() - stRef.current.lastAct > CHECK_IDLE_MS) { void stopMic(); setMic('idleOff'); }
   }
 
   async function start(given?: AudioContext | null) {
     stopChordSound(); // 상세 화면 소리가 남아 있으면 판정 전에 멈춤
     await stopMic();
     const my = ++gen.current;
-    setMic('starting'); setPhase('ready'); setErr(''); setMissed(false); setCalibrated(null);
-    floor.current = -90; above.current = false; lastAct.current = performance.now(); lastResultAt.current = -1e9;
+    setMic('starting'); setErr(''); setCalibrated(null);
+    setSt((s) => { const n = { ...initialCheckState<Result>(performance.now()), recent: s.recent, nextId: s.nextId, prevMuted: s.prevMuted }; stRef.current = n; return n; });
     const ctx = given && given.state !== 'closed' ? given : newAudioContext();
     ctxRef.current = ctx;
     const m = new EvalMic(ctx, (s) => {
@@ -125,9 +103,11 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
     micRef.current = m;
     m.on((msg) => {
       if (gen.current !== my) return;
+      const strum = strumSignal(msg);
+      if (strum !== null) { onStrum(strum); return; }
       if (msg.type === 'level') onLevel(msg.db);
       else if (msg.type === 'chordcheckReady') { setCalibrated(msg.calibrated); setMic('ready'); }
-      else if (msg.type === 'chordcheck') onResult(msg.result);
+      else if (msg.type === 'chordcheck') { clearTimeout(safety.current); dispatch({ type: 'result', result: msg.result as Result, shape, now: performance.now() }); }
       else if (msg.type === 'chordcheckError') setErr(msg.message);
     });
     try {
@@ -154,10 +134,16 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
     return () => { document.removeEventListener('visibilitychange', onVis); void stopMic(); };
   }, []);
 
-  const view = result ? checkView(result, shape) : null;
+  const { phase, result, view, dim, missed, recent } = st;
+  // e2e 시험 전용 전이 기록(window.__ukeE2E가 있을 때만): 짧은 '듣는 중' 순간을 놓치지 않고 확인하려고
+  useEffect(() => {
+    const e2e = (window as unknown as { __ukeE2E?: { checkLog?: string[] } }).__ukeE2E;
+    if (e2e) (e2e.checkLog ??= []).push(`${phase}:${dim ? 1 : 0}`);
+  }, [phase, dim]);
   const listening = mic === 'starting' || mic === 'ready';
   const stale = calibrated === true && calibState(calibration) === 'stale';
   const restart = () => void start(newAudioContext());
+  const showResult = !!(view && result && (phase === 'result' || (phase === 'listening' && dim)));
   const waitCells = (icon: string, text: string) => (
     <div class="strs" aria-label="줄별 결과">
       {order.map((i) => <div key={i} class="wait" data-testid={`check-str-${i}`} data-state="wait"><Icon id={icon} /><span class="nm">{NAMES[i]}</span><span class="lb">{text}</span></div>)}
@@ -165,7 +151,7 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
   );
 
   return (
-    <div class="screen" data-testid="check-screen" data-mic={mic} data-phase={phase} data-wake={wake}>
+    <div class="screen" data-testid="check-screen" data-mic={mic} data-phase={phase} data-dim={dim ? '1' : '0'} data-wake={wake}>
       <header class="appbar">
         <button type="button" class="btn ghost" data-testid="back" onClick={() => { void stopMic(); onBack(); }}><Icon id="i-back" />{disp} 잡는 법</button>
         <h1 class="small">코드 확인</h1>
@@ -209,9 +195,13 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
               </div>
             ) : (
               <>
-                <div class="verdict chk" data-testid="check-verdict" data-verdict={phase === 'result' && result ? result.verdict : ''} data-kind={phase === 'result' && view ? view.kind : ''}>
-                  {phase === 'result' && view && result ? (
+                <div class={`verdict chk${showResult && dim ? ' dim' : ''}`} data-testid="check-verdict"
+                  data-verdict={showResult && result ? result.verdict : ''} data-kind={showResult && view ? view.kind : ''}>
+                  {showResult && view ? (
                     <>
+                      {phase === 'listening' ? (
+                        <div class="listen-head" data-testid="check-relisten"><Icon id="i-wait" />듣는 중… 아래는 직전 결과</div>
+                      ) : null}
                       <div class="head"><span class={`jd ${view.head.cls}`} data-testid="check-head"><Icon id={view.head.icon} />{view.head.text}</span></div>
                       <p class="say" data-testid="check-say">{view.say}</p>
                       {view.sub ? <p class="sub" data-testid="check-sub">{view.sub}</p> : null}
@@ -244,13 +234,21 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
                       {waitCells('i-na', '대기')}
                     </>
                   )}
-                  <span class="vh" aria-live="polite" data-testid="check-live">{phase === 'result' && view ? view.aria : phase === 'listening' ? '듣는 중' : ''}</span>
+                  <span class="vh" aria-live="polite" data-testid="check-live">{phase === 'listening' ? '듣는 중' : phase === 'result' && view ? view.aria : ''}</span>
                 </div>
 
-                {phase === 'result' && view ? (
+                {phase === 'result' && view && !dim ? (
                   <>
-                    {view.fixes.map((f) => (
-                      <Banner key={f.string} kind="bad" title={f.title} testid={`check-fix-${f.string}`}>{f.body}</Banner>
+                    {view.tuning ? (
+                      <Banner kind="unsure" title={view.tuning.title} testid="check-tuning">
+                        {view.tuning.body}
+                        <button type="button" class="btn small primary" data-testid="check-tuning-fix" onClick={() => { void stopMic(); onTuning(view.tuning!.suspect); }}>
+                          설정을 {view.tuning.suspect === 'lowG' ? '로우 G' : '표준'}로 바꾸기
+                        </button>
+                      </Banner>
+                    ) : null}
+                    {view.banners.map((b, k) => (
+                      <Banner key={k} kind={b.kind} title={b.title} testid={b.string === null ? 'check-recheck' : `check-fix-${b.string}`}>{b.body}</Banner>
                     ))}
                     {view.guess ? (
                       <Banner kind="info" title={view.guess.title} testid="check-guess">
@@ -272,7 +270,7 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
                     {recent.map((x) => <div key={x.id} class={x.look.cls}><Icon id={x.look.icon} />{x.look.text}</div>)}
                   </div>
                 ) : null}
-                {missed ? <p class="foot-note" data-testid="check-missed">소리를 판정하지 못했습니다. 네 줄을 한 번에 조금 세게 다시 쳐 주세요.</p> : null}
+                {missed ? <p class="foot-note" data-testid="check-missed">방금 친 소리는 판정하지 못했습니다. 네 줄을 한 번에 조금 세게 다시 쳐 주세요.</p> : null}
                 {phase === 'result' ? (
                   <span class="listen-line"><Icon id="i-mic" />계속 듣고 있습니다. 다시 치면 새로 확인합니다.</span>
                 ) : (
@@ -291,3 +289,4 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
     </div>
   );
 }
+

@@ -37,6 +37,7 @@ async function open(page: Page, opts: { lowG?: boolean } = {}) {
 
 test('코드 탭 → 목록 → C 상세(설명 문장) → 확인 시작 → 가짜 마이크로 결과(맞음 → 줄 안 울림 → 반복)', async ({ page }) => {
   test.setTimeout(60_000);
+  await page.addInitScript(() => { (window as unknown as { __ukeE2E: object }).__ukeE2E = {}; });
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => ({ released: false, release: async () => {}, addEventListener() {} }) } });
   });
@@ -77,21 +78,40 @@ test('코드 탭 → 목록 → C 상세(설명 문장) → 확인 시작 → �
   await expect(page.getByTestId('check-screen')).toHaveAttribute('data-wake', 'on');
   await shot(page, '08_result_match');
 
-  // 2번째: C줄(3번) 막힘 → 맞음 + C줄 안 울림 안내(줄 번호는 G줄(4번) 형식)
-  await expect(page.getByTestId('check-str-1')).toHaveAttribute('data-state', 'muted', { timeout: 10_000 });
+  // 2번째: C줄(3번) 막힘 — 엔진 신뢰도 medium → 약한 표시('안 울림?') + 한 번 더 확인 안내(빨간 고칠 점 없음, 재작업 중2)
+  //   그 사이 새 스트럼 감지 신호(chordcheckStrum)로 직전 결과가 흐려지고 '듣는 중'이 보여야 함(재작업 중1)
+  if (SHOTS) {
+    await page.waitForFunction(() => document.querySelector('[data-testid="check-screen"]')?.getAttribute('data-dim') === '1', null, { polling: 'raf', timeout: 10_000 });
+    await shot(page, '17_relisten_dim');
+  }
+  await expect(page.getByTestId('check-str-1')).toHaveAttribute('data-state', /^(maybe|muted)$/, { timeout: 10_000 });
   await expect(verdict).toHaveAttribute('data-verdict', 'match');
-  await expect(page.getByTestId('check-sub')).toHaveText('다만 C줄(3번)이 안 울렸습니다.');
-  await expect(page.getByTestId('check-fix-1')).toContainText('C줄(3번)이 안 울렸습니다');
+  const c2 = await page.getByTestId('check-str-1').getAttribute('data-state');
+  console.log('[chords] 2번째 C줄 상태', c2);
+  if (c2 === 'maybe') {
+    await expect(page.getByTestId('check-sub')).toHaveText('다만 C줄(3번)이 안 울렸을 수 있습니다.');
+    await expect(page.getByTestId('check-recheck')).toContainText('한 번 더 쳐서 확인해 보세요');
+    await expect(page.locator('.banner.bad')).toHaveCount(0);
+  } else {
+    await expect(page.getByTestId('check-fix-1')).toContainText('C줄(3번) 이렇게 고쳐 보세요');
+  }
   await expect(page.getByTestId('check-recent').locator('> div')).toHaveCount(2);
   await expectHit44(page);
-  await shot(page, '09_result_match_muted');
+  await shot(page, '09_result_match_weak');
 
   // 3번째: E줄(2번) 막힘 → 판정이 '다른 코드'·'불확실' 어느 쪽이어도 줄 안내가 먼저('다른 코드 같음'을 앞세우지 않음)
-  await expect(page.getByTestId('check-str-2')).toHaveAttribute('data-state', 'muted', { timeout: 10_000 });
-  await expect(page.getByTestId('check-say')).toContainText('E줄(2번)이 안 울');
+  await expect(page.getByTestId('check-str-2')).toHaveAttribute('data-state', /^(maybe|muted)$/, { timeout: 10_000 });
+  await expect(page.getByTestId('check-say')).toContainText('E줄(2번)');
   await expect(page.getByTestId('check-head')).not.toHaveText('다른 코드 같음');
-  await expect(page.getByTestId('check-fix-2')).toBeVisible();
   await expect(page.getByTestId('check-recent').locator('> div')).toHaveCount(3);
+  // 한 화면에 같은 문장 두 번 없음(재작업 중3)
+  const texts = await page.locator('[data-testid="check-say"], [data-testid="check-sub"], .banner b').allTextContents();
+  expect(texts.length, '보인 문장').toBeGreaterThan(1);
+  expect(new Set(texts.map((t) => t.replace(/[.]$/, ''))).size, `중복: ${texts.join(' / ')}`).toBe(texts.length);
+  // 다시 치기 감지: 결과 뒤 새 스트럼 신호가 오면 흐리게 + 듣는 중(재작업 중1)
+  const log = await page.evaluate(() => (window as unknown as { __ukeE2E: { checkLog: string[] } }).__ukeE2E.checkLog);
+  console.log('[chords] 화면 전이', log.join(' '));
+  expect(log.filter((x) => x === 'listening:1').length, '결과 뒤 듣는 중(흐림)').toBeGreaterThanOrEqual(2);
   if (SHOTS) {
     await shot(page, '10_result_muted_first');
     await page.emulateMedia({ colorScheme: 'dark' });
