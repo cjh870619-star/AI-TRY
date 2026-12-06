@@ -11,14 +11,16 @@
 //   ④ 줄 판정 문턱(strings.tauDb·tauMediumDb): 정상 코드의 줄을 '안 울림'으로 잘못 표시하지 않도록 이 화면 전용 값.
 //   ⑤ 겹침 줄 이득 0 → 구분 불가(overlapZeroDb).  ⑥ 스트럼 문턱(minRiseDb), 시작 0.25초 무시(warmupS).
 //   ⑦ 소리 커짐 확인(minGainDb, 재작업 1): 끊김·감쇠·맥놀이로 생긴 온셋(유령 결과) 제거.
+//   재작업 2: ⑦' 고역 커짐으로 울리는 중 다시 치기 받기, 분석 중 새 스트럼이면 새 스트럼 판정(hold 0.15초),
+//   ⑧ 비슷한 코드 이름, ⑨ 튜닝 의심, ⑩ 약한 '안 울림'은 신뢰도 low. listening('idle'|'strum') 신호.
 import { createOnsetDetector, type OnsetDetector } from './onset.ts';
-import { createChordMatcher, decideScores, DEFAULT_CHORD_PARAMS, type ChordCandidate, type ChordMatcher, type ChordParams } from './chordmatch.ts';
-import { observedChroma, chromaFromPower, effectiveA4, DEFAULT_CHROMA, type Observed } from './chroma.ts';
-import { segmentSpectrum, subtractNoise } from './spectrum.ts';
+import { createChordMatcher, decideScores, alternativesFor, dictionaryCandidates, cosine, DEFAULT_CHORD_PARAMS, type ChordCandidate, type ChordMatcher, type ChordParams } from './chordmatch.ts';
+import { observedChroma, chromaFromPower, effectiveA4, templateChroma, DEFAULT_CHROMA, type Observed } from './chroma.ts';
+import { segmentSpectrum, subtractNoise, bandSum } from './spectrum.ts';
 import { analyzeStrings, DEFAULT_STRING_PARAMS, type StringParams } from './strings.ts';
 import { ANALYSIS_START_S, ANALYSIS_LEN_S, defaultCalibration } from './calibration.ts';
 import { bestShape } from '../../music/shapes.ts';
-import { normalizeChordName } from '../../music/chordname.ts';
+import { normalizeChordName, parseChord } from '../../music/chordname.ts';
 import type { ChordVerdict, Confidence, EvalCalibration, Tuning } from './types.ts';
 
 export type CheckStringState = 'rang' | 'muted' | 'unknown';
@@ -47,7 +49,10 @@ export interface ChordCheckParams {
    * 학습 시드에서 정상 코드 줄 오표시의 대부분이 이 경우였다. null = 끔
    */
   overlapZeroDb: number | null;
-  /** 판정한 스트럼 온셋 뒤 이 시간(초) 안의 새 온셋은 무시(같은 스트럼의 뒤 줄·울림) */
+  /**
+   * 받아들인 스트럼 온셋 뒤 이 시간(초) 안의 새 온셋은 무시(같은 스트럼의 뒤 줄). 그 뒤 새 온셋이 ⑦을 통과하면
+   * 분석 중이던 스트럼을 버리고 새 스트럼을 판정한다(재작업 2, 검수 중1: 빠른 다시 치기).
+   */
   holdS: number;
   /**
    * 분석 창 길이(초, 온셋 후 30ms부터). 0.17 = 연습 화면과 같음. 한 번 치기는 다음 박이 없으므로 더 길게 들을 수 있다
@@ -66,6 +71,30 @@ export interface ChordCheckParams {
    * 학습 시드(0~4): 진짜 스트럼 손실 ≤ 0.5%·울리는 중 다시 치기 손실 ≤ 5%인 가장 큰 값 = 4dB(학습 유령 결과 최대 −0.3dB, 모두 제거).
    */
   minGainDb: number;
+  /**
+   * ⑦' 소리 커짐이 minGainDb보다 작아도 고역(1차 차분) 전력이 이 값(dB) 이상 커지면 스트럼(울리는 중 같은 코드를 다시 치기:
+   * 줄이 아직 크게 울려 전체 전력은 조금만 커지지만, 이미 사라진 높은 배음·줄 잡음이 다시 생김. 맥놀이·감쇠·끊김 꼬리는 고역이
+   * 커지지 않음). 학습 시드로 정함. Infinity = 끔
+   */
+  restrumHfGainDb: number;
+  /**
+   * ⑧ 비슷한 코드 이름(재작업 2, 검수 하11): s가 최고값 − likelyDelta 안인 후보 중 기본 3화음·7화음(장·단·7·m7·maj7)을
+   * 먼저 고른다(같은 급이면 점수 순). 학습 시드로 정함.
+   */
+  likelyDelta: number;
+  /**
+   * ⑨ 튜닝 의심(재작업 2, 검수 중4): G줄이 설정 튜닝 옥타브에서 '안 울림'인데 다른 튜닝(로우G↔표준) 옥타브로 보면 울리면
+   * 'unknown'으로 두고 tuningSuspect를 채운다.
+   */
+  tuningCheck: boolean;
+  /** ⑨ 다른 튜닝 옥타브 레벨이 설정 옥타브 레벨보다 이만큼(dB) 이상 커야 튜닝 의심(잡음만 있는 대역과 구분). 학습 시드로 정함 */
+  tuningMarginDb: number;
+  /**
+   * ⑩ 약한 '안 울림'(재작업 2, 검수 중2): 판정 대상 줄 중 가장 큰 줄의 대역 SNR(보정 잡음 바닥 대비, dB)이 이 값보다 작으면
+   * 그 클립의 '안 울림'은 신뢰도 low로 낮춘다(화면은 고칠 점 대신 '안 울렸을 수 있음'). 소리가 잡음에 가까우면
+   * '가장 큰 줄보다 τ 낮음'을 잡음과 가릴 수 없기 때문. null = 끔. 보정이 없으면(잡음 바닥 모름) 적용 안 함.
+   */
+  weakHeadroomDb: number | null;
   /** 스트림 시작 후 이 시간(초) 안의 온셋은 무시(검출기 잡음 이력이 쌓이기 전 · 마이크 시작 잡음) */
   warmupS: number;
 }
@@ -83,10 +112,15 @@ export const CHORDCHECK_PARAMS: ChordCheckParams = {
   mutedRecheck: false,
   rescue: true,
   overlapZeroDb: -80,
-  holdS: 0.35,
+  holdS: 0.15,
   windowS: 0.5,
   minRiseDb: 2,
   minGainDb: 4,
+  restrumHfGainDb: 7,
+  likelyDelta: 0.01,
+  tuningCheck: true,
+  tuningMarginDb: 20,
+  weakHeadroomDb: 30,
   warmupS: 0.25,
 };
 
@@ -103,6 +137,8 @@ export interface ChordCheckOptions {
   params?: Partial<ChordCheckParams>;
   /** 사전 192코드 대신 쓸 혼동 후보(시험용) */
   candidates?: ChordCandidate[];
+  /** 검증용: ⑦ 확인을 마친 온셋 후보마다 호출(벤치가 진짜 스트럼·유령 후보의 특징을 모음) */
+  onCandidate?: (c: { onsetSample: number; riseDb: number; gainDb: number; hfGainDb: number; accepted: boolean }) => void;
   /** 실제로 쓰일 보정(calibration, 없으면 기본 보정)으로 만든 매처를 공유(템플릿 캐시 재사용). 준 보정을 못 쓰면 무시 */
   matcher?: ChordMatcher;
 }
@@ -134,6 +170,8 @@ export interface ChordCheckResult {
   onsetRiseDb: number;
   /** 온셋 앞뒤 전력 비(dB, ⑦) */
   onsetGainDb: number;
+  /** 실제 악기가 이 튜닝으로 보임(설정과 다름, ⑨). 이때 G줄은 'unknown' */
+  tuningSuspect?: Tuning;
   /** 판정 원자료(벤치·검증 기록용) */
   raw: CheckRaw;
 }
@@ -149,6 +187,12 @@ export interface CheckRaw {
   /** 유니즌 묶음이 두 줄 기대치보다 크게 약함 */
   pairWeak: boolean[];
   recheck: (Scores | null)[];
+  /** 혼동 후보 상위 8개(점수 내림차순) */
+  alts: { name: string; s: number }[];
+  /** ⑨ 다른 튜닝으로 본 G줄 상대 레벨·신뢰도 */
+  altG: { tuning: Tuning; relDb: number | null; confidence: Confidence | null } | null;
+  /** 줄별 대역 SNR(잡음 차감 전 기대 주파수 대역 ÷ 보정 잡음 바닥, dB). 보정 없으면 null */
+  bandSnrDb: (number | null)[];
 }
 
 export interface CheckDecision {
@@ -161,6 +205,9 @@ export interface CheckDecision {
   mutedRecheck: boolean;
   /** ③ 네 줄 확인 구제로 맞음 */
   rescued: boolean;
+  /** 줄 판정 신뢰도(⑩ 약한 '안 울림'은 low로 낮춤) */
+  confidence: (Confidence | null)[];
+  tuningSuspect?: Tuning;
 }
 
 /** 줄 상태: analyzeStrings와 같은 규칙(유니즌 = 구분 불가, 겹침 줄은 τ_medium, 문턱 ± marginDb = 구분 불가) */
@@ -175,14 +222,40 @@ function stringStates(raw: CheckRaw, sp: StringParams, overlapZeroDb: number | n
   });
 }
 
+const SIMPLE_QUALITIES = new Set(['', 'm', '7', 'm7', 'maj7']);
+/** ⑧ 비슷한 코드 이름: 최고 점수 − delta 안에서 기본 3화음·7화음 먼저 */
+export function pickLikely(raw: Pick<CheckRaw, 'alts' | 'base'>, delta: number): string | null {
+  if (!raw.alts.length) return raw.base.bestAlt;
+  const best = raw.alts[0]!.s;
+  const near = raw.alts.filter((a) => a.s >= best - delta - 1e-12);
+  const simple = near.find((a) => SIMPLE_QUALITIES.has(parseChord(a.name)?.quality ?? '?'));
+  return (simple ?? near[0]!).name;
+}
+
 /** 원자료 → 판정(순수 함수: 엔진과 벤치가 같은 코드를 쓴다) */
 export function decideCheck(raw: CheckRaw, p: ChordCheckParams = CHORDCHECK_PARAMS): CheckDecision {
-  if (raw.short) return { verdict: 'uncertain', reason: 'too-short', strings: raw.frets.map(() => 'unknown'), sExp: 0, sAlt: 0, mutedRecheck: false, rescued: false };
+  if (raw.short) return { verdict: 'uncertain', reason: 'too-short', strings: raw.frets.map(() => 'unknown'), sExp: 0, sAlt: 0, mutedRecheck: false, rescued: false, confidence: raw.frets.map(() => null) };
   const strings = stringStates(raw, p.strings, p.overlapZeroDb);
+  const confidence = [...raw.confidence];
+  // ⑨ 튜닝 의심
+  let tuningSuspect: Tuning | undefined;
+  if (p.tuningCheck && raw.altG && strings[0] === 'muted' && raw.altG.relDb !== null && raw.altG.confidence !== null) {
+    const tau = raw.altG.confidence === 'high' ? p.strings.tauDb : p.strings.tauMediumDb;
+    if (raw.altG.relDb >= -tau && raw.altG.relDb - (raw.relDb[0] ?? -120) >= p.tuningMarginDb) {
+      // 다른 튜닝 옥타브에 에너지가 있음 → 안 울림이라고 말할 수 없음. 그 줄이 따로 갈리면(유니즌 아님) 튜닝 의심도 알림
+      strings[0] = 'unknown';
+      if (raw.altG.confidence !== 'low') tuningSuspect = raw.altG.tuning;
+    }
+  }
+  // ⑩ 약한 '안 울림' → 신뢰도 low
+  if (p.weakHeadroomDb !== null && strings.includes('muted')) {
+    const ref = Math.max(...raw.bandSnrDb.map((v, i) => (v !== null && raw.frets[i]! >= 0 ? v : -Infinity)));
+    if (Number.isFinite(ref) && ref < p.weakHeadroomDb) strings.forEach((v, i) => { if (v === 'muted') confidence[i] = 'low'; });
+  }
   let sc = raw.base;
   let verdict: ChordVerdict = decideScores(sc.sExp, sc.sAlt, p.chord);
   let recheck = false;
-  const mutedIdx = strings.map((v, i) => (v === 'muted' ? i : -1)).filter((i) => i >= 0);
+  const mutedIdx = strings.map((v, i) => (v === 'muted' && confidence[i] !== 'low' ? i : -1)).filter((i) => i >= 0);
   if (p.mutedRecheck && verdict === 'uncertain' && mutedIdx.length === 1) {
     const r2 = raw.recheck[mutedIdx[0]!];
     if (r2 && decideScores(r2.sExp, r2.sAlt, p.chord) === 'match') { verdict = 'match'; recheck = true; sc = r2; }
@@ -193,10 +266,12 @@ export function decideCheck(raw: CheckRaw, p: ChordCheckParams = CHORDCHECK_PARA
     if (ok && strings.some((v) => v === 'rang')) { verdict = 'match'; rescued = true; }
   }
   if (verdict === 'mismatch' && sc.sAlt - sc.sExp < p.mismatchMargin) verdict = 'uncertain';
-  const d: CheckDecision = { verdict, strings, sExp: sc.sExp, sAlt: sc.sAlt, mutedRecheck: recheck, rescued };
-  if (verdict === 'mismatch') { d.reason = 'other-chord'; if (sc.bestAlt) d.likely = sc.bestAlt; }
-  else if (verdict === 'uncertain') { d.reason = 'unclear'; if (sc.bestAlt && sc.sAlt > sc.sExp) d.likely = sc.bestAlt; }
-  else if (strings.includes('muted')) d.reason = 'string-muted';
+  const d: CheckDecision = { verdict, strings, sExp: sc.sExp, sAlt: sc.sAlt, mutedRecheck: recheck, rescued, confidence };
+  if (tuningSuspect) d.tuningSuspect = tuningSuspect;
+  const likely = recheck ? sc.bestAlt : pickLikely(raw, p.likelyDelta);
+  if (verdict === 'mismatch') { d.reason = 'other-chord'; if (likely) d.likely = likely; }
+  else if (verdict === 'uncertain') { d.reason = 'unclear'; if (likely && sc.sAlt > sc.sExp) d.likely = likely; }
+  else if (strings.some((v, i) => v === 'muted' && confidence[i] !== 'low')) d.reason = 'string-muted';
   return d;
 }
 
@@ -208,6 +283,8 @@ export interface ChordCheck {
   reset(): void;
   readonly calibrated: boolean;
   readonly samples: number;
+  /** 'strum' = ⑦을 통과한 스트럼을 분석 중(화면 '듣는 중'), 'idle' = 결과를 냈거나 버림 */
+  readonly listening: 'idle' | 'strum';
 }
 
 const RING = 1 << 17; // 2.7초 @48k
@@ -216,8 +293,8 @@ const RING = 1 << 17; // 2.7초 @48k
  * 관측 크로마·전력 스펙트럼. windowS ≤ 0.17이면 엔진의 observedChroma 그대로, 더 길면 같은 단계
  * (segmentSpectrum → subtractNoise → chromaFromPower, 크로마 옵션 동일)를 긴 창·큰 FFT로 한다.
  */
-function observe(seg: Float32Array, cal: EvalCalibration, windowS: number): Observed {
-  if (windowS <= ANALYSIS_LEN_S + 1e-9) return observedChroma(seg, 0, cal, seg.length);
+function observe(seg: Float32Array, cal: EvalCalibration, windowS: number): { obs: Observed; rawPower: Float64Array | null; winEnergy: number } {
+  if (windowS <= ANALYSIS_LEN_S + 1e-9) return { obs: observedChroma(seg, 0, cal, seg.length), rawPower: null, winEnergy: 0 };
   const sr = cal.sampleRate;
   const start = Math.round(ANALYSIS_START_S * sr);
   let fftSize = DEFAULT_CHROMA.fftSize;
@@ -225,7 +302,7 @@ function observe(seg: Float32Array, cal: EvalCalibration, windowS: number): Obse
   const len = Math.max(0, Math.min(Math.round(windowS * sr), seg.length - Math.round(0.005 * sr) - start, fftSize));
   const sp = segmentSpectrum(seg, start, Math.max(len, 16), fftSize, sr);
   const power = subtractNoise(sp, cal.noiseFloorDb, cal.noiseFftSize, DEFAULT_CHROMA.noiseFactor);
-  return { chroma: chromaFromPower(power, sp, effectiveA4(cal), DEFAULT_CHROMA), power, like: { fftSize, sampleRate: sr, winLen: sp.winLen }, start, len };
+  return { obs: { chroma: chromaFromPower(power, sp, effectiveA4(cal), DEFAULT_CHROMA), power, like: { fftSize, sampleRate: sr, winLen: sp.winLen }, start, len }, rawPower: sp.power, winEnergy: sp.winEnergy };
 }
 
 function targetOf(chord: string, frets?: readonly number[]): ChordCandidate {
@@ -248,6 +325,15 @@ export function createChordCheck(o: ChordCheckOptions): ChordCheck {
   const matcher: ChordMatcher = ((usable || !o.calibration) && o.matcher) || createChordMatcher({ calibration: cal, params: p.chord, chroma: DEFAULT_CHROMA, candidates: o.candidates });
   // 보정이 없으면(기본 보정의 잡음 바닥 −120dB는 실제 방과 무관) 온셋 검출기는 잡음 바닥을 스스로 추정한다
   const det: OnsetDetector = createOnsetDetector(calibrated ? { sampleRate: sr, noiseFloorDb: cal.noiseFloorDb, noiseFftSize: cal.noiseFftSize } : { sampleRate: sr });
+  const allCands = o.candidates ?? dictionaryCandidates(cal.tuning);
+  const altCache = new Map<string, ChordCandidate[]>();
+  const tcache = new Map<string, Float64Array>();
+  const tmpl = (fr: readonly number[], like: Observed['like']) => {
+    const k = `${fr.join(',')}|${like.winLen}|${like.fftSize}`;
+    let t = tcache.get(k);
+    if (!t) { t = templateChroma(fr, cal, like, DEFAULT_CHROMA); tcache.set(k, t); }
+    return t;
+  };
   const ring = new Float32Array(RING);
   let n = 0;
   let pending: { onsetSample: number; endSample: number; strength: number; riseDb: number; gainDb: number | null } | null = null;
@@ -261,6 +347,13 @@ export function createChordCheck(o: ChordCheckOptions): ChordCheck {
     for (let k = a; k < b; k++) { const v = ring[k & (RING - 1)]! - m; e += v * v; }
     return e / Math.max(1, b - a);
   };
+  /** 고역(1차 차분) 평균 전력 — 다시 튕기는 순간의 줄 잡음·높은 배음 */
+  const powerHf = (a: number, b: number) => {
+    let e = 0;
+    for (let k = a; k < b; k++) { const v = ring[k & (RING - 1)]! - ring[(k - 1) & (RING - 1)]!; e += v * v; }
+    return e / Math.max(1, b - a);
+  };
+  const hfGainAt = (on: number) => 10 * Math.log10((powerHf(on + postA, on + postB) + 1e-20) / (powerHf(Math.max(1, on - preA), Math.max(2, on - preB)) + 1e-20));
   const gainAt = (on: number) => 10 * Math.log10((power(on + postA, on + postB) + 1e-20) / (power(Math.max(0, on - preA), Math.max(1, on - preB)) + 1e-20));
   let holdUntil = Math.round(p.warmupS * sr);
   const winEnd = Math.round((ANALYSIS_START_S + Math.max(p.windowS, ANALYSIS_LEN_S)) * sr) + (p.windowS > ANALYSIS_LEN_S ? Math.round(0.005 * sr) : 0);
@@ -271,11 +364,11 @@ export function createChordCheck(o: ChordCheckOptions): ChordCheck {
     const len = Math.max(0, endSample - onsetSample);
     const seg = new Float32Array(len);
     for (let k = 0; k < len; k++) seg[k] = ring[(onsetSample + k) & (RING - 1)];
-    const obs = observe(seg, cal, p.windowS);
+    const { obs, rawPower, winEnergy } = observe(seg, cal, p.windowS);
     const frets = [...exp.frets];
     let raw: CheckRaw;
     if (obs.len < minLen) {
-      raw = { short: true, frets, base: { sExp: 0, sAlt: 0, bestAlt: null }, relDb: frets.map(() => null), confidence: frets.map(() => null), pairWeak: frets.map(() => false), recheck: frets.map(() => null) };
+      raw = { short: true, frets, base: { sExp: 0, sAlt: 0, bestAlt: null }, relDb: frets.map(() => null), confidence: frets.map(() => null), pairWeak: frets.map(() => false), recheck: frets.map(() => null), alts: [], altG: null, bandSnrDb: frets.map(() => null) };
     } else {
       const r = matcher.decide(obs, exp);
       const s = analyzeStrings(obs, exp.frets, cal, p.strings);
@@ -286,40 +379,76 @@ export function createChordCheck(o: ChordCheckOptions): ChordCheck {
         const r2 = matcher.decide(obs, { name: exp.name, frets: frets.map((g, j) => (j === i ? -1 : g)) });
         return { sExp: r2.sExp, sAlt: r2.sAlt, bestAlt: r2.bestAlt };
       });
-      raw = { short: false, frets, base: { sExp: r.sExp, sAlt: r.sAlt, bestAlt: r.bestAlt }, relDb: s.relDb, confidence, pairWeak: s.pairWeak, recheck };
+      // ⑧ 혼동 후보 순위(매처와 같은 후보·템플릿·코사인)
+      const ak = `${exp.name}|${exp.frets.join(',')}`;
+      let altList = altCache.get(ak);
+      if (!altList) { altList = alternativesFor(exp, allCands, cal.tuning); altCache.set(ak, altList); }
+      const alts = altList.map((a) => ({ name: a.name, s: cosine(obs.chroma, tmpl(a.frets, obs.like)) })).sort((a, b) => b.s - a.s).slice(0, 8);
+      // ⑨ 다른 튜닝으로 본 G줄
+      let altG: CheckRaw['altG'] = null;
+      if (frets[0]! >= 0) {
+        const other: Tuning = cal.tuning === 'lowG' ? 'standard' : 'lowG';
+        const altCal: EvalCalibration = { ...cal, tuning: other, strings: cal.strings.map((st, i) => (i === 0 ? { ...st, f0: st.f0 * (other === 'standard' ? 2 : 0.5) } : st)) };
+        const s2 = analyzeStrings(obs, exp.frets, altCal, p.strings);
+        altG = { tuning: other, relDb: s2.relDb[0] ?? null, confidence: s2.confidence[0] ?? null };
+      }
+      // ⑩ 줄별 대역 SNR(보정 잡음 바닥이 있을 때만)
+      let bandSnrDb: (number | null)[] = frets.map(() => null);
+      if (calibrated && rawPower) {
+        const half = obs.like.fftSize / 2;
+        const np = new Float64Array(half + 1);
+        for (let k = 0; k <= half; k++) {
+          const kn = Math.min(cal.noiseFloorDb.length - 1, Math.round((k * cal.noiseFftSize) / obs.like.fftSize));
+          np[k] = Math.pow(10, cal.noiseFloorDb[kn]! / 10) * winEnergy;
+        }
+        bandSnrDb = frets.map((f, i) => {
+          if (f < 0) return null;
+          const hz = cal.strings[i]!.f0 * Math.pow(2, f / 12);
+          return 10 * Math.log10((bandSum(rawPower, obs.like, hz, p.strings.tolCents) + 1e-30) / (bandSum(np, obs.like, hz, p.strings.tolCents) + 1e-30));
+        });
+      }
+      raw = { short: false, frets, base: { sExp: r.sExp, sAlt: r.sAlt, bestAlt: r.bestAlt }, relDb: s.relDb, confidence, pairWeak: s.pairWeak, recheck, alts, altG, bandSnrDb };
     }
     const d = decideCheck(raw, p);
     const out: ChordCheckResult = {
-      verdict: d.verdict, strings: d.strings, chord: exp.name, frets, stringConfidence: raw.confidence, sExp: d.sExp, sAlt: d.sAlt,
+      verdict: d.verdict, strings: d.strings, chord: exp.name, frets, stringConfidence: d.confidence, sExp: d.sExp, sAlt: d.sAlt,
       mutedRecheck: d.mutedRecheck, calibrated, onsetSample, emittedSample: n, onsetStrength: strength, onsetRiseDb: riseDb, onsetGainDb: gainDb, raw,
     };
     if (d.likely) out.likely = d.likely;
     if (d.reason) out.reason = d.reason;
+    if (d.tuningSuspect) out.tuningSuspect = d.tuningSuspect;
     return out;
   }
 
+  /** ⑦ 확인 전 후보(온셋 후 40ms에 소리 커짐 확인) */
+  let cand: { onsetSample: number; strength: number; riseDb: number } | null = null;
+  const gateDelay = postB + Math.round(0.005 * sr);
   return {
     get calibrated() { return calibrated; },
     get samples() { return n; },
-    setTarget(chord, frets) { target = targetOf(chord, frets); pending = null; },
-    reset() { pending = null; holdUntil = n; },
+    get listening() { return pending ? 'strum' : 'idle'; },
+    setTarget(chord, frets) { target = targetOf(chord, frets); pending = null; cand = null; },
+    reset() { pending = null; cand = null; holdUntil = n; },
     push(block) {
       for (let k = 0; k < block.length; k++) ring[(n + k) & (RING - 1)] = block[k]!;
       const ons = det.push(block);
       n += block.length;
       const out: ChordCheckResult[] = [];
       for (const on of ons) {
-        if (pending || on.sample < holdUntil || on.riseDb < p.minRiseDb) continue;
-        pending = { onsetSample: on.sample, endSample: on.sample + winEnd, strength: on.strength, riseDb: on.riseDb, gainDb: null };
-        holdUntil = on.sample + Math.max(Math.round(p.holdS * sr), winEnd + Math.round(0.15 * sr));
+        if (cand || on.sample < holdUntil || on.riseDb < p.minRiseDb) continue;
+        cand = { onsetSample: on.sample, strength: on.strength, riseDb: on.riseDb };
       }
-      // ⑦ 소리 커짐 확인(온셋 후 40ms): 아니면 후보를 버리고 곧바로 다음 온셋을 받는다
-      if (pending && pending.gainDb === null && n >= pending.onsetSample + postB + Math.round(0.005 * sr)) {
-        pending.gainDb = gainAt(pending.onsetSample);
-        if (pending.gainDb < p.minGainDb) {
-          holdUntil = pending.onsetSample + Math.round(0.06 * sr);
-          pending = null;
-        }
+      // ⑦ 소리 커짐 확인: 통과하면 새 스트럼(분석 중이던 스트럼은 버림 — 빠른 다시 치기), 아니면 후보만 버림
+      if (cand && n >= cand.onsetSample + gateDelay) {
+        const g = gainAt(cand.onsetSample);
+        const hf = hfGainAt(cand.onsetSample);
+        const accepted = g >= p.minGainDb || hf >= p.restrumHfGainDb;
+        o.onCandidate?.({ onsetSample: cand.onsetSample, riseDb: cand.riseDb, gainDb: g, hfGainDb: hf, accepted });
+        if (accepted) {
+          pending = { onsetSample: cand.onsetSample, endSample: cand.onsetSample + winEnd, strength: cand.strength, riseDb: cand.riseDb, gainDb: g };
+          holdUntil = cand.onsetSample + Math.round(p.holdS * sr);
+        } else holdUntil = Math.max(holdUntil, cand.onsetSample + Math.round(0.06 * sr));
+        cand = null;
       }
       if (pending && n >= pending.endSample) {
         out.push(evaluate(pending.onsetSample, pending.endSample, pending.strength, pending.riseDb, pending.gainDb ?? gainAt(pending.onsetSample)));

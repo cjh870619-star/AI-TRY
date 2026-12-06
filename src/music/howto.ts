@@ -4,6 +4,7 @@
  * 입력: 코드 이름 + ChordShape(frets·fingers·barre·baseFret) + 튜닝.
  * 출력: 단계별 문장(운지 데이터만으로 만든다 — 그림과 어긋날 수 없게), 잡기 팁, 구성음(근음 표시), 줄별 음, 난이도.
  * 문장 규칙(test/unit/howto.test.ts가 문장을 해석해 운지 데이터와 대조한다):
+ *   자리   "손을 {base}프렛 위치로 옮깁니다(그림 왼쪽 ‘{base}fr’이 맨 위 칸)."  (baseFret > 1일 때 첫 문장, 설계 6.2)
  *   바레   "검지(1)를 {f}프렛에 눕혀 {줄}부터 {줄}까지 한꺼번에 누릅니다(바레)."
  *   누름   "{손가락}({n})로 {줄} {f}프렛을 누릅니다."   (손가락 번호 순)
  *   개방현 "{줄}·{줄}은 누르지 않고 그대로 울립니다." / "네 줄 모두 누르지 않고 그대로 울립니다."
@@ -101,6 +102,7 @@ export function chordHowTo(name: string, shape: Pick<ChordShape, 'frets' | 'fing
 
   // ---------- 단계별 문장 ----------
   const inBarre = (i: number) => !!barre && i >= barre.from && i <= barre.to && frets[i] === barre.fret;
+  if (shape.baseFret > 1) steps.push(`손을 ${shape.baseFret}프렛 위치로 옮깁니다(그림 왼쪽 ‘${shape.baseFret}fr’이 맨 위 칸).`);
   if (barre) steps.push(`검지(1)를 ${barre.fret}프렛에 눕혀 ${STRING_LABELS[barre.from]}부터 ${STRING_LABELS[barre.to]}까지 한꺼번에 누릅니다(바레).`);
   const pressed = [0, 1, 2, 3].filter((i) => frets[i]! > 0 && !inBarre(i));
   pressed.sort((a, b) => fingers[a]! - fingers[b]! || a - b);
@@ -120,20 +122,41 @@ export function chordHowTo(name: string, shape: Pick<ChordShape, 'frets' | 'fing
   if (fretted.length === 0) tips.push('왼손으로 누를 곳이 없습니다. 줄에 손이 닿지 않게 왼손을 살짝 띄웁니다.');
   else tips.push('프렛 철사 바로 뒤(몸통 쪽)를 누르면 적은 힘으로 깨끗하게 울립니다.');
   if (barre) tips.push('바레: 검지를 곧게 펴 프렛 바로 뒤에 붙이고, 손가락 옆면(엄지 쪽)으로 누르면 힘이 덜 듭니다. 줄마다 하나씩 쳐서 막힌 줄이 없는지 확인합니다.');
-  const nearOpen = open.filter((i) => fretted.some((j) => Math.abs(i - j) === 1));
-  if (nearOpen.length && fretted.length) tips.push(`${joinStrings(nearOpen)}이 손가락에 닿아 막히지 않도록 손가락 끝을 세워 누릅니다.`);
+  // 같은 프렛(바레 아님): 이웃한 줄끼리는 '나란히', 사이에 개방현이 끼면 그 줄을 막지 않게(검수 중5)
+  const sameFretTips: string[] = [];
+  const guardedOpen = new Set<number>();
   const byFret = new Map<number, number[]>();
   for (const i of pressed) byFret.set(frets[i]!, [...(byFret.get(frets[i]!) ?? []), i]);
-  for (const [f, list] of byFret)
-    if (list.length >= 2) {
-      const names = list.map((i) => FINGER_NAMES[fingers[i]!]).join('·');
-      tips.push(`${names}가 같은 ${f}프렛에 나란히 놓입니다. 손가락을 비스듬히 모아 서로 부딪치지 않게 합니다.`);
+  const fname = (list: number[]) => list.map((i) => FINGER_NAMES[fingers[i]!]).join('·');
+  for (const [f, list0] of byFret) {
+    const list = [...list0].sort((a, b) => a - b);
+    // 이웃 줄 묶음
+    let run: number[] = [list[0]!];
+    const runs: number[][] = [];
+    for (let k = 1; k < list.length; k++) {
+      if (list[k]! - list[k - 1]! === 1) run.push(list[k]!);
+      else { runs.push(run); run = [list[k]!]; }
     }
+    runs.push(run);
+    for (const r of runs) if (r.length >= 2) sameFretTips.push(`${fname(r)}가 같은 ${f}프렛에 나란히 놓입니다. 손가락을 비스듬히 모아 서로 부딪치지 않게 합니다.`);
+    // 이웃하지 않은 두 손가락 사이가 모두 개방현이면 그 줄을 막지 않게
+    for (let k = 1; k < list.length; k++) {
+      const a = list[k - 1]!, b = list[k]!;
+      if (b - a < 2) continue;
+      const between = [0, 1, 2, 3].filter((i) => i > a && i < b);
+      if (between.every((i) => frets[i] === 0)) {
+        between.forEach((i) => guardedOpen.add(i));
+        sameFretTips.push(`${fname([a, b])}가 같은 ${f}프렛을 누르지만 사이의 ${joinStrings(between)}은 울려야 하니 손가락 끝을 세워 닿지 않게 합니다.`);
+      }
+    }
+  }
+  const nearOpen = open.filter((i) => !guardedOpen.has(i) && fretted.some((j) => Math.abs(i - j) === 1));
+  if (nearOpen.length && fretted.length) tips.push(`${joinStrings(nearOpen)}이 손가락에 닿아 막히지 않도록 손가락 끝을 세워 누릅니다.`);
+  tips.push(...sameFretTips);
   if (fretted.length) {
     const span = Math.max(...fretted.map((i) => frets[i]!)) - Math.min(...fretted.map((i) => frets[i]!));
     if (span >= 3) tips.push('손가락을 넓게 벌려야 하는 운지입니다. 엄지를 넥 뒤 가운데로 내리면 벌리기 쉽습니다.');
   }
-  if (shape.baseFret > 1) tips.push(`이 운지는 ${shape.baseFret}프렛 근처에서 잡습니다(운지 그림 옆 숫자 = 시작 프렛).`);
   if (muted.length) tips.push('뮤트할 줄은 옆 손가락의 살을 가볍게 대어 소리가 나지 않게 합니다.');
 
   // ---------- 구성음 ----------

@@ -42,6 +42,10 @@ describe('eval.worker 코드 확인 모드', () => {
     expect(r1.length).toBe(1);
     expect(r1[0]!.result.chord).toBe('C');
     expect(r1[0]!.result.verdict).toBe('match');
+    // '듣는 중' 신호: 결과 앞에 active:true, 결과 뒤에 active:false (PM API)
+    await until(() => posted.filter((m) => m.type === 'chordcheckStrum').length >= 2);
+    const seq = posted.filter((m) => m.type === 'chordcheckStrum' || m.type === 'chordcheck').map((m) => (m.type === 'chordcheck' ? 'result' : `strum:${(m as { active: boolean }).active}`));
+    expect(seq.slice(0, 3)).toEqual(['strum:true', 'result', 'strum:false']);
 
     send({ type: 'chordcheckTarget', chord: 'am' });
     const y = strum('Am', 0.4, 1.6);

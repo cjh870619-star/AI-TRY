@@ -47,6 +47,14 @@ const CANONICAL: Record<string, string> = {
   Bb: '3211', Bm: '4222', B7: '2322',
 };
 
+/**
+ * 기본 운지 손가락 예외(교재 운지). 자동 배정이 초보자에게 덜 쉬운 경우만(검수 하10):
+ * Em 0432 — 자동 배정은 중지·약지·새끼(2·3·4), 교재는 검지·중지·약지(1·2·3).
+ */
+const CANONICAL_FINGERS: Record<string, [number, number, number, number]> = {
+  Em: [0, 3, 2, 1],
+};
+
 const MAX_FRET = 12;
 const MAX_SPAN = 3;
 const STD_PC = TUNINGS.standard.map((m) => m % 12);
@@ -268,7 +276,9 @@ function shapesFor(root: number, quality: Quality): Candidate[] {
   const canon = CANONICAL[canonName];
   if (canon) {
     const frets = canon.split('').map(Number) as Frets;
-    const cand = all.find((x) => x.frets.join('') === canon) ?? makeCandidate(frets);
+    let cand = all.find((x) => x.frets.join('') === canon) ?? makeCandidate(frets);
+    const fx = CANONICAL_FINGERS[canonName];
+    if (cand && fx) cand = { ...cand, fg: { ...cand.fg, fingers: [...fx] } };
     if (cand) picked.push(cand);
   }
   // 위치가 2프렛 이상 다른 운지를 우선 고르고, 모자라면 남은 것 중 쉬운 순

@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { chordHowTo, BASIC_CHORDS, STRING_LABELS, FINGER_NAMES } from '../../src/music/howto.ts';
 import { getShapes, bestShape, type ChordShape, type Tuning } from '../../src/music/shapes.ts';
+import { dictionaryChordNames } from '../../src/music/chordname.ts';
 import { chordDifficulty } from '../../src/music/easy.ts';
 
 const BASIC20 = ['C', 'Am', 'F', 'G', 'G7', 'C7', 'Dm', 'Em', 'D', 'A', 'A7', 'E7', 'Bb', 'Bm', 'E', 'Fm', 'Cmaj7', 'Am7', 'Dm7', 'D7'];
@@ -11,7 +12,7 @@ const FINGER = { 검지: 1, 중지: 2, 약지: 3, 새끼: 4 } as const;
 interface Parsed { frets: (number | null)[]; fingers: number[]; barre?: { fret: number; from: number; to: number } }
 
 /** 문장만 보고 운지를 복원한다. 모르는 문장은 오류 */
-function parseSteps(steps: string[]): Parsed {
+function parseSteps(steps: string[], baseFret = 1): Parsed {
   const frets: (number | null)[] = [null, null, null, null];
   const fingers = [0, 0, 0, 0];
   let barre: Parsed['barre'];
@@ -25,8 +26,15 @@ function parseSteps(steps: string[]): Parsed {
     frets[i] = f;
   };
   const strList = /([GCEA])줄\((\d)번\)/g;
+  let moved: number | null = null;
+  steps.forEach((s, k) => {
+    const m0 = s.match(/^손을 (\d+)프렛 위치로 옮깁니다\(그림 왼쪽 ‘(\d+)fr’이 맨 위 칸\)\.$/);
+    if (m0) { expect(k, '자리 옮김은 첫 문장').toBe(0); expect(m0[1]).toBe(m0[2]); moved = Number(m0[1]); }
+  });
+  expect(moved, '자리 옮김 문장 = baseFret > 1').toBe(baseFret > 1 ? baseFret : null);
   for (const s of steps) {
     let m: RegExpMatchArray | null;
+    if (/^손을 \d+프렛 위치로/.test(s)) continue;
     if ((m = s.match(/^검지\(1\)를 (\d+)프렛에 눕혀 ([GCEA])줄\((\d)번\)부터 ([GCEA])줄\((\d)번\)까지 한꺼번에 누릅니다\(바레\)\./))) {
       const fret = Number(m[1]);
       barre = { fret, from: strOf(m[2]!, m[3]!), to: strOf(m[4]!, m[5]!) };
@@ -55,7 +63,7 @@ function parseSteps(steps: string[]): Parsed {
 
 function checkShape(name: string, shape: ChordShape, tuning: Tuning) {
   const h = chordHowTo(name, shape, tuning);
-  const p = parseSteps(h.steps);
+  const p = parseSteps(h.steps, shape.baseFret);
   expect(p.frets, `${name} ${shape.frets.join('')} 프렛`).toEqual([...shape.frets]);
   expect(p.fingers, `${name} ${shape.frets.join('')} 손가락`).toEqual([...shape.fingers]);
   expect(p.barre, `${name} 바레`).toEqual(shape.barre);
@@ -117,11 +125,20 @@ describe('손가락 설명(howto) — 기초 코드 20개', () => {
     expect(h.notes[0]).toBeNull();
   });
 
-  it('높은 포지션 운지는 시작 프렛 팁', () => {
+  it('높은 포지션 운지는 잡는 순서 첫 문장이 자리 옮김(설계 6.2)', () => {
     const s = getShapes('C')[1]!; // 0007
-    expect(s.baseFret).toBeGreaterThan(1);
+    expect(s.baseFret).toBe(7);
     const h = chordHowTo('C', s, 'standard');
-    expect(h.tips.some((t) => t.includes(`${s.baseFret}프렛`))).toBe(true);
+    expect(h.steps[0]).toBe('손을 7프렛 위치로 옮깁니다(그림 왼쪽 ‘7fr’이 맨 위 칸).');
+    expect(chordHowTo('C', bestShape('C')!, 'standard').steps[0]!.startsWith('손을')).toBe(false);
+  });
+
+  it('Em 기본 운지는 검지·중지·약지(1·2·3) — 교재 운지', () => {
+    const s = bestShape('Em')!;
+    expect([...s.frets]).toEqual([0, 4, 3, 2]);
+    expect([...s.fingers]).toEqual([0, 3, 2, 1]);
+    const h = chordHowTo('Em', s, 'standard');
+    expect(h.steps.slice(0, 3)).toEqual(['검지(1)로 A줄(1번) 2프렛을 누릅니다.', '중지(2)로 E줄(2번) 3프렛을 누릅니다.', '약지(3)로 C줄(3번) 4프렛을 누릅니다.']);
   });
 
   it('난이도 = chordDifficulty(첫 운지)', () => {
@@ -178,3 +195,62 @@ describe('구성음(근음 표시) — 표준·로우G', () => {
       }
   });
 });
+
+// 재작업 2(검수 중5): 같은 프렛 '나란히' 팁은 인접한 줄끼리만, 사이에 개방현이 있으면 그 줄을 막지 말라는 팁
+describe('팁의 줄 관계 = 운지(사전 전체 운지)', () => {
+  const nameToFinger: Record<string, number> = { 검지: 1, 중지: 2, 약지: 3, 새끼: 4 };
+  const labelIdx = (t: string) => [...t.matchAll(/([GCEA])줄\((\d)번\)/g)].map((x) => ({ G: 0, C: 1, E: 2, A: 3 } as Record<string, number>)[x[1]!]!);
+  function checkTips(name: string, shape: ChordShape) {
+    const h = chordHowTo(name, shape, 'standard');
+    const { frets, fingers, barre } = shape;
+    const inBarre = (i: number) => !!barre && i >= barre.from && i <= barre.to && frets[i] === barre.fret;
+    const strOfFinger = (f: number) => [0, 1, 2, 3].filter((i) => fingers[i] === f && frets[i]! > 0 && !inBarre(i));
+    for (const t of h.tips) {
+      let m: RegExpMatchArray | null;
+      if ((m = t.match(/^((?:검지|중지|약지|새끼)(?:·(?:검지|중지|약지|새끼))+)가 같은 (\d+)프렛에 나란히 놓입니다\./))) {
+        const strs = m[1]!.split('·').map((n) => { const ss = strOfFinger(nameToFinger[n]!); expect(ss.length, `${name} ${t}`).toBe(1); return ss[0]!; }).sort();
+        for (const i of strs) expect(frets[i], `${name} ${t}`).toBe(Number(m[2]));
+        for (let k = 1; k < strs.length; k++) expect(strs[k]! - strs[k - 1]!, `${name} ${frets.join('')} 나란히는 이웃 줄만: ${t}`).toBe(1);
+      } else if ((m = t.match(/^((?:검지|중지|약지|새끼)(?:·(?:검지|중지|약지|새끼))+)가 같은 (\d+)프렛을 누르지만 사이의 (.+)은 울려야 하니 손가락 끝을 세워 닿지 않게 합니다\./))) {
+        const strs = m[1]!.split('·').map((n) => strOfFinger(nameToFinger[n]!)[0]!).sort();
+        for (const i of strs) expect(frets[i]).toBe(Number(m[2]));
+        const between = labelIdx(m[3]!);
+        const expectBetween = [0, 1, 2, 3].filter((i) => i > strs[0]! && i < strs[strs.length - 1]! && frets[i] === 0);
+        expect(between, `${name} ${frets.join('')} ${t}`).toEqual(expectBetween);
+        expect(between.length).toBeGreaterThan(0);
+      } else if ((m = t.match(/^(.+)이 손가락에 닿아 막히지 않도록 손가락 끝을 세워 누릅니다\.$/))) {
+        for (const i of labelIdx(m[1]!)) {
+          expect(frets[i], `${name} ${t}`).toBe(0);
+          expect([i - 1, i + 1].some((j) => j >= 0 && j < 4 && frets[j]! > 0), `${name} ${t}`).toBe(true);
+        }
+      }
+    }
+    // 같은 프렛에 이웃한 두 줄 이상(바레 아님)이 있으면 '나란히' 팁이 있어야 함
+    for (let i = 0; i < 3; i++)
+      if (frets[i]! > 0 && frets[i] === frets[i + 1] && !inBarre(i) && !inBarre(i + 1))
+        expect(h.tips.some((t) => t.includes(`같은 ${frets[i]}프렛에 나란히`)), `${name} ${frets.join('')}`).toBe(true);
+    return h;
+  }
+
+  it('사전 192코드의 모든 운지', () => {
+    let n = 0;
+    for (const name of dictionaryChordNames()) for (const s of getShapes(name)) { checkTips(name, s); n++; }
+    expect(n).toBe(575);
+  });
+
+  it('E7(1202)·Fm(1013): 나란히 없음, 사이 개방현 팁', () => {
+    const e7 = checkTips('E7', bestShape('E7')!);
+    expect(e7.tips.some((t) => t.includes('나란히'))).toBe(false);
+    expect(e7.tips).toContain('중지·약지가 같은 2프렛을 누르지만 사이의 E줄(2번)은 울려야 하니 손가락 끝을 세워 닿지 않게 합니다.');
+    const fm = checkTips('Fm', bestShape('Fm')!);
+    expect(fm.tips.some((t) => t.includes('나란히'))).toBe(false);
+    expect(fm.tips).toContain('검지·중지가 같은 1프렛을 누르지만 사이의 C줄(3번)은 울려야 하니 손가락 끝을 세워 닿지 않게 합니다.');
+  });
+
+  it('G(0232)·G7(0212): 사이에 다른 프렛 손가락 → 나란히 없음 / D(2220): 나란히 있음', () => {
+    expect(checkTips('G', bestShape('G')!).tips.some((t) => t.includes('같은 2프렛'))).toBe(false);
+    expect(checkTips('G7', bestShape('G7')!).tips.some((t) => t.includes('같은 2프렛'))).toBe(false);
+    expect(checkTips('D', bestShape('D')!).tips).toContain('검지·중지·약지가 같은 2프렛에 나란히 놓입니다. 손가락을 비스듬히 모아 서로 부딪치지 않게 합니다.');
+  });
+});
+

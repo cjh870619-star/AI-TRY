@@ -37,6 +37,8 @@ export type EvalOut =
   | { type: 'taps'; times: number[] }
   | { type: 'done'; list: Judgment[]; recording: ReturnType<PracticeSession['getRecording']> }
   | { type: 'chordcheck'; result: ChordCheckResult }
+  /** 코드 확인: 스트럼을 감지해 분석 중(active = true, 화면 '듣는 중') / 결과를 냈거나 버림(false). 상태가 바뀔 때만 */
+  | { type: 'chordcheckStrum'; active: boolean }
   /** chordcheckStart 응답: 보정값을 썼는가(false = 기본 보정 → '보정하면 더 정확' 안내) */
   | { type: 'chordcheckReady'; calibrated: boolean; chord: string }
   | { type: 'chordcheckError'; message: string };
@@ -49,6 +51,7 @@ let session: PracticeSession | null = null;
 let monitor: NoiseMonitor | null = null;
 let micTap: MicTapDetector | null = null;
 let check: ChordCheck | null = null;
+let strumActive = false;
 let first = true;
 let sinceStatus = 0;
 let lvAcc = 0, lvN = 0;
@@ -88,7 +91,14 @@ function onPcm(data: Float32Array, t: number) {
     const out = session.push(data, t);
     if (out.length) post({ type: 'judgments', list: out });
   }
-  if (check) for (const result of check.push(data)) post({ type: 'chordcheck', result });
+  if (check) {
+    const results = check.push(data);
+    // 결과보다 '듣는 중' 시작을 먼저, 끝을 결과 뒤에 보낸다
+    const active = check.listening === 'strum';
+    if (active && !strumActive) { strumActive = true; post({ type: 'chordcheckStrum', active: true }); }
+    for (const result of results) post({ type: 'chordcheck', result });
+    if (!active && strumActive) { strumActive = false; post({ type: 'chordcheckStrum', active: false }); }
+  }
 }
 
 self.onmessage = (e: MessageEvent<EvalIn>) => {
@@ -123,15 +133,20 @@ self.onmessage = (e: MessageEvent<EvalIn>) => {
   } else if (m.type === 'chordcheckStart') {
     try {
       check = createChordCheck({ sampleRate: sr, calibration: m.calibration ?? null, tuning: m.tuning, a4: m.a4, chord: m.chord, frets: m.frets });
+      if (strumActive) { strumActive = false; post({ type: 'chordcheckStrum', active: false }); }
       post({ type: 'chordcheckReady', calibrated: check.calibrated, chord: m.chord });
     } catch (err) {
       check = null;
       post({ type: 'chordcheckError', message: err instanceof Error ? err.message : String(err) });
     }
   } else if (m.type === 'chordcheckTarget') {
-    try { check?.setTarget(m.chord, m.frets); } catch (err) { post({ type: 'chordcheckError', message: err instanceof Error ? err.message : String(err) }); }
+    try {
+      check?.setTarget(m.chord, m.frets);
+      if (strumActive) { strumActive = false; post({ type: 'chordcheckStrum', active: false }); }
+    } catch (err) { post({ type: 'chordcheckError', message: err instanceof Error ? err.message : String(err) }); }
   } else if (m.type === 'chordcheckStop') {
     check = null;
+    if (strumActive) { strumActive = false; post({ type: 'chordcheckStrum', active: false }); }
   } else if (m.type === 'build') {
     post({ type: 'calibration', calibration: calib?.build(m.latency) ?? null });
   }

@@ -1,6 +1,6 @@
 // U3 한 번 치기 코드 확인 엔진 시험: 스트리밍(임의 길이 블록) → 스트럼 감지 → 판정·줄 결과.
 import { describe, it, expect } from 'vitest';
-import { createChordCheck, type ChordCheckResult } from '../../src/dsp/eval/chordcheck.ts';
+import { createChordCheck, pickLikely, type ChordCheckResult } from '../../src/dsp/eval/chordcheck.ts';
 import { defaultCalibration, measureStringPlucks, nominalOpenHz } from '../../src/dsp/eval/calibration.ts';
 import { bestShape } from '../../src/music/shapes.ts';
 import type { EvalCalibration, Tuning } from '../../src/dsp/eval/types.ts';
@@ -195,6 +195,96 @@ describe('코드 확인 — 유령 결과 없음(끊김·감쇠·잔향)', () =>
     const res = feed(createChordCheck({ sampleRate: SR, calibration: calibrated('standard'), chord: 'Am' }), x);
     expect(res.length).toBe(2);
     expect(res.map((r) => r.verdict)).toEqual(['match', 'match']);
+  });
+});
+
+// 재작업 2(검수 중1·중4·하11, PM API)
+describe('코드 확인 — 빠른 다시 치기·듣는 중 신호·튜닝 의심·비슷한 코드', () => {
+  const near = (r: ChordCheckResult, t: number) => Math.abs(r.onsetSample / SR - t) < 0.1;
+  function feedTrack(check: ReturnType<typeof createChordCheck>, x: Float32Array) {
+    const res: ChordCheckResult[] = [];
+    const changes: { at: number; state: string }[] = [];
+    let last = check.listening;
+    for (let i = 0; i < x.length; i += 128) {
+      res.push(...check.push(x.subarray(i, Math.min(x.length, i + 128))));
+      if (check.listening !== last) { last = check.listening; changes.push({ at: (i + 128) / SR, state: last }); }
+    }
+    return { res, changes };
+  }
+
+  for (const gap of [0.05, 0.1, 0.2])
+    it(`다른 코드(G7) → 손바닥으로 끊고 ${gap}초 뒤 바른 코드(C) → 마지막 결과는 C 스트럼, 맞음`, () => {
+      const g7 = [...bestShape('G7')!.frets], c = [...bestShape('C')!.frets];
+      // 검수 D-short: 첫 스트럼 0.25초 뒤 끊고 곧바로 다시 침(예전 엔진은 첫 스트럼 뒤 0.685초 동안 무시)
+      const t2 = 0.65 + gap;
+      const dry = renderGhost({ sr: SR, tuning: 'standard', total: t2 + 1.2, seed: 41, first: { at: 0.4, frets: g7, gapMs: 15 }, ending: { kind: 'cut', at: 0.65, fadeMs: 10 }, second: { at: t2, frets: c, gapMs: 15 } });
+      const x = augment(dry, SR, { snrDb: 30, noiseKind: 'pink', rt60: 0.3, mic: true, seed: 6 }, [Math.round(0.4 * SR), Math.round(1.0 * SR)]);
+      const res = feed(createChordCheck({ sampleRate: SR, calibration: calibrated('standard'), chord: 'C' }), x);
+      const last = res[res.length - 1]!;
+      expect(near(last, t2), res.map((r) => (r.onsetSample / SR).toFixed(2)).join(',')).toBe(true);
+      expect(last.verdict).toBe('match');
+      expect(res.every((r) => near(r, 0.4) || near(r, t2))).toBe(true);
+    });
+
+  it('같은 코드를 0.3초 뒤 다시 침(울리는 중) → 두 번째 스트럼도 결과, 맞음', () => {
+    const am = [...bestShape('Am')!.frets];
+    const dry = renderGhost({ sr: SR, tuning: 'standard', total: 2.2, seed: 42, first: { at: 0.4, frets: am, gapMs: 15 }, ending: { kind: 'decay' }, second: { at: 0.7, frets: am, gapMs: 15 } });
+    const x = augment(dry, SR, { snrDb: 30, noiseKind: 'pink', rt60: 0.3, mic: true, seed: 7 }, [Math.round(0.4 * SR), Math.round(1.0 * SR)]);
+    const res = feed(createChordCheck({ sampleRate: SR, calibration: calibrated('standard'), chord: 'Am' }), x);
+    const last = res[res.length - 1]!;
+    expect(near(last, 0.7)).toBe(true);
+    expect(last.verdict).toBe('match');
+  });
+
+  it('listening: 스트럼 감지 후 \'strum\', 결과를 내면 \'idle\' / 끊김(유령 후보)에서는 \'strum\'이 되지 않음', () => {
+    const f = [...bestShape('C')!.frets];
+    const notes = [...strumNotes({ frets: f, tuning: 'standard', direction: 'down', gapMs: 15 }, 1.5, 51)];
+    const x0 = renderNotes(notes, SR, 4.5, 51);
+    const x = augment(x0, SR, { snrDb: 30, noiseKind: 'pink', rt60: 0.3, mic: true, seed: 52 }, [Math.round(1.5 * SR), x0.length]);
+    const check = createChordCheck({ sampleRate: SR, calibration: null, tuning: 'standard', chord: 'C' });
+    expect(check.listening).toBe('idle');
+    const { res, changes } = feedTrack(check, x);
+    expect(res.length).toBe(1);
+    expect(changes.map((c) => c.state)).toEqual(['strum', 'idle']);
+    expect(changes[0]!.at).toBeGreaterThan(1.5);
+    expect(changes[0]!.at).toBeLessThan(1.62); // 온셋 후 40ms 확인 + 검출 지연
+    expect(Math.abs(changes[1]!.at - res[0]!.emittedSample / SR)).toBeLessThan(0.01);
+  });
+
+  for (const [setting, actual] of [['lowG', 'standard'], ['standard', 'lowG']] as const)
+    it(`튜닝 의심: 설정 ${setting} · 악기 ${actual}(보정 없음) → G줄 '안 울림' 아님, tuningSuspect = ${actual}`, () => {
+      let bad = 0, n = 0;
+      const suspect: string[] = [];
+      for (const ch of ['C', 'Am', 'F', 'G7', 'C7', 'Dm', 'A7', 'Em']) {
+        const res = feed(createChordCheck({ sampleRate: SR, calibration: null, tuning: setting, chord: ch }), audio([{ chord: ch, at: 0.4 }], actual, 1.5, 3 + n));
+        n++;
+        expect(res.length).toBe(1);
+        if (res[0]!.strings[0] === 'muted' && res[0]!.stringConfidence[0] !== 'low') bad++;
+        if (res[0]!.tuningSuspect === actual) suspect.push(ch);
+        expect(res[0]!.verdict).not.toBe('mismatch');
+      }
+      expect(bad).toBe(0);
+      // 다른 튜닝에서 G줄이 다른 줄과 유니즌이 아닌 운지는 튜닝 의심을 알림(유니즌이면 '구분 불가'만)
+      if (setting === 'lowG') expect(suspect).toEqual(['C', 'G7', 'C7', 'A7']);
+    });
+
+  it('튜닝이 맞으면 tuningSuspect 없음, 진짜 G줄 뮤트는 그대로 muted', () => {
+    for (const tuning of ['standard', 'lowG'] as const) {
+      const ok = feed(createChordCheck({ sampleRate: SR, calibration: calibrated(tuning), chord: 'C' }), audio([{ chord: 'C', at: 0.4 }], tuning));
+      expect(ok[0]!.tuningSuspect).toBeUndefined();
+      // G줄 뮤트: 다른 튜닝 옥타브에 다른 줄 음이 없는 운지(표준 C7 0001 / 로우G G7 0212)
+      const ch = tuning === 'standard' ? 'C7' : 'G7';
+      const m = feed(createChordCheck({ sampleRate: SR, calibration: calibrated(tuning), chord: ch }), audio([{ chord: ch, at: 0.4, mute: ['absent', 'none', 'none', 'none'] }], tuning));
+      expect(m[0]!.strings[0], tuning).toBe('muted');
+      expect(m[0]!.tuningSuspect).toBeUndefined();
+    }
+  });
+
+  it('pickLikely: 점수 차 delta 안이면 기본 3화음·7화음을 먼저', () => {
+    const raw = { base: { sExp: 0.8, sAlt: 0.9, bestAlt: 'Cadd9' }, alts: [{ name: 'Cadd9', s: 0.9 }, { name: 'C', s: 0.895 }, { name: 'Am7', s: 0.85 }] };
+    expect(pickLikely(raw, 0)).toBe('Cadd9');
+    expect(pickLikely(raw, 0.01)).toBe('C');
+    expect(pickLikely({ ...raw, alts: [{ name: 'Cadd9', s: 0.9 }, { name: 'C6', s: 0.899 }] }, 0.01)).toBe('Cadd9');
   });
 });
 
