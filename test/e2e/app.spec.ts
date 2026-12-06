@@ -109,7 +109,7 @@ test('악보 보기: 조옮김 +2 반영, 쉬운 코드 점선 밑줄, 보기 �
   await importViaHash(page);
   const sheet = page.getByTestId('sheet');
   await expect(sheet.locator('b[data-chord]').first()).toHaveAttribute('data-chord', 'G');
-  await expect(page.getByTestId('strip').locator('figure')).toHaveCount(5);
+  await expect(page.getByTestId('strip').locator('[data-chord]')).toHaveCount(5);
   await page.getByRole('button', { name: '반음 올리기' }).click();
   await page.getByRole('button', { name: '반음 올리기' }).click();
   await expect(page.getByTestId('transpose-value')).toHaveText('+2');
@@ -123,7 +123,7 @@ test('악보 보기: 조옮김 +2 반영, 쉬운 코드 점선 밑줄, 보기 �
   await expect(easy).toHaveText(['D', 'D']); // Dmaj7 → D, D/F# → D
   const deco = await easy.first().evaluate((el) => getComputedStyle(el).textDecorationStyle);
   expect(deco).toBe('dotted');
-  await expect(page.getByTestId('strip').locator('figure.easy')).toHaveCount(1);
+  await expect(page.getByTestId('strip').locator('[data-chord].easy')).toHaveCount(1);
   await expect(sheet.locator('b[data-chord=E7]').first()).not.toHaveClass(/easy/);
 
   await expect(page.locator('.app')).toHaveAttribute('data-pending', '0');

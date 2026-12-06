@@ -12,7 +12,7 @@ export function diagramLabel(name: string, shape: Pick<ChordShape, 'frets'>): st
   return `${name} 운지: ` + shape.frets.map((f, i) => `${NAMES[i]} 줄 ${f < 0 ? '뮤트' : f === 0 ? '개방' : f + '프렛'}`).join(', ');
 }
 
-export function ChordDiagram({ name, shape, size, lefty = false }: { name: string; shape: ChordShape | undefined; size: number; lefty?: boolean }) {
+export function ChordDiagram({ name, shape, size, lefty = false, highlight = null }: { name: string; shape: ChordShape | undefined; size: number; lefty?: boolean; /** 강조할 줄(코드 상세 '한 줄씩 듣기' 재생 중) */ highlight?: number | null }) {
   const w = size;
   const h = Math.round(w * 1.32);
   if (!shape) {
@@ -33,6 +33,7 @@ export function ChordDiagram({ name, shape, size, lefty = false }: { name: strin
   const inBarre = (i: number) => !!barre && shape.frets[i] === barre.fret && i >= barre.from && i <= barre.to;
 
   const els = [];
+  if (highlight !== null && highlight >= 0 && highlight <= 3) els.push(<rect key="hl" class="hl" x={r1(colX(highlight) - gap * 0.42)} y={r1(top - fh * 0.35)} width={r1(gap * 0.84)} height={r1(bottom - top + fh * 0.35)} rx="4" />);
   for (let i = 1; i <= 5; i++) els.push(<line key={`f${i}`} class="fr" x1={r1(padX)} x2={r1(w - padX)} y1={r1(top + fh * i)} y2={r1(top + fh * i)} />);
   for (let i = 0; i < 4; i++) els.push(<line key={`s${i}`} class="st" x1={r1(padX + gap * i)} x2={r1(padX + gap * i)} y1={r1(top)} y2={r1(bottom)} />);
   if (base === 1) els.push(<line key="nut" class="nut" x1={r1(padX - 1)} x2={r1(w - padX + 1)} y1={r1(top)} y2={r1(top)} />);

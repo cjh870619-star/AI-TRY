@@ -26,8 +26,10 @@ type PositionLike = { lineIndex: number; countIn: boolean };
 const accompMods = import.meta.glob<{ PlaybackBar?: ComponentType<PlaybackBarProps & { onPosition?: (p: PositionLike) => void }> }>('./accomp/PlaybackBar.tsx', { eager: true });
 const PlaybackBar = Object.values(accompMods)[0]?.PlaybackBar;
 
-export function SongScreen({ song, settings, onBack, onView, onPractice }: {
+export function SongScreen({ song, settings, onBack, onView, onPractice, onChord }: {
   song: Song; settings: AppSettings; onBack: () => void; onView: (v: Song['view']) => void; onPractice: () => void;
+  /** 운지 그림을 누르면 그 코드 상세로(쉬운 코드로 바뀐 코드는 바뀐 코드, 13c 4.5). 운지가 없는 코드는 단추가 아님 */
+  onChord?: (name: string) => void;
 }) {
   const [nowLine, setNowLine] = useState(-1);
   const onPosition = useCallback((p: PositionLike) => setNowLine(p.countIn ? -1 : p.lineIndex), []);
@@ -73,13 +75,20 @@ export function SongScreen({ song, settings, onBack, onView, onPractice }: {
         ) : null}
 
         <div class="strip" aria-label="운지 그림" data-testid="strip">
-          {sheet.chords.map((c) => (
+          {sheet.chords.map((c) => (onChord && c.shape ? (
+            <button type="button" key={c.name} class={`fig-btn${c.easy ? ' easy' : ''}`} data-chord={c.name} data-testid={`strip-chord-${c.name}`}
+              aria-label={`${c.display} 잡는 법 보기`} onClick={() => onChord(c.name)}>
+              <ChordDiagram name={c.display} shape={c.shape} size={62} lefty={lefty} />
+              <ChordText display={c.display} />
+            </button>
+          ) : (
             <figure key={c.name} class={c.easy ? 'easy' : undefined} data-chord={c.name}>
               <ChordDiagram name={c.display} shape={c.shape} size={62} lefty={lefty} />
               <figcaption><ChordText display={c.display} /></figcaption>
             </figure>
-          ))}
+          )))}
         </div>
+        {onChord && sheet.chords.some((c) => c.shape) ? <p class="strip-hint">운지 그림을 누르면 잡는 법을 봅니다.</p> : null}
 
         <div class="strum" aria-label={`스트로크 패턴 ${strum.name}`}>
           <span class="lbl">스트로크</span>

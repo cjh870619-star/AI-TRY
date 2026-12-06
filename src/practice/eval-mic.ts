@@ -17,7 +17,7 @@ export class EvalMic {
     this.firstTime = new Promise((r) => (this.resolveFirst = r));
   }
 
-  async start(mode: 'calib' | 'practice' | 'tune', tuning: Tuning, a4: number): Promise<void> {
+  async start(mode: 'calib' | 'practice' | 'tune' | 'chordcheck', tuning: Tuning, a4: number): Promise<void> {
     const ch = new MessageChannel();
     const w = new Worker(new URL('../audio/eval.worker.ts', import.meta.url), { type: 'module' });
     w.onmessage = (e: MessageEvent<EvalOut>) => {

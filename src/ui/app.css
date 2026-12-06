@@ -318,3 +318,100 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .licenses { background: var(--c-surface); border-radius: var(--r-s); padding: 12px 14px; font-size: var(--fs-small); line-height: 1.5; overflow-wrap: anywhere; }
 .licenses p { margin: 0; }
 .licenses hr { border: 0; border-top: 1px solid var(--c-line); margin: 10px 0 6px; }
+
+/* ================= 3차: 코드 탭 (디자인·UX팀 13c 시안, 개발팀 F가 app.css 끝에 추가) =================
+   새 색 없음: tokens.css 변수만 사용. 판정은 색+모양(아이콘)+글자 병행. 조작 요소 최소 44pt. */
+.tabbar { grid-template-columns: repeat(4, 1fr); }
+
+/* 목록: 근음 칩 */
+.root-chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
+.root-chip { min-height: var(--hit-min); border-radius: var(--r-s); background: var(--c-surface); border: var(--stroke) solid transparent; font: inherit; font-family: var(--font-display); font-weight: var(--fw-heavy); font-size: 19px; color: var(--c-ink); cursor: pointer; padding: 0; }
+.root-chip[aria-current], .root-chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(--c-accent); border-color: var(--c-accent); }
+.root-scroll { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 4px; -webkit-overflow-scrolling: touch; }
+.root-scroll .root-chip { flex: none; min-width: 52px; }
+
+/* 목록: 기초 코드 단계 */
+.stage-h { display: flex; align-items: baseline; gap: 8px; margin: 4px 4px -8px; font-weight: var(--fw-heavy); font-size: var(--fs-body); }
+.stage-h small { font-size: var(--fs-small); font-weight: var(--fw-medium); color: var(--c-ink-2); }
+.ch-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.ch-card { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 150px; padding: 8px 2px 10px; border: var(--stroke) solid transparent; border-radius: var(--r-m); background: var(--c-surface); font: inherit; color: inherit; cursor: pointer; }
+.ch-card:active { background: var(--c-surface-2); }
+.ch-card .cn { font-size: 26px; color: var(--c-ink); }
+.diff { display: inline-flex; align-items: center; gap: 5px; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); white-space: nowrap; }
+.diff .bars { display: inline-flex; gap: 2px; }
+.diff .bars i { width: 5px; height: 12px; border-radius: 2px; background: var(--c-line); }
+.diff .bars i.on { background: var(--c-ink-2); }
+.ch-card .diff { flex-direction: column; gap: 3px; }
+
+/* 목록 줄(근음별 전체·검색 결과): 기존 .row 재사용 + 작은 운지 그림 */
+.row .dgbox { flex: none; width: 62px; }
+.row .cn { font-size: 26px; }
+.row .s .diff { margin-left: 2px; }
+.clear-btn { min-width: var(--hit-min); min-height: var(--hit-min); display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--c-ink-2); font-size: 22px; font-weight: 700; cursor: pointer; }
+.hit-tag { display: inline-block; padding: 2px 8px; border-radius: var(--r-xs); font-size: var(--fs-caption); font-weight: var(--fw-bold); background: var(--c-accent-soft); color: var(--c-accent); margin-left: 6px; vertical-align: middle; }
+
+/* 상세 */
+.ch-head { display: flex; align-items: flex-end; gap: 14px; }
+.ch-head .cn { font-size: 72px; color: var(--c-ink); }
+.ch-head .kind { font-size: var(--fs-title); font-weight: var(--fw-heavy); line-height: 1.2; }
+.ch-head .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tag.strong { background: var(--c-surface); color: var(--c-ink); border: var(--stroke-hair) solid var(--c-line-strong); }
+.dg-card { background: var(--c-surface); border-radius: var(--r-m); padding: 12px 16px 14px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.str-notes { display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; margin-top: -6px; }
+.str-notes > div { display: flex; flex-direction: column; align-items: center; border-radius: var(--r-xs); padding: 2px 0; }
+.str-notes b { font-size: 20px; font-weight: var(--fw-heavy); line-height: 1.15; }
+.str-notes span { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.str-notes > div.root b { color: var(--c-accent); }
+.str-notes > div.playing { background: var(--c-accent-soft); outline: 2px solid var(--c-accent); }
+.lowg-note { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); text-align: center; }
+.snd { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.sec-card { background: var(--c-surface); border-radius: var(--r-m); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.sec-card h2 { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-heavy); }
+.howto { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.howto li { display: flex; align-items: flex-start; gap: 12px; font-size: var(--fs-body); line-height: 1.45; }
+.fbadge { flex: none; min-width: 32px; height: 32px; border-radius: 16px; padding: 0 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--c-dg-dot); color: var(--c-dg-dot-text); font-weight: var(--fw-heavy); font-size: 17px; }
+.fbadge.open { background: none; border: var(--stroke) solid var(--c-ink-2); color: var(--c-ink-2); }
+.fbadge.mute { background: none; border: var(--stroke) dashed var(--c-ink-2); color: var(--c-ink-2); }
+.fbadge.move { background: var(--c-surface-2); color: var(--c-ink); font-size: 14px; }
+.tips { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-small); line-height: 1.5; }
+.tones { display: flex; gap: 8px; flex-wrap: wrap; }
+.tone { display: flex; flex-direction: column; align-items: center; min-width: 64px; padding: 6px 10px; border-radius: var(--r-s); background: var(--c-surface-2); }
+.tone b { font-size: 22px; font-weight: var(--fw-heavy); line-height: 1.15; }
+.tone span { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.tone.root b { color: var(--c-accent); }
+
+/* 코드 확인 */
+.chk-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.chk-top .cn { font-size: var(--fs-far-l); color: var(--c-ink); }
+.verdict.chk { margin: 0; }
+.verdict .say { margin: 0; font-size: 24px; font-weight: var(--fw-heavy); line-height: 1.3; letter-spacing: -.01em; }
+.verdict .sub { margin: 0; font-size: var(--fs-body); color: var(--c-ink-2); }
+.verdict .head .jd.wait { color: var(--c-ink); }
+.verdict.chk .strs .lb { font-size: var(--fs-small); } /* 확인 화면만 15pt(연습 화면 칸은 그대로) */
+.strs .wait { color: var(--c-na); border-style: dashed; }
+.strs .wait .nm { color: var(--c-ink-2); }
+.listen-line { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.listen-line .icon { width: 22px; height: 22px; color: var(--c-accent); }
+.similar { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.similar > div { background: var(--c-bg); border-radius: var(--r-s); padding: 8px 4px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.similar .lbl { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.similar .cn { font-size: 26px; }
+.recent.chk-recent { padding: 0; }
+.recent.chk-recent .lbl { flex: none; align-self: center; font-size: var(--fs-small); color: var(--c-ink-2); font-weight: var(--fw-bold); background: none; padding: 0 4px 0 0; }
+
+/* 악보 화면: 운지 그림을 누를 수 있게 */
+.strip .fig-btn { display: flex; flex-direction: column; align-items: center; width: 64px; min-height: var(--hit-min); padding: 4px 0; border: var(--stroke) solid transparent; border-radius: var(--r-s); background: none; font: inherit; color: inherit; cursor: pointer; }
+.strip .fig-btn:active, .strip .fig-btn.pressed { background: var(--c-accent-soft); border-color: var(--c-accent); }
+.strip .fig-btn .cn { font-size: 22px; color: var(--c-ink); }
+.strip-hint { margin: -8px 4px 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+
+
+/* 개발팀 F 추가(13c 구현): 운지 그림 줄 강조, 숨김 읽기 글, 마이크 거부 아이콘 색, 기초 코드 단계 묶음 */
+.dg .hl { fill: var(--c-accent-soft); stroke: var(--c-accent); stroke-width: 2; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.state .st-h .icon.bad-ic { color: var(--c-bad); }
+.stage { display: flex; flex-direction: column; gap: var(--sp-4); }
+.row-main .t { display: flex; align-items: center; }
+.howto .txt { flex: 1; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+.strip .fig-btn.easy .cn { text-decoration: underline dotted var(--c-easy-mark) 3px; text-underline-offset: 5px; }

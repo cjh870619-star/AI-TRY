@@ -1,5 +1,5 @@
 /**
- * 앱 진입: 하단 탭(튜너/라이브러리/설정) + 전체 화면(악보 보기, 가져오기 미리보기·실패, 붙여넣기, 단축어 안내).
+ * 앱 진입: 하단 탭(튜너/라이브러리/코드/설정) + 전체 화면(악보 보기, 가져오기 미리보기·실패, 붙여넣기, 단축어 안내).
  * 가져오기 수신: ① URL 해시(#import= / #importraw=, 시작 때와 hashchange) ② 홈 화면 앱 클립보드 배너(누를 때만 읽음).
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -25,13 +25,16 @@ import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts'
 import { CalibrationScreen } from './CalibrationScreen.tsx';
 import { PracticeScreen } from './PracticeScreen.tsx';
 import { RecordScreen } from './RecordScreen.tsx';
+import { ChordListScreen, ChordRootScreen, ChordDetailScreen } from './ChordsScreen.tsx';
+import { ChordCheckScreen } from './ChordCheckScreen.tsx';
+import { newAudioContext } from '../practice/eval-mic.ts';
 import { LicensesScreen } from './LicensesScreen.tsx';
 import { pickCalibration } from '../practice/calibration-pick.ts';
 import type { Calibration } from '../store/index.ts';
 
 type ImportSource = ReceiveChannel;
 /** 연습·보정·검증 기록 중에는 링크 가져오기로 화면을 바꾸지 않고 끝난 뒤 연다(보안 검토 하6) */
-const BUSY_SCREENS = new Set(['practice', 'calib', 'record']);
+const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck']);
 
 type Screen =
   | { kind: 'tab' }
@@ -43,7 +46,11 @@ type Screen =
   | { kind: 'calib'; back: Screen }
   | { kind: 'practice'; id: string }
   | { kind: 'record' }
-  | { kind: 'licenses' };
+  | { kind: 'licenses' }
+  /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
+  | { kind: 'chordRoot'; root: string }
+  | { kind: 'chord'; name: string; shapeIndex: number; back: Screen; backLabel: string }
+  | { kind: 'chordCheck'; name: string; shapeIndex: number; back: Screen; ctx: AudioContext | null };
 
 const SOURCES = loadBuiltinSources();
 
@@ -64,6 +71,9 @@ export function App() {
   const [storeError, setStoreError] = useState<keyof typeof STORE_ERROR_TEXT | null>(null);
   const [clipOffer, setClipOffer] = useState(false);
   const [ready, setReady] = useState(false);
+  // 코드 탭 검색어·스크롤(탭을 바꿔도 유지, 저장하지 않음)
+  const [chordQuery, setChordQuery] = useState('');
+  const chordScroll = useRef(0);
   // 가져오기 해석 중(워커, 최대 2초) 표시
   const [reading, setReading] = useState(false);
   // 저장 중인 쓰기 수(시험·디버그용 data-pending 표시)
@@ -236,7 +246,26 @@ export function App() {
   let body;
   if (screen.kind === 'song' && openSong) {
     body = <SongScreen song={openSong} settings={settings} onBack={() => setScreen({ kind: 'tab' })} onView={(v) => changeView(openSong, v)}
-      onPractice={() => setScreen({ kind: 'practice', id: openSong.id })} />;
+      onPractice={() => setScreen({ kind: 'practice', id: openSong.id })}
+      onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
+  } else if (screen.kind === 'chordRoot') {
+    body = <ChordRootScreen root={screen.root} settings={settings} onBack={() => setScreen({ kind: 'tab' })}
+      onRoot={(root) => setScreen({ kind: 'chordRoot', root })}
+      onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: '코드' })} />;
+  } else if (screen.kind === 'chord') {
+    const cur = screen;
+    body = <ChordDetailScreen key={cur.name} name={cur.name} shapeIndex={cur.shapeIndex} settings={settings} backLabel={cur.backLabel}
+      onShape={(i) => setScreen({ ...cur, shapeIndex: i })}
+      onBack={() => setScreen(cur.back)}
+      // 누름 안에서 AudioContext를 만들어 넘긴다(iOS 마이크·오디오 시작 조건)
+      onCheck={(i) => setScreen({ kind: 'chordCheck', name: cur.name, shapeIndex: i, back: { ...cur, shapeIndex: i }, ctx: newAudioContext() })} />;
+  } else if (screen.kind === 'chordCheck') {
+    const cur = screen;
+    body = <ChordCheckScreen key={`${cur.name}-${cur.shapeIndex}`} name={cur.name} shapeIndex={cur.shapeIndex} settings={settings} calibration={calibration}
+      initialContext={cur.ctx}
+      onBack={() => setScreen(cur.back)}
+      onCalibrate={() => setScreen({ kind: 'calib', back: { ...cur, ctx: null } })}
+      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'practice' && openSong) {
     body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
       onBack={() => setScreen({ kind: 'song', id: openSong.id })}
@@ -271,6 +300,12 @@ export function App() {
             onImport={() => setSheet(true)}
             onRename={(s, title) => guard(async (st) => { await st.putSong({ ...s, title, updatedAt: Date.now() }); await reloadSongs(st); })}
             onDelete={(s) => guard(async (st) => { await st.deleteSong(s.id); await reloadSongs(st); })} />
+        ) : null}
+        {tab === 'chords' ? (
+          <ChordListScreen settings={settings} query={chordQuery} onQuery={setChordQuery}
+            scrollY={chordScroll.current} onLeave={(y) => { chordScroll.current = y; }}
+            onRoot={(root) => setScreen({ kind: 'chordRoot', root })}
+            onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '코드' })} />
         ) : null}
         {tab === 'settings' ? (
           <SettingsScreen settings={settings} onSettings={changeSettings} storeKind={storeKind} persist={persist} calibration={calibration} calibrationCount={cals.length}
