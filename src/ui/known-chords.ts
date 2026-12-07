@@ -3,8 +3,10 @@
  * 곡의 코드 집합 = 곡 화면에 보이는 코드(song-view.ts buildSheet: 조옮김·쉬운 코드 보기 적용 후)를 재사용한다.
  * 이름 비교 키 = 근음 피치 클래스의 사전 표기(A# → Bb, Db → C#) + 표준 성질(music/chordname의 parseChord 별칭 해석).
  * 분수 코드는 베이스를 뺀 코드(운지 사전 bestShape도 C/E = C 운지).
+ * 재작업 하3: 앱이 해석하지 못하는 코드(E7#9, C13, C7b9 등)는 '?이름' 키로 남겨 늘 모르는 코드로 센다(운지 사전에 없어 배울 수 없음).
+ * 코드가 아닌 표기(N.C., x, % 등)만 집합에서 뺀다.
  */
-import { parseChord, pcName } from '../music/index.ts';
+import { bestShape, parseChord, pcName } from '../music/index.ts';
 import type { Song } from '../store/types.ts';
 import { buildSheet } from './song-view.ts';
 
@@ -45,12 +47,20 @@ export function songChordSet(song: Pick<Song, 'chordpro' | 'view'>): string[] {
   return songChordNames(song).map((x) => x.key);
 }
 
-function songChordNames(song: Pick<Song, 'chordpro' | 'view'>): { key: string; name: string }[] {
+/** 코드가 아닌 악보 표기: 코드 없음(N.C.·NC·N/C), 쉼·반복 기호 */
+const NOT_A_CHORD = /^(n\.?\s*c\.?|n\/c|x|-+|%|\/|\||\*)$/i;
+
+interface SongChordName { key: string; name: string; learnable: boolean }
+
+function songChordNames(song: Pick<Song, 'chordpro' | 'view'>): SongChordName[] {
   const view = { transpose: song.view?.transpose ?? 0, easy: !!song.view?.easy };
-  const out: { key: string; name: string }[] = [];
+  const out: SongChordName[] = [];
   for (const c of buildSheet(song.chordpro, view).chords) {
-    const key = chordKey(c.name);
-    if (key && !out.some((x) => x.key === key)) out.push({ key, name: c.name });
+    const name = c.name.trim();
+    if (!name || NOT_A_CHORD.test(name)) continue;
+    const k = chordKey(name);
+    const key = k ?? `?${name}`;
+    if (!out.some((x) => x.key === key)) out.push({ key, name, learnable: !!k && !!bestShape(k) });
   }
   return out;
 }
@@ -58,8 +68,8 @@ function songChordNames(song: Pick<Song, 'chordpro' | 'view'>): { key: string; n
 export interface SongFit {
   /** 화면 코드 종류 수 */
   total: number;
-  /** 모르는 코드(key = 비교 키, name = 화면에 보이는 이름) */
-  missing: { key: string; name: string }[];
+  /** 모르는 코드(key = 비교 키, name = 화면에 보이는 이름, learnable = 운지 사전에 있어 코드 탭에서 배울 수 있음) */
+  missing: SongChordName[];
 }
 
 export function songFit(song: Pick<Song, 'chordpro' | 'view'>, known: Set<string>): SongFit {
@@ -69,12 +79,15 @@ export function songFit(song: Pick<Song, 'chordpro' | 'view'>, known: Set<string
 
 export type KnownFilter = 'all' | 'ready' | 'one';
 
-/** 전체 / 지금 칠 수 있는 곡(모르는 코드 0개, 코드 없는 곡 제외) / 1개만 더 배우면(모르는 코드 정확히 1개) */
+/**
+ * 전체 / 지금 칠 수 있는 곡(모르는 코드 0개, 코드 없는 곡 제외) / 1개만 더 배우면(모르는 코드 정확히 1개이고 그 코드가 운지 사전에 있음).
+ * 사전에 없는 코드는 늘 모르는 코드라 '지금 칠 수 있는 곡'에 들지 않고, 그것 하나만 남은 곡도 배울 수 없으므로 '1개만 더'에서 뺀다.
+ */
 export function filterByKnown<S extends Pick<Song, 'chordpro' | 'view'>>(songs: S[], known: string[], mode: KnownFilter): ({ song: S } & SongFit)[] {
   const set = new Set(normalizeKnown(known));
   const all = songs.map((song) => ({ song, ...songFit(song, set) }));
   if (mode === 'ready') return all.filter((x) => x.total > 0 && x.missing.length === 0);
-  if (mode === 'one') return all.filter((x) => x.missing.length === 1);
+  if (mode === 'one') return all.filter((x) => x.missing.length === 1 && x.missing[0]!.learnable);
   return all;
 }
 

@@ -78,9 +78,23 @@ export function weekSummary(list: PracticeSession[], now: number, clock: Clock):
   return { days: days.size, sec };
 }
 
-export interface DayBar { day: number; label: string; dayOfMonth: number; minutes: number; today: boolean }
+export interface DayBar {
+  day: number; label: string; dayOfMonth: number;
+  /** 그날 연습 시간 합(초, 반올림 없음) */
+  sec: number;
+  /** 표시용 분(내림) */
+  minutes: number;
+  /** 연습한 날(1초라도) — 막대 최소 높이 */
+  played: boolean;
+  /** 막대 위 숫자: 1분 미만이면 '<1' */
+  valueLabel: string;
+  today: boolean;
+}
 
-/** 오늘 포함 최근 7일(오래된 날 → 오늘), 날짜별 연습 분(반올림) */
+/**
+ * 오늘 포함 최근 7일(오래된 날 → 오늘). 재작업 중1 규칙: 날짜별 초를 반올림 없이 더한 뒤 표시할 때만 분 내림,
+ * 연습했지만 1분 미만이면 '<1'(0으로 보이지 않게).
+ */
 export function last7Days(list: PracticeSession[], now: number, clock: Clock): DayBar[] {
   const today = clock.day(now);
   const sec = new Map<number, number>();
@@ -91,7 +105,10 @@ export function last7Days(list: PracticeSession[], now: number, clock: Clock): D
   const out: DayBar[] = [];
   for (let d = today - 6; d <= today; d++) {
     const dom = new Date(d * DAY_MS).getUTCDate();
-    out.push({ day: d, label: WEEKDAY_KO[weekdayIdx(d)]!, dayOfMonth: dom, minutes: Math.round((sec.get(d) ?? 0) / 60), today: d === today });
+    const t = sec.get(d) ?? 0;
+    const played = t > 0;
+    const minutes = Math.floor(t / 60);
+    out.push({ day: d, label: WEEKDAY_KO[weekdayIdx(d)]!, dayOfMonth: dom, sec: t, minutes, played, valueLabel: played && minutes === 0 ? '<1' : String(minutes), today: d === today });
   }
   return out;
 }
@@ -195,10 +212,17 @@ export function recentItems(list: PracticeSession[], songs: { id: string; title:
   });
 }
 
-/** 초 → '1시간 5분' / '12분' / '0분' */
+/**
+ * 초 → 글자(재작업 중1, 한 가지 규칙 = 내림): 0 → '0분', 1분 미만 → '1분 미만', 1시간 미만 → '1분 30초'·'12분',
+ * 1시간 이상 → '1시간 5분'·'2시간'. 합계는 반올림 없이 초로 더한 값을 넣는다.
+ */
 export function durationLabel(sec: number): string {
-  const m = Math.round(sec / 60);
-  if (m < 60) return `${m}분`;
+  const t = Number.isFinite(sec) && sec > 0 ? sec : 0;
+  if (t === 0) return '0분';
+  if (t < 60) return '1분 미만';
+  const whole = Math.floor(t);
+  const m = Math.floor(whole / 60);
+  if (m < 60) return whole % 60 ? `${m}분 ${whole % 60}초` : `${m}분`;
   const h = Math.floor(m / 60);
   return m % 60 ? `${h}시간 ${m % 60}분` : `${h}시간`;
 }

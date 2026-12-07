@@ -42,7 +42,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
     const streak = streakDays(sessions, t, ck);
     const week = weekSummary(sessions, t, ck);
     const bars = last7Days(sessions, t, ck);
-    const maxMin = Math.max(1, ...bars.map((b) => b.minutes));
+    const maxSec = Math.max(1, ...bars.map((b) => b.sec));
     const weak = weakChords(sessions, t, ck);
     const strings = weakStrings(sessions, t, ck);
     const items = recentItems(sessions, songs, ck);
@@ -65,14 +65,14 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
           <h2>최근 7일</h2>
           <ol class="hist-bars" data-testid="history-bars" aria-label="최근 7일 연습 시간">
             {bars.map((b) => (
-              <li key={b.day} class={b.today ? 'today' : undefined} aria-label={`${b.dayOfMonth}일 ${b.label}요일 ${b.minutes}분`}>
-                <span class="v num" aria-hidden="true">{b.minutes}</span>
-                <span class="bar-track" aria-hidden="true"><span class="bar" style={{ height: `${b.minutes ? Math.max(6, Math.round((b.minutes / maxMin) * 100)) : 0}%` }} /></span>
+              <li key={b.day} class={[b.today ? 'today' : '', b.played ? 'played' : ''].filter(Boolean).join(' ') || undefined} aria-label={`${b.dayOfMonth}일 ${b.label}요일 ${durationLabel(b.sec)}`}>
+                <span class="v num" aria-hidden="true">{b.valueLabel}</span>
+                <span class="bar-track" aria-hidden="true"><span class="bar" style={{ height: `${b.played ? Math.max(8, Math.round((b.sec / maxSec) * 100)) : 0}%` }} /></span>
                 <span class="d" aria-hidden="true">{b.label}<small>{b.dayOfMonth}</small></span>
               </li>
             ))}
           </ol>
-          <p class="foot-note">단위: 분</p>
+          <p class="foot-note">단위: 분(1분 미만은 {'<1'})</p>
         </section>
 
         <section class="sec-card" data-testid="history-weak-chords">

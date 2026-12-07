@@ -90,8 +90,12 @@ test('기록 화면: 연속일·이번 주·7일 막대·자주 틀린 코드·�
   const bars = page.getByTestId('history-bars').locator('li');
   await expect(bars).toHaveCount(7);
   expect(await bars.evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))).toEqual([
-    '3일 목요일 0분', '4일 금요일 0분', '5일 토요일 0분', '6일 일요일 1분', '7일 월요일 0분', '8일 화요일 0분', '9일 수요일 5분',
+    '3일 목요일 0분', '4일 금요일 0분', '5일 토요일 0분', '6일 일요일 1분', '7일 월요일 0분', '8일 화요일 1분 미만', '9일 수요일 5분',
   ]);
+  // 재작업 중1: 1분 미만 연습한 날(24초 추정)도 막대가 보이고 '<1'
+  await expect(bars.nth(5).locator('.v')).toHaveText('<1');
+  await expect(bars.nth(5)).toHaveClass(/played/);
+  await expect(page.getByTestId('history-week')).toContainText('총 5분 24초');
   await expect(page.getByTestId('history-weak-chords').locator('li')).toHaveCount(1);
   await expect(page.getByTestId('history-weak-chords')).toContainText('6번 중 4번 틀림');
   await expect(page.getByTestId('history-weak-strings').locator('li').first()).toContainText('C줄(3번)');
@@ -108,10 +112,11 @@ test('기록 화면: 연속일·이번 주·7일 막대·자주 틀린 코드·�
   // 곡 기록을 누르면 그 곡 악보
   await items.nth(0).locator('.row-main').click();
   await expect(page.getByTestId('song-title')).toHaveText('아리랑');
+  // 재작업 하8: 기록에서 연 곡의 뒤로 → 기록 화면
   await page.getByTestId('back').click();
+  await expect(page.getByTestId('history-screen')).toBeVisible();
 
   // 삭제: 확인 1회
-  await page.getByTestId('open-history').click();
   await page.getByTestId('history-item').nth(1).getByTestId('history-delete').click();
   await expect(page.getByTestId('history-delete-dialog')).toContainText('Twinkle');
   await page.getByTestId('history-confirm-delete').click();
@@ -153,4 +158,42 @@ test('전환 연습 기록을 누르면 그 짝으로 전환 연습 화면(화�
   await page.getByRole('button', { name: '뒤로' }).first().click();
   await expect(page.getByTestId('history-screen')).toBeVisible();
   await expect(page.getByTestId('history-item')).toHaveCount(1);
+});
+
+test('재작업 중1: 실제 앱에서 30초 전환 연습을 28박(60 BPM)에서 그만 → 기록 화면 \'1분 미만\'·오늘 막대 <1', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'wakeLock', { configurable: true, value: { request: async () => ({ released: false, release: async () => {}, addEventListener() {} }) } });
+  });
+  await page.goto('./');
+  await expect(page.locator('.app')).toHaveAttribute('data-ready', '1');
+  await page.getByTestId('tab-chords').click();
+  test.skip((await page.getByTestId('drill-card').count()) === 0, '전환 연습 화면 없음');
+  await page.getByTestId('drill-card').click();
+  await page.getByTestId('drill-time').getByRole('radio', { name: '30초' }).click();
+  if (await page.getByTestId('drill-skip-calib').count()) await page.getByTestId('drill-skip-calib').click();
+  await page.getByTestId('drill-go').click();
+  await expect(page.getByTestId('drill-run')).toBeVisible();
+  await expect.poll(async () => Number(await page.getByTestId('drill-run').getAttribute('data-beat')), { timeout: 45_000, intervals: [200] }).toBeGreaterThanOrEqual(28);
+  await page.getByTestId('drill-stop').click();
+  await expect(page.getByTestId('drill-result')).toHaveAttribute('data-saved', '1');
+  const sec = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res) => { const r = indexedDB.open('uke'); r.onsuccess = () => res(r.result); });
+    const all = await new Promise<{ durationSec?: number; kind?: string }[]>((res) => { const r = db.transaction('sessions').objectStore('sessions').getAll(); r.onsuccess = () => res(r.result); });
+    db.close();
+    return all.map((x) => [x.kind, x.durationSec]);
+  });
+  expect(sec).toHaveLength(1);
+  expect(sec[0]![0]).toBe('drill');
+  expect(sec[0]![1] as number).toBeGreaterThan(20);
+  expect(sec[0]![1] as number).toBeLessThan(60);
+  await page.getByRole('button', { name: '뒤로' }).first().click();
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('open-history').click();
+  await expect(page.getByTestId('history-week')).toContainText('총 1분 미만');
+  const today = page.getByTestId('history-bars').locator('li').nth(6);
+  await expect(today.locator('.v')).toHaveText('<1');
+  await expect(today).toHaveAttribute('aria-label', /1분 미만$/);
+  await expect(page.getByTestId('history-item').locator('.t')).toHaveText(['전환 연습 C↔Am']);
+  await shot(page, 'history_28s');
 });

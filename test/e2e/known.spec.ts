@@ -54,6 +54,12 @@ test('할 줄 앎 토글 → 코드 목록 표시 → 단계 일괄 → 라이�
   await expect(page.getByTestId('chord-card-C').locator('.known-mark')).toBeVisible();
   await expect(page.getByTestId('chord-card-Am').locator('.known-mark')).toHaveCount(0);
 
+  // 재작업 하6: 근음별 전체 목록에도 표시
+  await page.getByTestId('root-chip-C').click();
+  await expect(page.getByTestId('chord-row-C').locator('.known-mark')).toBeVisible();
+  await expect(page.getByTestId('chord-row-Cm').locator('.known-mark')).toHaveCount(0);
+  await page.getByTestId('back').click();
+
   // ② 1단계 일괄 표시
   await page.getByTestId('stage-known-0').click();
   await expect(page.getByTestId('stage-known-0')).toHaveText('★모두 할 줄 앎');
@@ -65,7 +71,8 @@ test('할 줄 앎 토글 → 코드 목록 표시 → 단계 일괄 → 라이�
   // ③ 라이브러리 필터
   await page.getByTestId('tab-library').click();
   const chips = page.getByTestId('known-filter').getByRole('radio');
-  await expect(chips).toHaveText(['전체', '지금 칠 수 있는 곡', '1개만 더 배우면']);
+  await expect(chips).toHaveText(['모든 곡', '지금 칠 수 있는 곡', '1개만 더 배우면']);
+  await expect(page.getByTestId('known-filter-label')).toHaveText('내 코드로 곡 찾기');
   await chips.nth(1).click();
   await expect(titles(page)).toHaveText(['아리랑', 'Twinkle, Twinkle, Little Star', 'Mary Had a Little Lamb']);
   await expectHit44(page);

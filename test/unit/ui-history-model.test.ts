@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   dayNumber, mondayOf, sessionDuration, streakDays, weekSummary, last7Days, weakChords, weakStrings, recentItems,
-  hasEstimate, parseDrillId, sessionTitle, dateTimeLabel, fixedOffsetClock, localClock,
+  hasEstimate, parseDrillId, sessionTitle, dateTimeLabel, fixedOffsetClock, localClock, durationLabel,
 } from '../../src/ui/history-model.ts';
 import type { PracticeSession } from '../../src/store/types.ts';
 
@@ -197,5 +197,34 @@ describe('최근 기록 목록', () => {
     expect(parseDrillId('drill:C')).toBeNull();
     expect(parseDrillId('builtin-sample')).toBeNull();
     expect(sessionTitle(ses(0, { songId: 'drill:Bb|F', kind: 'drill' }), [])).toBe('전환 연습 B♭↔F');
+  });
+});
+
+describe('재작업 중1: 1분 미만 연습이 0분으로 보이지 않게(규칙: 초로 더한 뒤 표시할 때 내림, 1분 미만은 \'1분 미만\')', () => {
+  it('durationLabel', () => {
+    expect(durationLabel(0)).toBe('0분');
+    expect(durationLabel(28)).toBe('1분 미만');
+    expect(durationLabel(59.9)).toBe('1분 미만');
+    expect(durationLabel(60)).toBe('1분');
+    expect(durationLabel(90)).toBe('1분 30초');
+    expect(durationLabel(125.7)).toBe('2분 5초');
+    expect(durationLabel(3665)).toBe('1시간 1분');
+    expect(durationLabel(7200)).toBe('2시간');
+  });
+  it('28초 전환 연습 하나: 이번 주 합계 28초(\'1분 미만\'), 오늘 막대는 연습함·\'<1\'', () => {
+    const now = kst(2026, 12, 7, 20);
+    const s = [ses(kst(2026, 12, 7, 19), { songId: 'drill:C|Am', kind: 'drill', durationSec: 28 })];
+    const w = weekSummary(s, now, SEOUL);
+    expect(w).toEqual({ days: 1, sec: 28 });
+    expect(durationLabel(w.sec)).toBe('1분 미만');
+    const today = last7Days(s, now, SEOUL)[6]!;
+    expect(today).toMatchObject({ sec: 28, minutes: 0, played: true, valueLabel: '<1' });
+    expect(last7Days(s, now, SEOUL)[5]).toMatchObject({ sec: 0, played: false, valueLabel: '0' });
+  });
+  it('30초 두 번 = 60초 → 1분(반올림 없이 초로 먼저 더함), 90초 → 막대 1', () => {
+    const now = kst(2026, 12, 7, 20);
+    const two = [ses(kst(2026, 12, 7, 9), { durationSec: 30 }), ses(kst(2026, 12, 7, 10), { durationSec: 30 })];
+    expect(durationLabel(weekSummary(two, now, SEOUL).sec)).toBe('1분');
+    expect(last7Days([ses(kst(2026, 12, 7, 9), { durationSec: 90 })], now, SEOUL)[6]).toMatchObject({ minutes: 1, valueLabel: '1' });
   });
 });

@@ -145,8 +145,10 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
   );
 }
 
-export function ChordRootScreen({ root, settings, onRoot, onChord, onBack }: {
+export function ChordRootScreen({ root, settings, onRoot, onChord, onBack, known }: {
   root: string; settings: AppSettings; onRoot: (r: string) => void; onChord: (n: string) => void; onBack: () => void;
+  /** 할 줄 아는 코드(정규화 키, 재작업 하6) */
+  known?: string[];
 }) {
   const names = namesForRoot(root);
   useEffect(() => { window.scrollTo(0, 0); }, [root]);
@@ -163,7 +165,7 @@ export function ChordRootScreen({ root, settings, onRoot, onChord, onBack }: {
             <button type="button" key={r} class="root-chip" aria-pressed={r === root} data-testid={`root-tab-${r}`} onClick={() => onRoot(r)}>{displayName(r)}</button>
           ))}
         </div>
-        <ChordRows names={names} lefty={settings.hand === 'left'} onChord={onChord} testid="root-list" />
+        <ChordRows names={names} lefty={settings.hand === 'left'} onChord={onChord} testid="root-list" known={known ? new Set(known) : undefined} />
       </div>
     </div>
   );

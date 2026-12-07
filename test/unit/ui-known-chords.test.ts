@@ -77,9 +77,9 @@ describe('필터', () => {
   const none = song('none', '가사만 있는 곡');
 
   it('songFit: 모르는 코드 목록(화면 표기 이름 포함)', () => {
-    expect(songFit(one, new Set(known))).toEqual({ total: 4, missing: [{ key: 'Dm', name: 'Dm' }] });
+    expect(songFit(one, new Set(known))).toEqual({ total: 4, missing: [{ key: 'Dm', name: 'Dm', learnable: true }] });
     expect(songFit(sharp, new Set(['C', 'Bb'])).missing).toEqual([]);
-    expect(songFit(sharp, new Set(['C'])).missing).toEqual([{ key: 'Bb', name: 'A#' }]);
+    expect(songFit(sharp, new Set(['C'])).missing).toEqual([{ key: 'Bb', name: 'A#', learnable: true }]);
   });
   it('지금 칠 수 있는 곡: 모르는 코드 0개(코드 없는 곡 제외)', () => {
     const r = filterByKnown([ready, one, two, maj7, shifted, none], known, 'ready');
@@ -111,5 +111,25 @@ describe('전환 연습 짝(코드 상세 → 이 코드로 전환 연습)', () 
   it('없으면 C와(C면 Am)', () => {
     expect(drillPartner('Bb')).toEqual(['Bb', 'C']);
     expect(drillPartner('C')).toEqual(['C', 'Am']);
+  });
+});
+
+describe('재작업 하3: 사전에 없는 코드(E7#9, C13, C7b9)', () => {
+  const known = ['C', 'Am', 'F', 'G7'];
+  const odd = song('odd', '[C]가 [E7#9]나');
+  const odd2 = song('odd2', '[C]가 [Am]나 [C13]다 [Dm]라');
+  const nc = song('nc', '[C]가 [N.C.]나 [Am]다');
+  it('곡 코드 집합에 \'모르는 코드\'로 남음(배울 수 없음 표시)', () => {
+    expect(songFit(odd, new Set(known)).missing).toEqual([{ key: '?E7#9', name: 'E7#9', learnable: false }]);
+  });
+  it('\'지금 칠 수 있는 곡\'에서 빠짐', () => {
+    expect(filterByKnown([odd, odd2], known, 'ready')).toEqual([]);
+  });
+  it('\'1개만 더\'에서도 빠짐(남은 하나가 운지 사전에 없어 배울 수 없음). 모르는 코드 2개(C13+Dm)인 곡도 빠짐', () => {
+    expect(filterByKnown([odd, odd2], known, 'one')).toEqual([]);
+  });
+  it('코드가 아닌 표기(N.C., x 등)는 집합에서 제외', () => {
+    expect(songChordSet(nc)).toEqual(['C', 'Am']);
+    expect(filterByKnown([nc], known, 'ready').map((x) => x.song.id)).toEqual(['nc']);
   });
 });

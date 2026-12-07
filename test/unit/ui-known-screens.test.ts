@@ -4,7 +4,7 @@ import { h, type VNode } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 import { JSDOM } from 'jsdom';
 import { HistoryScreen } from '../../src/ui/HistoryScreen.tsx';
-import { ChordListScreen, ChordDetailScreen } from '../../src/ui/ChordsScreen.tsx';
+import { ChordListScreen, ChordDetailScreen, ChordRootScreen } from '../../src/ui/ChordsScreen.tsx';
 import { LibraryScreen } from '../../src/ui/LibraryScreen.tsx';
 import { fixedOffsetClock } from '../../src/ui/history-model.ts';
 import type { AppSettings, PracticeSession, Song } from '../../src/store/types.ts';
@@ -67,6 +67,12 @@ describe('코드 탭: 할 줄 앎·전환 연습', () => {
     expect(d.querySelector('[data-testid="stage-known-1"]')!.tagName).toBe('BUTTON');
     expect(d.querySelector('[data-testid="stage-known-1"]')!.textContent).toBe('이 단계 모두 할 줄 앎');
   });
+  it('재작업 하6: 근음별 전체 목록에도 표시', () => {
+    const d = doc(h(ChordRootScreen, { root: 'A', settings: STD, onRoot: noop, onChord: noop, onBack: noop, known: ['Am', 'A7'] }));
+    expect(d.querySelector('[data-testid="chord-row-Am"] .known-mark')).not.toBeNull();
+    expect(d.querySelector('[data-testid="chord-row-A7"] .known-mark')).not.toBeNull();
+    expect(d.querySelector('[data-testid="chord-row-A"] .known-mark')).toBeNull();
+  });
   it('검색 결과 줄에도 표시', () => {
     const d = doc(h(ChordListScreen, { settings: STD, query: 'am', onQuery: noop, onRoot: noop, onChord: noop, known: ['Am'], onKnownMany: noop }));
     expect(d.querySelector('[data-testid="chord-row-Am"] .known-mark')).not.toBeNull();
@@ -103,8 +109,11 @@ describe('라이브러리: 연습 기록 단추·필터 칩', () => {
   });
   it('칩 3개(전체 선택)', () => {
     const d = lib(['C', 'Am', 'F']);
-    expect([...d.querySelectorAll('[data-testid="known-filter"] button')].map((b) => b.textContent)).toEqual(['전체', '지금 칠 수 있는 곡', '1개만 더 배우면']);
-    expect(d.querySelector('[data-testid="known-filter"] [aria-checked="true"]')!.textContent).toBe('전체');
+    expect([...d.querySelectorAll('[data-testid="known-filter"] button')].map((b) => b.textContent)).toEqual(['모든 곡', '지금 칠 수 있는 곡', '1개만 더 배우면']);
+    expect(d.querySelector('[data-testid="known-filter"] [aria-checked="true"]')!.textContent).toBe('모든 곡');
+    // 재작업 하7: 곡 구분 세그먼트의 '전체'와 헷갈리지 않게 칩 줄에 이름
+    expect(d.querySelector('[data-testid="known-filter-label"]')!.textContent).toBe('내 코드로 곡 찾기');
+    expect(d.querySelector('[data-testid="known-filter"]')!.getAttribute('aria-label')).toBe('내 코드로 곡 찾기');
   });
   it('초기 필터 지정: 1개만 더 → 그 곡과 배울 코드 단추', () => {
     const d = lib(['C', 'Am', 'F'], { initialKnownFilter: 'one' });

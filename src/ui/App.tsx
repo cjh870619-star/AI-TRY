@@ -56,13 +56,14 @@ const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck', 'dril
 
 type Screen =
   | { kind: 'tab' }
-  | { kind: 'song'; id: string }
+  /** from = 'history'면 뒤로 → 연습 기록(재작업 하8) */
+  | { kind: 'song'; id: string; from?: 'history' }
   | { kind: 'paste' }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
   | { kind: 'calib'; back: Screen }
-  | { kind: 'practice'; id: string }
+  | { kind: 'practice'; id: string; from?: 'history' }
   | { kind: 'record' }
   | { kind: 'licenses' }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -288,11 +289,12 @@ export function App() {
 
   let body;
   if (screen.kind === 'song' && openSong) {
-    body = <SongScreen song={openSong} settings={settings} onBack={() => setScreen({ kind: 'tab' })} onView={(v) => changeView(openSong, v)}
-      onPractice={() => setScreen({ kind: 'practice', id: openSong.id })}
+    const from = screen.from;
+    body = <SongScreen song={openSong} settings={settings} onBack={() => (from === 'history' ? openHistory() : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
+      onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
   } else if (screen.kind === 'chordRoot') {
-    body = <ChordRootScreen root={screen.root} settings={settings} onBack={() => setScreen({ kind: 'tab' })}
+    body = <ChordRootScreen root={screen.root} settings={settings} known={known} onBack={() => setScreen({ kind: 'tab' })}
       onRoot={(root) => setScreen({ kind: 'chordRoot', root })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: '코드' })} />;
   } else if (screen.kind === 'chord') {
@@ -316,7 +318,7 @@ export function App() {
       onTuning={(t) => { changeSettings({ ...settings, tuning: t }); setScreen({ ...cur, ctx: newAudioContext() }); }} />;
   } else if (screen.kind === 'practice' && openSong) {
     body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
-      onBack={() => setScreen({ kind: 'song', id: openSong.id })}
+      onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
       onSave={(ps) => guard((st) => st.putSession(ps))}
       onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
@@ -328,7 +330,7 @@ export function App() {
   } else if (screen.kind === 'history') {
     body = <HistoryScreen sessions={sessions} songs={all}
       onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
-      onOpenSong={(id) => setScreen({ kind: 'song', id })}
+      onOpenSong={(id) => setScreen({ kind: 'song', id, from: 'history' })}
       onOpenDrill={openDrill ? (pair) => openDrill({ kind: 'history' }, pair) : undefined}
       onDelete={(id) => guard(async (st) => { await st.deleteSession(id); setSessions(await st.listSessions()); })} />;
   } else if (screen.kind === 'drill' && DrillScreen && storeObj) {

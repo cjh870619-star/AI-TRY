@@ -104,10 +104,13 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
         <Seg label="곡 구분" value={f} onChange={setF} testid="filter"
           options={[{ value: 'all', label: '전체' }, { value: 'builtin', label: '기본곡' }, { value: 'import', label: '가져온 곡' }]} />
         {known ? (hasKnown ? (
-          <div class="known-chips" role="radiogroup" aria-label="할 줄 아는 코드로 곡 찾기" data-testid="known-filter">
-            {([['all', '전체'], ['ready', '지금 칠 수 있는 곡'], ['one', '1개만 더 배우면']] as const).map(([v, label]) => (
-              <button type="button" role="radio" key={v} aria-checked={kf === v} class="known-chip" onClick={() => setKf(v)}>{label}</button>
-            ))}
+          <div class="known-filter-box">
+            <div class="known-filter-label" id="known-filter-label" data-testid="known-filter-label">내 코드로 곡 찾기</div>
+            <div class="known-chips" role="radiogroup" aria-label="내 코드로 곡 찾기" data-testid="known-filter">
+              {([['all', '모든 곡'], ['ready', '지금 칠 수 있는 곡'], ['one', '1개만 더 배우면']] as const).map(([v, label]) => (
+                <button type="button" role="radio" key={v} aria-checked={kf === v} class="known-chip" onClick={() => setKf(v)}>{label}</button>
+              ))}
+            </div>
           </div>
         ) : <p class="known-hint" data-testid="known-hint">코드 탭에서 할 줄 아는 코드를 표시하세요</p>) : null}
         {mode !== 'all' && !searching && imp.length === 0 && bi.length === 0 ? (
