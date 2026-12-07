@@ -20,7 +20,7 @@ export interface Song {
   chordpro: string;
   meta: { key?: string; timeSig: TimeSig; bpm: number; strumPatternId: string };
   melody?: { beat: number; midi: number; dur: number }[];
-  view: { transpose: number; easy: boolean };
+  view: { transpose: number; easy: boolean; range?: [number, number] };
   updatedAt: number;
 }
 
