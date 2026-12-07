@@ -26,7 +26,14 @@ export interface Song {
 
 export interface PracticeSession {
   id: string;
+  /** 곡 연습: 곡 id / 코드 전환 연습: 'drill:<코드1>|<코드2>' */
   songId: string;
+  /** 없으면 'song'(이전 기록). 'drill' = 코드 전환 연습(4차) */
+  kind?: 'song' | 'drill';
+  /** 실제 연습 시간(초). 4차 이전 기록은 없음 → 박 수·BPM으로 추정 */
+  durationSec?: number;
+  /** 구간 반복 연습이면 [시작 마디, 끝 마디](포함) */
+  range?: [number, number];
   startedAt: number;
   bpm: number;
   calibrationId: string;
@@ -109,3 +116,6 @@ export interface Store {
   clearAll(): Promise<void>;
   close(): void;
 }
+
+/** 설정 키: 할 줄 아는 코드 이름 배열(정규화된 이름, 예: ['C','Am','F','G7']) */
+export const KNOWN_CHORDS_KEY = 'knownChords';
