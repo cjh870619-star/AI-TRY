@@ -321,6 +321,19 @@ export class AccompPlayer {
     this.posQueue = [];
   }
 
+  /** cut 시각 이후에 시작하도록 예약한 음·위치 표시만 취소(그 앞에서 울리는 음은 그대로) */
+  private cancelFrom(cut: number, now: number): void {
+    const keep: Voice[] = [];
+    for (const v of this.voices) {
+      if (v.start >= cut - 1e-9) {
+        try { v.src.stop(now); } catch { /* 이미 멈춤 */ }
+        for (let i = 0; i < 4; i++) if (this.lastByString[i] === v) this.lastByString[i] = null;
+      } else keep.push(v);
+    }
+    this.voices = keep;
+    this.posQueue = this.posQueue.filter((e) => e.time < cut - 1e-9);
+  }
+
   /** 아직 안 울린 음은 취소, 울리는 음은 10ms 안에 줄인다 */
   private silence(now: number): void {
     for (const v of this.voices) {
@@ -463,9 +476,12 @@ export class AccompPlayer {
       this.loop = [L.start / bt, L.end / bt - 1];
     }
     const L = this.loopRange();
-    if (this.sched && this.status === 'playing') {
-      const inside = schedSetLoop(this.sched, this.loop ? { startBar: this.loop[0], endBar: this.loop[1] } : null);
+    if (this.sched && this.status === 'playing' && this.ctx) {
+      // 판단 기준 = 지금 들리는 위치(품질검수 하9). 커서만 구간 끝을 넘었으면 경계 뒤 예약을 취소하고 경계에서 구간 처음으로
+      const now = this.ctx.currentTime;
+      const inside = schedSetLoop(this.sched, this.loop ? { startBar: this.loop[0], endBar: this.loop[1] } : null, now);
       if (!inside && this.loop) { this.seekBar(this.loop[0]); return; }
+      if (this.sched.cutAt !== null) { this.cancelFrom(this.sched.cutAt, now); this.tick(); } // 경계 박을 늦지 않게 바로 다시 예약
     } else {
       if (this.sched) schedSetLoop(this.sched, this.loop ? { startBar: this.loop[0], endBar: this.loop[1] } : null);
       if (L && (this.resumeTick < L.start || this.resumeTick >= L.end)) { this.resumeTick = L.start; this.pos = null; }

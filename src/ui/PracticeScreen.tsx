@@ -11,7 +11,7 @@ import { PracticeRunner } from '../practice/runner.ts';
 import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict, type PracticePlan } from '../practice/model.ts';
 import { calibState, toEval } from '../practice/calibration-pick.ts';
 import { finalChordPro, displayChord, viewRange } from './song-view.ts';
-import { barOfLinear, buildRangePracticeEvents, lapOf, songRecord, rangeLabel, REPEAT_DEFAULT, REPEAT_MAX, REPEAT_MIN, type RangePlan } from '../practice/range.ts';
+import { barOfLinear, buildRangePracticeEvents, lapOf, songRecord, rangeLabel, segmentPlayedSec, REPEAT_DEFAULT, REPEAT_MAX, REPEAT_MIN, type RangePlan } from '../practice/range.ts';
 import './accomp/range.css';
 import { newId } from './import-receive.ts';
 import { ChordDiagram } from './ChordDiagram.tsx';
@@ -86,9 +86,10 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const raf = useRef(0);
   const offsetRef = useRef(0);
   const calUsed = useRef('');
-  // 4차: 실제 연습 시간(진행 중이던 시간만 합산, 자동 멈춤 뒤 이어서 하면 더함)과 이 연습의 구간
-  const activeMs = useRef(0);
-  const runSince = useRef(0);
+  // 4차: 실제 연주 시간(초). 품질검수 하10 — 전환 연습과 같은 기준(카운트인·자동 멈춤 전 무음 박 제외), 이어서 하면 더함
+  const playedSec = useRef(0);
+  const seg = useRef({ totalBeats: 0, bpm: 60 });
+  const cutBeat = useRef<number | null>(null);
   const rangeUsed = useRef<[number, number] | null>(null);
   const [repeats, setRepeats] = useState(REPEAT_DEFAULT);
 
@@ -162,6 +163,8 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       // 소리가 끊긴 첫 박의 마디부터 다시
       const firstMissed = lastJ.beat - lastJ.missedStreak + 1;
       setPausedAt(Math.max(0, Math.floor(firstMissed / plan.beatsPerBar)));
+      cutBeat.current = firstMissed - offsetRef.current; // 연주 시간은 무음이 시작된 박까지
+
       void stop('pause');
     }
   }
@@ -178,10 +181,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     setPlan(p);
     if (bar === 0) {
       setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false);
-      activeMs.current = 0; rangeUsed.current = rng;
+      playedSec.current = 0; rangeUsed.current = rng;
     }
     else setAll((prev) => prev.filter((j) => j.beat < p.offsetBeats));
     offsetRef.current = p.offsetBeats;
+    seg.current = { totalBeats: p.events.length ? p.events[p.events.length - 1]!.beat + 1 : 0, bpm: tempo };
+    cutBeat.current = null;
     const cal = (sr: number) => {
       const use = calibration && calibration.sampleRate === sr;
       calUsed.current = use ? calibration!.id : 'default';
@@ -205,7 +210,6 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       return;
     }
     setPhase('running');
-    runSince.current = Date.now();
     const loop = () => {
       const rr = runner.current;
       if (!rr || rr.phase !== 'running') return;
@@ -221,7 +225,8 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     const r = runner.current;
     if (!r) return;
     cancelAnimationFrame(raf.current);
-    if (runSince.current) { activeMs.current += Date.now() - runSince.current; runSince.current = 0; }
+    const stopBeat = why === 'end' ? Infinity : why === 'pause' && cutBeat.current !== null ? cutBeat.current : r.beatNow();
+    playedSec.current += segmentPlayedSec({ stopBeat, totalBeats: seg.current.totalBeats, bpm: seg.current.bpm });
     const { list } = await r.finish();
     runner.current = null;
     merge(list, offsetRef.current);
@@ -235,7 +240,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       id: sessionId.current, songId: song.id, startedAt: startedAt.current, bpm, calibrationId: calUsed.current || 'default',
       tuning: settings.tuning, judgments: all,
     });
-    void onSave(songRecord(s, activeMs.current, rangeUsed.current)).then(() => setSaved(true), () => setSaved(false));
+    void onSave(songRecord(s, playedSec.current, rangeUsed.current)).then(() => setSaved(true), () => setSaved(false));
   }, [phase, all]);
 
   // ---------- 준비 ----------

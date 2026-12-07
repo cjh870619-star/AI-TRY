@@ -152,4 +152,31 @@ describe('U4 구간 반복: 스케줄러', () => {
     setLoop(st, { startBar: 3, endBar: 1 });
     expect(st.loop).toEqual({ start: 1 * 4 * PPQ, end: 4 * 4 * PPQ });
   });
+
+  it('품질검수 하9: 재생 중 구간 끝 박이 들리는 동안(커서는 이미 다음 마디) 구간 지정 → 그 박을 끝까지 울리고 경계에서 구간 첫 마디로', () => {
+    // 60 BPM, 시작 0: 2마디 4박 = 7.0~8.0초. 7.98초에 커서(예약 창 0.12초)는 3마디에 들어가 있음
+    const st = createScheduler({ arrangement: arr(), bpm: 60, startTime: 0, tuning: 'standard' });
+    const before = run(st, 0, 7.98).all;
+    expect(Math.floor(st.cursor / (4 * PPQ))).toBe(2); // 커서는 3마디(0부터 2)
+    const inside = setLoop(st, { startBar: 0, endBar: 1 }, 7.98);
+    expect(inside).toBe(true);
+    expect(st.cutAt).toBeCloseTo(8.0, 9); // 8.0초 뒤 이미 예약한 것은 재생기가 취소
+    const after = run(st, 8.0, 10).all;
+    const kept = of(before, 'beat').filter((b) => b.time < st.cutAt! - 1e-9);
+    const beats = [...kept, ...of(after, 'beat')];
+    // 2마디 4박(7초) 다음 박이 8초에 1마디 1박, 간격 1초 그대로
+    const i7 = beats.findIndex((b) => Math.abs(b.time - 7) < 1e-9);
+    expect(`${beats[i7]!.bar}.${beats[i7]!.beat}`).toBe('2.4');
+    expect(`${beats[i7 + 1]!.bar}.${beats[i7 + 1]!.beat}`).toBe('1.1');
+    beats.forEach((b, k) => { if (k) expect(Math.abs(b.time - beats[k - 1]!.time - 1)).toBeLessThanOrEqual(0.001); });
+    expect(beats.slice(i7 + 1).every((b) => b.bar <= 2)).toBe(true);
+  });
+
+  it('하9: 들리는 위치가 구간 밖이면 여전히 false(재생기가 구간 첫 마디로 옮김), 취소 없음', () => {
+    const st = createScheduler({ arrangement: arr(), bpm: 60, startTime: 0, tuning: 'standard' });
+    run(st, 0, 10.5);
+    expect(setLoop(st, { startBar: 0, endBar: 1 }, 10.5)).toBe(false);
+    expect(st.cutAt).toBeNull();
+  });
 });
+

@@ -3,7 +3,7 @@ import type { ComponentType } from 'preact';
 import { useCallback, useMemo, useState } from 'preact/hooks';
 import type { AppSettings, Song } from '../store/types.ts';
 import {
-  buildSheet, clampTranspose, finalChordPro, sheetBars, tapBar, viewRange, withRange, TRANSPOSE_MAX, TRANSPOSE_MIN, type SongViewState, type ViewRange,
+  buildSheet, clampTranspose, finalChordPro, sheetBars, tapBar, viewRange, withRange, TRANSPOSE_MAX, TRANSPOSE_MIN, type ViewRange,
 } from './song-view.ts';
 import { ChordDiagram } from './ChordDiagram.tsx';
 import { Banner, ChordText, signed, Stepper } from './Common.tsx';
@@ -32,8 +32,10 @@ type PositionLike = { lineIndex: number; countIn: boolean };
 const accompMods = import.meta.glob<{ PlaybackBar?: ComponentType<PlaybackBarProps & { onPosition?: (p: PositionLike) => void }> }>('./accomp/PlaybackBar.tsx', { eager: true });
 const PlaybackBar = Object.values(accompMods)[0]?.PlaybackBar;
 
-export function SongScreen({ song, settings, onBack, onView, onPractice, onChord }: {
+export function SongScreen({ song, settings, onBack, onView, onPractice, onChord, backLabel = '라이브러리' }: {
   song: Song; settings: AppSettings; onBack: () => void; onView: (v: Song['view']) => void; onPractice: () => void;
+  /** 뒤로 단추 글자(품질검수 하8: 연습 기록에서 열면 '연습 기록'). 기본 '라이브러리' */
+  backLabel?: string;
   /** 운지 그림을 누르면 그 코드 상세로(쉬운 코드로 바뀐 코드는 바뀐 코드, 13c 4.5). 운지가 없는 코드는 단추가 아님 */
   onChord?: (name: string) => void;
 }) {
@@ -45,7 +47,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
   // 구간 반복(4차): 마디 번호는 반주·연습과 같은 계산(buildArrangement). 구간은 곡별 보기 설정에 함께 저장
   const bars = useMemo(() => sheetBars(final, song.meta.timeSig), [final, song.meta.timeSig]);
   const range = viewRange(song.view, bars.barCount);
-  const view: SongViewState = range ? { ...tv, range } : tv;
+  const view: Song['view'] = range ? { ...tv, range } : tv;
   const [picking, setPicking] = useState(false);
   const [pending, setPending] = useState<number | null>(null);
   const loop = useMemo(() => range, [range?.[0], range?.[1]]);
@@ -61,7 +63,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
   return (
     <div class="screen song" data-testid="song-screen">
       <header class="appbar">
-        <button type="button" class="btn ghost" onClick={onBack} data-testid="back"><Icon id="i-back" />라이브러리</button>
+        <button type="button" class="btn ghost" onClick={onBack} data-testid="back"><Icon id="i-back" />{backLabel}</button>
       </header>
       <div class="body">
         <div>

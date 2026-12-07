@@ -52,7 +52,7 @@ describe('악보 화면 구간 선택', () => {
   });
 
   it('구간이 있으면 단추에 구간 표시, 악보 강조(그 마디 코드만), 반주 바에 구간 반복 표시, [구간 해제]', async () => {
-    await mount({ transpose: 0, easy: false, range: [2, 3] } as Song['view']);
+    await mount({ transpose: 0, easy: false, range: [2, 3] });
     expect(tid('range-btn')!.textContent).toContain('2~3마디');
     expect(qa('[data-testid=sheet] .cw.rg-in b').map((b) => b.textContent)).toEqual(['Am', 'F']);
     expect(tid('pb-loop')!.textContent).toContain('2~3마디 반복');
@@ -62,7 +62,7 @@ describe('악보 화면 구간 선택', () => {
   });
 
   it('조옮김·쉬운 코드를 바꿔도 구간 유지', async () => {
-    await mount({ transpose: 0, easy: false, range: [1, 2] } as Song['view']);
+    await mount({ transpose: 0, easy: false, range: [1, 2] });
     await click(q('[aria-label="반음 올리기"]'));
     await click(tid('easy-toggle'));
     expect(views).toEqual([{ transpose: 1, easy: false, range: [1, 2] }, { transpose: 0, easy: true, range: [1, 2] }]);
@@ -76,4 +76,14 @@ describe('악보 화면 구간 선택', () => {
     expect(views).toEqual([]);
     expect(tid('range-panel')).toBeNull();
   });
+
+  it('품질검수 하8(J 쪽): 뒤로 단추 글자를 바꿀 수 있다(기본 라이브러리, 기록에서 열면 App이 연습 기록을 넘김)', async () => {
+    await mount({ transpose: 0, easy: false });
+    expect(tid('back')!.textContent).toBe('라이브러리');
+    await act(() => {
+      render(h(SongScreen, { song: base({ transpose: 0, easy: false }), settings: { tuning: 'standard', a4: 440, hand: 'right' }, onBack() {}, onPractice() {}, onView() {}, backLabel: '연습 기록' }), root);
+    });
+    expect(tid('back')!.textContent).toBe('연습 기록');
+  });
 });
+

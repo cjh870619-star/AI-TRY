@@ -95,6 +95,11 @@ export interface SchedulerState {
   loop: { start: number; end: number } | null;
   /** 멜로디 인덱스를 되돌릴지 판단용(구간 처음으로 돌아가면 곡 틱이 줄어든다) */
   lastSongTick: number;
+  /**
+   * 마지막 setLoop가 커서를 구간 끝 경계로 되돌렸으면 그 경계 시각(초). 이 시각 이후로 이미 예약한 음·박은
+   * 새 구간과 맞지 않으므로 재생기가 취소한다. 되돌리지 않았으면 null
+   */
+  cutAt: number | null;
 }
 
 const barTicks = (s: SchedulerState) => s.arr.beatsPerBar * PPQ;
@@ -119,6 +124,7 @@ export function createScheduler(o: SchedulerOptions): SchedulerState {
     voicing: new Map(),
     loop: null,
     lastSongTick: -1,
+    cutAt: null,
   };
   return st;
 }
@@ -321,11 +327,27 @@ export function loopTicks(arr: Arrangement, bars: LoopBars): { start: number; en
 
 /**
  * 구간 반복 지정·해제. 지금 커서 위치에서 펼친 틱을 곡 틱과 같게 다시 맞춘다(시각·템포 구간은 그대로 → 끊김 없음).
- * 커서(곡 안 위치)가 새 구간 안이면(또는 해제면) true, 구간 밖이면 false — 재생기가 구간 첫 마디로 옮긴다.
+ * now(지금 들리는 시각)를 주면 판단 기준은 '들리는 위치'다(품질검수 하9): 들리는 박은 구간 안인데 커서가 예약 창(0.12초)
+ * 때문에 이미 구간 끝을 넘었으면, 커서를 구간 끝 경계로 되돌리고 s.cutAt에 경계 시각을 남긴다(재생기가 그 뒤 예약을 취소).
+ * 위치가 새 구간 안이면(또는 해제면) true, 구간 밖이면 false — 재생기가 구간 첫 마디로 옮긴다.
  */
-export function setLoop(s: SchedulerState, bars: LoopBars | null): boolean {
-  const cur = s.cursor;
-  const p = songTick(s, cur);
+export function setLoop(s: SchedulerState, bars: LoopBars | null, now?: number): boolean {
+  s.cutAt = null;
+  let cur = s.cursor;
+  let p = songTick(s, cur);
+  const next = bars && s.arr.barCount > 0 ? loopTicks(s.arr, bars) : null;
+  if (next && now !== undefined && s.countIn.length === 0 && p >= next.end) {
+    const heard = Math.floor(songTickAt(s, now));
+    if (heard >= next.start && heard < next.end) {
+      // 예약 창 안에서 구간 끝을 넘은 만큼 되돌린다(창은 0.12초라 그 사이 옛 구간이 접히는 일은 없음)
+      const back = p - next.end;
+      cur -= back;
+      p = next.end;
+      s.cutAt = timeAt(s, cur);
+      s.cursor = cur;
+      if (s.ended) s.ended = false;
+    }
+  }
   const delta = p - cur;
   if (delta !== 0) {
     // 커서에서 쓰이는 템포 구간을 커서 위치로 옮겨 시작점으로 삼고, 뒤에 걸린 구간은 같은 만큼 옮긴다
@@ -336,9 +358,10 @@ export function setLoop(s: SchedulerState, bars: LoopBars | null): boolean {
     s.cursor = p;
     if (s.pending) s.pending = { ...s.pending, fromTick: s.pending.fromTick + delta };
   }
-  s.loop = bars && s.arr.barCount > 0 ? loopTicks(s.arr, bars) : null;
+  s.loop = next;
   s.melodyIdx = 0;
   s.lastSongTick = -1;
   if (s.loop && s.countIn.length === 0 && s.ended) s.ended = false;
-  return !s.loop || (s.cursor >= s.loop.start && s.cursor < s.loop.end);
+  // 되돌린 경우 커서 = 구간 끝 경계(곡 틱으로 접으면 구간 첫 틱)
+  return !s.loop || s.cutAt !== null || (s.cursor >= s.loop.start && s.cursor < s.loop.end);
 }

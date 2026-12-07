@@ -78,7 +78,9 @@ test('반주 구간 반복: 실시간 재생에서 2~3마디만 되풀이(3바�
   });
   await bar.getByRole('button', { name: '재생' }).click();
   await expect(bar).toHaveAttribute('data-status', 'playing');
-  await page.waitForTimeout(10_000); // 160 BPM: 한 바퀴 8박 = 3초
+  // 품질검수 하12: 시간이 아니라 상태로 기다린다 — 구간 끝(3마디)→처음(2마디) 되돌아감이 2번 나올 때까지(160 BPM 한 바퀴 3초)
+  const wrapsNow = () => page.evaluate(() => { const s = (window as unknown as { __bars: number[] }).__bars; return s.filter((b, i) => i > 0 && b === 2 && s[i - 1] === 3).length; });
+  await expect.poll(wrapsNow, { timeout: 60_000 }).toBeGreaterThanOrEqual(2);
   await expect(page.locator('[data-testid=sheet] .ln.now')).toHaveCount(1);
   await shot(page, '2-range-playing');
   const seen = await page.evaluate(() => (window as unknown as { __bars: number[] }).__bars);
@@ -100,7 +102,7 @@ test('반주 구간 반복: 실시간 재생에서 2~3마디만 되풀이(3바�
 });
 
 test('구간 연습: 준비 화면에 구간·반복 횟수(기본 2) → 결과에 구간 표시, 기록에 kind·durationSec·range', async ({ page }) => {
-  test.setTimeout(60_000);
+  test.setTimeout(150_000);
   await openSong(page);
   await pickRange(page, 3, 3);
   await page.getByTestId('practice-start').click();
@@ -114,7 +116,9 @@ test('구간 연습: 준비 화면에 구간·반복 횟수(기본 2) → 결과
   await page.getByTestId('practice-go').click();
   await expect(page.getByTestId('practice-run')).toBeVisible();
   await expect(page.getByTestId('run-lap')).toHaveText('구간 3마디 · 1/1회');
-  await expect(page.getByTestId('practice-result')).toBeVisible({ timeout: 30_000 });
+  // 품질검수 하12: 다른 작업과 CPU를 나눠 쓰면 워커 판정이 늦다 → 마지막 박(3)까지 진행한 상태를 먼저 보고, 결과는 넉넉히 기다린다
+  await expect.poll(async () => Number(await page.getByTestId('practice-run').getAttribute('data-beat', { timeout: 1_000 }).catch(() => '99')), { timeout: 60_000 }).toBeGreaterThanOrEqual(3);
+  await expect(page.getByTestId('practice-result')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId('res-range')).toContainText('구간 3마디');
   await expect(page.getByTestId('res-range')).toContainText('1회 반복');
   await expect(page.getByTestId('res-bars').locator('button')).toHaveCount(1);
@@ -134,6 +138,5 @@ test('구간 연습: 준비 화면에 구간·반복 횟수(기본 2) → 결과
   console.log('[range] 저장 기록', JSON.stringify(rec));
   expect(rec).toHaveLength(1);
   expect(rec[0]).toMatchObject({ kind: 'song', range: [3, 3], n: 4 });
-  expect(rec[0]!.durationSec).toBeGreaterThanOrEqual(3); // 카운트인 4박 + 4박(120 BPM) ≈ 4초
-  expect(rec[0]!.durationSec).toBeLessThanOrEqual(15);
+  expect(rec[0]!.durationSec).toBe(2); // 품질검수 하10: 4박 × 0.5초(120 BPM), 카운트인 4박은 빠짐(전환 연습과 같은 기준)
 });

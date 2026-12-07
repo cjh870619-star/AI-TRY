@@ -50,8 +50,8 @@ describe('보기 설정 저장', () => {
   });
   it('viewRange: 저장된 값 검사(곡 마디 수 안으로, 잘못된 값은 없음)', () => {
     expect(viewRange({ transpose: 0, easy: false }, 7)).toBeNull();
-    expect(viewRange({ transpose: 0, easy: false, range: [2, 3] } as never, 7)).toEqual([2, 3]);
-    expect(viewRange({ transpose: 0, easy: false, range: [6, 99] } as never, 7)).toEqual([6, 7]);
+    expect(viewRange({ transpose: 0, easy: false, range: [2, 3] }, 7)).toEqual([2, 3]);
+    expect(viewRange({ transpose: 0, easy: false, range: [6, 99] }, 7)).toEqual([6, 7]);
     expect(viewRange({ transpose: 0, easy: false, range: 'x' } as never, 7)).toBeNull();
   });
 });

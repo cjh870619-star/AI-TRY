@@ -1,7 +1,7 @@
 // 4차 U4 구간 연습: 평가 엔진에 넘길 박 이벤트를 구간·반복으로 만든다(엔진은 그대로)
 import { describe, it, expect } from 'vitest';
 import { buildPracticeEvents } from '../../src/practice/model.ts';
-import { buildRangePracticeEvents, clampRepeats, lapOf, normalizeRange, REPEAT_DEFAULT, songRecord, barOfLinear, rangeLabel } from '../../src/practice/range.ts';
+import { buildRangePracticeEvents, clampRepeats, lapOf, normalizeRange, REPEAT_DEFAULT, songRecord, barOfLinear, rangeLabel, segmentPlayedSec } from '../../src/practice/range.ts';
 import type { PracticeSession } from '../../src/store/types.ts';
 
 const CP = '{title: 구간}\n[C:4]가 [Am:4]나\n[F:4]다 [G7:4]라\n[Dm:2]마 [G:2]바 [C]사\n';
@@ -61,11 +61,21 @@ describe('U4 구간 연습 이벤트', () => {
   });
 
 
-  it('기록 저장 형식: kind song·실제 연습 시간(초)·구간일 때만 range(PM 확정 필드)', () => {
+  it('기록 저장 형식: kind song·실제 연주 시간(초, 내림 — 전환 연습 playedSec와 같은 기준)·구간일 때만 range', () => {
     const base = { id: 'x', songId: 's', startedAt: 0, bpm: 60, calibrationId: 'default', tuning: 'standard', events: [], summary: { chordMatchRate: 0, timingOkRate: 0, mutedByString: [0, 0, 0, 0] } } as PracticeSession;
-    expect(songRecord(base, 61_400, null)).toEqual({ ...base, kind: 'song', durationSec: 61 });
-    expect('range' in songRecord(base, 61_400, null)).toBe(false);
-    expect(songRecord(base, 200, [2, 3])).toEqual({ ...base, kind: 'song', durationSec: 1, range: [2, 3] });
+    expect(songRecord(base, 61.9, null)).toEqual({ ...base, kind: 'song', durationSec: 61 });
+    expect('range' in songRecord(base, 61.9, null)).toBe(false);
+    expect(songRecord(base, 4, [2, 3])).toEqual({ ...base, kind: 'song', durationSec: 4, range: [2, 3] });
+    expect(songRecord(base, -3, null).durationSec).toBe(0);
+  });
+
+  it('품질검수 하10: 한 번 진행한 연주 시간 = 첫 박부터 멈춘 박까지(카운트인·자동 멈춤 전 무음 박 제외)', () => {
+    // 120 BPM, 계획 8박
+    expect(segmentPlayedSec({ stopBeat: Infinity, totalBeats: 8, bpm: 120 })).toBe(4); // 끝까지: 카운트인 2초는 빠짐
+    expect(segmentPlayedSec({ stopBeat: -2.5, totalBeats: 8, bpm: 120 })).toBe(0); // 카운트인 중 그만
+    expect(segmentPlayedSec({ stopBeat: 5.2, totalBeats: 8, bpm: 120 })).toBeCloseTo(2.6, 9); // 중간에 그만
+    // 자동 멈춤: 무음이 시작된 박(firstMissed)에서 끊음 → 8박 무음은 빠짐
+    expect(segmentPlayedSec({ stopBeat: 3, totalBeats: 40, bpm: 60 })).toBe(3);
   });
 
   it('구간 표기: 한 마디면 범위 대신 그 마디', () => {

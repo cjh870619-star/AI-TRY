@@ -77,11 +77,21 @@ export function barOfLinear(plan: RangePlan, linearBar: number): { bar: number; 
 }
 
 /**
- * 곡 연습 기록(4차 저장 형식, store/types.ts PM 확정): kind 'song', durationSec = 실제 연습 시간(초, 반올림·최소 1),
+ * 한 번 진행한(시작~멈춤) 실제 연주 시간(초). 품질검수 하10: 전환 연습(drill.playedSec)과 같은 기준 —
+ * 첫 박(카운트인 끝)부터 멈춘 박까지, 계획 길이까지. 카운트인 중 멈추면 0. 자동 멈춤이면 stopBeat = 무음이 시작된 박.
+ * @param stopBeat 계획 기준 박(0 = 첫 박, 음수 = 카운트인). 끝까지 쳤으면 Infinity
+ */
+export function segmentPlayedSec(o: { stopBeat: number; totalBeats: number; bpm: number }): number {
+  const b = Math.max(0, Math.min(o.totalBeats, o.stopBeat));
+  return o.bpm > 0 ? (b * 60) / o.bpm : 0;
+}
+
+/**
+ * 곡 연습 기록(4차 저장 형식, store/types.ts PM 확정): kind 'song', durationSec = 실제 연주 시간(초, 내림, 0 이상 — 전환 연습과 같음),
  * range = 구간 연습일 때만.
  */
-export function songRecord(s: PracticeSession, activeMs: number, range: [number, number] | null): PracticeSession {
-  const out: PracticeSession = { ...s, kind: 'song', durationSec: Math.max(1, Math.round(Math.max(0, activeMs) / 1000)) };
+export function songRecord(s: PracticeSession, playedSec: number, range: [number, number] | null): PracticeSession {
+  const out: PracticeSession = { ...s, kind: 'song', durationSec: Math.max(0, Math.floor(playedSec + 1e-9)) };
   if (range) out.range = [range[0], range[1]];
   return out;
 }

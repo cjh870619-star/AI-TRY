@@ -126,11 +126,10 @@ export function finalChordPro(chordpro: string, view: { transpose: number; easy:
 // ---------------- 구간 반복(4차 U4) ----------------
 /** [시작 마디, 끝 마디](1부터, 끝 포함) */
 export type ViewRange = [number, number];
-/**
- * 곡별 보기 설정 + 구간. store/types.ts의 Song['view']는 PM 확정 형식이라 바꾸지 않고,
- * 같은 저장 경로(App.changeView → 기본곡은 setSetting('view:<id>'), 가져온 곡은 putSong)에 range를 함께 넣는다.
+/*
+ * 구간은 곡별 보기 설정 Song['view'].range(store/types.ts, 312e012에서 정식 필드)로 저장한다.
+ * 저장 경로는 다른 보기 설정과 같다(App.changeView → 기본곡은 setSetting('view:<id>'), 가져온 곡은 putSong).
  */
-export type SongViewState = Song['view'] & { range?: ViewRange };
 
 export interface SheetBars {
   barCount: number;
@@ -169,12 +168,12 @@ export function tapBar(pending: number | null, bar: number): { pending: number |
   return { pending: null, range: [Math.min(pending, bar), Math.max(pending, bar)] };
 }
 
-export function withRange(view: SongViewState, range: ViewRange | null): SongViewState {
+export function withRange(view: Song['view'], range: ViewRange | null): Song['view'] {
   const { range: _old, ...rest } = view;
   return range ? { ...rest, range: [range[0], range[1]] } : rest;
 }
 
 /** 저장된 구간(곡 마디 수 안으로 맞춤). 없거나 잘못되면 null */
 export function viewRange(view: Song['view'], barCount: number): ViewRange | null {
-  return normalizeRange((view as SongViewState).range, barCount);
+  return normalizeRange(view.range, barCount);
 }

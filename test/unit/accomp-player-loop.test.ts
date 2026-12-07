@@ -164,4 +164,23 @@ describe('U4 재생기 구간 반복', () => {
     advance(6);
     expect(new Set(got)).toEqual(new Set(['Bm']));
   });
+
+  it('품질검수 하9: 구간 끝 박이 들리는 중 구간 지정 → 그 박은 끝까지, 경계 뒤 이미 예약한 음은 취소, 다음 박은 구간 첫 마디', async () => {
+    // 120 BPM, 첫 박 0.1초: 2마디 4박 = 3.6~4.1초
+    await player.play();
+    advance(4.08);
+    const got: string[] = [];
+    player.onPosition((p) => got.push(`${p.bar}.${p.beat}@${p.time.toFixed(3)}`));
+    const cut = 4.1;
+    const stopBefore = new Map(ctx.starts.map((s) => [s, s.src.stopAt]));
+    player.setLoop([0, 1]);
+    // 경계(4.1초) 이후로 예약됐던 음은 모두 멈춤 지정(시작 전 취소)
+    for (const s of ctx.starts) if (s.when >= cut - 1e-9 && s.at < 4.081) expect(s.src.stopAt).not.toBeNull();
+    // 듣던 박(3.6초 시작)의 음은 취소하지 않음
+    for (const s of ctx.starts) if (s.when < cut - 1e-6) expect(s.src.stopAt).toBe(stopBefore.get(s));
+    advance(1.2);
+    expect(got[0]).toBe('1.1@4.100');
+    expect(player.getSnapshot().stats.late).toBe(0);
+  });
 });
+
