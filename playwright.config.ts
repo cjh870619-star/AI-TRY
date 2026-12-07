@@ -45,5 +45,7 @@ export default defineConfig({
     { name: 'chords', testMatch: /\/chords\.spec\.ts/, use: chrome(fx('chordcheck_c_lowg_48k.wav') + '%noloop') },
     // 튜닝 의심(재작업 중4): 표준 튜닝 악기 C 스트럼 2번, 앱 설정은 로우G
     { name: 'chords-tuning', testMatch: /chords-tuning\.spec\.ts/, use: chrome(fx('chordcheck_c_std_48k.wav') + '%noloop') },
+    // 코드 전환 연습(4차 U1, 개발팀 H): C↔Am 60 BPM 연주(결함 3가지), 시험대 화면을 vite 개발 서버로 직접 띄움(drill.spec.ts)
+    { name: 'drill', testMatch: /\/drill\.spec\.ts/, use: chrome(fx('drill_c_am_60_48k.wav') + '%noloop') },
   ],
 });

@@ -57,3 +57,30 @@ if (process.argv[1]?.endsWith('make-fixtures.ts')) {
   writeWav16(new URL('chordcheck_c_std_48k.wav', dir).pathname, chordCheckStdSequence(sr), sr);
   console.log('wrote test/fixtures/chordcheck_c_std_48k.wav');
 }
+
+// 코드 전환 연습 e2e(4차 U1, 개발팀 H): C↔Am 60 BPM 코드당 4박 30초(28박, 전환 6번), 표준 튜닝, 박 0 = 파일 5.0초.
+//   정상 다운 스트럼에 결함 3가지: 9·10박 C에서 3번 줄(C, 인덱스 1) '툭' / 13박 150ms 늦게 / 20박 C→Am 전환에서 C를 그대로 침.
+//   기대: 성공한 전환 5/6(20박 실패), 박자 '느림' 1박 이상, 자주 안 울린 줄에 3번 줄. 마지막 연주 뒤 2초 무음.
+export const DRILL_FX = {
+  bpm: 60, beat0: 5.0, chords: ['C', 'Am'] as const, beatsPerChord: 4, seconds: 30, totalBeats: 28,
+  mute: { beats: [9, 10], stringIdx: 1 }, late: { beat: 13, ms: 150 }, wrong: { beat: 20, played: 'C' }, seed: 81,
+};
+export function drillSequence(sr: number): Float32Array {
+  const f = DRILL_FX;
+  const beat = 60 / f.bpm;
+  const jit = [0, 8, -6, 4, -9, 6, -3, 9];
+  const notes = Array.from({ length: f.totalBeats }, (_, b) => {
+    const expected = f.chords[Math.floor(b / f.beatsPerChord) % 2]!;
+    const played = b === f.wrong.beat ? f.wrong.played : expected;
+    const off = b === f.late.beat ? f.late.ms : jit[b % jit.length]!;
+    const mute = [0, 1, 2, 3].map((i) => (f.mute.beats.includes(b) && i === f.mute.stringIdx ? 'damped' : 'none')) as MuteKind[];
+    return strumNotes({ frets: [...bestShape(played)!.frets], tuning: 'standard', direction: 'down', gapMs: 15, levelsDb: [0, -1, 0, -1], mute }, f.beat0 + b * beat + off / 1000, f.seed * 100 + b);
+  }).flat();
+  const total = f.beat0 + f.totalBeats * beat + 2;
+  const x = renderNotes(notes, sr, total, f.seed);
+  return augment(x, sr, { snrDb: 30, noiseKind: 'pink', rt60: 0.3, mic: true, seed: f.seed + 1 }, [Math.round(f.beat0 * sr), x.length]);
+}
+if (process.argv[1]?.endsWith('make-fixtures.ts')) {
+  writeWav16(new URL('drill_c_am_60_48k.wav', dir).pathname, drillSequence(sr), sr);
+  console.log('wrote test/fixtures/drill_c_am_60_48k.wav');
+}
