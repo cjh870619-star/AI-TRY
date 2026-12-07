@@ -498,3 +498,11 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .tr-cell.ok { background: var(--c-ok-soft); } .tr-cell.bad { background: var(--c-bad-soft); } .tr-cell.unsure { background: var(--c-unsure-soft); }
 .drill-wk { display: flex; flex-direction: column; min-width: 0; }
 .drill-wk small { font-size: var(--fs-caption); font-weight: var(--fw-medium); }
+/* 4차 재작업(H): 전환별 자세히 */
+.drill-detail { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.drill-detail li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; background: var(--c-surface); border-radius: var(--r-s); padding: 8px 10px; font-size: var(--fs-small); }
+.drill-detail .dd-at { color: var(--c-ink-2); font-weight: var(--fw-bold); }
+.drill-detail .dd-ch { font-weight: var(--fw-heavy); color: var(--c-ink); }
+.drill-detail .jd .icon { width: 20px; height: 20px; }
+.drill .weak-list .drill-wk { flex: 1; }
+.drill .weak-list .cnt, .drill .weak-list > div > small { white-space: nowrap; }

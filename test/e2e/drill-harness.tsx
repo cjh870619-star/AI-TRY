@@ -16,6 +16,7 @@ const w = window as unknown as { __drillCal?: Calibration & { noiseFloorDb: numb
   // 개발 서버는 파일을 처음 요청할 때 변환하므로, 마이크를 연 뒤 캡처 워클릿을 늦게 받으면 가짜 WAV 앞부분을 놓쳐
   // 시간축이 어긋난다(실측: 모든 박이 '빠름'). 실제 앱(빌드 번들)에는 없는 일이라 시험대에서 미리 받아 둔다.
   await fetch(workletUrl).then((r) => r.text());
+  try { const c = new AudioContext(); await c.audioWorklet.addModule(workletUrl); await c.close(); } catch { /* 미리 받기 실패는 무시 */ }
   const store = await openStore();
   if (w.__drillCal) await store.putCalibration({ ...w.__drillCal, noiseFloorDb: new Float32Array(w.__drillCal.noiseFloorDb) });
   const init = q.get('initial')?.split('|') as [string, string?] | undefined;

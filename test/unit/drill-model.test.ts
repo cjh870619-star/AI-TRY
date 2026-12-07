@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import {
   DRILL_PAIRS, DRILL_BPM, DRILL_BEATS, DRILL_SECONDS, buildDrillPlan, drillStats, drillSongId, parseDrillSongId,
-  toDrillSession, trimAtStop, drillChordOptions, remainingSec, playedSec, initialPair,
+  toDrillSession, trimAtStop, drillChordOptions, remainingSec, playedSec, initialPair, maybeMisjudged, accuracyCaution,
 } from '../../src/practice/drill.ts';
 import type { Judgment } from '../../src/dsp/eval/index.ts';
 
@@ -102,6 +102,7 @@ describe('drillStats', () => {
     const s = drillStats(l, plan);
     expect(s.transitions.success).toBe(13);
     expect(s.transitions.failed).toBe(1);
+    expect(s.transitions.mismatch).toBe(1);
     expect(s.transitions.list.find((t) => t.beat === 2)).toMatchObject({ from: 'C', to: 'Am', verdict: 'bad' });
     expect(s.transitions.list.find((t) => t.beat === 4)!.verdict).toBe('ok');
     const am = s.chords.find((c) => c.chord === 'Am')!;
@@ -117,9 +118,11 @@ describe('drillStats', () => {
     l[4] = j({ beat: 4, expected: 'C', chord: null, timing: 'missed', strings: [], stringConf: [], onsetOffsetMs: null });
     l[6] = j({ beat: 6, expected: 'Am', timing: 'late', onsetOffsetMs: 80 });
     const s = drillStats(l, plan);
-    expect(s.transitions).toMatchObject({ total: 14, success: 12, failed: 1, uncertain: 1 });
+    expect(s.transitions).toMatchObject({ total: 14, success: 12, failed: 1, mismatch: 0, missed: 1, uncertain: 1 });
+    // 놓친 전환 박은 '틀림'이 아니라 '놓침'으로 구분(실패 수 계산은 그대로)
+    expect(s.transitions.list.find((t) => t.beat === 4)).toMatchObject({ verdict: 'missed', offsetMs: null });
     expect(s.transitions.rate).toBeCloseTo(12 / 13, 9);
-    expect(s.transitions.list.find((t) => t.beat === 6)).toMatchObject({ verdict: 'ok', timing: 'late' });
+    expect(s.transitions.list.find((t) => t.beat === 6)).toMatchObject({ verdict: 'ok', timing: 'late', offsetMs: 80 });
     expect(s.timing).toMatchObject({ ok: 28, late: 1, missed: 1 });
     expect(s.timing.rate).toBeCloseTo(28 / 30, 9);
   });
@@ -132,13 +135,58 @@ describe('drillStats', () => {
     expect(s.chords.find((c) => c.chord === 'C')!.weak[0]).toMatchObject({ stringIdx: 2, count: 3 });
     expect(s.chords.find((c) => c.chord === 'Am')!.weak).toEqual([]);
     expect(s.chords.find((c) => c.chord === 'C')!.muted).toEqual([0, 0, 3, 0]);
+    expect(s.chords.find((c) => c.chord === 'C')!.mutedWeak).toEqual([0, 0, 0, 0]);
     expect(s.chords.find((c) => c.chord === 'Am')!.muted).toEqual([0, 0, 0, 0]);
+  });
+
+  it('코드별 안 울림: 기존 기준과 같게 high(안 울림)와 medium(약한 판정)을 따로 셈', () => {
+    const l = ok();
+    l[0] = j({ beat: 0, expected: 'C', strings: ['ok', 'muted', 'ok', 'ok'], stringConf: ['high', 'medium', 'high', 'high'] });
+    l[1] = j({ beat: 1, expected: 'C', strings: ['ok', 'muted', 'ok', 'ok'] });
+    l[3] = j({ beat: 3, expected: 'Am', strings: ['ok', 'muted', 'ok', 'ok'], stringConf: ['high', 'medium', 'high', 'high'] });
+    const s = drillStats(l, plan);
+    expect(s.weak[0]).toMatchObject({ stringIdx: 1, count: 1, medium: 2 });
+    const c = s.chords.find((x) => x.chord === 'C')!, am = s.chords.find((x) => x.chord === 'Am')!;
+    expect([c.muted[1], c.mutedWeak[1], am.muted[1], am.mutedWeak[1]]).toEqual([1, 1, 0, 1]);
+    // 합계가 전체 줄 항목과 같은 기준으로 맞음
+    expect(c.muted[1]! + am.muted[1]!).toBe(s.weak[0]!.count);
+    expect(c.mutedWeak[1]! + am.mutedWeak[1]!).toBe(s.weak[0]!.medium);
   });
 
   it('판정이 없는 전환 박(중간에 그만둠)은 세지 않음', () => {
     const s = drillStats(ok().slice(0, 7), plan); // 0~6박
     expect(s.transitions.total).toBe(3); // 2, 4, 6
     expect(s.judged).toBe(7);
+  });
+});
+
+describe('판정 오류 가능성 안내(재작업 중2)', () => {
+  const plan = buildDrillPlan({ chords: ['C', 'Am'], bpm: 60, beatsPerChord: 2, seconds: 30 }); // 전환 14
+  const withBad = (n: number, missed = 0) => drillStats(plan.events.map((e) => {
+    const k = plan.changeBeats.indexOf(e.beat);
+    if (k >= 0 && k < n) return j({ beat: e.beat, expected: e.chord, chord: 'mismatch' });
+    if (k >= n && k < n + missed) return j({ beat: e.beat, expected: e.chord, chord: null, timing: 'missed', strings: [], stringConf: [] });
+    return j({ beat: e.beat, expected: e.chord });
+  }), plan);
+  it("'틀림' 전환이 1개 이상이고 전체 전환의 10% 이하면 안내, 0개거나 많으면 안내 안 함, 놓침은 세지 않음", () => {
+    expect(maybeMisjudged(withBad(0))).toBe(false);
+    expect(maybeMisjudged(withBad(1))).toBe(true); // 1/14
+    expect(maybeMisjudged(withBad(2))).toBe(false); // 2/14 = 14%
+    expect(maybeMisjudged(withBad(0, 3))).toBe(false); // 놓침만
+    const big = buildDrillPlan({ chords: ['C', 'Am'], bpm: 120, beatsPerChord: 1, seconds: 30 }); // 전환 59
+    const s = drillStats(big.events.map((e) => j({ beat: e.beat, expected: e.chord, chord: [1, 2, 3, 4, 5].includes(e.beat) ? 'mismatch' : 'match' })), big);
+    expect(maybeMisjudged(s)).toBe(true); // 5/59 = 8.5%
+  });
+});
+
+describe('설정 화면 정확도 안내(재작업 중2, 검수 합성 시험 근거)', () => {
+  it('어려운 운지(바레·난이도 4 이상: Bb·E 등)가 들었거나 코드당 1박 100 BPM 이상이면 안내', () => {
+    expect(accuracyCaution({ chords: ['C', 'Am'], bpm: 60, beatsPerChord: 4 })).toEqual([]);
+    expect(accuracyCaution({ chords: ['C', 'Am'], bpm: 95, beatsPerChord: 1 })).toEqual([]);
+    expect(accuracyCaution({ chords: ['F', 'Bb'], bpm: 60, beatsPerChord: 2 })).toEqual([{ kind: 'hard', chords: ['Bb'] }]);
+    expect(accuracyCaution({ chords: ['E', 'A'], bpm: 60, beatsPerChord: 2 })).toEqual([{ kind: 'hard', chords: ['E'] }]);
+    expect(accuracyCaution({ chords: ['G', 'D'], bpm: 100, beatsPerChord: 1 })).toEqual([{ kind: 'fast' }]);
+    expect(accuracyCaution({ chords: ['G', 'D'], bpm: 100, beatsPerChord: 2 })).toEqual([]);
   });
 });
 

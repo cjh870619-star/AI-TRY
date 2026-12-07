@@ -3,7 +3,7 @@
  * 판정은 새 규칙 없이 기존 연습 평가 엔진(src/dsp/eval/session.ts)이 낸 박별 Judgment를 그대로 쓴다.
  * 여기서는 ① 두 코드 → SongEvent 목록(박마다 다운 스트럼 1회) ② 엔진 판정 → 전환 통계 ③ 저장 형식만 만든다.
  */
-import { bestShape, dictionaryChordNames, normalizeChordName } from '../music/index.ts';
+import { bestShape, chordDifficulty, dictionaryChordNames, HARD_LEVEL, normalizeChordName } from '../music/index.ts';
 import { BASIC_CHORDS } from '../music/howto.ts';
 import type { Judgment, SongEvent, Tuning } from '../dsp/eval/index.ts';
 import type { PracticeSession } from '../store/types.ts';
@@ -98,14 +98,19 @@ export function trimAtStop(list: Judgment[], stopBeat: number): Judgment[] {
   return list.filter((j) => j.beat <= stopBeat - 0.5 || (j.timing !== 'missed' && j.beat < stopBeat + 0.5));
 }
 
-export type TransitionVerdict = 'ok' | 'bad' | 'unsure';
+export type TransitionVerdict = 'ok' | 'bad' | 'missed' | 'unsure';
 export interface Transition {
   beat: number;
   from: string;
   to: string;
-  /** ok = 바뀐 첫 박 코드 '맞음', bad = '틀림' 또는 소리 없음, unsure = 엔진이 '불확실'(실패로 세지 않음) */
+  /**
+   * ok = 바뀐 첫 박 코드 '맞음', bad = 엔진 '틀림', missed = 소리를 못 잡음(놓침),
+   * unsure = 엔진 '불확실'(실패로 세지 않음). bad·missed는 성공이 아님(실패 수에 듦)
+   */
   verdict: TransitionVerdict;
   timing: Judgment['timing'];
+  /** 박자 어긋남(ms, +늦음). 놓침은 null */
+  offsetMs: number | null;
 }
 
 export interface DrillChordStat {
@@ -114,13 +119,16 @@ export interface DrillChordStat {
   /** match ÷ (match + mismatch), 불확실·놓침 제외(기존 연습 결과의 '코드 일치'와 같은 규칙) */
   rate: number | null;
   weak: WeakString[];
-  /** 줄별 '안 울림' 횟수(신뢰도 high + medium, 다른 코드를 친 박 제외) — 결과의 '어느 코드에서' 표시용 */
+  /** 줄별 '안 울림'(신뢰도 high) 횟수 — 전체 줄 항목의 count와 같은 기준(다른 코드를 친 박 제외) */
   muted: number[];
+  /** 줄별 약한 판정('안 울림?', 신뢰도 medium) 횟수 — 전체 줄 항목의 medium과 같은 기준 */
+  mutedWeak: number[];
 }
 
 export interface DrillStats {
   transitions: {
-    total: number; success: number; failed: number; uncertain: number;
+    /** failed = mismatch + missed(성공 아닌 전환) */
+    total: number; success: number; failed: number; mismatch: number; missed: number; uncertain: number;
     /** success ÷ (success + failed). 불확실은 빼서 정확도를 깎지 않음 */
     rate: number | null;
     list: Transition[];
@@ -143,20 +151,22 @@ export function drillStats(list: Judgment[], plan: DrillPlan): DrillStats {
     if (!j) continue;
     const to = plan.events[b]!.chord!, from = plan.events[b - 1]!.chord!;
     const verdict: TransitionVerdict = j.chord === 'match' ? 'ok'
-      : j.chord === 'mismatch' || j.timing === 'missed' ? 'bad' : 'unsure';
-    tlist.push({ beat: b, from, to, verdict, timing: j.timing });
+      : j.chord === 'mismatch' ? 'bad' : j.timing === 'missed' ? 'missed' : 'unsure';
+    tlist.push({ beat: b, from, to, verdict, timing: j.timing, offsetMs: j.onsetOffsetMs });
   }
   const success = tlist.filter((t) => t.verdict === 'ok').length;
-  const failed = tlist.filter((t) => t.verdict === 'bad').length;
+  const mismatch = tlist.filter((t) => t.verdict === 'bad').length;
+  const missed = tlist.filter((t) => t.verdict === 'missed').length;
+  const failed = mismatch + missed;
   const all = summarizeJudgments(list);
   const chords: DrillChordStat[] = plan.chords.map((c) => {
     const sub = list.filter((j) => j.expected === c);
     const s = summarizeJudgments(sub);
-    const muted = [0, 1, 2, 3].map((i) => sub.filter((j) => j.chord !== 'mismatch' && j.strings[i] === 'muted' && (j.stringConf[i] === 'high' || j.stringConf[i] === 'medium')).length);
-    return { chord: c, match: s.chord.match, mismatch: s.chord.mismatch, uncertain: s.chord.uncertain, missed: s.timing.missed, rate: s.chord.rate, weak: s.weak, muted };
+    const cnt = (conf: 'high' | 'medium') => [0, 1, 2, 3].map((i) => sub.filter((j) => j.chord !== 'mismatch' && j.strings[i] === 'muted' && j.stringConf[i] === conf).length);
+    return { chord: c, match: s.chord.match, mismatch: s.chord.mismatch, uncertain: s.chord.uncertain, missed: s.timing.missed, rate: s.chord.rate, weak: s.weak, muted: cnt('high'), mutedWeak: cnt('medium') };
   });
   return {
-    transitions: { total: tlist.length, success, failed, uncertain: tlist.length - success - failed, rate: success + failed ? success / (success + failed) : null, list: tlist },
+    transitions: { total: tlist.length, success, failed, mismatch, missed, uncertain: tlist.length - success - failed, rate: success + failed ? success / (success + failed) : null, list: tlist },
     timing: all.timing,
     chords,
     weak: all.weak,
@@ -192,4 +202,26 @@ export function initialPair(initial?: readonly [string, string?] | readonly stri
   const hit = DRILL_PAIRS.find((p) => p.includes(first));
   const partner = hit ? (hit[0] === first ? hit[1] : hit[0]) : first === 'C' ? 'Am' : 'C';
   return [first, partner];
+}
+
+/** '틀림' 전환이 전체 전환의 이 비율 이하이면 '판정 오류일 수 있음' 안내(검수 4차 중2: 정상 연주 오판 0.73%) */
+export const MAYBE_MISJUDGED_MAX = 0.1;
+/** 엔진 '틀림' 전환이 소수(1개 이상, 전체 전환의 10% 이하)인가. 놓침은 소리를 못 잡은 것이라 세지 않음 */
+export function maybeMisjudged(s: DrillStats): boolean {
+  const n = s.transitions.mismatch;
+  return n > 0 && s.transitions.total > 0 && n / s.transitions.total <= MAYBE_MISJUDGED_MAX + 1e-9;
+}
+
+export type Caution = { kind: 'hard'; chords: string[] } | { kind: 'fast' };
+/**
+ * 설정 화면 정확도 안내. 근거: 검수 합성 시험(90_review_v4 중2, drill_probe) 정상 연주 오판 7건이
+ * 어려운 운지 짝(F↔Bb·E↔A, 60 BPM 2박: 140번 중 3번)과 코드당 1박 100 BPM(6짝 294번 중 4번)에서만 나왔고,
+ * 그 밖의 조건(312번 등)에서는 0이었다. 어려운 운지 = 바레가 있거나 난이도 4 이상(HARD_LEVEL).
+ */
+export function accuracyCaution(c: { chords: readonly [string, string] | readonly string[]; bpm: number; beatsPerChord: number }): Caution[] {
+  const out: Caution[] = [];
+  const hard = c.chords.filter((n) => { const sh = bestShape(n); return !!sh?.barre || (chordDifficulty(n) ?? 0) >= HARD_LEVEL; });
+  if (hard.length) out.push({ kind: 'hard', chords: [...hard] });
+  if (c.beatsPerChord === 1 && c.bpm >= 100) out.push({ kind: 'fast' });
+  return out;
 }

@@ -11,7 +11,7 @@ import { PracticeRunner } from '../practice/runner.ts';
 import { calibState, pickCalibration, toEval } from '../practice/calibration-pick.ts';
 import {
   DRILL_BEATS, DRILL_BPM, DRILL_PAIRS, DRILL_SECONDS, buildDrillPlan, drillChordOptions, drillStats, initialPair, playedSec,
-  remainingSec, toDrillSession, trimAtStop, type DrillBeats, type DrillPlan, type DrillSeconds, type TransitionVerdict,
+  remainingSec, toDrillSession, trimAtStop, maybeMisjudged, accuracyCaution, type DrillBeats, type DrillPlan, type DrillSeconds, type TransitionVerdict,
 } from '../practice/drill.ts';
 import { displayChord } from './song-view.ts';
 import { newId } from './import-receive.ts';
@@ -36,8 +36,17 @@ type Phase = 'setup' | 'starting' | 'running' | 'result' | 'error';
 const NAMES = ['G', 'C', 'E', 'A'];
 const MIC_DENIED = '마이크를 쓸 수 없습니다. 설정 앱 > 앱 > Safari > 마이크에서 허용한 뒤 다시 시도하세요.';
 const TR_VIEW: Record<TransitionVerdict, { cls: string; icon: string; text: string }> = {
-  ok: { cls: 'ok', icon: 'i-ok', text: '맞음' }, bad: { cls: 'bad', icon: 'i-bad', text: '틀림' }, unsure: { cls: 'unsure', icon: 'i-unsure', text: '불확실' },
+  ok: { cls: 'ok', icon: 'i-ok', text: '맞음' }, bad: { cls: 'bad', icon: 'i-bad', text: '틀림' },
+  missed: { cls: 'bad', icon: 'i-bad', text: '놓침' }, unsure: { cls: 'unsure', icon: 'i-unsure', text: '불확실' },
 };
+/** 전환 박의 박자 글자(곡 연습 timingView와 같은 말) */
+function trTiming(t: { timing: Judgment['timing']; offsetMs: number | null }): { cls: string; icon: string; text: string } {
+  const ms = t.offsetMs === null ? 0 : Math.round(Math.abs(t.offsetMs));
+  if (t.timing === 'ok') return { cls: 'ok', icon: 'i-ok', text: '박자 정확' };
+  if (t.timing === 'early') return { cls: 'unsure', icon: 'i-early', text: `빠름 ${ms}ms` };
+  if (t.timing === 'late') return { cls: 'unsure', icon: 'i-late', text: `느림 ${ms}ms` };
+  return { cls: 'bad', icon: 'i-bad', text: '소리 없음' };
+}
 const pct = (r: number | null) => (r === null ? '–' : `${Math.round(r * 100)}%`);
 const mmss = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const secLabel = (s: number) => (s < 60 ? `${s}초` : `${s / 60}분`);
@@ -190,6 +199,7 @@ export function DrillScreen({ store, settings, onBack, initial, onOpenCalibratio
     const cState = cal === null ? 'ok' : calibState(cal);
     const needCal = cal !== null && cState === 'none' && !skipCal;
     const shapes = pair.map((c) => bestShape(c));
+    const cautions = accuracyCaution({ chords: pair, bpm, beatsPerChord: bpc });
     const pickSel = (k: 0 | 1, v: string) => setPair((p) => {
       const n: [string, string] = [...p];
       n[k] = v;
@@ -265,6 +275,11 @@ export function DrillScreen({ store, settings, onBack, initial, onOpenCalibratio
           ) : (
             <>
               {cState === 'stale' ? <Banner kind="unsure" title="보정한 지 30일이 지났습니다">판정이 이상하면 설정에서 다시 보정하세요.</Banner> : null}
+              {cautions.length ? (
+                <Banner kind="info" title="이 설정에서는 판정이 조금 덜 정확할 수 있습니다" testid="drill-caution">
+                  {cautions.map((c) => (c.kind === 'hard' ? `${c.chords.map(displayChord).join('·')}처럼 잡기 어려운 운지` : '코드당 1박·100 BPM 이상의 빠른 전환')).join(', ')}에서는 맞게 바꿔도 가끔 '틀림'으로 나올 수 있습니다. 결과의 틀림이 한두 번이면 판정 오류일 수 있습니다.
+                </Banner>
+              ) : null}
               {cState === 'none' ? <Banner kind="unsure" title="보정 전입니다">기본값으로 판정합니다. 불확실이 많이 나오면 보정하세요.</Banner> : null}
               {err ? <Banner kind="bad" title="시작하지 못했습니다" testid="drill-error">{err}</Banner> : null}
               <button type="button" class="btn primary l block" data-testid="drill-go" disabled={phase === 'starting' || cal === null} onClick={() => void begin()}>
@@ -280,66 +295,8 @@ export function DrillScreen({ store, settings, onBack, initial, onOpenCalibratio
 
   // ---------- 결과 ----------
   if (phase === 'result' && plan) {
-    const s = drillStats(all, plan);
-    return (
-      <div class="screen drill" data-testid="drill-result" data-saved={saved === 'yes' ? '1' : '0'} data-cal={calUsed.current}>
-        <header class="appbar">
-          <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />뒤로</button>
-          <span class="muted">{displayChord(plan.chords[0])} ↔ {displayChord(plan.chords[1])}, {plan.bpm} BPM</span>
-        </header>
-        <div class="body">
-          {silent ? <Banner kind="info" icon="i-pause" title="8박 동안 소리가 없어 멈췄습니다" testid="drill-silent">그때까지의 결과입니다.</Banner> : null}
-          <h1 class="song-title">전환 연습 결과</h1>
-          <div class="metrics">
-            <div class="metric"><div class="k">성공한 전환<small>바뀐 첫 박의 코드가 '맞음'인 전환</small></div>
-              <div class="v num" data-testid="drill-res-success">{s.transitions.success} / {s.transitions.total}</div></div>
-            <div class="metric"><div class="k">전환 정확도<small>{s.transitions.uncertain ? `불확실 ${s.transitions.uncertain}번은 빼고 셈` : `${s.transitions.success + s.transitions.failed}번 중 ${s.transitions.success}번`}</small></div>
-              <div class="v num" data-testid="drill-res-rate">{pct(s.transitions.rate)}</div></div>
-            <div class="metric"><div class="k">박자 정확<small>±50ms 안, {s.judged}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
-              <div class="v num" data-testid="drill-res-timing">{pct(s.timing.rate)}</div></div>
-            {s.chords.map((c) => (
-              <div class="metric" key={c.chord}><div class="k"><ChordText display={displayChord(c.chord)} /> 맞음<small>{c.match + c.mismatch}번 중 {c.match}번{c.uncertain ? `, 불확실 ${c.uncertain}번 제외` : ''}</small></div>
-                <div class="v num" data-testid={`drill-res-chord-${c.chord}`}>{pct(c.rate)}</div></div>
-            ))}
-          </div>
-          <div class="h3">자주 안 울린 줄</div>
-          {s.weak.length ? (
-            <div class="weak-list" data-testid="drill-res-weak">
-              {s.weak.map((w) => {
-                const which = s.chords.filter((c) => c.muted[w.stringIdx]! > 0).map((c) => `${displayChord(c.chord)}에서 ${c.muted[w.stringIdx]}`).join(', ');
-                return (
-                  <div key={w.stringIdx} data-string={4 - w.stringIdx}><span class="pill-str">{NAMES[w.stringIdx]}</span><span class="drill-wk">{4 - w.stringIdx}번 줄{which ? <small class="muted">{which}</small> : null}</span>
-                    {w.count ? <span class="cnt num bad">{w.count}번</span> : null}
-                    {w.medium ? <small class="muted" style={w.count ? undefined : { marginLeft: 'auto' }}>{w.count ? `(+약한 판정 ${w.medium})` : `약한 판정 ${w.medium}번`}</small> : null}</div>
-                );
-              })}
-            </div>
-          ) : <p class="foot-note" data-testid="drill-res-weak-none">안 울린 줄이 없었습니다.</p>}
-          {s.undetermined ? <p class="foot-note">F, Am처럼 4번 줄과 1번 줄이 같은 음인 코드는 어느 줄인지 구분할 수 없어 따로 셉니다({s.undetermined}번).</p> : null}
-          {s.transitions.list.length ? (
-            <>
-              <div class="h3">전환별</div>
-              <div class="tr-cells num" data-testid="drill-res-transitions">
-                {s.transitions.list.map((t) => {
-                  const v = TR_VIEW[t.verdict];
-                  return (
-                    <div key={t.beat} class={`tr-cell ${v.cls}`} data-beat={t.beat} data-verdict={t.verdict} data-timing={t.timing}>
-                      <span class="bn">{displayChord(t.from)}→{displayChord(t.to)}</span><Icon id={v.icon} />{v.text}
-                    </div>
-                  );
-                })}
-              </div>
-            </>
-          ) : null}
-          {saved === 'yes' ? <p class="foot-note" data-testid="drill-res-saved">연습 기록을 이 기기에 저장했습니다({mmss(played)}).</p> : null}
-          {saved === 'fail' ? <Banner kind="bad" title="기록을 저장하지 못했습니다" testid="drill-save-fail">저장 공간을 확인한 뒤 다시 연습하세요.</Banner> : null}
-        </div>
-        <div class="actions">
-          <button type="button" class="btn l" data-testid="drill-setup-again" onClick={() => setPhase('setup')}>설정 바꾸기</button>
-          <button type="button" class="btn primary l" data-testid="drill-again" onClick={() => void begin()}><Icon id="i-restart" />다시 연습</button>
-        </div>
-      </div>
-    );
+    return <DrillResult plan={plan} all={all} saved={saved} played={played} silent={silent} calId={calUsed.current}
+      onBack={onBack} onSetup={() => setPhase('setup')} onAgain={() => void begin()} />;
   }
 
   // ---------- 진행 중(카운트인 포함) ----------
@@ -387,6 +344,97 @@ export function DrillScreen({ store, settings, onBack, initial, onOpenCalibratio
           </div>
         )}
         <div class="drill-count num" data-testid="drill-live">성공한 전환 {ok} / {done}</div>
+      </div>
+    </div>
+  );
+}
+
+
+/** 결과 화면(정적 렌더 시험 가능). 판정 규칙 없음: drillStats로 엔진 판정을 모아 보여 주기만 한다 */
+export function DrillResult({ plan, all, saved, played, silent, calId, onBack, onSetup, onAgain }: {
+  plan: DrillPlan; all: Judgment[]; saved: 'no' | 'yes' | 'fail'; played: number; silent: boolean; calId: string;
+  onBack(): void; onSetup(): void; onAgain(): void;
+}) {
+  const s = drillStats(all, plan);
+  return (
+    <div class="screen drill" data-testid="drill-result" data-saved={saved === 'yes' ? '1' : '0'} data-cal={calId}>
+      <header class="appbar">
+        <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />뒤로</button>
+        <span class="muted">{displayChord(plan.chords[0])} ↔ {displayChord(plan.chords[1])}, {plan.bpm} BPM</span>
+      </header>
+      <div class="body">
+        {silent ? <Banner kind="info" icon="i-pause" title="8박 동안 소리가 없어 멈췄습니다" testid="drill-silent">그때까지의 결과입니다.</Banner> : null}
+        <h1 class="song-title">전환 연습 결과</h1>
+        <div class="metrics">
+          <div class="metric"><div class="k">성공한 전환<small>바뀐 첫 박의 코드가 '맞음'인 전환</small></div>
+            <div class="v num" data-testid="drill-res-success">{s.transitions.success} / {s.transitions.total}</div></div>
+          <div class="metric"><div class="k">전환 정확도<small>{s.transitions.success + s.transitions.failed}번 중 {s.transitions.success}번 맞음{s.transitions.mismatch ? `, 틀림 ${s.transitions.mismatch}` : ''}{s.transitions.missed ? `, 놓침 ${s.transitions.missed}` : ''}{s.transitions.uncertain ? ` (불확실 ${s.transitions.uncertain}번은 뺌)` : ''}</small></div>
+            <div class="v num" data-testid="drill-res-rate">{pct(s.transitions.rate)}</div></div>
+          <div class="metric"><div class="k">박자 정확<small>±50ms 안, {s.judged}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
+            <div class="v num" data-testid="drill-res-timing">{pct(s.timing.rate)}</div></div>
+          {s.chords.map((c) => (
+            <div class="metric" key={c.chord}><div class="k"><ChordText display={displayChord(c.chord)} /> 맞음<small>{c.match + c.mismatch}번 중 {c.match}번{c.uncertain ? `, 불확실 ${c.uncertain}번 제외` : ''}</small></div>
+              <div class="v num" data-testid={`drill-res-chord-${c.chord}`}>{pct(c.rate)}</div></div>
+          ))}
+        </div>
+        {maybeMisjudged(s) ? (
+          <Banner kind="unsure" title="'틀림'으로 나온 전환 중 일부는 판정 오류일 수 있습니다" testid="drill-res-doubt">
+            코드를 바르게 잡았다고 생각되면 아래 '전환별 자세히'에서 그 박을 확인하고, 운지를 바꾸지 말고 그대로 연습하세요.
+          </Banner>
+        ) : null}
+        <div class="h3">자주 안 울린 줄</div>
+        {s.weak.length ? (
+          <div class="weak-list" data-testid="drill-res-weak">
+            {s.weak.map((w) => {
+              // 큰 숫자·괄호와 같은 기준: 안 울림(신뢰도 high)과 약한 판정(medium)을 코드별로 따로
+              const hi = s.chords.filter((c) => c.muted[w.stringIdx]! > 0).map((c) => `${displayChord(c.chord)}에서 ${c.muted[w.stringIdx]}번`);
+              const md = s.chords.filter((c) => c.mutedWeak[w.stringIdx]! > 0).map((c) => `${displayChord(c.chord)} ${c.mutedWeak[w.stringIdx]}`);
+              const which = [hi.join(', '), md.length ? `약한 판정 ${md.join(', ')}` : ''].filter(Boolean).join(' · ');
+              return (
+                <div key={w.stringIdx} data-string={4 - w.stringIdx}><span class="pill-str">{NAMES[w.stringIdx]}</span><span class="drill-wk">{4 - w.stringIdx}번 줄{which ? <small class="muted">{which}</small> : null}</span>
+                  {w.count ? <span class="cnt num bad">{w.count}번</span> : null}
+                  {w.medium ? <small class="muted" style={w.count ? undefined : { marginLeft: 'auto' }}>{w.count ? `(+약한 판정 ${w.medium})` : `약한 판정 ${w.medium}번`}</small> : null}</div>
+              );
+            })}
+          </div>
+        ) : <p class="foot-note" data-testid="drill-res-weak-none">안 울린 줄이 없었습니다.</p>}
+        {s.undetermined ? <p class="foot-note">F, Am처럼 4번 줄과 1번 줄이 같은 음인 코드는 어느 줄인지 구분할 수 없어 따로 셉니다({s.undetermined}번).</p> : null}
+        {s.transitions.list.length ? (
+          <>
+            <div class="h3">전환별</div>
+            <div class="tr-cells num" data-testid="drill-res-transitions">
+              {s.transitions.list.map((t) => {
+                const v = TR_VIEW[t.verdict];
+                return (
+                  <div key={t.beat} class={`tr-cell ${v.cls}`} data-beat={t.beat} data-verdict={t.verdict} data-timing={t.timing}>
+                    <span class="bn">{displayChord(t.from)}→{displayChord(t.to)}</span><Icon id={v.icon} />{v.text}
+                  </div>
+                );
+              })}
+            </div>
+            <div class="h3">전환별 자세히</div>
+            <ol class="drill-detail" data-testid="drill-res-detail" aria-label="전환 박별 판정">
+              {s.transitions.list.map((t) => {
+                const v = TR_VIEW[t.verdict], tm = trTiming(t);
+                return (
+                  <li key={t.beat} data-beat={t.beat} data-verdict={t.verdict} data-timing={t.timing} data-offset={t.offsetMs === null ? '' : t.offsetMs.toFixed(1)}>
+                    <span class="dd-at num">{Math.floor(t.beat / plan.beatsPerBar) + 1}마디 {(t.beat % plan.beatsPerBar) + 1}박</span>
+                    <span class="dd-ch">{displayChord(t.from)}→{displayChord(t.to)}</span>
+                    <span class={`jd ${v.cls}`}><Icon id={v.icon} />{v.text}</span>
+                    {t.verdict === 'missed' ? null : <span class={`jd ${tm.cls}`}><Icon id={tm.icon} />{tm.text}</span>}
+                  </li>
+                );
+              })}
+            </ol>
+            <p class="foot-note">'놓침'은 그 박에서 소리를 듣지 못한 것입니다(코드가 틀렸다는 뜻이 아님). 성공한 전환 수에는 들지 않습니다.</p>
+          </>
+        ) : null}
+        {saved === 'yes' ? <p class="foot-note" data-testid="drill-res-saved">연습 기록을 이 기기에 저장했습니다({mmss(played)}).</p> : null}
+        {saved === 'fail' ? <Banner kind="bad" title="기록을 저장하지 못했습니다" testid="drill-save-fail">저장 공간을 확인한 뒤 다시 연습하세요.</Banner> : null}
+      </div>
+      <div class="actions">
+        <button type="button" class="btn l" data-testid="drill-setup-again" onClick={onSetup}>설정 바꾸기</button>
+        <button type="button" class="btn primary l" data-testid="drill-again" onClick={onAgain}><Icon id="i-restart" />다시 연습</button>
       </div>
     </div>
   );
