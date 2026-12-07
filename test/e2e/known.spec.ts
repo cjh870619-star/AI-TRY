@@ -90,6 +90,8 @@ test('할 줄 앎 토글 → 코드 목록 표시 → 단계 일괄 → 라이�
   await page.getByTestId('transpose').getByRole('button', { name: '반음 올리기' }).click();
   await expect(page.getByTestId('transpose-value')).toHaveText('+2');
   await settled(page);
+  // 라이브러리에서 연 곡은 뒤로 단추가 그대로 '라이브러리'
+  await expect(page.getByTestId('back')).toHaveText('라이브러리');
   await page.getByTestId('back').click();
   await page.getByTestId('known-filter').getByRole('radio').nth(1).click();
   await expect(titles(page)).toHaveText(['Twinkle, Twinkle, Little Star', 'Mary Had a Little Lamb']);

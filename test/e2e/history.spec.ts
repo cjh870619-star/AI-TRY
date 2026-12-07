@@ -112,7 +112,8 @@ test('기록 화면: 연속일·이번 주·7일 막대·자주 틀린 코드·�
   // 곡 기록을 누르면 그 곡 악보
   await items.nth(0).locator('.row-main').click();
   await expect(page.getByTestId('song-title')).toHaveText('아리랑');
-  // 재작업 하8: 기록에서 연 곡의 뒤로 → 기록 화면
+  // 재작업 하8: 기록에서 연 곡의 뒤로 단추는 '연습 기록'(J의 backLabel), 누르면 기록 화면
+  await expect(page.getByTestId('back')).toHaveText('연습 기록');
   await page.getByTestId('back').click();
   await expect(page.getByTestId('history-screen')).toBeVisible();
 

@@ -290,7 +290,8 @@ export function App() {
   let body;
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
-    body = <SongScreen song={openSong} settings={settings} onBack={() => (from === 'history' ? openHistory() : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
+    body = <SongScreen song={openSong} settings={settings} backLabel={from === 'history' ? '연습 기록' : '라이브러리'}
+      onBack={() => (from === 'history' ? openHistory() : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
   } else if (screen.kind === 'chordRoot') {
