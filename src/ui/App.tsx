@@ -1,7 +1,9 @@
 /**
  * 앱 진입: 하단 탭(튜너/라이브러리/코드/설정) + 전체 화면(악보 보기, 가져오기 미리보기·실패, 붙여넣기, 단축어 안내).
  * 가져오기 수신: ① URL 해시(#import= / #importraw=, 시작 때와 hashchange) ② 홈 화면 앱 클립보드 배너(누를 때만 읽음).
+ * 4차(개발팀 I): 연습 기록 화면, 할 줄 아는 코드(설정 KNOWN_CHORDS_KEY), 코드 전환 연습 화면(개발팀 H의 DrillScreen) 연결.
  */
+import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { IconDefs, Icon } from './Icons.tsx';
 import { TunerScreen } from './TunerScreen.tsx';
@@ -13,8 +15,8 @@ import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
 import {
-  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError,
-  type AppSettings, type PersistState, type Song, type Store,
+  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY,
+  type AppSettings, type PersistState, type PracticeSession, type Song, type Store,
 } from '../store/index.ts';
 import { fail, type ImportFailure, type ImportPayload, type ImportSuccess } from '../import/index.ts';
 import {
@@ -31,10 +33,26 @@ import { newAudioContext } from '../practice/eval-mic.ts';
 import { LicensesScreen } from './LicensesScreen.tsx';
 import { pickCalibration } from '../practice/calibration-pick.ts';
 import type { Calibration } from '../store/index.ts';
+import { HistoryScreen } from './HistoryScreen.tsx';
+import { drillPartner, markAllKnown, normalizeKnown, toggleKnown, chordKey } from './known-chords.ts';
+
+/**
+ * 코드 전환 연습 화면 연결 자리: 개발팀 H가 ./DrillScreen.tsx 에서 `export function DrillScreen(props: DrillScreenProps)`를
+ * 내보내면 빌드 때 자동으로 붙는다(파일이 없으면 진입 카드·단추를 숨김). SongScreen의 PlaybackBar 연결과 같은 방식.
+ */
+export interface DrillScreenProps {
+  store: Store;
+  settings: AppSettings;
+  onBack(): void;
+  initial?: [string, string];
+  onOpenCalibration?(): void;
+}
+const drillMods = import.meta.glob<{ DrillScreen?: ComponentType<DrillScreenProps> }>('./DrillScreen.tsx', { eager: true });
+const DrillScreen = Object.values(drillMods)[0]?.DrillScreen;
 
 type ImportSource = ReceiveChannel;
 /** 연습·보정·검증 기록 중에는 링크 가져오기로 화면을 바꾸지 않고 끝난 뒤 연다(보안 검토 하6) */
-const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck']);
+const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck', 'drill']);
 
 type Screen =
   | { kind: 'tab' }
@@ -50,7 +68,10 @@ type Screen =
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
   | { kind: 'chordRoot'; root: string }
   | { kind: 'chord'; name: string; shapeIndex: number; back: Screen; backLabel: string }
-  | { kind: 'chordCheck'; name: string; shapeIndex: number; back: Screen; ctx: AudioContext | null };
+  | { kind: 'chordCheck'; name: string; shapeIndex: number; back: Screen; ctx: AudioContext | null }
+  /** 4차: 연습 기록 / 코드 전환 연습(back = 돌아갈 화면) */
+  | { kind: 'history' }
+  | { kind: 'drill'; initial?: [string, string]; back: Screen };
 
 const SOURCES = loadBuiltinSources();
 
@@ -79,6 +100,10 @@ export function App() {
   // 저장 중인 쓰기 수(시험·디버그용 data-pending 표시)
   const [pending, setPending] = useState(0);
   const storeRef = useRef<Promise<Store> | null>(null);
+  // 4차: 할 줄 아는 코드(정규화 키), 연습 기록(기록 화면을 열 때 읽음, null = 읽는 중), 전환 연습 화면에 넘길 저장소
+  const [known, setKnown] = useState<string[]>([]);
+  const [sessions, setSessions] = useState<PracticeSession[] | null>(null);
+  const [storeObj, setStoreObj] = useState<Store | null>(null);
   const screenRef = useRef(screen);
   screenRef.current = screen;
   const pendingLink = useRef<string | null>(null);
@@ -105,7 +130,9 @@ export function App() {
         const store = await getStore();
         if (!alive) return;
         setStoreKind(store.kind);
+        setStoreObj(store);
         setSettings(await loadAppSettings(store));
+        setKnown(normalizeKnown(await store.getSetting(KNOWN_CHORDS_KEY)));
         await reloadSongs(store);
         const views = await Promise.all(SOURCES.map((b) => store.getSetting<Song['view']>(builtinViewKey(b.id))));
         setBuiltin(SOURCES.map((b, i) => builtinToSong(b, views[i])));
@@ -223,6 +250,22 @@ export function App() {
     void guard((s) => saveAppSettings(s, next));
   }
 
+  function changeKnown(next: string[]) {
+    setKnown(next);
+    void guard((s) => s.setSetting(KNOWN_CHORDS_KEY, next));
+  }
+
+  function openHistory() {
+    setSessions(null);
+    setScreen({ kind: 'history' });
+    void guard(async (st) => { setSessions(await st.listSessions()); });
+  }
+
+  /** 전환 연습 화면(H) 열기. 화면이 없거나 저장소가 아직 없으면 undefined → 진입점 숨김 */
+  const openDrill = DrillScreen && storeObj
+    ? (back: Screen, initial?: [string, string]) => setScreen(initial ? { kind: 'drill', initial, back } : { kind: 'drill', back })
+    : undefined;
+
   function changeView(song: Song, view: Song['view']) {
     if (song.origin.kind === 'builtin') {
       setBuiltin((list) => list.map((s) => (s.id === song.id ? { ...s, view } : s)));
@@ -257,6 +300,9 @@ export function App() {
     body = <ChordDetailScreen key={cur.name} name={cur.name} shapeIndex={cur.shapeIndex} settings={settings} backLabel={cur.backLabel}
       onShape={(i) => setScreen({ ...cur, shapeIndex: i })}
       onBack={() => setScreen(cur.back)}
+      known={known.includes(chordKey(cur.name) ?? '')}
+      onKnown={(on) => changeKnown(toggleKnown(known, cur.name, on))}
+      onDrill={openDrill ? () => openDrill(cur, drillPartner(cur.name)) : undefined}
       // 누름 안에서 AudioContext를 만들어 넘긴다(iOS 마이크·오디오 시작 조건)
       onCheck={(i) => setScreen({ kind: 'chordCheck', name: cur.name, shapeIndex: i, back: { ...cur, shapeIndex: i }, ctx: newAudioContext() })} />;
   } else if (screen.kind === 'chordCheck') {
@@ -279,6 +325,17 @@ export function App() {
       onSave={async (c) => { const st = await getStore(); await st.putCalibration(c); setCals(await st.listCalibrations()); }}
       onClose={() => setScreen(screen.back)}
       onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
+  } else if (screen.kind === 'history') {
+    body = <HistoryScreen sessions={sessions} songs={all}
+      onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
+      onOpenSong={(id) => setScreen({ kind: 'song', id })}
+      onOpenDrill={openDrill ? (pair) => openDrill({ kind: 'history' }, pair) : undefined}
+      onDelete={(id) => guard(async (st) => { await st.deleteSession(id); setSessions(await st.listSessions()); })} />;
+  } else if (screen.kind === 'drill' && DrillScreen && storeObj) {
+    const cur = screen;
+    body = <DrillScreen key={cur.initial ? cur.initial.join('|') : 'drill'} store={storeObj} settings={settings} initial={cur.initial}
+      onBack={() => { if (cur.back.kind === 'history') openHistory(); else setScreen(cur.back); }}
+      onOpenCalibration={() => setScreen({ kind: 'calib', back: cur })} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {
@@ -298,6 +355,8 @@ export function App() {
         {tab === 'tuner' ? <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb} /> : null}
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} banner={storeBanner}
+            known={known} onHistory={openHistory}
+            onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
             onImport={() => setSheet(true)}
             onRename={(s, title) => guard(async (st) => { await st.putSong({ ...s, title, updatedAt: Date.now() }); await reloadSongs(st); })}
@@ -307,6 +366,8 @@ export function App() {
           <ChordListScreen settings={settings} query={chordQuery} onQuery={setChordQuery}
             scrollY={chordScroll.current} onLeave={(y) => { chordScroll.current = y; }}
             onRoot={(root) => setScreen({ kind: 'chordRoot', root })}
+            known={known} onKnownMany={(names) => changeKnown(markAllKnown(known, names))}
+            onDrill={openDrill ? () => openDrill({ kind: 'tab' }) : undefined}
             onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '코드' })} />
         ) : null}
         {tab === 'settings' ? (
@@ -318,6 +379,7 @@ export function App() {
             onClearAll={() => guard(async (st) => {
               await st.clearAll();
               setImported([]);
+              setKnown([]);
               setSettings(DEFAULT_SETTINGS);
               setBuiltin(SOURCES.map((b) => builtinToSong(b)));
               setCals([]);

@@ -1,6 +1,7 @@
 /**
  * 코드 탭(13c 설계 4.1~4.3, 시안 01~05·14·15): 코드 목록(검색 + 근음 칩 + 기초 코드 단계), 근음별 전체, 코드 상세.
  * 손가락 설명·팁·구성음은 G의 chordHowTo 출력을 그대로 보여 준다(그림과 같은 운지 데이터에서 만든 문장).
+ * 4차(개발팀 I): 할 줄 앎 표시(목록 별 표시·단계 일괄·상세 토글), '코드 전환 연습' 진입(목록 맨 위 카드·상세 단추).
  */
 import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AppSettings } from '../store/types.ts';
@@ -13,6 +14,7 @@ import {
   BASIC_STAGES, ROOT_CHIPS, chordKind, displayName, lowGNote, namesForRoot, searchChords, shapeOptions, stepBadge, stringNotesView, unicodeNotes, visibleTips, SEARCH_MAX,
 } from './chords-model.ts';
 import { playChordSound, stopChordSound } from './chord-sound.ts';
+import { chordKey } from './known-chords.ts';
 
 const tuningLabel = (s: AppSettings) => (s.tuning === 'lowG' ? '로우G' : '표준');
 
@@ -26,19 +28,25 @@ export function DifficultyLabel({ level }: { level: number }) {
   );
 }
 
-function ChordRows({ names, hit, lefty, onChord, testid }: { names: string[]; hit?: string | null; lefty: boolean; onChord: (n: string) => void; testid: string }) {
+/** 할 줄 아는 코드 작은 표시(별 + 글자, 색만으로 구분하지 않음) */
+function KnownMark() {
+  return <span class="known-mark"><span aria-hidden="true">★</span>할 줄 앎</span>;
+}
+
+function ChordRows({ names, hit, lefty, onChord, testid, known }: { names: string[]; hit?: string | null; lefty: boolean; onChord: (n: string) => void; testid: string; known?: Set<string> }) {
   return (
     <ul class="list" data-testid={testid}>
       {names.map((n) => {
         const shape = bestShape(n);
         const c = parseChord(n)!;
+        const isKnown = !!known?.has(chordKey(n) ?? '');
         return (
           <li key={n} class="row">
             <button type="button" class="row-main" data-testid={`chord-row-${n}`} onClick={() => onChord(n)}
-              aria-label={`${displayName(n)} 코드, ${chordKind(n)}, 난이도 ${DIFFICULTY_LABELS[shape?.difficulty ?? 0] ?? ''}`}>
+              aria-label={`${displayName(n)} 코드, ${chordKind(n)}, 난이도 ${DIFFICULTY_LABELS[shape?.difficulty ?? 0] ?? ''}${isKnown ? ', 할 줄 앎' : ''}`}>
               <span class="dgbox"><ChordDiagram name={displayName(n)} shape={shape} size={62} lefty={lefty} /></span>
               <span class="grow">
-                <span class="t"><ChordText display={displayName(n)} />{n === hit ? <span class="hit-tag">찾은 코드</span> : null}</span>
+                <span class="t"><ChordText display={displayName(n)} />{n === hit ? <span class="hit-tag">찾은 코드</span> : null}{isKnown ? <KnownMark /> : null}</span>
                 <span class="s">{displayName(c.rootName)} {chordKind(n).split(' ').slice(1).join(' ')} · {shape ? <DifficultyLabel level={shape.difficulty} /> : '운지 없음'}</span>
               </span>
             </button>
@@ -50,11 +58,19 @@ function ChordRows({ names, hit, lefty, onChord, testid }: { names: string[]; hi
 }
 
 /** 코드 탭 첫 화면. 검색어·스크롤 위치는 App이 들고 있어 탭을 바꿔도 남는다 */
-export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scrollY, onLeave }: {
+export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scrollY, onLeave, known, onKnownMany, onDrill }: {
   settings: AppSettings; query: string; onQuery: (q: string) => void; onRoot: (root: string) => void; onChord: (name: string) => void;
   scrollY?: number; onLeave?: (y: number) => void;
+  /** 할 줄 아는 코드(정규화 키). 없으면 표시 안 함 */
+  known?: string[];
+  /** 기초 단계 '이 단계 모두 할 줄 앎' */
+  onKnownMany?: (names: string[]) => void;
+  /** 코드 전환 연습 화면 열기(화면이 없으면 undefined → 카드 숨김) */
+  onDrill?: () => void;
 }) {
   const lefty = settings.hand === 'left';
+  const knownSet = known ? new Set(known) : undefined;
+  const isKnown = (n: string) => !!knownSet?.has(chordKey(n) ?? '');
   const res = searchChords(query);
   useEffect(() => {
     if (scrollY) window.scrollTo(0, scrollY);
@@ -64,6 +80,13 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
     <div class="screen" data-testid="chords-screen">
       <header class="appbar"><h1>코드</h1><span class="tag strong">{tuningLabel(settings)}</span></header>
       <div class="body">
+        {onDrill ? (
+          <button type="button" class="drill-card" data-testid="drill-card" onClick={onDrill}>
+            <span class="dc-ic" aria-hidden="true">⇄</span>
+            <span class="grow"><b>코드 전환 연습</b><small>메트로놈에 맞춰 두 코드를 번갈아 바꿔 칩니다</small></span>
+            <Icon id="i-play" />
+          </button>
+        ) : null}
         <label class="search">
           <Icon id="i-search" />
           <input type="search" data-testid="chord-search" value={query} placeholder="코드 이름 (예: Am, cm7, Bb)" aria-label="코드 이름으로 찾기"
@@ -73,7 +96,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
         {res.kind === 'list' ? (
           <>
             <p class="group-label" data-testid="search-label">{res.label}</p>
-            <ChordRows names={res.names} hit={res.hit} lefty={lefty} onChord={onChord} testid="search-results" />
+            <ChordRows names={res.names} hit={res.hit} lefty={lefty} onChord={onChord} testid="search-results" known={knownSet} />
           </>
         ) : res.kind === 'none' ? (
           <div class="state" data-testid="search-empty">
@@ -90,17 +113,25 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
               ))}
             </div>
             <p class="group-label">기초 코드 · 처음 배우는 순서</p>
-            {BASIC_STAGES.map((st) => (
+            {BASIC_STAGES.map((st, si) => (
               <div key={st.title} class="stage">
-                <h2 class="stage-h">{st.title} <small>{st.sub}</small></h2>
+                <div class="stage-row">
+                  <h2 class="stage-h">{st.title} <small>{st.sub}</small></h2>
+                  {knownSet && onKnownMany ? (st.names.every(isKnown)
+                    ? <span class="known-mark stage-all" data-testid={`stage-known-${si}`}><span aria-hidden="true">★</span>모두 할 줄 앎</span>
+                    : <button type="button" class="btn ghost known-stage-btn" data-testid={`stage-known-${si}`} aria-label={`${st.title} ${st.names.map(displayName).join(', ')} 모두 할 줄 앎으로 표시`} onClick={() => onKnownMany(st.names)}>이 단계 모두 할 줄 앎</button>
+                  ) : null}
+                </div>
                 <div class="ch-grid">
                   {st.names.map((n) => {
                     const shape = bestShape(n);
+                    const k = isKnown(n);
                     return (
-                      <button type="button" key={n} class="ch-card" data-testid={`chord-card-${n}`} aria-label={`${displayName(n)} 코드, 난이도 ${DIFFICULTY_LABELS[shape?.difficulty ?? 0] ?? ''}`} onClick={() => onChord(n)}>
+                      <button type="button" key={n} class={`ch-card${k ? ' known' : ''}`} data-testid={`chord-card-${n}`} aria-label={`${displayName(n)} 코드, 난이도 ${DIFFICULTY_LABELS[shape?.difficulty ?? 0] ?? ''}${k ? ', 할 줄 앎' : ''}`} onClick={() => onChord(n)}>
                         <ChordDiagram name={displayName(n)} shape={shape} size={62} lefty={lefty} />
                         <ChordText display={displayName(n)} />
                         {shape ? <DifficultyLabel level={shape.difficulty} /> : null}
+                        {k ? <KnownMark /> : null}
                       </button>
                     );
                   })}
@@ -140,9 +171,13 @@ export function ChordRootScreen({ root, settings, onRoot, onChord, onBack }: {
 
 type Playing = null | { mode: 'strum' } | { mode: 'strings'; string: number | null };
 
-export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onShape, onBack, onCheck }: {
+export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onShape, onBack, onCheck, known, onKnown, onDrill }: {
   name: string; shapeIndex: number; settings: AppSettings; backLabel: string;
   onShape: (i: number) => void; onBack: () => void; onCheck: (shapeIndex: number) => void;
+  /** 할 줄 앎 토글(onKnown이 없으면 숨김) */
+  known?: boolean; onKnown?: (on: boolean) => void;
+  /** 이 코드를 첫 코드로 전환 연습(화면이 없으면 undefined → 숨김) */
+  onDrill?: () => void;
 }) {
   const shapes = useMemo(() => getShapes(name).slice(0, 3), [name]);
   const idx = Math.min(Math.max(0, shapeIndex), Math.max(0, shapes.length - 1));
@@ -187,6 +222,20 @@ export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onSha
             </div>
           </div>
         </div>
+        {onKnown || onDrill ? (
+          <div class="known-actions">
+            {onKnown ? (
+              <button type="button" class={`btn known-toggle${known ? ' on' : ''}`} data-testid="known-toggle" aria-pressed={!!known} onClick={() => onKnown(!known)}>
+                <span class="star" aria-hidden="true">{known ? '★' : '☆'}</span>할 줄 앎
+              </button>
+            ) : null}
+            {onDrill ? (
+              <button type="button" class="btn" data-testid="drill-from-chord" onClick={() => { stopChordSound(); setPlaying(null); onDrill(); }}>
+                <span aria-hidden="true">⇄</span>이 코드로 전환 연습
+              </button>
+            ) : null}
+          </div>
+        ) : null}
         <div class="dg-card">
           <ChordDiagram name={disp} shape={shape} size={200} lefty={lefty} highlight={hl} />
           {how ? (

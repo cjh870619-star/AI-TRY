@@ -1,10 +1,14 @@
-/** 라이브러리(시안 3·13): 제목 검색, 전체/기본곡/가져온 곡, 이름 바꾸기, 삭제 확인 1회, 빈 상태 */
-import { useState } from 'preact/hooks';
+/**
+ * 라이브러리(시안 3·13): 제목 검색, 전체/기본곡/가져온 곡, 이름 바꾸기, 삭제 확인 1회, 빈 상태.
+ * 4차(개발팀 I): 상단 [연습 기록] 단추, 할 줄 아는 코드 필터 칩(전체 / 지금 칠 수 있는 곡 / 1개만 더 배우면).
+ */
+import { useMemo, useState } from 'preact/hooks';
 import type { Song } from '../store/types.ts';
 import { Banner, ChordText, Dialog, Seg } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import { displayChord } from './song-view.ts';
 import { guessKey, chordsOf, parseChordPro } from '../music/index.ts';
+import { filterByKnown, type KnownFilter } from './known-chords.ts';
 
 type Filter = 'all' | 'builtin' | 'import';
 
@@ -23,34 +27,61 @@ function subOf(s: Song): string {
   return [s.artist, src].filter(Boolean).join(', ');
 }
 
-export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner }: {
+export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onChord, initialKnownFilter }: {
   builtin: Song[]; imported: Song[];
   onOpen: (s: Song) => void; onImport: () => void;
   onRename: (s: Song, title: string) => Promise<void>; onDelete: (s: Song) => Promise<void>;
   banner?: preact.ComponentChildren;
+  /** 할 줄 아는 코드(정규화 키). undefined면 필터 칩·안내를 그리지 않음 */
+  known?: string[];
+  onHistory?: () => void;
+  /** '1개만 더 배우면'의 배울 코드 단추 → 코드 상세 */
+  onChord?: (name: string) => void;
+  initialKnownFilter?: KnownFilter;
 }) {
   const [q, setQ] = useState('');
   const [f, setF] = useState<Filter>('all');
+  const [kf, setKf] = useState<KnownFilter>(initialKnownFilter ?? 'all');
+  const hasKnown = !!known && known.length > 0;
+  const mode: KnownFilter = hasKnown ? kf : 'all';
+  // 곡별 '모르는 코드'(화면에 보이는 코드 기준). 전체 모드에서는 계산하지 않음
+  const fit = useMemo(() => {
+    if (mode === 'all') return null;
+    const m = new Map<string, { name: string }[]>();
+    for (const x of filterByKnown([...imported, ...builtin], known!, mode)) m.set(x.song.id, x.missing);
+    return m;
+  }, [mode, known, imported, builtin]);
+  const pass = (list: Song[]) => (fit ? list.filter((s) => fit.has(s.id)) : list);
   const [menu, setMenu] = useState<Song | null>(null);
   const [renaming, setRenaming] = useState<Song | null>(null);
   const [newTitle, setNewTitle] = useState('');
   const [deleting, setDeleting] = useState<Song | null>(null);
 
-  const imp = filterSongs([...imported].sort((a, b) => b.updatedAt - a.updatedAt), q, f);
-  const bi = filterSongs(builtin, q, f);
+  const imp = pass(filterSongs([...imported].sort((a, b) => b.updatedAt - a.updatedAt), q, f));
+  const bi = pass(filterSongs(builtin, q, f));
   const searching = q.trim() !== '';
 
-  const row = (s: Song) => (
+  const row = (s: Song) => {
+    const learn = mode === 'one' ? fit?.get(s.id)?.[0] : undefined;
+    return (
     <li class="row" key={s.id} data-testid="song-row" data-kind={s.origin.kind}>
       <button type="button" class="row-main" onClick={() => onOpen(s)}>
         <span class="key" aria-label={`키 ${keyOf(s)}`}><ChordText display={displayChord(keyOf(s))} /></span>
         <span class="grow"><span class="t" data-testid="song-title-cell">{s.title}</span><span class="s">{subOf(s)}</span></span>
       </button>
+      {learn ? (
+        onChord ? (
+          <button type="button" class="learn-chord" data-testid="learn-chord" aria-label={`배울 코드 ${displayChord(learn.name)} 잡는 법 보기`} onClick={() => onChord(learn.name)}>
+            <small>배울 코드</small><ChordText display={displayChord(learn.name)} />
+          </button>
+        ) : <span class="learn-chord" data-testid="learn-chord"><small>배울 코드</small><ChordText display={displayChord(learn.name)} /></span>
+      ) : null}
       {s.origin.kind === 'import' ? (
         <button type="button" class="btn icon ghost" aria-label={`${s.title} 더 보기`} data-testid="row-more" onClick={() => setMenu(s)}><Icon id="i-more" /></button>
       ) : null}
     </li>
-  );
+    );
+  };
 
   return (
     <div class="screen" data-testid="library-screen">
@@ -60,6 +91,11 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
       </header>
       <div class="body">
         {banner}
+        {onHistory ? (
+          <button type="button" class="hist-open" data-testid="open-history" onClick={onHistory}>
+            <Icon id="i-wait" /><span class="grow">연습 기록</span><span class="chev" aria-hidden="true">›</span>
+          </button>
+        ) : null}
         <label class="search">
           <Icon id="i-search" />
           <input type="search" placeholder="제목으로 찾기" aria-label="제목으로 찾기" value={q} data-testid="search"
@@ -67,12 +103,22 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
         </label>
         <Seg label="곡 구분" value={f} onChange={setF} testid="filter"
           options={[{ value: 'all', label: '전체' }, { value: 'builtin', label: '기본곡' }, { value: 'import', label: '가져온 곡' }]} />
+        {known ? (hasKnown ? (
+          <div class="known-chips" role="radiogroup" aria-label="할 줄 아는 코드로 곡 찾기" data-testid="known-filter">
+            {([['all', '전체'], ['ready', '지금 칠 수 있는 곡'], ['one', '1개만 더 배우면']] as const).map(([v, label]) => (
+              <button type="button" role="radio" key={v} aria-checked={kf === v} class="known-chip" onClick={() => setKf(v)}>{label}</button>
+            ))}
+          </div>
+        ) : <p class="known-hint" data-testid="known-hint">코드 탭에서 할 줄 아는 코드를 표시하세요</p>) : null}
+        {mode !== 'all' && !searching && imp.length === 0 && bi.length === 0 ? (
+          <p class="empty-search" data-testid="known-none">{mode === 'ready' ? '할 줄 아는 코드로만 칠 수 있는 곡이 아직 없습니다' : '코드 1개만 더 배우면 되는 곡이 없습니다'}</p>
+        ) : null}
 
         {searching && imp.length === 0 && bi.length === 0 ? (
           <p class="empty-search" data-testid="no-result">'{q.trim()}' 제목의 곡이 없습니다</p>
         ) : null}
 
-        {f !== 'builtin' ? (
+        {f !== 'builtin' && (mode === 'all' || imp.length > 0) ? (
           <>
             <div class="group-label">가져온 곡</div>
             {imported.length === 0 ? (

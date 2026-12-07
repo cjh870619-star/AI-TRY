@@ -421,3 +421,80 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .listen-head .icon { width: 32px; height: 32px; }
 .strs .unsure { background: var(--c-unsure-soft); }
 .state .st-h, .state p { overflow-wrap: anywhere; }
+
+/* ---------- 4차 개발팀 I: 연습 기록(hist-*) · 할 줄 아는 코드(known-*) · 전환 연습 진입(drill-card) ---------- */
+.hist-open { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--hit); padding: 0 14px; border-radius: var(--r-m); border: 0; background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-bold); text-align: left; cursor: pointer; }
+.hist-open .icon { width: 24px; height: 24px; color: var(--c-accent); }
+.hist-open .grow { flex: 1; }
+.hist-open .chev { font-size: 24px; color: var(--c-ink-2); }
+.hist-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hist-stat { background: var(--c-surface); border-radius: var(--r-m); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px; }
+.hist-stat .lbl { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.hist-stat b { font-size: 34px; font-weight: var(--fw-heavy); line-height: 1.1; color: var(--c-ink); }
+.hist-stat small { font-size: var(--fs-small); color: var(--c-ink-2); overflow-wrap: anywhere; }
+.hist-bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; align-items: end; }
+.hist-bars li { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hist-bars .v { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.hist-bars .bar-track { display: flex; align-items: flex-end; width: 100%; height: 88px; border-bottom: 2px solid var(--c-line-strong); }
+.hist-bars .bar { display: block; width: 100%; background: var(--c-accent); border-radius: 6px 6px 0 0; }
+.hist-bars .d { display: flex; flex-direction: column; align-items: center; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); line-height: 1.2; }
+.hist-bars .d small { font-size: var(--fs-caption); font-weight: var(--fw-medium); }
+.hist-bars li.today .d, .hist-bars li.today .v { color: var(--c-ink); }
+.hist-bars li.today .d::after { content: "오늘"; font-size: var(--fs-caption); color: var(--c-accent); }
+.sec-card h2 small { font-size: var(--fs-small); font-weight: var(--fw-medium); color: var(--c-ink-2); margin-left: 4px; }
+.hist-weak { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.hist-weak li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.hist-weak .cn { font-size: 26px; color: var(--c-ink); }
+.hist-weak li > span:last-child { color: var(--c-ink-2); }
+.hist-weak li b { color: var(--c-ink); }
+.hist-pct { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; font-size: var(--fs-small); color: var(--c-ink-2); }
+.hist-pct b { color: var(--c-ink); font-size: var(--fs-body); }
+.row-main.static { cursor: default; }
+/* 할 줄 아는 코드 */
+.known-mark { display: inline-flex; align-items: center; gap: 2px; padding: 1px 6px; border-radius: var(--r-xs); font-size: var(--fs-caption); font-weight: var(--fw-bold); background: var(--c-accent-soft); color: var(--c-accent); margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.ch-card .known-mark { margin-left: 0; }
+.ch-card.known { border-color: var(--c-accent); }
+.stage-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 -8px; }
+.stage-row .stage-h { margin: 0 4px; }
+.stage-row .known-mark.stage-all { min-height: 28px; }
+.btn.known-stage-btn { font-size: var(--fs-small); min-height: var(--hit-min); }
+.known-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.known-actions .btn { flex: 1 1 auto; }
+.btn.known-toggle .star { font-size: 22px; line-height: 1; }
+.btn.known-toggle.on { background: var(--c-accent-soft); color: var(--c-accent); outline: 2px solid var(--c-accent); }
+.known-chips { display: flex; gap: 6px; overflow-x: auto; padding: 2px; }
+.known-chip { flex: none; min-height: var(--hit-min); padding: 0 14px; border-radius: var(--r-pill); border: var(--stroke) solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); cursor: pointer; }
+.known-chip[aria-checked="true"] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
+.known-hint { margin: 0; padding: 10px 12px; border-radius: var(--r-s); background: var(--c-surface); color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-bold); }
+.learn-chord { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; min-height: var(--hit-min); padding: 4px 8px; border-radius: var(--r-s); border: var(--stroke) solid var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent); font: inherit; cursor: pointer; }
+.learn-chord small { font-size: var(--fs-caption); font-weight: var(--fw-bold); }
+.learn-chord .cn { font-size: 20px; font-weight: var(--fw-heavy); }
+/* 코드 탭 맨 위: 코드 전환 연습 카드 */
+.drill-card { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 14px; border-radius: var(--r-m); border: var(--stroke) solid var(--c-accent); background: var(--c-accent-soft); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
+.drill-card .dc-ic { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: var(--r-s); background: var(--c-accent); color: var(--c-on-accent); font-size: 24px; font-weight: var(--fw-heavy); }
+.drill-card .grow { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.drill-card b { font-size: 19px; }
+.drill-card small { font-size: var(--fs-small); color: var(--c-ink-2); }
+.drill-card .icon { width: 22px; height: 22px; color: var(--c-accent); }
+
+/* ================= 4차 U1: 코드 전환 연습(개발팀 H, DrillScreen) ================= */
+.drill .seg button { min-height: var(--hit-min); }
+.drill-dgs { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--c-surface); border-radius: var(--r-m); padding: 10px 8px 4px; }
+.drill-dgs figure { margin: 0; display: flex; flex-direction: column; align-items: center; }
+.drill-dgs figcaption { font-size: 34px; color: var(--c-ink); }
+.drill-swap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); font-size: 26px; font-weight: 900; color: var(--c-ink-2); }
+.drill-pairs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.drill-pair { min-height: var(--hit); border-radius: var(--r-s); border: var(--stroke) solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-bold); font-size: var(--fs-small); white-space: nowrap; padding: 0 2px; cursor: pointer; }
+.drill-pair[aria-pressed="true"] { background: var(--c-accent-soft); border-color: var(--c-accent); color: var(--c-ink); outline: 2px solid var(--c-accent); outline-offset: -1px; }
+.drill-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.drill-sel label { display: flex; flex-direction: column; gap: 4px; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.drill-sel select { min-height: var(--hit); font: inherit; font-size: 18px; font-weight: var(--fw-bold); padding: 0 10px; border-radius: var(--r-s); border: var(--stroke) solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); }
+.drill-cap { display: block; font-size: var(--fs-body); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.drill-count { font-size: var(--fs-body); font-weight: var(--fw-heavy); color: var(--c-ink); }
+.tr-cells { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tr-cell { min-height: 56px; border-radius: var(--r-s); border: 2px solid currentColor; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-weight: 800; font-size: 12px; }
+.tr-cell .icon { width: 24px; height: 24px; }
+.tr-cell .bn { color: var(--c-ink-2); font-size: 12px; }
+.tr-cell.ok { background: var(--c-ok-soft); } .tr-cell.bad { background: var(--c-bad-soft); } .tr-cell.unsure { background: var(--c-unsure-soft); }
+.drill-wk { display: flex; flex-direction: column; min-width: 0; }
+.drill-wk small { font-size: var(--fs-caption); font-weight: var(--fw-medium); }
