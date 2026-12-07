@@ -13,6 +13,7 @@ import { bestShape, parseChord, formatChord } from '../../music/index.ts';
 import { ChordDiagram } from '../ChordDiagram.tsx';
 import { ChordText } from '../Common.tsx';
 import { Icon } from '../Icons.tsx';
+import { rangeLabel } from '../../practice/range.ts';
 import './playback-bar.css';
 
 export interface PlaybackBarProps {
@@ -29,6 +30,8 @@ export interface PlaybackBarProps {
   defaultExpanded?: boolean;
   /** 테스트·연습 평가 공유용: 바깥에서 만든 재생기를 넣을 수 있음(넣으면 이 컴포넌트가 dispose하지 않음) */
   player?: AccompPlayer;
+  /** 구간 반복 [시작 마디, 끝 마디](1부터, 끝 포함). null·없음 = 곡 전체(4차 U4) */
+  loop?: [number, number] | null;
 }
 
 const STATUS_TEXT: Record<PlayerSnapshot['status'], string> = {
@@ -58,6 +61,12 @@ export function PlaybackBar(props: PlaybackBarProps) {
     if (u.pattern !== undefined) player.setPattern(u.pattern);
     if (u.melody !== undefined) player.setMelody(u.melody);
   }, [player, chordpro, timeSig, bpm, strumPatternId, song.melody, settings.tuning]);
+
+  // 구간 반복: 곡을 다시 불러온 뒤에도 재생기가 구간을 유지한다(load 다음에 실행되도록 이 자리)
+  const la = props.loop?.[0], lb = props.loop?.[1];
+  useEffect(() => {
+    player.setLoop(la !== undefined && lb !== undefined ? [la - 1, lb - 1] : null);
+  }, [player, la, lb]);
 
   useEffect(() => player.subscribe(setSnap), [player]);
   const onPos = props.onPosition;
@@ -91,10 +100,11 @@ export function PlaybackBar(props: PlaybackBarProps) {
             </div>
             <div class="pb-sub num" data-testid="pb-sub">
               <span>{snap.bpm} BPM, 마디 {snap.bar}/{snap.barCount} · {STATUS_TEXT[snap.status]}</span>
+              {snap.loop ? <span class="pb-tag" data-testid="pb-loop">구간 {rangeLabel(snap.loop)} 반복</span> : null}
               {snap.wakeLockActive ? <span class="pb-tag" data-testid="pb-wake">화면 켜둠</span> : null}
             </div>
           </div>
-          <button type="button" class="pb-icon" aria-label="처음부터" onClick={() => player.restart()}><Icon id="i-restart" /></button>
+          <button type="button" class="pb-icon" aria-label={snap.loop ? '구간 처음부터' : '처음부터'} onClick={() => player.restart()}><Icon id="i-restart" /></button>
           <button type="button" class={`pb-icon pb-expand${expanded ? ' on' : ''}`} aria-label={expanded ? '접기' : '펼치기'} aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}><Icon id="i-expand" /></button>
         </div>
@@ -120,10 +130,10 @@ export function PlaybackBar(props: PlaybackBarProps) {
               {snap.chord ? <ChordDiagram name={disp(snap.chord)} shape={shape} size={110} lefty={lefty} /> : null}
             </div>
             <div class="pb-state num">
-              <Icon id={playing ? 'i-play' : 'i-pause'} /> {STATUS_TEXT[snap.status]} · 마디 {snap.bar}/{snap.barCount} · {snap.beat}박
+              <Icon id={playing ? 'i-play' : 'i-pause'} /> {STATUS_TEXT[snap.status]} · 마디 {snap.bar}/{snap.barCount} · {snap.beat}박{snap.loop ? ` · 구간 ${rangeLabel(snap.loop)} 반복` : ''}
             </div>
             <div class="pb-ctl">
-              <button type="button" class="pb-round" aria-label="처음부터" onClick={() => player.restart()}><Icon id="i-restart" /></button>
+              <button type="button" class="pb-round" aria-label={snap.loop ? '구간 처음부터' : '처음부터'} onClick={() => player.restart()}><Icon id="i-restart" /></button>
               <button type="button" class="pb-round pb-txt" aria-label="한 마디 뒤로" onClick={() => player.moveBar(-1)}>마디<br />−1</button>
               <button type="button" class="pb-bigplay" aria-label={playing ? '일시정지' : '재생'} onClick={() => void player.toggle()}>
                 <Icon id={playing ? 'i-pause' : 'i-play'} />

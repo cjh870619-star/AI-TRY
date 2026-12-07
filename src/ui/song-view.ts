@@ -3,6 +3,10 @@ import {
   bestShape, chordsOf, formatChord, getMeta, guessKey, parseChord, parseChordPro, recommendEasyKey,
   simplifyChord, transposeChordPro, transposeKey, mapChords, serializeChordPro, type ChordProMeta, type ChordShape,
 } from '../music/index.ts';
+import type { Song } from '../store/types.ts';
+import { buildArrangement } from '../accomp/arrangement.ts';
+import { PPQ, type TimeSig } from '../accomp/patterns.ts';
+import { normalizeRange } from '../practice/range.ts';
 
 export const TRANSPOSE_MIN = -6;
 export const TRANSPOSE_MAX = 6;
@@ -117,4 +121,60 @@ export function finalChordPro(chordpro: string, view: { transpose: number; easy:
   const shifted = transposeChordPro(chordpro, clampTranspose(view.transpose));
   if (!view.easy) return shifted;
   return serializeChordPro(mapChords(parseChordPro(shifted).doc, (c) => simplifyChord(c).name));
+}
+
+// ---------------- 구간 반복(4차 U4) ----------------
+/** [시작 마디, 끝 마디](1부터, 끝 포함) */
+export type ViewRange = [number, number];
+/**
+ * 곡별 보기 설정 + 구간. store/types.ts의 Song['view']는 PM 확정 형식이라 바꾸지 않고,
+ * 같은 저장 경로(App.changeView → 기본곡은 setSetting('view:<id>'), 가져온 곡은 putSong)에 range를 함께 넣는다.
+ */
+export type SongViewState = Song['view'] & { range?: ViewRange };
+
+export interface SheetBars {
+  barCount: number;
+  /** 마디(1부터)와 그 마디에서 시작하는 코드(화면 표기). 시작하는 코드가 없으면 울리고 있는 코드 */
+  bars: { n: number; chords: string[] }[];
+  /** `${줄 인덱스}:${부분 인덱스}` → 그 코드가 시작하는 마디들, 걸쳐 있는 마디들(후렴 반복이면 여러 개) */
+  parts: Map<string, { starts: number[]; covers: number[] }>;
+}
+
+/** 최종 ChordPro(조옮김·쉬운 코드 반영)로 반주·연습과 같은 마디 번호를 만든다(같은 buildArrangement 사용) */
+export function sheetBars(finalCp: string, timeSig: TimeSig): SheetBars {
+  const arr = buildArrangement(finalCp, { timeSig });
+  const bt = arr.beatsPerBar * PPQ;
+  const bars: SheetBars['bars'] = Array.from({ length: arr.barCount }, (_, i) => ({ n: i + 1, chords: [] }));
+  const parts: SheetBars['parts'] = new Map();
+  const label = (s: { chord: string | null; source: string }) => (s.chord ? displayChord(s.chord) : s.source);
+  for (const s of arr.slots) {
+    const first = Math.floor(s.startTick / bt);
+    const last = Math.floor((s.startTick + Math.max(1, s.ticks) - 1) / bt);
+    const lb = label(s);
+    const list = bars[first]!.chords;
+    if (list[list.length - 1] !== lb) list.push(lb);
+    for (let b = first + 1; b <= last && b < bars.length; b++) if (!bars[b]!.chords.length) bars[b]!.chords.push(label(s));
+    const key = `${s.lineIndex}:${s.partIndex}`;
+    const p = parts.get(key) ?? { starts: [], covers: [] };
+    if (!p.starts.includes(first + 1)) p.starts.push(first + 1);
+    for (let b = first; b <= last; b++) if (!p.covers.includes(b + 1)) p.covers.push(b + 1);
+    parts.set(key, p);
+  }
+  return { barCount: arr.barCount, bars, parts };
+}
+
+/** 마디 탭: 시작이 없으면 시작으로 잡고(저장 안 함), 있으면 끝으로 구간 확정 */
+export function tapBar(pending: number | null, bar: number): { pending: number | null; range: ViewRange | null } {
+  if (pending === null) return { pending: bar, range: null };
+  return { pending: null, range: [Math.min(pending, bar), Math.max(pending, bar)] };
+}
+
+export function withRange(view: SongViewState, range: ViewRange | null): SongViewState {
+  const { range: _old, ...rest } = view;
+  return range ? { ...rest, range: [range[0], range[1]] } : rest;
+}
+
+/** 저장된 구간(곡 마디 수 안으로 맞춤). 없거나 잘못되면 null */
+export function viewRange(view: Song['view'], barCount: number): ViewRange | null {
+  return normalizeRange((view as SongViewState).range, barCount);
 }

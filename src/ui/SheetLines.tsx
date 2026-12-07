@@ -4,10 +4,16 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 /** 긴 악보는 처음 FIRST줄만 바로 그리고 나머지는 STEP줄씩 나눠 그린다(한 번에 수천 줄 렌더로 화면이 멈추지 않게, 보안 r2 N3) */
 const FIRST = 150;
 const STEP = 300;
-import type { SheetLine } from './song-view.ts';
+import type { SheetBars, SheetLine, ViewRange } from './song-view.ts';
 
-/** current = 반주 중인 줄(ChordPro lines 인덱스). 바뀌면 그 줄을 강조하고 화면 가운데로 스크롤 */
-export function SheetLines({ lines, max, current }: { lines: SheetLine[]; max?: number; current?: number }) {
+/**
+ * current = 반주 중인 줄(ChordPro lines 인덱스). 바뀌면 그 줄을 강조하고 화면 가운데로 스크롤
+ * bars·range(4차 구간 반복): range 안 코드 부분을 강조, showBars면 코드 위에 마디 번호
+ */
+export function SheetLines({ lines, max, current, bars, range, showBars }: {
+  lines: SheetLine[]; max?: number; current?: number;
+  bars?: SheetBars['parts']; range?: ViewRange | null; showBars?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [limit, setLimit] = useState(FIRST);
   const scrolledFor = useRef<number | null>(null);
@@ -44,12 +50,17 @@ export function SheetLines({ lines, max, current }: { lines: SheetLine[]; max?: 
       lyricCount++;
       out.push(
         <div class={`ln${current === l.src ? ' now' : ''}`} key={i} data-src={l.src} aria-current={current === l.src ? 'true' : undefined}>
-          {l.parts.map((p, j) => (
-            <span class="cw" key={j}>
+          {l.parts.map((p, j) => {
+            const info = p.chord && bars ? bars.get(`${l.src}:${j}`) : undefined;
+            const inRange = !!(info && range && info.covers.some((n) => n >= range[0] && n <= range[1]));
+            return (
+            <span class={`cw${inRange ? ' rg-in' : ''}`} key={j} data-bars={info ? info.starts.join(',') : undefined}>
+              {showBars && bars ? <i class="rg-no" aria-hidden={info ? undefined : 'true'}>{info ? info.starts.join('·') : ''}</i> : null}
               <b class={p.chord?.easy ? 'easy' : undefined} data-chord={p.chord?.name} title={p.chord?.easy ? `쉬운 코드 (원래 ${p.chord.original})` : undefined}>{p.chord ? p.chord.display : ''}</b>
               {p.text === '' ? ' ' : p.text}
             </span>
-          ))}
+            );
+          })}
         </div>,
       );
     }

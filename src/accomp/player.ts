@@ -12,8 +12,8 @@
 import { renderPluck, renderClick } from './synth.ts';
 import { buildArrangement, nextChordAfter, slotIndexAt, type Arrangement } from './arrangement.ts';
 import {
-  createScheduler, scheduleWindow, seekTick, setMelody as schedSetMelody, setPattern as schedSetPattern,
-  setTempo as schedSetTempo, tickAt, type AccompEvent, type BeatEvent, type SchedulerState,
+  createScheduler, loopTicks, scheduleWindow, seekTick, setLoop as schedSetLoop, setMelody as schedSetMelody, setPattern as schedSetPattern,
+  setTempo as schedSetTempo, songTickAt, type AccompEvent, type BeatEvent, type SchedulerState,
 } from './scheduler.ts';
 import { PPQ, TEMPO_STEP, clampTempo, getPattern, type TimeSig } from './patterns.ts';
 import { transition, type CtxState, type LcAction, type LcEvent, type LcState } from './lifecycle.ts';
@@ -72,6 +72,8 @@ export interface PlayerSnapshot {
   capabilities: { wakeLock: boolean; audioSession: boolean };
   notices: string[];
   stats: PlayerStats;
+  /** 구간 반복 [시작 마디, 끝 마디](1부터, 끝 포함). null = 곡 전체 */
+  loop: [number, number] | null;
 }
 
 export interface PlayerOptions {
@@ -157,6 +159,8 @@ export class AccompPlayer {
   private patternId = 'basic44';
   private melodyOn = false;
   private resumeTick = 0;
+  /** 구간 반복(마디, 0부터, 끝 포함) */
+  private loop: [number, number] | null = null;
   private voices: Voice[] = [];
   private lastByString: (Voice | null)[] = [null, null, null, null];
   private posQueue: (BeatEvent | { type: 'end'; time: number })[] = [];
@@ -190,7 +194,7 @@ export class AccompPlayer {
     this.patternId = getPattern(song.strumPatternId, song.timeSig).id;
     this.melodyOn = this.arr.melody.length > 0;
     this.sched = null;
-    this.resumeTick = 0;
+    this.resumeTick = this.loopRange()?.start ?? 0;
     this.pos = null;
     if (this.status === 'ended' || this.status === 'interrupted') this.status = 'paused';
     if (this.ctx) this.bank?.ensure(this.neededMidis());
@@ -293,6 +297,7 @@ export class AccompPlayer {
         arrangement: this.arr, bpm: this.bpm, startTime, patternId: this.patternId, tuning: this.tuning, melody: this.melodyOn,
       });
     }
+    schedSetLoop(this.sched, this.loop ? { startBar: this.loop[0], endBar: this.loop[1] } : null);
     seekTick(this.sched, this.resumeTick, startTime);
     this.posQueue = [];
     this.timer.start(() => this.tick(), this.opts.interval);
@@ -305,9 +310,12 @@ export class AccompPlayer {
     const now = ctx.currentTime;
     if (this.sched) {
       // 다시 시작할 위치: 지금 들리는 박의 시작(박 단위로 내림)
-      const t = this.status === 'ended' ? 0 : Math.floor(Math.max(0, tickAt(this.sched, now)) / PPQ) * PPQ;
+      // 구간 반복이면 펼친 틱이 아니라 곡 안 위치
+      const t = this.status === 'ended' ? 0 : Math.floor(Math.max(0, songTickAt(this.sched, now)) / PPQ) * PPQ;
       this.resumeTick = Math.min(t, Math.max(0, (this.arr?.totalTicks ?? 1) - 1));
       if (this.status === 'ended') this.resumeTick = 0;
+      const L = this.loopRange();
+      if (L && (this.resumeTick < L.start || this.resumeTick >= L.end)) this.resumeTick = L.start;
     }
     this.silence(now);
     this.posQueue = [];
@@ -428,15 +436,49 @@ export class AccompPlayer {
     return this.play();
   }
 
-  /** 처음부터(재생 중이면 바로 처음부터 이어서 재생) */
+  /** 처음부터(재생 중이면 바로 처음부터 이어서 재생). 구간 반복 중이면 구간 첫 마디부터 */
   restart(): void {
-    this.seekBar(0);
+    this.seekBar(this.loop ? this.loop[0] : 0);
   }
 
-  /** 마디 이동(0부터) */
+  /** 지금 곡에 맞춘 구간 틱(곡보다 긴 구간은 곡 안으로) */
+  private loopRange(): { start: number; end: number } | null {
+    if (!this.loop || !this.arr || this.arr.barCount === 0) return null;
+    return loopTicks(this.arr, { startBar: this.loop[0], endBar: this.loop[1] });
+  }
+
+  /**
+   * 구간 반복(4차): [시작 마디, 끝 마디](0부터, 끝 포함) 또는 null(해제).
+   * 재생 중 지금 위치가 구간 안이면 끊김 없이 이어지고, 밖이면 구간 첫 마디로 옮겨 이어서 재생한다.
+   */
+  setLoop(bars: [number, number] | null): void {
+    if (bars && bars.every((b) => Number.isFinite(b))) {
+      const a = Math.max(0, Math.floor(Math.min(bars[0], bars[1]))), b = Math.max(0, Math.floor(Math.max(bars[0], bars[1])));
+      this.loop = [a, b];
+    } else this.loop = null;
+    if (this.arr && this.loop) {
+      // 곡보다 긴 구간은 곡 안으로
+      const L = this.loopRange()!;
+      const bt = this.arr.beatsPerBar * PPQ;
+      this.loop = [L.start / bt, L.end / bt - 1];
+    }
+    const L = this.loopRange();
+    if (this.sched && this.status === 'playing') {
+      const inside = schedSetLoop(this.sched, this.loop ? { startBar: this.loop[0], endBar: this.loop[1] } : null);
+      if (!inside && this.loop) { this.seekBar(this.loop[0]); return; }
+    } else {
+      if (this.sched) schedSetLoop(this.sched, this.loop ? { startBar: this.loop[0], endBar: this.loop[1] } : null);
+      if (L && (this.resumeTick < L.start || this.resumeTick >= L.end)) { this.resumeTick = L.start; this.pos = null; }
+      if (this.status === 'ended') this.status = 'paused';
+    }
+    this.notify();
+  }
+
+  /** 마디 이동(0부터). 구간 반복 중이면 구간 밖은 구간 첫 마디로 */
   seekBar(bar: number): void {
     if (!this.arr) return;
-    const b = Math.max(0, Math.min(Math.floor(bar), Math.max(0, this.arr.barCount - 1)));
+    let b = Math.max(0, Math.min(Math.floor(bar), Math.max(0, this.arr.barCount - 1)));
+    if (this.loop && (b < this.loop[0] || b > this.loop[1])) b = this.loop[0];
     this.resumeTick = b * this.arr.beatsPerBar * PPQ;
     this.pos = null;
     if (this.status === 'playing' && this.ctx && this.sched) {
@@ -455,7 +497,7 @@ export class AccompPlayer {
   moveBar(delta: number): void {
     if (!this.arr) return;
     let cur: number;
-    if (this.status === 'playing' && this.ctx && this.sched) cur = Math.floor(Math.max(0, tickAt(this.sched, this.ctx.currentTime)) / (this.arr.beatsPerBar * PPQ));
+    if (this.status === 'playing' && this.ctx && this.sched) cur = Math.floor(Math.max(0, songTickAt(this.sched, this.ctx.currentTime)) / (this.arr.beatsPerBar * PPQ));
     else cur = Math.floor(this.resumeTick / (this.arr.beatsPerBar * PPQ));
     this.seekBar(cur + delta);
   }
@@ -522,6 +564,7 @@ export class AccompPlayer {
       capabilities: { wakeLock: this.platform.hasWakeLock, audioSession: this.platform.hasAudioSession },
       notices: capabilityNotices(this.platform),
       stats: { ...this.stats },
+      loop: this.loop ? [this.loop[0] + 1, this.loop[1] + 1] : null,
     };
   }
 

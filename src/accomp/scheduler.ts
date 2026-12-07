@@ -8,6 +8,10 @@
  * 이전 이벤트 시각에 간격을 더해 가지 않고 '누적 틱 수'로 매번 다시 계산하므로 오차가 쌓이지 않는다.
  * 템포 변경은 아직 예약하지 않은 첫 박 경계(다음 박)에 새 구간을 붙인다.
  *
+ * 구간 반복(4차): state.loop = [start, end) 곡 틱(마디 경계). 커서·템포 구간은 '펼친 틱'(되감지 않고 계속 늘어나는 재생 틱)이고,
+ * 코드·마디·멜로디는 songTick(펼친 틱)으로 곡 안 위치를 구한다. 시각은 여전히 펼친 틱의 누적 계산이라 구간 경계에서도 오차가 쌓이지 않는다.
+ * 구간 경계가 마디 경계이므로 펼친 틱과 곡 틱의 마디 안 위치(스트로크 패턴 칸)는 같다.
+ *
  * 부수 효과: state(커서·구간·대기 패턴)만 바꾼다. 같은 호출 순서면 같은 결과.
  */
 import { bestShape, shapeMidi, type Tuning } from '../music/shapes.ts';
@@ -68,6 +72,9 @@ export interface SchedulerOptions {
   startBar?: number;
 }
 
+/** 구간 반복 지정(마디, 0부터, 끝 포함) */
+export interface LoopBars { startBar: number; endBar: number }
+
 export interface SchedulerState {
   arr: Arrangement;
   tuning: Tuning;
@@ -84,6 +91,10 @@ export interface SchedulerState {
   ended: boolean;
   melodyIdx: number;
   voicing: Map<string, (number | null)[] | null>;
+  /** 구간 반복: [start, end) 곡 틱(마디 경계). null = 곡 전체 한 번 */
+  loop: { start: number; end: number } | null;
+  /** 멜로디 인덱스를 되돌릴지 판단용(구간 처음으로 돌아가면 곡 틱이 줄어든다) */
+  lastSongTick: number;
 }
 
 const barTicks = (s: SchedulerState) => s.arr.beatsPerBar * PPQ;
@@ -106,8 +117,24 @@ export function createScheduler(o: SchedulerOptions): SchedulerState {
     ended: false,
     melodyIdx: 0,
     voicing: new Map(),
+    loop: null,
+    lastSongTick: -1,
   };
   return st;
+}
+
+/** 펼친 틱 → 곡 안 틱(구간 반복이면 구간 안으로 접는다. 구간 앞은 그대로) */
+export function songTick(s: SchedulerState, tick: number): number {
+  const L = s.loop;
+  if (!L || tick < L.end) return tick;
+  return L.start + ((tick - L.start) % (L.end - L.start));
+}
+
+/** 시각 → 곡 안 틱(실수). 일시정지 위치·마디 이동용 */
+export function songTickAt(s: SchedulerState, time: number): number {
+  const t = tickAt(s, time);
+  const i = Math.floor(t);
+  return songTick(s, i) + (t - i);
 }
 
 function segmentFor(s: SchedulerState, tick: number): TempoSegment {
@@ -127,6 +154,24 @@ export function tickAt(s: SchedulerState, time: number): number {
   let g = s.segments[0];
   for (const x of s.segments) if (x.time <= time) g = x;
   return g.tick + ((time - g.time) * g.bpm * PPQ) / 60;
+}
+
+/** 다음 '다른' 코드. 구간 반복이면 구간 끝에서 구간 처음으로 돌아가 찾는다 */
+function nextChordLooped(s: SchedulerState, si: number): string | null {
+  const L = s.loop;
+  if (!L) return nextChordAfter(s.arr, si);
+  const slots = s.arr.slots;
+  const cur = slots[si]?.chord ?? null;
+  for (let i = si + 1; i < slots.length && slots[i].startTick < L.end; i++) {
+    const c = slots[i].chord;
+    if (c !== null && c !== cur) return c;
+  }
+  const first = slotIndexAt(s.arr, L.start);
+  for (let i = Math.max(0, first); i < slots.length && i <= si && slots[i].startTick < L.end; i++) {
+    const c = slots[i].chord;
+    if (c !== null && c !== cur) return c;
+  }
+  return null;
 }
 
 function voicingOf(s: SchedulerState, chord: string): (number | null)[] | null {
@@ -168,7 +213,7 @@ export function scheduleWindow(s: SchedulerState, now: number, horizon: number):
     const tick = s.segments[0].tick - (c.total - c.index) * PPQ;
     out.push({
       type: 'beat', tick, time: c.time, bar: 0, beat: (c.index % bpb) + 1,
-      chord: null, nextChord: s.arr.slots[slotIndexAt(s.arr, s.segments[0].tick)]?.chord ?? null,
+      chord: null, nextChord: s.arr.slots[slotIndexAt(s.arr, songTick(s, s.segments[0].tick))]?.chord ?? null,
       slotIndex: -1, lineIndex: -1, countIn: true, bpm: s.segments[0].bpm,
     });
     out.push({ type: 'click', tick, time: c.time, accent: c.index % bpb === 0 });
@@ -180,7 +225,7 @@ export function scheduleWindow(s: SchedulerState, now: number, horizon: number):
   for (let t = s.cursor; ; t++) {
     const time = timeAt(s, t);
     if (time >= limit) { s.cursor = t; break; }
-    if (t >= s.arr.totalTicks) {
+    if (!s.loop && t >= s.arr.totalTicks) {
       out.push({ type: 'end', tick: t, time });
       s.ended = true;
       s.cursor = t + 1;
@@ -188,13 +233,14 @@ export function scheduleWindow(s: SchedulerState, now: number, horizon: number):
     }
     if (s.pending && t >= s.pending.fromTick) { s.pattern = s.pending.pattern; s.pending = null; }
     const bt = barTicks(s);
-    const inBar = t % bt;
-    const si = slotIndexAt(s.arr, t);
+    const st = songTick(s, t);
+    const inBar = st % bt;
+    const si = slotIndexAt(s.arr, st);
     const slot = si >= 0 ? s.arr.slots[si] : undefined;
     if (t % PPQ === 0) {
       out.push({
-        type: 'beat', tick: t, time, bar: Math.floor(t / bt) + 1, beat: inBar / PPQ + 1,
-        chord: slot?.chord ?? null, nextChord: si >= 0 ? nextChordAfter(s.arr, si) : null,
+        type: 'beat', tick: t, time, bar: Math.floor(st / bt) + 1, beat: inBar / PPQ + 1,
+        chord: slot?.chord ?? null, nextChord: si >= 0 ? nextChordLooped(s, si) : null,
         slotIndex: si, lineIndex: slot?.lineIndex ?? -1, countIn: false, bpm: segmentFor(s, t).bpm,
       });
     }
@@ -203,8 +249,10 @@ export function scheduleWindow(s: SchedulerState, now: number, horizon: number):
       const ev = strumAt(s, t, time, step, slot.chord);
       if (ev) out.push(ev);
     }
-    while (s.melodyIdx < melody.length && melody[s.melodyIdx].tick < t) s.melodyIdx++;
-    while (s.melodyIdx < melody.length && melody[s.melodyIdx].tick === t) {
+    if (st < s.lastSongTick) s.melodyIdx = 0; // 구간 처음으로 돌아감
+    s.lastSongTick = st;
+    while (s.melodyIdx < melody.length && melody[s.melodyIdx].tick < st) s.melodyIdx++;
+    while (s.melodyIdx < melody.length && melody[s.melodyIdx].tick === st) {
       const m = melody[s.melodyIdx++];
       if (s.melodyOn) out.push({ type: 'melody', tick: t, time, midi: m.midi, duration: timeAt(s, t + m.durTicks) - time, gain: 0.8 });
     }
@@ -244,12 +292,14 @@ export function setMelody(s: SchedulerState, on: boolean): void {
 
 /** 지정 틱(마디 경계가 아니어도 됨)을 startTime에 울리도록 다시 맞춘다. 대기 패턴은 바로 적용 */
 export function seekTick(s: SchedulerState, tick: number, startTime: number): void {
-  const t = Math.max(0, Math.min(Math.round(tick), Math.max(0, s.arr.totalTicks - 1)));
+  let t = Math.max(0, Math.min(Math.round(tick), Math.max(0, s.arr.totalTicks - 1)));
+  if (s.loop && (t < s.loop.start || t >= s.loop.end)) t = s.loop.start;
   s.segments = [{ tick: t, time: startTime, bpm: s.bpm }];
   s.cursor = t;
   s.ended = s.arr.totalTicks === 0;
   s.countIn = [];
   s.melodyIdx = 0;
+  s.lastSongTick = -1;
   if (s.pending) { s.pattern = s.pending.pattern; s.pending = null; }
 }
 
@@ -257,4 +307,38 @@ export function seekTick(s: SchedulerState, tick: number, startTime: number): vo
 export function seekBar(s: SchedulerState, bar: number, startTime: number): void {
   const b = Math.max(0, Math.min(Math.floor(bar), Math.max(0, s.arr.barCount - 1)));
   seekTick(s, b * barTicks(s), startTime);
+}
+
+/** 마디 구간 → 곡 틱 [start, end). 곡 범위 안으로 맞추고 시작>끝이면 바꾼다 */
+export function loopTicks(arr: Arrangement, bars: LoopBars): { start: number; end: number } {
+  const last = Math.max(0, arr.barCount - 1);
+  const clamp = (b: number) => Math.max(0, Math.min(Number.isFinite(b) ? Math.floor(b) : 0, last));
+  let a = clamp(bars.startBar), b = clamp(bars.endBar);
+  if (a > b) [a, b] = [b, a];
+  const bt = arr.beatsPerBar * PPQ;
+  return { start: a * bt, end: (b + 1) * bt };
+}
+
+/**
+ * 구간 반복 지정·해제. 지금 커서 위치에서 펼친 틱을 곡 틱과 같게 다시 맞춘다(시각·템포 구간은 그대로 → 끊김 없음).
+ * 커서(곡 안 위치)가 새 구간 안이면(또는 해제면) true, 구간 밖이면 false — 재생기가 구간 첫 마디로 옮긴다.
+ */
+export function setLoop(s: SchedulerState, bars: LoopBars | null): boolean {
+  const cur = s.cursor;
+  const p = songTick(s, cur);
+  const delta = p - cur;
+  if (delta !== 0) {
+    // 커서에서 쓰이는 템포 구간을 커서 위치로 옮겨 시작점으로 삼고, 뒤에 걸린 구간은 같은 만큼 옮긴다
+    const g = segmentFor(s, cur);
+    const head: TempoSegment = { tick: p, time: timeAt(s, cur), bpm: g.bpm };
+    const later = s.segments.filter((x) => x.tick > cur).map((x) => ({ ...x, tick: x.tick + delta }));
+    s.segments = [head, ...later];
+    s.cursor = p;
+    if (s.pending) s.pending = { ...s.pending, fromTick: s.pending.fromTick + delta };
+  }
+  s.loop = bars && s.arr.barCount > 0 ? loopTicks(s.arr, bars) : null;
+  s.melodyIdx = 0;
+  s.lastSongTick = -1;
+  if (s.loop && s.countIn.length === 0 && s.ended) s.ended = false;
+  return !s.loop || (s.cursor >= s.loop.start && s.cursor < s.loop.end);
 }

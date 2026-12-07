@@ -8,9 +8,11 @@ import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
 import { lyricText, parseChordPro, bestShape } from '../music/index.ts';
 import type { TimeSig } from '../accomp/patterns.ts';
 import { PracticeRunner } from '../practice/runner.ts';
-import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict } from '../practice/model.ts';
+import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict, type PracticePlan } from '../practice/model.ts';
 import { calibState, toEval } from '../practice/calibration-pick.ts';
-import { finalChordPro, displayChord } from './song-view.ts';
+import { finalChordPro, displayChord, viewRange } from './song-view.ts';
+import { barOfLinear, buildRangePracticeEvents, lapOf, songRecord, rangeLabel, REPEAT_DEFAULT, REPEAT_MAX, REPEAT_MIN, type RangePlan } from '../practice/range.ts';
+import './accomp/range.css';
 import { newId } from './import-receive.ts';
 import { ChordDiagram } from './ChordDiagram.tsx';
 import { Banner, ChordText, Seg, Stepper } from './Common.tsx';
@@ -84,11 +86,19 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const raf = useRef(0);
   const offsetRef = useRef(0);
   const calUsed = useRef('');
+  // 4차: 실제 연습 시간(진행 중이던 시간만 합산, 자동 멈춤 뒤 이어서 하면 더함)과 이 연습의 구간
+  const activeMs = useRef(0);
+  const runSince = useRef(0);
+  const rangeUsed = useRef<[number, number] | null>(null);
+  const [repeats, setRepeats] = useState(REPEAT_DEFAULT);
 
   const chordpro = useMemo(() => finalChordPro(song.chordpro, song.view), [song.chordpro, song.view.transpose, song.view.easy]);
   const full = useMemo(() => buildPracticeEvents(chordpro, song.meta.timeSig as TimeSig), [chordpro]);
   const lines = useMemo(() => parseChordPro(chordpro).doc.lines.map((l) => lyricText(l)), [chordpro]);
-  const [plan, setPlan] = useState(full);
+  // 구간 반복(4차 U4): 악보 화면에서 고른 구간(곡별 보기 설정). 있으면 그 구간만 반복 횟수만큼 이어서 평가
+  const rng = viewRange(song.view, full.barCount);
+  const [plan, setPlan] = useState<PracticePlan | RangePlan>(full);
+  const rp = 'range' in plan ? plan : null;
   const cState = calibState(calibration);
   const wake = useScreenWake(phase === 'running' || phase === 'starting');
   const lefty = settings.hand === 'left';
@@ -160,10 +170,16 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     setErr('');
     setNoisy(false);
     setLast(null);
-    const p = buildPracticeEvents(chordpro, song.meta.timeSig as TimeSig, bar, { timingOnly: timingOnlyAt(tempo) });
+    const opts = { timingOnly: timingOnlyAt(tempo) };
+    // 구간이면 구간 이벤트를 반복 횟수만큼 이어 붙여 엔진에 넘긴다(bar = 펼친 마디, 이어서 하기용)
+    const p = rng ? buildRangePracticeEvents(chordpro, song.meta.timeSig as TimeSig, rng, repeats, bar, opts)
+      : buildPracticeEvents(chordpro, song.meta.timeSig as TimeSig, bar, opts);
     setRunBpm(tempo);
     setPlan(p);
-    if (bar === 0) { setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false); }
+    if (bar === 0) {
+      setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false);
+      activeMs.current = 0; rangeUsed.current = rng;
+    }
     else setAll((prev) => prev.filter((j) => j.beat < p.offsetBeats));
     offsetRef.current = p.offsetBeats;
     const cal = (sr: number) => {
@@ -189,6 +205,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       return;
     }
     setPhase('running');
+    runSince.current = Date.now();
     const loop = () => {
       const rr = runner.current;
       if (!rr || rr.phase !== 'running') return;
@@ -204,6 +221,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     const r = runner.current;
     if (!r) return;
     cancelAnimationFrame(raf.current);
+    if (runSince.current) { activeMs.current += Date.now() - runSince.current; runSince.current = 0; }
     const { list } = await r.finish();
     runner.current = null;
     merge(list, offsetRef.current);
@@ -217,7 +235,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       id: sessionId.current, songId: song.id, startedAt: startedAt.current, bpm, calibrationId: calUsed.current || 'default',
       tuning: settings.tuning, judgments: all,
     });
-    void onSave(s).then(() => setSaved(true), () => setSaved(false));
+    void onSave(songRecord(s, activeMs.current, rangeUsed.current)).then(() => setSaved(true), () => setSaved(false));
   }, [phase, all]);
 
   // ---------- 준비 ----------
@@ -319,6 +337,10 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
               <div class="set-group">
                 <div class="set-row"><span class="lbl">빠르기<small>곡 기본 {song.meta.bpm} BPM의 {Math.round((bpm / song.meta.bpm) * 100)}%</small></span>
                   <Stepper testid="practice-bpm" value={bpm} unit="BPM" min={range.min} max={range.max} step={5} downLabel="느리게" upLabel="빠르게" onChange={setBpm} /></div>
+                {rng ? (
+                  <div class="set-row" data-testid="practice-range"><span class="lbl">구간 {rangeLabel(rng)} 반복<small>카운트인은 처음 한 번, 반복 사이는 쉬지 않고 이어서</small></span>
+                    <Stepper testid="practice-repeats" value={repeats} unit="회" min={REPEAT_MIN} max={REPEAT_MAX} downLabel="반복 줄이기" upLabel="반복 늘리기" onChange={setRepeats} /></div>
+                ) : null}
                 <div class="set-row"><span class="lbl">시작 전 줄 점검<small>개방현 4줄을 한 번씩 튕겨 ±{TUNE_TOL_CENTS}센트 안인지 봅니다</small></span></div>
                 <div class="set-pad">
                   <Seg label="시작 전 줄 점검" value={tuneGate === 'todo' ? 'check' : 'skip'} testid="tune-option"
@@ -362,10 +384,14 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
         <div class="body">
           {phase === 'paused' ? (
             <Banner kind="info" icon="i-pause" title="8박 동안 소리가 없어 멈췄습니다" testid="auto-paused">
-              <button type="button" class="btn primary small" data-testid="resume" onClick={() => void begin(pausedAt)}>{pausedAt + 1}마디부터 이어서 하기</button>
+              <button type="button" class="btn primary small" data-testid="resume" onClick={() => void begin(pausedAt)}>
+                {rp ? `${barOfLinear(rp, pausedAt).bar}마디부터 이어서 하기(${barOfLinear(rp, pausedAt).lap}회째)` : `${pausedAt + 1}마디부터 이어서 하기`}</button>
             </Banner>
           ) : null}
           <h1 class="song-title">연습 결과</h1>
+          {rp ? (
+            <p class="rg-info" data-testid="res-range"><span class="tag strong">구간 {rangeLabel(rp.range)}</span><span class="tag">{rp.repeats}회 반복</span></p>
+          ) : null}
           <div class="metrics">
             <div class="metric"><div class="k">코드 일치<small>{timingOnlyAt(runBpm) ? `${CHORD_JUDGE_MAX_BPM} BPM보다 빨라 박자만 판정했습니다` : `${s.chord.match + s.chord.mismatch}번 중 ${s.chord.match}번${s.chord.uncertain ? `, 불확실 ${s.chord.uncertain}번은 제외` : ''}`}</small></div>
               <div class="v num" data-testid="res-chord">{s.chord.rate === null ? '–' : `${Math.round(s.chord.rate * 100)}%`}</div></div>
@@ -385,11 +411,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           {s.undetermined ? <p class="foot-note">F, Am처럼 4번 줄과 1번 줄이 같은 음인 코드는 어느 줄인지 구분할 수 없어 따로 셉니다({s.undetermined}번).</p> : null}
           <div class="h3">마디별 (누르면 그 마디부터)</div>
           <div class="bar-cells num" data-testid="res-bars">
-            {bars.map((b, i) => (
-              <button type="button" key={i} class={`bar-cell ${BAR_VIEW[b].cls}`} data-verdict={b} onClick={() => void begin(i)}>
+            {bars.map((b, i) => (rp && (i < rp.range[0] - 1 || i > rp.range[1] - 1) ? null : (
+              // 구간 연습이면 구간 마디만, 누르면 첫 바퀴의 그 마디부터(펼친 마디 = i − 구간 시작)
+              <button type="button" key={i} class={`bar-cell ${BAR_VIEW[b].cls}`} data-verdict={b} onClick={() => void begin(rp ? i - (rp.range[0] - 1) : i)}>
                 <span class="bn">{i + 1}마디</span><Icon id={BAR_VIEW[b].icon} />{BAR_VIEW[b].text}
               </button>
-            ))}
+            )))}
           </div>
           <ol class="rec-list" data-testid="res-detail" aria-label="박별 판정">
             {all.map((j) => (
@@ -426,6 +453,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       <div class="p-top">
         <button type="button" class="btn stop" data-testid="practice-stop" onClick={() => void stop('user')}><Icon id="i-stop" />그만</button>
         <span class="grow num">마디 {absBar} / {plan.barCount}</span>
+        {rp ? <span class="tag num" data-testid="run-lap">구간 {rangeLabel(rp.range)} · {lapOf(rp, Math.max(0, idx) + rp.offsetBeats)}/{rp.repeats}회</span> : null}
         <span class="tag num">{runBpm} BPM ({Math.round((runBpm / song.meta.bpm) * 100)}%){timingOnlyAt(runBpm) ? ' · 박자만' : ''}</span>
       </div>
       <div class="beats num" style={{ '--bpb': countIn ? 4 : plan.beatsPerBar } as Record<string, string | number>} aria-label="박">

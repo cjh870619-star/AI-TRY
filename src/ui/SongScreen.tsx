@@ -2,12 +2,16 @@
 import type { ComponentType } from 'preact';
 import { useCallback, useMemo, useState } from 'preact/hooks';
 import type { AppSettings, Song } from '../store/types.ts';
-import { buildSheet, clampTranspose, finalChordPro, TRANSPOSE_MAX, TRANSPOSE_MIN } from './song-view.ts';
+import {
+  buildSheet, clampTranspose, finalChordPro, sheetBars, tapBar, viewRange, withRange, TRANSPOSE_MAX, TRANSPOSE_MIN, type SongViewState, type ViewRange,
+} from './song-view.ts';
 import { ChordDiagram } from './ChordDiagram.tsx';
 import { Banner, ChordText, signed, Stepper } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import { SheetLines } from './SheetLines.tsx';
 import { strumPattern } from './strum.ts';
+import './accomp/range.css';
+import { rangeLabel } from '../practice/range.ts';
 
 /**
  * 반주 바 연결 자리: 개발팀 E가 src/ui/accomp/PlaybackBar.tsx 에서 `export function PlaybackBar(props: PlaybackBarProps)`를
@@ -21,6 +25,8 @@ export interface PlaybackBarProps {
   timeSig: Song['meta']['timeSig'];
   strumPatternId: string;
   settings: AppSettings;
+  /** 구간 반복 [시작 마디, 끝 마디](1부터, 끝 포함). null = 곡 전체(4차) */
+  loop?: ViewRange | null;
 }
 type PositionLike = { lineIndex: number; countIn: boolean };
 const accompMods = import.meta.glob<{ PlaybackBar?: ComponentType<PlaybackBarProps & { onPosition?: (p: PositionLike) => void }> }>('./accomp/PlaybackBar.tsx', { eager: true });
@@ -33,9 +39,21 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
 }) {
   const [nowLine, setNowLine] = useState(-1);
   const onPosition = useCallback((p: PositionLike) => setNowLine(p.countIn ? -1 : p.lineIndex), []);
-  const view = { transpose: clampTranspose(song.view.transpose), easy: !!song.view.easy };
-  const sheet = useMemo(() => buildSheet(song.chordpro, view), [song.chordpro, view.transpose, view.easy]);
-  const final = useMemo(() => (PlaybackBar ? finalChordPro(song.chordpro, view) : ''), [song.chordpro, view.transpose, view.easy]);
+  const tv = { transpose: clampTranspose(song.view.transpose), easy: !!song.view.easy };
+  const sheet = useMemo(() => buildSheet(song.chordpro, tv), [song.chordpro, tv.transpose, tv.easy]);
+  const final = useMemo(() => finalChordPro(song.chordpro, tv), [song.chordpro, tv.transpose, tv.easy]);
+  // 구간 반복(4차): 마디 번호는 반주·연습과 같은 계산(buildArrangement). 구간은 곡별 보기 설정에 함께 저장
+  const bars = useMemo(() => sheetBars(final, song.meta.timeSig), [final, song.meta.timeSig]);
+  const range = viewRange(song.view, bars.barCount);
+  const view: SongViewState = range ? { ...tv, range } : tv;
+  const [picking, setPicking] = useState(false);
+  const [pending, setPending] = useState<number | null>(null);
+  const loop = useMemo(() => range, [range?.[0], range?.[1]]);
+  const onBar = (n: number) => {
+    const r = tapBar(pending, n);
+    setPending(r.pending);
+    if (r.range) { onView(withRange(view, r.range)); setPicking(false); }
+  };
   const strum = strumPattern(song.meta.strumPatternId, song.meta.timeSig);
   const lefty = settings.hand === 'left';
   const keyTag = sheet.key.from ? (sheet.key.from === sheet.key.to ? `키 ${sheet.key.from}` : `키 ${sheet.key.from}에서 ${sheet.key.to}로`) : null;
@@ -66,6 +84,35 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
             <span class={`switch${view.easy ? ' on' : ''}`} aria-hidden="true" />
           </button>
         </div>
+
+        {bars.barCount > 0 ? (
+          <div class="rg-row">
+            <button type="button" class={`btn rg-btn${range ? ' on' : ''}`} data-testid="range-btn" aria-expanded={picking}
+              onClick={() => { setPending(null); setPicking(!picking); }}>
+              <Icon id="i-restart" />{range ? `구간 ${rangeLabel(range)}` : '구간'}
+            </button>
+            {range ? <button type="button" class="btn rg-clear" data-testid="range-clear" onClick={() => { setPicking(false); setPending(null); onView(withRange(view, null)); }}>구간 해제</button> : null}
+          </div>
+        ) : null}
+        {picking ? (
+          <div class="rg-panel" data-testid="range-panel" role="group" aria-label="반복할 구간 고르기">
+            <p class="rg-say" aria-live="polite" data-testid="range-say">
+              {pending === null ? '시작 마디를 누르세요' : `끝 마디를 누르세요 (시작 ${pending}마디)`}
+            </p>
+            <div class="rg-grid num">
+              {bars.bars.map((b) => {
+                const sel = pending !== null ? b.n === pending : !!range && b.n >= range[0] && b.n <= range[1];
+                return (
+                  <button type="button" key={b.n} class={`rg-bar${sel ? ' sel' : ''}`} data-testid={`range-bar-${b.n}`} aria-pressed={sel}
+                    aria-label={`${b.n}마디 ${b.chords.join(' ')}`} onClick={() => onBar(b.n)}>
+                    <b>{b.n}</b><small>{b.chords.join('·')}</small>
+                  </button>
+                );
+              })}
+            </div>
+            <button type="button" class="btn block" data-testid="range-close" onClick={() => { setPicking(false); setPending(null); }}>닫기</button>
+          </div>
+        ) : null}
 
         {sheet.recommend ? (
           <Banner kind="info" title={`쉬운 조 추천: ${signed(sheet.recommend.shift)}반음${sheet.recommend.key ? ` (키 ${sheet.recommend.key})` : ''}`} testid="easy-key">
@@ -102,12 +149,12 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
         </div>
 
         <div class="sheetmusic" data-testid="sheet">
-          <SheetLines lines={sheet.lines} current={nowLine} />
+          <SheetLines lines={sheet.lines} current={nowLine} bars={bars.parts} range={range} showBars={picking} />
         </div>
       </div>
       {PlaybackBar ? (
         <div class="accomp-slot" data-testid="accomp-slot">
-          <PlaybackBar song={song} chordpro={final} bpm={song.meta.bpm} timeSig={song.meta.timeSig} strumPatternId={song.meta.strumPatternId} settings={settings} onPosition={onPosition} />
+          <PlaybackBar song={song} chordpro={final} bpm={song.meta.bpm} timeSig={song.meta.timeSig} strumPatternId={song.meta.strumPatternId} settings={settings} onPosition={onPosition} loop={loop} />
         </div>
       ) : null}
       <div class="actions">
