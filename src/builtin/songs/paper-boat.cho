@@ -1,0 +1,23 @@
+{title: Little Paper Boat}
+{artist: 우쿨렐레 연습 앱 창작곡}
+{lyricist: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{composer: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{key: C}
+{time: 6/8}
+{tempo: 126}
+# 창작곡(2026. 12. 8., 5차 콘텐츠팀 A). 2단계(코드 3~5개). 주제: 여행(냇물). 코드: C·F·Am·G7
+# 스트로크: 6/8 기본 ↓ ↑ ↓ ↑. 박 표기 [코드:박]은 8분음표 기준
+
+{start_of_verse: Verse}
+[C:6]Fold a little [C:6]paper boat,
+[F:6]set it on the [C:6]stream,
+[Am:6]watch it sail a[F:6]way,
+[G7:6]sailing like a [C:6]dream.
+{end_of_verse}
+
+{start_of_chorus}
+[F:6]Float, little boat, [C:6]on to the sea,
+[G7:6]carry my wishes [C:6]home to me.
+[F:6]Float, little boat, [C:6]under the sun,
+[G7:6]sing me a song when the [C:6]day is done.
+{end_of_chorus}

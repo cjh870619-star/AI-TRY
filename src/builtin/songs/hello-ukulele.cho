@@ -1,0 +1,23 @@
+{title: Hello, Ukulele}
+{artist: 우쿨렐레 연습 앱 창작곡}
+{lyricist: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{composer: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{key: C}
+{time: 4/4}
+{tempo: 90}
+# 창작곡(2026. 12. 8., 5차 콘텐츠팀 A). 1단계(코드 2개). 주제: 응원(첫 연주). 코드: C·G7
+# 스트로크: 기본 8비트 ↓ ↓↑ ↑↓↑. 박 표기 [코드:박]은 4분음표 기준
+
+{start_of_verse: Verse}
+[C:4]Four little strings [C:4]sing in my hands
+[G7:4]strum it down and [C:4]up again
+[C:4]Two easy chords [C:4]is all that we need
+[G7:4]C and G seven, [C:4]my friend
+{end_of_verse}
+
+{start_of_chorus}
+[G7:4]Hello, ukulele, [C:4]hello!
+[G7:4]play a little song [C:4]with me
+[G7:4]Hello, ukulele, [C:4]hello!
+[G7:4]happy as can [C:4]be
+{end_of_chorus}

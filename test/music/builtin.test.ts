@@ -10,6 +10,9 @@ import { getShapes, bestShape } from '../../src/music/shapes';
 
 const EPS = 1e-9;
 const NON_OVERLAP = ['G7', 'C7', 'E7', 'A7']; // 표준 튜닝에서 줄 겹침 없는 코드(14_dev_B 2.2)
+/** 5차 콘텐츠팀 A: 바레 연습용으로 창작곡에만 난이도 4를 허용하는 코드 */
+const BARRE_PRACTICE = new Set(['Bb']);
+const isProgression = (s: BuiltinSong) => (s as BuiltinSong & { category?: string }).category === 'progression';
 
 interface ChordSpan { chord: string; start: number; beats: number }
 
@@ -72,12 +75,12 @@ function strongBeatFit(song: BuiltinSong, spans: ChordSpan[], total: number): { 
 const licensesMd = readFileSync(join(__dirname, '../../src/builtin/LICENSES.md'), 'utf8');
 
 describe('기본곡 목록', () => {
-  it('공공영역 3~5곡 + 창작 2곡, id 중복 없음', () => {
+  it('공공영역 3~5곡 + 창작 2곡 이상(5차 콘텐츠팀 A 추가분 포함), id 중복 없음', () => {
     const pd = builtinSongs.filter((s) => s.license === 'public-domain');
     const orig = builtinSongs.filter((s) => s.license === 'original');
     expect(pd.length).toBeGreaterThanOrEqual(3);
     expect(pd.length).toBeLessThanOrEqual(5);
-    expect(orig.length).toBe(2);
+    expect(orig.length).toBeGreaterThanOrEqual(2);
     expect(new Set(builtinSongs.map((s) => s.id)).size).toBe(builtinSongs.length);
   });
 
@@ -125,7 +128,8 @@ describe.each(builtinSongs.map((s) => [s.title, s] as const))('%s', (_title, son
       expect(getShapes(name).length, name).toBeGreaterThan(0);
       const d = bestShape(name)!.difficulty;
       // 공공영역 편곡은 난이도 1~2만, 창작2의 기획 코드(Em·D7·Bm)만 3 허용
-      expect(d, name).toBeLessThanOrEqual(song.license === 'public-domain' ? 2 : 3);
+      // 5차: 창작곡의 바레 연습 코드(Bb)는 4까지
+      expect(d, name).toBeLessThanOrEqual(song.license === 'public-domain' ? 2 : BARRE_PRACTICE.has(name) ? 4 : 3);
     }
   });
 
@@ -140,6 +144,12 @@ describe.each(builtinSongs.map((s) => [s.title, s] as const))('%s', (_title, son
     }
   });
 
+  // 5차: 코드 진행 연습곡(category 'progression')은 멜로디가 없다 → 멜로디 검사 대신 '없음'을 확인
+  if (isProgression(song)) {
+    it('코드 진행 연습곡: 멜로디 없음', () => {
+      expect(song.melody).toBeUndefined();
+    });
+  } else {
   it('멜로디: 순서·겹침 없음·마디 경계 안·길이가 코드 시간표와 같음', () => {
     const mel = song.melody!;
     expect(mel.length).toBeGreaterThan(0);
@@ -164,12 +174,13 @@ describe.each(builtinSongs.map((s) => [s.title, s] as const))('%s', (_title, son
     console.log(`[builtin] ${song.title}: 강박 ${r.n}개 중 ${r.hit}개 일치(${(ratio * 100).toFixed(1)}%)${r.misses.length ? ' 불일치 ' + r.misses.join(', ') : ''}`);
     expect(ratio).toBeGreaterThanOrEqual(0.6);
   });
+  }
 
   if (song.license === 'original') {
     it('창작곡: 겹침 없는 코드(G7·C7·E7·A7) 1회 이상, 작사·작곡 표기', () => {
       const names = chordsOf(doc);
       expect(names.some((n) => NON_OVERLAP.includes(n))).toBe(true);
-      expect(meta.lyricist).toContain('Claude');
+      if (!isProgression(song)) expect(meta.lyricist).toContain('Claude');
       expect(meta.composer).toContain('Claude');
     });
   }

@@ -1,0 +1,23 @@
+{title: Wake Up, Sleepy Town}
+{artist: 우쿨렐레 연습 앱 창작곡}
+{lyricist: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{composer: Claude(우쿨렐레 연습 앱 콘텐츠팀)}
+{key: C}
+{time: 3/4}
+{tempo: 108}
+# 창작곡(2026. 12. 8., 5차 콘텐츠팀 A). 3단계(7th 코드). 주제: 생활(아침). 코드: C·C7·F·A7·Dm·G7
+# 스트로크: 왈츠 다운업 ↓ ↓↑ ↓↑. 박 표기 [코드:박]은 4분음표 기준
+
+{start_of_verse: Verse}
+[C:3]Morning comes [C7:3]over the hill,
+[F:3]roosters sing out [F:3]loud,
+[A7:3]bakers are baking [Dm:3]bread,
+[G7:3]wake up, sleepy [C:3]head.
+{end_of_verse}
+
+{start_of_chorus}
+[C:3]Open the window [C7:3]wide,
+[F:3]sunshine is spilling [F:3]in.
+[Dm:3]Hello, sleepy town, [G7:3]let the day
+[C:3]now be[C:3]gin!
+{end_of_chorus}
