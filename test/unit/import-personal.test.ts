@@ -1,5 +1,5 @@
 // 5차 U4(개발팀 K): 개인 가져오기 꺼짐/켜짐에 따른 가져오기 분기. 가사는 모두 가짜 문구.
-// 단축어 v3(docs/shortcut.js)가 보내는 페이로드 형태:
+// 개인용 단축어 v3(docs/shortcut-personal.js)가 보내는 페이로드 형태:
 //  - 코드툴 곡 페이지: { v:1, url:'https://chordtool.com/…'(또는 www.), title, text: 숨은 원본(textarea#songChordSource) 또는 화면 악보로 만든 `[코드][박]가사` }
 //  - 코드툴처럼 [C][4] 악보 블록이 있는 페이지: { html: 악보 블록 + 제목·가수·원키 }
 //  - 그 밖의 사이트: { html: 보이는 <pre> 블록 }, 선택한 글: { text: 선택 글 }
@@ -56,7 +56,7 @@ describe('꺼짐: 코드툴 전용 해석을 쓰지 않음', () => {
     if (r.ok) throw new Error('거부되어야 함');
     const v = failureView(r);
     expect(v.title).toContain('개인 가져오기');
-    expect(v.body).toBe('설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다.');
+    expect(v.body).toBe('설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다. 코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.');
   });
 });
 

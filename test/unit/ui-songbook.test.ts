@@ -155,7 +155,13 @@ describe('곡 화면: 곡 출처·저작권 한 줄 + 펼치면 상세', () => {
     const detail = box.querySelector('[data-testid="song-credit-detail"]')!.textContent!;
     expect(detail).toContain('작사Jane Fake (1780~1850)');
     expect(detail).toContain('편곡: 시험용 가짜 편곡');
-    expect(detail).toContain('LICENSES.md');
+    expect(detail).not.toContain('앱 소스');
+    const a = box.querySelector('[data-testid="licenses-link"]') as HTMLAnchorElement;
+    expect(a.tagName).toBe('A');
+    expect(a.getAttribute('href')).toBe('https://github.com/cjh870619-star/AI-TRY/blob/main/src/builtin/LICENSES.md');
+    expect(a.getAttribute('target')).toBe('_blank');
+    expect(a.getAttribute('rel')).toContain('noopener');
+    expect(a.textContent).toContain('곡별 저작권 확인표');
   });
   it('credit이 없으면(가져온 곡) 표시 없음', () => {
     const d = doc(h(SongScreen, { song: songs[1]!, settings: STD, onBack: noop, onView: noop, onPractice: noop }));
@@ -185,21 +191,25 @@ describe('가져오기 안내 화면', () => {
   it('personal-off 실패 → [설정 열기]', () => {
     const d = doc(h(ImportFailScreen, { failure: fail('personal-off'), onClose: noop, onOpenSettings: noop }));
     expect(d.querySelector('[data-testid="fail-banner"]')!.textContent).toContain('설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다.');
+    expect(d.querySelector('[data-testid="fail-banner"]')!.textContent).toContain('코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.');
     expect(d.querySelector('[data-testid="fail-open-settings"]')!.textContent).toBe('설정 열기');
   });
   it('다른 실패에는 [설정 열기] 없음', () => {
     const d = doc(h(ImportFailScreen, { failure: fail('no-chords'), onClose: noop, onOpenSettings: noop }));
     expect(d.querySelector('[data-testid="fail-open-settings"]')).toBeNull();
   });
-  it('단축어 안내: 꺼짐이면 코드툴 언급 없음, 켜짐이면 개인 가져오기 문단', () => {
-    // 붙여 넣을 코드(docs/shortcut.js 원문, 주석에 사이트 이름 있음)는 빼고 안내 글만 본다
+  it('단축어 안내: 꺼짐이면 화면 전체(붙여 넣을 코드 포함)에 사이트 이름·전용 코드 없음, 켜짐이면 개인용 코드와 문단', () => {
     (globalThis as { location?: unknown }).location ??= { origin: 'https://uke.example.invalid', pathname: '/app/' };
     const offDoc = doc(h(ShortcutGuide, { onClose: noop, personalImport: false }));
-    offDoc.querySelector('[data-testid="shortcut-code"]')!.remove();
-    expect(offDoc.querySelector('.guide-body')!.textContent!).not.toMatch(/코드툴|chordtool/i);
+    expect(offDoc.querySelector('[data-testid="shortcut-code"]')!.textContent!).toContain("var APP_URL = 'https://uke.example.invalid/app/';");
+    expect(offDoc.body.textContent!).not.toMatch(/코드툴|chordtool|songChordSource/i);
+    expect(offDoc.body.innerHTML).not.toMatch(/코드툴|chordtool|songChordSource/i);
     expect(offDoc.querySelector('[data-testid="shortcut-personal"]')).toBeNull();
     const onDoc = doc(h(ShortcutGuide, { onClose: noop, personalImport: true }));
     expect(onDoc.querySelector('[data-testid="shortcut-personal"]')!.textContent).toContain('개인 가져오기를 켠 경우');
+    const onCode = onDoc.querySelector('[data-testid="shortcut-code"]')!.textContent!;
+    expect(onCode).toContain('songChordSource');
+    expect(onCode).toContain("var APP_URL = 'https://uke.example.invalid/app/';");
   });
 });
 

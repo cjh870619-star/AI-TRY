@@ -10,6 +10,7 @@ import { CHIP_MAX, previewSummary } from './preview-summary.ts';
 import { failureView, previewSource, type ReceiveChannel } from './import-receive.ts';
 import { currentAppUrl, shortcutCode } from './shortcut-code.ts';
 import shortcutTemplate from '../../docs/shortcut.js?raw';
+import personalShortcutTemplate from '../../docs/shortcut-personal.js?raw';
 
 export function ImportSheet({ onClose, onClipboard, onPaste, onGuide, clipboardAvailable }: {
   onClose: () => void; onClipboard: () => void; onPaste: () => void; onGuide: () => void; clipboardAvailable: boolean;
@@ -169,7 +170,8 @@ export function ImportFailScreen({ failure, onClose, onOpenSettings }: {
 }
 
 export function ShortcutGuide({ onClose, personalImport = false }: { onClose: () => void; /** 5차: 설정의 개인 가져오기 */ personalImport?: boolean }) {
-  const code = shortcutCode(shortcutTemplate, currentAppUrl());
+  // 공개용(선택한 글·<pre>만)이 기본. 개인용(사이트 전용 읽기 포함)은 설정에서 개인 가져오기를 켠 사람에게만
+  const code = shortcutCode(personalImport ? personalShortcutTemplate : shortcutTemplate, currentAppUrl());
   const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('');
   return (
     <div class="screen" data-testid="shortcut-guide">
@@ -196,7 +198,7 @@ export function ShortcutGuide({ onClose, personalImport = false }: { onClose: ()
         </div>
         <p class="muted" data-testid="shortcut-privacy">이 코드는 페이지에서 선택한 글이나 보이는 &lt;pre&gt; 블록 같은 악보 부분만 골라(숨은 내용·주석·주소의 ?… 부분은 빼고) 앱 주소에 붙여 넘깁니다. 찾지 못하면 아무것도 보내지 않습니다. 서버나 다른 곳으로 보내지 않고, 가져온 곡은 이 기기에만 저장됩니다. 넘긴 내용의 사본은 사파리 방문 기록이나 클립보드에 남을 수 있으니 필요하면 지우세요(방문 기록: 설정 → 앱 → Safari → 방문 기록 및 웹 사이트 데이터 지우기).</p>
         {personalImport ? (
-          <p class="muted" data-testid="shortcut-personal">개인 가져오기를 켠 경우: 코드툴 곡 페이지에서는 페이지 안의 악보 원본(또는 화면 악보의 코드·박 수·가사)과 제목·가수·원키를 읽어 개인 연습용으로 가져옵니다. 가져온 곡은 이 기기에만 저장되니 다른 사람과 공유하지 마세요.</p>
+          <p class="muted" data-testid="shortcut-personal">개인 가져오기를 켠 경우: 위 코드는 개인용 단축어입니다. 코드툴 곡 페이지에서는 페이지 안의 악보 원본(또는 화면 악보의 코드·박 수·가사)과 제목·가수·원키를 읽어 개인 연습용으로 가져옵니다. 가져온 곡은 이 기기에만 저장되니 다른 사람과 공유하지 마세요.</p>
         ) : (
           <p class="muted" data-testid="shortcut-personal-off">코드 사이트 전용 악보 읽기는 설정 → 개인 가져오기를 켠 경우에만 받아들입니다.</p>
         )}

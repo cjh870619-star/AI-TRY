@@ -75,7 +75,11 @@ test('라이브러리 분류 칩 → 곡 열기 → 곡 출처·저작권 한 �
   await expect(page.getByTestId('song-credit-detail')).toBeVisible();
   await expect(page.getByTestId('song-credit-detail')).toContainText('작사');
   await expect(page.getByTestId('song-credit-detail')).toContainText('작곡');
-  await expect(page.getByTestId('song-credit-detail')).toContainText('LICENSES.md');
+  // 곡별 근거: 공개 저장소의 LICENSES.md 링크(누를 때만 이동, 화면을 열어도 외부 요청 없음)
+  const lic = page.getByTestId('licenses-link');
+  await expect(lic).toBeVisible();
+  await expect(lic).toHaveAttribute('href', 'https://github.com/cjh870619-star/AI-TRY/blob/main/src/builtin/LICENSES.md');
+  await expect(page.getByTestId('song-credit-detail')).not.toContainText('앱 소스');
 
   // 뒤로 가면 분류 선택은 처음으로(탭 화면 다시 그림) — 곡 수는 줄지 않음
   await page.getByTestId('back').click();

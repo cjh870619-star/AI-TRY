@@ -223,7 +223,7 @@ export function songFromImport(
 }
 
 const FAIL_TEXT: Partial<Record<FailureCode, { title: string; body: string }>> = {
-  'personal-off': { title: '개인 가져오기가 꺼져 있습니다', body: '설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다.' },
+  'personal-off': { title: '개인 가져오기가 꺼져 있습니다', body: '설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다. 코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.' },
   timeout: { title: '악보를 읽는 데 너무 오래 걸려 멈췄습니다', body: '받은 내용이 지나치게 크거나 이상합니다. 곡 페이지 하나만 연 상태에서 다시 보내 주세요.' },
   'bad-encoding': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 보내 주세요. 계속되면 단축어를 다시 만들어 주세요.' },
   'bad-json': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 보내 주세요.' },

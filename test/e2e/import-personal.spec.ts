@@ -1,5 +1,5 @@
 // 5차 U4(개발팀 K): 개인 가져오기 기본 꺼짐 — 코드툴 페이로드 해시 → 안내 → [설정 열기] → 켜기 → [다시 가져오기] 성공.
-// 범용 텍스트는 꺼짐에서도 가져옴. 가사는 모두 가짜 문구. 단축어 v3 페이로드 형태(docs/shortcut.js: text = 숨은 원본, url = chordtool.com)를 흉내 냄.
+// 범용 텍스트는 꺼짐에서도 가져옴. 가사는 모두 가짜 문구. 개인용 단축어 v3 페이로드 형태(docs/shortcut-personal.js: text = 숨은 원본, url = chordtool.com)를 흉내 냄.
 import { type Page } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 import { deflateRawSync } from 'node:zlib';
@@ -28,6 +28,7 @@ test('꺼짐(기본): 코드툴 페이로드 해시 → 안내 → 설정 열기
   await expect(page.getByTestId('import-fail')).toBeVisible();
   await expect(page.getByTestId('fail-code')).toHaveAttribute('data-code', 'personal-off');
   await expect(page.getByTestId('fail-banner')).toContainText('설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다.');
+  await expect(page.getByTestId('fail-banner')).toContainText('코드 사이트 주소에서 보낸 글은 직접 선택한 글도 받지 않습니다.');
   // 해시는 해석 전에 지워짐
   expect(new URL(page.url()).hash).toBe('');
   mkdirSync(SHOTS, { recursive: true });
@@ -103,6 +104,9 @@ test('단축어 안내: 꺼짐이면 코드 사이트 이름 없이 설정 안�
   await page.getByTestId('opt-guide').click();
   await expect(page.getByTestId('shortcut-personal-off')).toContainText('설정 → 개인 가져오기');
   await expect(page.getByTestId('shortcut-personal')).toHaveCount(0);
+  // 붙여 넣을 코드까지 포함한 화면 전체에 사이트 이름·전용 코드가 없음(공개용 단축어)
+  await expect(page.getByTestId('shortcut-code')).toContainText('var APP_URL');
+  expect(await page.getByTestId('shortcut-guide').innerText()).not.toMatch(/코드툴|chordtool|songChordSource/i);
   await page.getByRole('button', { name: '돌아가기' }).click();
   await page.getByTestId('tab-settings').click();
   await page.getByTestId('set-personal-import').click();
@@ -110,6 +114,7 @@ test('단축어 안내: 꺼짐이면 코드 사이트 이름 없이 설정 안�
   await page.getByTestId('open-import').click();
   await page.getByTestId('opt-guide').click();
   await expect(page.getByTestId('shortcut-personal')).toContainText('개인 가져오기를 켠 경우');
+  await expect(page.getByTestId('shortcut-code')).toContainText('songChordSource');
 });
 
 test('다크: 안내·설정 캡처(390px)', async ({ page }) => {

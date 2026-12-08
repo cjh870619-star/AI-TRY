@@ -177,6 +177,9 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
 }
 
 /** 곡 출처·저작권: 한 줄 요약(누르면 펼침) → 작사·작곡·판정 근거·편곡 메모 */
+/** 기본곡 곡별 저작권 확인표(공개 저장소 main의 src/builtin/LICENSES.md) */
+const LICENSES_URL = 'https://github.com/cjh870619-star/AI-TRY/blob/main/src/builtin/LICENSES.md';
+
 function CreditBox({ credit }: { credit: SongCredit }) {
   return (
     <details class="sb-credit" data-testid="song-credit">
@@ -189,7 +192,8 @@ function CreditBox({ credit }: { credit: SongCredit }) {
         </dl>
         <p class="sb-basis">{credit.basis}</p>
         {credit.notes.length ? <ul>{credit.notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : null}
-        <p>곡별 확인 근거(출처 주소·확인일)는 앱 소스의 src/builtin/LICENSES.md에 있습니다.</p>
+        {/* 누를 때만 이동(미리 불러오기 없음). 공개 저장소의 곡별 확인표 */}
+        <p>곡별 확인 근거(출처 주소·확인일): <a href={LICENSES_URL} target="_blank" rel="noopener noreferrer" data-testid="licenses-link">곡별 저작권 확인표(LICENSES.md) 보기</a></p>
       </div>
     </details>
   );
