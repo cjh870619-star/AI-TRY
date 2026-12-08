@@ -5,6 +5,8 @@ import { fail, type ImportResult } from './types';
 export interface ImportWorkerIn {
   id: number;
   prepared: PreparedImport;
+  /** 5차: 개인 가져오기 허용(생략 = 허용, importPrepared의 personal과 같음) */
+  personal?: boolean;
 }
 export interface ImportWorkerOut {
   id: number;
@@ -18,6 +20,6 @@ export function handleImportMessage(data: unknown): ImportWorkerOut {
   if (!d || typeof d !== 'object' || !d.prepared || typeof d.prepared !== 'object') {
     return { id, result: fail('parse-error', '워커 입력 형식 오류') };
   }
-  return { id, result: importPrepared(d.prepared) };
+  return { id, result: importPrepared(d.prepared, d.personal === false ? { personal: false } : {}) };
 }
 

@@ -370,6 +370,11 @@ test('1차 하21: 인라인 이벤트 속성(onerror)이 든 가져온 HTML도 C
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const { readFileSync } = await import('node:fs');
   const html = readFileSync('test/music/fixtures/import/chordtool/01-div-br.input.html', 'utf8');
+  // 5차: 코드툴 해석은 개인 가져오기를 켠 경우만(기본 꺼짐) — 설정에서 켠 뒤 같은 문서에서 해시로 받음
+  await page.goto('./');
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-personal-import').click();
+  await expect(page.locator('.app')).toHaveAttribute('data-pending', '0');
   await page.goto('./' + hashOf({ v: 1, url: 'https://chordtool.com/song/1', title: '가짜 노래 하나 - 코드툴', html }));
   await expect(page.getByTestId('import-preview')).toBeVisible();
   await page.waitForTimeout(300);
@@ -377,11 +382,11 @@ test('1차 하21: 인라인 이벤트 속성(onerror)이 든 가져온 HTML도 C
   expect(await page.evaluate(() => (globalThis as unknown as { __pwned?: unknown }).__pwned)).toBeUndefined();
 });
 
-test('단축어 코드(docs/shortcut.js)를 실제 크롬 페이지에서 실행: 크기·위치로 숨긴 글도 빠짐(보안 r2 N2)', async ({ page }) => {
+test('개인용 단축어 코드(docs/shortcut-personal.js)를 실제 크롬 페이지에서 실행: 크기·위치로 숨긴 글도 빠짐(보안 r2 N2)', async ({ page }) => {
   const { readFileSync } = await import('node:fs');
   const { shortcutCode } = await import('../../src/ui/shortcut-code.ts');
   const { decodeAnyImportHash } = await import('../../src/ui/import-receive.ts');
-  const code = shortcutCode(readFileSync('docs/shortcut.js', 'utf8'), 'https://app.example.invalid/');
+  const code = shortcutCode(readFileSync('docs/shortcut-personal.js', 'utf8'), 'https://app.example.invalid/');
   const fake = `<!doctype html><html><head><title>가짜 노래 - 코드툴</title><style>
     .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} .off{position:absolute;left:-9999px}
     .h0{height:0;overflow:hidden} .cv{content-visibility:hidden} .op{opacity:0}</style></head><body>
@@ -404,6 +409,34 @@ test('단축어 코드(docs/shortcut.js)를 실제 크롬 페이지에서 실행
   expect(dec.payload.html).toContain('[D7][4]마바사');
   expect(dec.payload.html).toContain('<td>가짜가수</td>');
   expect(dec.payload.html).toContain('원키 : G');
+});
+
+test('공개용 단축어 코드(docs/shortcut.js)를 실제 크롬 페이지에서 실행: 보이는 <pre>만, 크기·위치로 숨긴 글·숨은 원본은 빠짐', async ({ page }) => {
+  const { readFileSync } = await import('node:fs');
+  const { shortcutCode } = await import('../../src/ui/shortcut-code.ts');
+  const { decodeAnyImportHash } = await import('../../src/ui/import-receive.ts');
+  const code = shortcutCode(readFileSync('docs/shortcut.js', 'utf8'), 'https://app.example.invalid/');
+  const fake = `<!doctype html><html><head><title>가짜 노래</title><style>
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)} .off{position:absolute;left:-9999px}
+    .op{opacity:0}</style></head><body><h1>가짜 노래</h1><table><tr><th>가수</th><td>가짜가수</td></tr></table>
+    <textarea id="src" style="display:none">[G][4]HIDDEN-SOURCE [D][4]가 [C][4]나 [G][4]다</textarea>
+    <div class="sheet">[G][4]SHEET-BLOCK [D7][4]마바사</div>
+    <pre>C       G7\n가나다라 <span class="sr">SR-ONLY</span><span class="off">OFFSCREEN</span><span class="op">OPACITY0</span>마바사</pre>
+    <img src="https://img.example.invalid/eager.png"></body></html>`;
+  const requests: string[] = [];
+  await page.route('https://pub.example.invalid/**', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: fake }));
+  await page.route('https://img.example.invalid/**', (r) => r.fulfill({ status: 404, body: '' }));
+  await page.goto('https://pub.example.invalid/song/5?session=SECRET');
+  page.on('request', (r) => requests.push(r.url()));
+  const out: string = await page.evaluate((c) => new Promise<string>((res) => { new Function('completion', c)((v: string) => res(v)); }), code);
+  expect(requests).toEqual([]);
+  const dec = await decodeAnyImportHash(out.slice('https://app.example.invalid/'.length));
+  if (!dec.ok) throw new Error(dec.message);
+  const sent = JSON.stringify(dec.payload);
+  for (const sec of ['SR-ONLY', 'OFFSCREEN', 'OPACITY0', 'SECRET', 'eager.png', 'HIDDEN-SOURCE', 'SHEET-BLOCK', '가짜가수']) expect(sent, sec).not.toContain(sec);
+  expect(dec.payload.url).toBe('https://pub.example.invalid/song/5');
+  expect(dec.payload.html).toContain('<pre>');
+  expect(dec.payload.html).toContain('가나다라');
 });
 
 test('보안 r2 N3: 상한 안 최대 곡(2,000줄)·미인식 코드 다수도 미리보기 긴 작업 ≤500ms·악보 화면 ≤200ms', async ({ page }) => {

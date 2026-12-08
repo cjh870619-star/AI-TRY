@@ -12,6 +12,8 @@ import { SheetLines } from './SheetLines.tsx';
 import { strumPattern } from './strum.ts';
 import './accomp/range.css';
 import { rangeLabel } from '../practice/range.ts';
+import type { SongCategory, SongCredit } from './songbook.ts';
+import './songbook.css';
 
 /**
  * 반주 바 연결 자리: 개발팀 E가 src/ui/accomp/PlaybackBar.tsx 에서 `export function PlaybackBar(props: PlaybackBarProps)`를
@@ -32,12 +34,16 @@ type PositionLike = { lineIndex: number; countIn: boolean };
 const accompMods = import.meta.glob<{ PlaybackBar?: ComponentType<PlaybackBarProps & { onPosition?: (p: PositionLike) => void }> }>('./accomp/PlaybackBar.tsx', { eager: true });
 const PlaybackBar = Object.values(accompMods)[0]?.PlaybackBar;
 
-export function SongScreen({ song, settings, onBack, onView, onPractice, onChord, backLabel = '라이브러리' }: {
+export function SongScreen({ song, settings, onBack, onView, onPractice, onChord, backLabel = '라이브러리', credit, category }: {
   song: Song; settings: AppSettings; onBack: () => void; onView: (v: Song['view']) => void; onPractice: () => void;
   /** 뒤로 단추 글자(품질검수 하8: 연습 기록에서 열면 '연습 기록'). 기본 '라이브러리' */
   backLabel?: string;
   /** 운지 그림을 누르면 그 코드 상세로(쉬운 코드로 바뀐 코드는 바뀐 코드, 13c 4.5). 운지가 없는 코드는 단추가 아님 */
   onChord?: (name: string) => void;
+  /** 5차: 기본곡의 곡 출처·저작권(./songbook.ts creditOf). 없으면(가져온 곡) 표시하지 않음 */
+  credit?: SongCredit;
+  /** 5차: 기본곡 분류. 'progression'(코드 진행 연습곡)이면 쉬운 조 추천을 띄우지 않음(연습할 코드가 바뀌면 안 됨) */
+  category?: SongCategory;
 }) {
   const [nowLine, setNowLine] = useState(-1);
   const onPosition = useCallback((p: PositionLike) => setNowLine(p.countIn ? -1 : p.lineIndex), []);
@@ -75,6 +81,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
             {keyTag ? <span class="tag" data-testid="key-tag">{keyTag}</span> : null}
             {song.origin.kind === 'builtin' ? <span class="tag">기본곡</span> : null}
           </div>
+          {credit ? <CreditBox credit={credit} /> : null}
         </div>
 
         <div class="tools">
@@ -116,7 +123,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
           </div>
         ) : null}
 
-        {sheet.recommend ? (
+        {sheet.recommend && category !== 'progression' ? (
           <Banner kind="info" title={`쉬운 조 추천: ${signed(sheet.recommend.shift)}반음${sheet.recommend.key ? ` (키 ${sheet.recommend.key})` : ''}`} testid="easy-key">
             어려운 코드(난이도 4 이상)가 줄어듭니다.
             <button type="button" class="btn primary small" onClick={() => onView({ ...view, transpose: sheet.recommend!.shift })}>추천 조로 바꾸기</button>
@@ -166,5 +173,28 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
         <button type="button" class="btn primary l" data-testid="practice-start" onClick={onPractice}><Icon id="i-mic" />연습 시작</button>
       </div>
     </div>
+  );
+}
+
+/** 곡 출처·저작권: 한 줄 요약(누르면 펼침) → 작사·작곡·판정 근거·편곡 메모 */
+/** 기본곡 곡별 저작권 확인표(공개 저장소 main의 src/builtin/LICENSES.md) */
+const LICENSES_URL = 'https://github.com/cjh870619-star/AI-TRY/blob/main/src/builtin/LICENSES.md';
+
+function CreditBox({ credit }: { credit: SongCredit }) {
+  return (
+    <details class="sb-credit" data-testid="song-credit">
+      <summary><b>곡 출처·저작권</b><span class="sb-sum">{credit.summary}</span></summary>
+      <div class="sb-credit-detail" data-testid="song-credit-detail">
+        <dl>
+          {credit.lyricist ? <><dt>작사</dt><dd>{credit.lyricist}</dd></> : null}
+          {credit.composer ? <><dt>작곡</dt><dd>{credit.composer}</dd></> : null}
+          <dt>판정</dt><dd>{credit.license === 'public-domain' ? '저작권 만료' : '이 앱 창작'}</dd>
+        </dl>
+        <p class="sb-basis">{credit.basis}</p>
+        {credit.notes.length ? <ul>{credit.notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : null}
+        {/* 누를 때만 이동(미리 불러오기 없음). 공개 저장소의 곡별 확인표 */}
+        <p>곡별 확인 근거(출처 주소·확인일): <a href={LICENSES_URL} target="_blank" rel="noopener noreferrer" data-testid="licenses-link">곡별 저작권 확인표(LICENSES.md) 보기</a></p>
+      </div>
+    </details>
   );
 }

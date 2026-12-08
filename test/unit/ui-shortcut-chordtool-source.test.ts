@@ -8,7 +8,7 @@ import { importPayload } from '../../src/import/index.ts';
 import { decodeAnyImportHash } from '../../src/ui/import-receive.ts';
 import { shortcutCode } from '../../src/ui/shortcut-code.ts';
 
-const CODE = readFileSync(join(__dirname, '../../docs/shortcut.js'), 'utf8');
+const CODE = readFileSync(join(__dirname, '../../docs/shortcut-personal.js'), 'utf8');
 const APP = 'https://uke.example.invalid/app/';
 
 async function run(html: string, url: string): Promise<string> {

@@ -1,0 +1,17 @@
+{title: Greensleeves}
+{lyricist: 작자 미상(1584 『A Handful of Pleasant Delights』 'A New Courtly Sonnet of the Lady Green Sleeves')}
+{composer: 작자 미상(16세기 영국 선율, 1580 등록)}
+{key: Am}
+{time: 6/8}
+{tempo: 144}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀 B(2026. 12. 8.) - Am·C·G·E7, 6/8 기본 스트로크(박 = 8분음표)
+# 가사: 1584년 원문 1연 + 후렴, 현대 철자로 바꿈(u→v, i→j 등). 'What Child Is This'(1865) 가사는 다른 곡이라 쓰지 않음
+{start_of_verse: 1연}
+[Am:6]A- [Am:6]las, my love, ye [G:6]do me wrong, to [Am:6]cast me off dis[E7:6]courteously: and
+[Am:6]I have loved [G:6]you so long, de[Am:3]lighting [E7:3]in your [Am:6]company.
+{end_of_verse}
+
+{start_of_chorus}
+[C:6]Greensleeves was all [G:6]my joy, Green[Am:6]sleeves was my de[E7:6]light:
+[C:6]Greensleeves was my [G:6]heart of gold, and [Am:3]who but [E7:3]Lady Green[Am:6]sleeves.
+{end_of_chorus}

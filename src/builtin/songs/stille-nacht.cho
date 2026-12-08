@@ -1,0 +1,17 @@
+{title: Stille Nacht}
+{lyricist: Joseph Mohr (1792~1848)}
+{composer: Franz Xaver Gruber (1787~1863)}
+{key: C}
+{time: 6/8}
+{tempo: 132}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀 B(2026. 12. 8.) - 초보용 C·F·G7, 6/8 기본 스트로크(박 = 8분음표)
+# 가사: 독일어 1절만(오늘날 부르는 형태: Mohr 원문에 Gustav Schreck(1849~1918) 합창판이 다듬은 표기). 영어·한국어 번역 가사는 넣지 않음
+# 마지막 긴 음은 한 마디로 줄임(23마디)
+{start_of_verse: 1절}
+[C:6]Stille [C:6]Nacht, [C:6]heilige [C:6]Nacht!
+[G7:6]Alles [G7:6]schläft, [C:6]einsam [C:6]wacht
+[F:6]nur das [F:6]traute, hoch[C:6]heilige [C:6]Paar.
+[F:6]Holder [F:6]Knabe im [C:6]lockigen [C:6]Haar,
+[G7:6]schlaf in [G7:6]himmlischer [C:6]Ruh, [C:6]schlaf
+[C:6]in himmli[G7:6]scher [C:6]Ruh.
+{end_of_verse}

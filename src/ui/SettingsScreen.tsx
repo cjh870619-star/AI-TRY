@@ -1,5 +1,5 @@
-/** 설정(시안 11): 튜닝, 기준 A4, 손잡이, 기기 보정(자리만), 저장 위치, 저장 데이터 삭제 */
-import { useRef, useState } from 'preact/hooks';
+/** 설정(시안 11): 튜닝, 기준 A4, 손잡이, 기기 보정(자리만), 개인 가져오기(5차), 저장 위치, 저장 데이터 삭제 */
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration } from '../store/types.ts';
 import { calibState, fmtDateTime } from '../practice/calibration-pick.ts';
 import { APP_VERSION } from './RecordScreen.tsx';
@@ -7,14 +7,28 @@ import { A4_MAX, A4_MIN } from '../store/settings.ts';
 import type { PersistState } from '../store/index.ts';
 import { Banner, Dialog, Seg, Stepper } from './Common.tsx';
 import { Icon } from './Icons.tsx';
+import { personalImportOn } from '../store/settings.ts';
+import './songbook.css';
 
-export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses }: {
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
   storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
   /** 지금 튜닝의 최근 보정 */
   calibration: Calibration | undefined; calibrationCount: number;
   onClearAll: () => Promise<void>; onCalibrate: () => void; onClearCalibrations: () => Promise<void>; onRecordMode: () => void; onLicenses: () => void;
+  /** 5차: 가져오기 안내의 [설정 열기]로 왔으면 개인 가져오기 토글로 스크롤·포커스 */
+  focusPersonal?: boolean;
+  /** 5차: 개인 가져오기가 꺼져 막혔던 내용이 있으면(켠 뒤) [다시 가져오기] */
+  onRetryImport?: () => void;
 }) {
+  const personalRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!focusPersonal) return;
+    const el = personalRef.current;
+    el?.scrollIntoView?.({ block: 'center' });
+    el?.focus({ preventScroll: true });
+  }, [focusPersonal]);
+  const personal = personalImportOn(settings);
   const [confirm, setConfirm] = useState(false);
   const [confirmCal, setConfirmCal] = useState(false);
   const taps = useRef<number[]>([]);
@@ -46,6 +60,25 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
             {cs === 'ok' ? <span class="jd ok"><Icon id="i-ok" />보정됨</span> : cs === 'stale' ? <span class="jd unsure"><Icon id="i-unsure" />다시 보정 권장</span> : <span class="jd na"><Icon id="i-na" />보정 전</span>}</div>
           <div class="set-row"><button type="button" class="btn block" data-testid="calib-open" onClick={onCalibrate}>{calibration ? '보정 다시 하기' : '보정하기'}</button></div>
           <div class="set-row"><button type="button" class="btn danger block" data-testid="calib-clear" disabled={!calibrationCount} onClick={() => setConfirmCal(true)}>보정 기록 지우기</button></div>
+        </section>
+
+        <section class="set-group sb-personal" data-testid="personal-group">
+          <div class="set-row">
+            <button type="button" class="toggle-row" role="switch" aria-checked={personal} data-testid="set-personal-import" ref={personalRef}
+              aria-describedby="personal-import-note"
+              onClick={() => { const { personalImport: _p, ...rest } = settings; onSettings(personal ? rest : { ...rest, personalImport: true }); }}>
+              <span>개인 가져오기(코드 사이트 악보 읽기)<small>{personal ? '켜짐 — 공유 버튼의 단축어로 코드 사이트 악보를 가져옵니다' : '꺼짐 — 직접 붙여 넣은 글·선택한 글만 가져옵니다'}</small></span>
+              <span class={`switch${personal ? ' on' : ''}`} aria-hidden="true" />
+            </button>
+          </div>
+          <div class="set-pad">
+            <p class="sb-note" id="personal-import-note" data-testid="personal-import-note">개인 연습용입니다. 가져온 악보는 이 기기 안에만 저장되며, 다른 사람과 공유하지 마세요.</p>
+            {personal && onRetryImport ? (
+              <Banner kind="info" title="방금 받은 악보를 가져올 수 있습니다" testid="retry-banner">
+                <button type="button" class="btn primary block" data-testid="retry-import" onClick={onRetryImport}>다시 가져오기</button>
+              </Banner>
+            ) : null}
+          </div>
         </section>
 
         <section class="set-group">

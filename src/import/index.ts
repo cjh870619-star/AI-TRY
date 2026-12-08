@@ -16,7 +16,7 @@ import { htmlToTree, type HtmlTree } from './html';
 import { normalizePayload } from './payload';
 import { defaultRegistry, detectSite, type SiteRegistry } from './registry';
 import { countUnescapedOpen } from './text';
-import { fail, LIMITS, type ImportFailure, type ImportPayload, type ImportResult, type SiteParseResult } from './types';
+import { fail, LIMITS, type ImportFailure, type ImportPayload, type ImportResult, type SheetFormat, type SiteParseResult } from './types';
 
 export * from './types';
 export { normalizePayload, checkUrl } from './payload';
@@ -29,6 +29,22 @@ export { htmlToTree, type HtmlTree, type HNode, type HElement } from './html';
 
 export interface ImportOptions extends GenericOptions {
   registry?: SiteRegistry;
+  /**
+   * 5차: 개인 가져오기(사이트 전용 해석) 허용 여부. false면
+   *  ① 주소가 레지스트리 사이트(코드툴)인 페이로드는 해석하지 않고 'personal-off'
+   *  ② 주소가 없거나 다른 사이트여도 결과가 사이트 전용 형식(코드툴 `[코드][박]`)이면 'personal-off'
+   *  범용 텍스트(ChordPro·[C] 인라인·가사 위 코드 줄·다른 사이트 <pre>·선택한 글)는 그대로 가져온다.
+   * 생략하면 true(4차까지의 동작, 시험·도구용). 앱 화면은 설정값(기본 false)을 늘 명시해 넘긴다.
+   */
+  personal?: boolean;
+}
+
+/** 사이트 전용 형식(개인 가져오기를 켜야 받는 형식) */
+const PERSONAL_FORMATS: ReadonlySet<SheetFormat> = new Set<SheetFormat>(['chordtool-inline']);
+
+/** 페이로드 주소가 개인 가져오기 대상 사이트(레지스트리의 사이트 파서가 맡는 주소)인가 */
+export function isPersonalSource(payload: Pick<ImportPayload, 'url'>, registry: SiteRegistry = defaultRegistry): boolean {
+  return detectSite(registry, payload.url) !== undefined;
 }
 
 /** 워커로 보낼 값(검증된 페이로드). tree는 이미 만든 나무가 있을 때만(시험용) */
@@ -98,7 +114,10 @@ export function importPrepared(prepared: PreparedImport, opts: ImportOptions = {
       tree = t;
     }
     const reg = opts.registry ?? defaultRegistry;
+    const personal = opts.personal !== false;
     const site = detectSite(reg, payload.url);
+    // 개인 가져오기 꺼짐: 사이트 주소면 해석 자체를 하지 않는다(숨은 원본·화면 악보·선택 글 모두)
+    if (site && !personal) return fail('personal-off');
     const warnings: string[] = [];
     if (site) {
       let r: SiteParseResult;
@@ -113,6 +132,7 @@ export function importPrepared(prepared: PreparedImport, opts: ImportOptions = {
     }
     const g = parseGeneric(payload, opts, tree);
     if (!g.ok) return g;
+    if (!personal && PERSONAL_FORMATS.has(g.format)) return fail('personal-off');
     return finalize({ ...g, warnings: [...warnings, ...g.warnings] }, 'generic');
   } catch (e) {
     return fail('parse-error', e instanceof Error ? e.message : undefined);

@@ -1,4 +1,4 @@
-// docs/shortcut.js(iOS 단축어 '웹 페이지에서 JavaScript 실행' 코드)를 jsdom 가짜 페이지에서 실행하고,
+// docs/shortcut-personal.js(개인 가져오기용 iOS 단축어 v3, 4차 docs/shortcut.js와 같은 코드)를 jsdom 가짜 페이지에서 실행하고,
 // 그 결과 주소를 앱 디코더가 풀어 같은 악보가 나오는지 확인한다. 가짜 HTML 구조·가짜 가사만 사용.
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -9,7 +9,7 @@ import { decodeAnyImportHash, readClipboardImport, RAW_HASH_PREFIX } from '../..
 import { shortcutCode } from '../../src/ui/shortcut-code.ts';
 
 const ROOT = join(__dirname, '../..');
-const CODE = readFileSync(join(ROOT, 'docs/shortcut.js'), 'utf8');
+const CODE = readFileSync(join(ROOT, 'docs/shortcut-personal.js'), 'utf8');
 const FX = join(ROOT, 'test/music/fixtures/import/chordtool');
 const APP = 'https://uke.example.invalid/app/';
 
@@ -27,11 +27,12 @@ async function runShortcut(html: string, url: string, opts: { compression?: bool
   });
 }
 
-describe('docs/shortcut.js', () => {
-  it('안내 문서(docs/shortcut-guide.md) 4장 코드 = docs/shortcut.js 전체', () => {
-    const guide = readFileSync(join(ROOT, 'docs/shortcut-guide.md'), 'utf8');
-    const m = /```js\n([\s\S]*?)\n```/.exec(guide);
-    expect(m?.[1]).toBe(CODE.trimEnd());
+describe('docs/shortcut-personal.js', () => {
+  it('개인용 코드 = 4차 공개 단축어(git d8e4476 docs/shortcut.js)와 같은 내용', async () => {
+    const { execFileSync } = await import('node:child_process');
+    let v4 = '';
+    try { v4 = execFileSync('git', ['show', 'd8e4476:docs/shortcut.js'], { cwd: ROOT, encoding: 'utf8' }); } catch { return; } // 얕은 복제 등 기록이 없으면 건너뜀
+    expect(CODE).toBe(v4);
   });
 
   it('B 상한 300,000자와 같은 값, 코드툴 가짜 5종은 악보 영역만 보내 상한보다 훨씬 작음', async () => {

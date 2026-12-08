@@ -83,7 +83,7 @@ src/
     calib-recorder.ts 보정 진행(순수 TS), runner.ts 연습 실행기(마이크+클릭 같은 시계), eval-mic.ts 마이크↔워커
     model.ts        박 이벤트·요약·마디별·저장 형식·검증 지시 세트, noise-monitor.ts, calibration-pick.ts, export.ts(WAV·JSON)
   music/          악보 모듈(개발팀 B): ChordPro, 코드 이름, 조옮김, 쉬운 코드, 운지 사전
-  import/         가져오기 모듈(개발팀 B): 페이로드 검증, 사이트 파서(코드툴), 범용 파서, 해시·클립보드 수신
+  import/         가져오기 모듈(개발팀 B): 페이로드 검증, 사이트 파서(개인 가져오기를 켠 경우만), 범용 파서, 해시·클립보드 수신
   store/          저장소 계층(개발팀 C)
     types.ts        Song·PracticeSession·Calibration·AppSettings, Store 인터페이스, 오류 코드
     idb-store.ts    IndexedDB 구현(DB 'uke' v1: songs/sessions/calibrations/settings, 단계별 MIGRATIONS)
@@ -99,7 +99,8 @@ src/
     builtin.ts      기본곡 연결(src/builtin/index.ts 의 builtinSongs, 없으면 예시곡 1개)
 docs/
   shortcut-guide.md iOS 단축어 '우쿨렐레로 보내기' 만드는 법
-  shortcut.js       단축어 'JavaScript 실행'에 넣는 코드(앱이 ?raw로 읽어 주소를 채워 보여 줌)
+  shortcut.js       단축어 'JavaScript 실행'에 넣는 공개용 코드(선택한 글·<pre>만. 앱이 ?raw로 읽어 주소를 채워 보여 줌)
+  shortcut-personal.js 개인 가져오기를 켠 경우에만 보여 주는 개인용 단축어 코드
 test/
   gen/            합성음·증강 생성기(Karplus-Strong, 백색·분홍 잡음, 잔향, 마이크 근사, 시드 PRNG)
   unit/           Vitest 단위 시험
@@ -148,9 +149,18 @@ const r = tuner.push(block); // Float32Array, 길이 자유(보통 128). 새 분
 - 실패: 사유별 문구(받은 내용이 잘림, 코드 없음, 너무 큼 등) + 원인 코드.
 - 단축어 만드는 법: `docs/shortcut-guide.md` (앱 안 '단축어 설정 방법 보기'에서도 주소가 채워진 코드를 복사 가능)
 
+### 개인 가져오기(기본 꺼짐)
+
+- 설정 → **개인 가져오기(코드 사이트 악보 읽기)** 토글. 기본 꺼짐이고, 이 설정이 생기기 전부터 쓰던 기기도 꺼짐으로 시작합니다(`src/store/settings.ts` `personalImportOn`).
+- 꺼져 있으면: 직접 붙여 넣은 글, 페이지에서 선택한 글, 다른 사이트의 `<pre>` 블록 같은 **범용 텍스트**(`[C]` 인라인, 가사 위 코드 줄, ChordPro)만 가져옵니다. 사이트 전용 파서가 맡는 주소의 페이로드와 사이트 전용 `[코드][박]` 형식은 해석하지 않고 '설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다' 안내와 [설정 열기]를 보여 줍니다(`src/import` `isPersonalSource`, 실패 코드 `personal-off`).
+- 켜는 법(3단계): 안내 화면 [설정 열기] → 토글 켜기 → [다시 가져오기](방금 받은 내용을 다시 보낼 필요 없음, 메모리에만 보관). 설정 탭에서 미리 켜 두면 이후에는 예전과 똑같이 동작합니다.
+- 꺼져 있으면 사이트 전용 파서가 맡는 코드 사이트 주소에서 보낸 글은 사용자가 직접 선택한 글도 받지 않습니다(보수적 기준, 안내 문구에 표시).
+- 단축어는 둘입니다. 공개용 `docs/shortcut.js`는 선택한 글과 보이는 `<pre>`만 읽고, 앱의 '단축어 설정 방법 보기'는 기본으로 이것만 보여 줍니다. 개인용 `docs/shortcut-personal.js`(코드 사이트 전용 읽기 포함)는 개인 가져오기를 켠 경우에만 그 화면에 나옵니다.
+- 개인 가져오기를 켠 경우의 사이트별 동작은 `docs/shortcut-guide.md` 10장 '개인 가져오기를 켠 경우'에 있습니다. 가져온 곡은 개인 연습용이며 이 기기 안에만 저장됩니다. 다른 사람과 공유하지 마세요.
+
 ## 6. 다른 팀 연결 자리
 
-- **기본곡(콘텐츠팀)**: `src/builtin/index.ts`에서 `export const builtinSongs: {id,title,chordpro,license,melody?}[]`. `import.meta.glob`으로 읽으므로 파일이 없어도 빌드되고(예시곡 1개), 생기면 그대로 연결됩니다. 기본곡의 조옮김·쉬운 코드 보기 설정은 settings `view:<id>`에 저장.
+- **기본곡(콘텐츠팀)**: `src/builtin/index.ts`에서 `export const builtinSongs: {id,title,chordpro,license,category?,melody?}[]`. 라이브러리 '기본 곡집'(5차)은 `category`(없으면 license로 추정: public-domain → 민요·옛 노래, original → 창작곡, 'progression' → 코드 진행 연습)로 분류하고, 난이도(곡 코드의 운지 사전 난이도 최고값: 2 이하 쉬움·3 보통·4 이상 어려움, 쉬움이어도 코드 6종 이상이면 보통)·사용 코드·곡 출처(ChordPro `{lyricist}`·`{composer}`·license·`#` 주석)를 자동으로 계산합니다(`src/ui/songbook.ts`). `import.meta.glob`으로 읽으므로 파일이 없어도 빌드되고(예시곡 1개), 생기면 그대로 연결됩니다. 기본곡의 조옮김·쉬운 코드 보기 설정은 settings `view:<id>`에 저장.
 - **반주 바(개발팀 E)**: `src/ui/accomp/PlaybackBar.tsx`가 악보 보기 하단에 자동으로 붙습니다. `onPosition.lineIndex`로 악보의 현재 줄을 강조(`.ln.now`, aria-current)하고 화면 가운데로 스크롤합니다. props(`src/ui/SongScreen.tsx`): `song`, `chordpro`(조옮김·쉬운 코드 반영, `[C:4]` 박 포함), `bpm`, `timeSig`, `strumPatternId`, `settings`(tuning·a4·hand).
 - **연습 평가 엔진(개발팀 D)**: `src/dsp/eval`을 워커에서 그대로 씀(수정 없음).
 - **2단계 앱 포장**: 화면은 `Store` 인터페이스만 씁니다. 네이티브 저장소는 같은 인터페이스 구현을 `openStore()`에서 고르면 됩니다. 공유 확장 수신은 `import-receive.ts`의 `receive` 흐름(페이로드 `{v:1,url,title,html|text}`)에 연결합니다.
@@ -170,7 +180,7 @@ const r = tuner.push(block); // Float32Array, 길이 자유(보통 128). 새 분
 - 외부 CDN·글꼴·URL 호출 없음(모든 파일 번들). CSP(index.html 메타): `default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; worker-src 'self'; connect-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'` — `'unsafe-inline'`·`blob:` 없음. 앱 화면 e2e(test/e2e의 app·tuner·offline·calib·practice: 튜너·가져오기·악보·현재 줄 강조·보정·줄 점검·연습·검증 기록·라이선스 화면)가 `test/e2e/fixtures.ts`로 `securitypolicyviolation`과 페이지 오류 0건을 확인합니다. 반주 e2e(accomp-*, 개발팀 E)는 이 걸이를 쓰지 않습니다(live·melody는 페이지 오류만, render는 없음).
 - 배포 호스트에서는 HTTP 헤더로 `Content-Security-Policy`(위 값 + `frame-ancestors 'none'`), `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`를 주는 것을 권장합니다(meta로는 frame-ancestors를 걸 수 없음).
 - 가져오기 링크(`#import=`)는 읽자마자 주소창에서 지우고, 연습·보정·검증 기록 중에는 끝난 뒤 엽니다. 미리보기에 '링크로 받은 내용 / 클립보드에서 읽은 내용'을 표시합니다.
-- 단축어는 선택한 글, 또는 코드툴식 악보(제목·가수 값·원키 한 줄)나 보이는 `<pre>`만, 숨은 글·주석·쿼리 없이 보냅니다. 셋 다 없으면 아무것도 보내지 않고 앱이 '악보 부분을 찾지 못했습니다 — 선택한 뒤 다시 보내세요'를 보여 줍니다(`#import-none=`). 사본이 사파리 방문 기록·클립보드에 남을 수 있음과 지우는 법은 [docs/shortcut-guide.md](docs/shortcut-guide.md) 8장.
+- 단축어는 선택한 글이나 보이는 `<pre>` 같은 악보 부분만(개인용 단축어는 사이트 전용 악보 블록과 제목·가수 값·원키 한 줄도), 숨은 글·주석·쿼리 없이 보냅니다. 셋 다 없으면 아무것도 보내지 않고 앱이 '악보 부분을 찾지 못했습니다 — 선택한 뒤 다시 보내세요'를 보여 줍니다(`#import-none=`). 사본이 사파리 방문 기록·클립보드에 남을 수 있음과 지우는 법은 [docs/shortcut-guide.md](docs/shortcut-guide.md) 8장.
 - 가져온 글·제목은 텍스트 노드로만 그립니다(innerHTML 없음). 해시·클립보드 입력은 크기 한도·형식 검증 후 `normalizePayload`를 거칩니다. 앱은 가져온 곡의 주소에 접속하지 않습니다.
 - 비밀키 없음. 마이크 소리는 기기 안에서만 분석합니다. 검증 기록 모드에서만 원음을 파일로 내보낼 수 있고(사용자가 누를 때), 전송하지 않습니다.
 

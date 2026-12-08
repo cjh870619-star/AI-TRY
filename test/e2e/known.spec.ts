@@ -74,12 +74,15 @@ test('할 줄 앎 토글 → 코드 목록 표시 → 단계 일괄 → 라이�
   await expect(chips).toHaveText(['모든 곡', '지금 칠 수 있는 곡', '1개만 더 배우면']);
   await expect(page.getByTestId('known-filter-label')).toHaveText('내 코드로 곡 찾기');
   await chips.nth(1).click();
-  await expect(titles(page)).toHaveText(['아리랑', 'Twinkle, Twinkle, Little Star', 'Mary Had a Little Lamb']);
+  // 기본곡 수가 늘어도 깨지지 않도록 포함 여부로 확인(5차 곡집 42곡)
+  await expect(titles(page).filter({ hasText: '아리랑' })).toHaveCount(1);
+  for (const t of ['아리랑', 'Twinkle, Twinkle, Little Star', 'Mary Had a Little Lamb']) await expect(titles(page).filter({ hasText: t }).first()).toBeVisible();
   await expectHit44(page);
   await shot(page, 'known_library_ready');
   await chips.nth(2).click();
-  await expect(titles(page)).toHaveText(['아침 산책']);
-  await expect(page.getByTestId('learn-chord')).toContainText('G');
+  await expect(titles(page).filter({ hasText: '아침 산책' })).toHaveCount(1);
+  const morning = page.getByTestId('song-row').filter({ hasText: '아침 산책' });
+  await expect(morning.getByTestId('learn-chord')).toContainText('G');
   await expectHit44(page);
   await shot(page, 'known_library_one');
 
@@ -94,11 +97,13 @@ test('할 줄 앎 토글 → 코드 목록 표시 → 단계 일괄 → 라이�
   await expect(page.getByTestId('back')).toHaveText('라이브러리');
   await page.getByTestId('back').click();
   await page.getByTestId('known-filter').getByRole('radio').nth(1).click();
-  await expect(titles(page)).toHaveText(['Twinkle, Twinkle, Little Star', 'Mary Had a Little Lamb']);
+  await expect(titles(page).filter({ hasText: 'Twinkle, Twinkle, Little Star' })).toHaveCount(1);
+  await expect(titles(page).filter({ hasText: 'Mary Had a Little Lamb' })).toHaveCount(1);
+  await expect(titles(page).filter({ hasText: '아리랑' })).toHaveCount(0);
 
   // ⑤ 1개만 더 → 배울 코드 → 그 코드 상세
   await page.getByTestId('known-filter').getByRole('radio').nth(2).click();
-  await page.getByTestId('learn-chord').click();
+  await page.getByTestId('song-row').filter({ hasText: '아침 산책' }).getByTestId('learn-chord').click();
   await expect(page.getByTestId('chord-detail')).toHaveAttribute('data-chord', 'G');
   await expect(page.getByTestId('known-toggle')).toHaveAttribute('aria-pressed', 'false');
   await page.getByTestId('back').click();

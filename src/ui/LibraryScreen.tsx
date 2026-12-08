@@ -1,6 +1,8 @@
 /**
  * 라이브러리(시안 3·13): 제목 검색, 전체/기본곡/가져온 곡, 이름 바꾸기, 삭제 확인 1회, 빈 상태.
  * 4차(개발팀 I): 상단 [연습 기록] 단추, 할 줄 아는 코드 필터 칩(전체 / 지금 칠 수 있는 곡 / 1개만 더 배우면).
+ * 5차(개발팀 K): 기본 곡집 — 분류 칩(민요·옛 노래 / 창작곡 / 코드 진행 연습), 행마다 난이도·코드 수·사용 코드,
+ *   검색은 기본곡의 가수·작사·작곡까지. 분류·검색·내 코드 필터는 함께 걸린다(./songbook.ts filterBook).
  */
 import { useMemo, useState } from 'preact/hooks';
 import type { Song } from '../store/types.ts';
@@ -9,6 +11,11 @@ import { Icon } from './Icons.tsx';
 import { displayChord } from './song-view.ts';
 import { guessKey, chordsOf, parseChordPro } from '../music/index.ts';
 import { filterByKnown, type KnownFilter } from './known-chords.ts';
+import { CATEGORIES, CATEGORY_LABEL, filterBook, LEVEL_LABEL, type BookInfo, type SongCategory } from './songbook.ts';
+import './songbook.css';
+
+/** 행에 보일 사용 코드 최대 수(넘으면 '…') */
+const CHORDS_SHOWN = 6;
 
 type Filter = 'all' | 'builtin' | 'import';
 
@@ -27,7 +34,7 @@ function subOf(s: Song): string {
   return [s.artist, src].filter(Boolean).join(', ');
 }
 
-export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onChord, initialKnownFilter }: {
+export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onChord, initialKnownFilter, book, initialCategory }: {
   builtin: Song[]; imported: Song[];
   onOpen: (s: Song) => void; onImport: () => void;
   onRename: (s: Song, title: string) => Promise<void>; onDelete: (s: Song) => Promise<void>;
@@ -38,7 +45,11 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   /** '1개만 더 배우면'의 배울 코드 단추 → 코드 상세 */
   onChord?: (name: string) => void;
   initialKnownFilter?: KnownFilter;
+  /** 5차: 기본곡 곡집 정보(id별). 없으면 분류 칩·난이도 표시를 그리지 않음 */
+  book?: ReadonlyMap<string, BookInfo>;
+  initialCategory?: 'all' | SongCategory;
 }) {
+  const [cat, setCat] = useState<'all' | SongCategory>(initialCategory ?? 'all');
   const [q, setQ] = useState('');
   const [f, setF] = useState<Filter>('all');
   const [kf, setKf] = useState<KnownFilter>(initialKnownFilter ?? 'all');
@@ -57,17 +68,34 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   const [newTitle, setNewTitle] = useState('');
   const [deleting, setDeleting] = useState<Song | null>(null);
 
-  const imp = pass(filterSongs([...imported].sort((a, b) => b.updatedAt - a.updatedAt), q, f));
-  const bi = pass(filterSongs(builtin, q, f));
+  const category = book ? cat : 'all';
+  // 분류를 고르면 가져온 곡(분류 없음)은 보이지 않는다
+  const imp = category === 'all' ? pass(filterSongs([...imported].sort((a, b) => b.updatedAt - a.updatedAt), q, f)) : [];
+  const bi = pass(book ? filterBook(builtin, book, { q, category }) : filterSongs(builtin, q, f));
+  const catCount = useMemo(() => {
+    const n: Record<SongCategory, number> = { traditional: 0, original: 0, progression: 0 };
+    if (book) for (const s of builtin) { const c = book.get(s.id)?.category; if (c) n[c]++; }
+    return n;
+  }, [book, builtin]);
   const searching = q.trim() !== '';
 
   const row = (s: Song) => {
     const learn = mode === 'one' ? fit?.get(s.id)?.[0] : undefined;
+    const info = s.origin.kind === 'builtin' ? book?.get(s.id) : undefined;
     return (
     <li class="row" key={s.id} data-testid="song-row" data-kind={s.origin.kind}>
       <button type="button" class="row-main" onClick={() => onOpen(s)}>
         <span class="key" aria-label={`키 ${keyOf(s)}`}><ChordText display={displayChord(keyOf(s))} /></span>
-        <span class="grow"><span class="t" data-testid="song-title-cell">{s.title}</span><span class="s">{subOf(s)}</span></span>
+        {info ? (
+          <span class="grow">
+            <span class="t-line"><span class="t" data-testid="song-title-cell">{s.title}</span>
+              <span class={`lv lv-${info.level}`} data-testid="song-level" data-level={info.level}>{LEVEL_LABEL[info.level]}</span></span>
+            <span class="s">{`${CATEGORY_LABEL[info.category]} · ${s.meta.timeSig}박자 · ${s.meta.bpm} BPM`}</span>
+            <span class="s sb-chords num" data-testid="song-chords">{`코드 ${info.chords.length}개 · ${info.chords.slice(0, CHORDS_SHOWN).map(displayChord).join(' ')}${info.chords.length > CHORDS_SHOWN ? ' …' : ''}`}</span>
+          </span>
+        ) : (
+          <span class="grow"><span class="t" data-testid="song-title-cell">{s.title}</span><span class="s">{subOf(s)}</span></span>
+        )}
       </button>
       {learn ? (
         onChord ? (
@@ -98,11 +126,23 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
         ) : null}
         <label class="search">
           <Icon id="i-search" />
-          <input type="search" placeholder="제목으로 찾기" aria-label="제목으로 찾기" value={q} data-testid="search"
+          <input type="search" placeholder={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} aria-label={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} value={q} data-testid="search"
             onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
         </label>
-        <Seg label="곡 구분" value={f} onChange={setF} testid="filter"
+        <Seg label="곡 구분" value={f} onChange={(v) => { setF(v); if (v === 'import') setCat('all'); }} testid="filter"
           options={[{ value: 'all', label: '전체' }, { value: 'builtin', label: '기본곡' }, { value: 'import', label: '가져온 곡' }]} />
+        {book && f !== 'import' ? (
+          <div class="known-filter-box">
+            <div class="known-filter-label" id="category-filter-label">기본 곡집 분류</div>
+            <div class="known-chips sb-cats" role="radiogroup" aria-labelledby="category-filter-label" data-testid="category-filter">
+              {(['all', ...CATEGORIES] as const).map((v) => (
+                <button type="button" role="radio" key={v} aria-checked={category === v} class="known-chip" data-category={v} onClick={() => setCat(v)}>
+                  {v === 'all' ? '모든 분류' : CATEGORY_LABEL[v]} <span class="num sb-n">{v === 'all' ? builtin.length : catCount[v]}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : null}
         {known ? (hasKnown ? (
           <div class="known-filter-box">
             <div class="known-filter-label" id="known-filter-label" data-testid="known-filter-label">내 코드로 곡 찾기</div>
@@ -117,11 +157,15 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
           <p class="empty-search" data-testid="known-none">{mode === 'ready' ? '할 줄 아는 코드로만 칠 수 있는 곡이 아직 없습니다' : '코드 1개만 더 배우면 되는 곡이 없습니다'}</p>
         ) : null}
 
+        {category !== 'all' && !searching && mode === 'all' && bi.length === 0 ? (
+          <p class="empty-search" data-testid="category-none">'{CATEGORY_LABEL[category]}' 분류의 곡이 아직 없습니다</p>
+        ) : null}
+
         {searching && imp.length === 0 && bi.length === 0 ? (
           <p class="empty-search" data-testid="no-result">'{q.trim()}' 제목의 곡이 없습니다</p>
         ) : null}
 
-        {f !== 'builtin' && (mode === 'all' || imp.length > 0) ? (
+        {f !== 'builtin' && category === 'all' && (mode === 'all' || imp.length > 0) ? (
           <>
             <div class="group-label">가져온 곡</div>
             {imported.length === 0 ? (
@@ -139,7 +183,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
 
         {f !== 'import' && bi.length ? (
           <>
-            <div class="group-label">기본곡</div>
+            <div class="group-label">{category === 'all' ? '기본곡' : `기본곡 · ${CATEGORY_LABEL[category]}`} <span class="num sb-n">{bi.length}곡</span></div>
             <ul class="list" data-testid="list-builtin">{bi.map(row)}</ul>
           </>
         ) : null}
