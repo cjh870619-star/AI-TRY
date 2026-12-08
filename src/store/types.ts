@@ -70,6 +70,11 @@ export interface AppSettings {
   tuning: Tuning;
   a4: number;
   hand: Hand;
+  /**
+   * 5차: 개인 가져오기(코드 사이트 악보 읽기). 기본 꺼짐 — 없거나 true가 아니면 꺼짐(기존 사용자 포함).
+   * 꺼짐이면 사이트 전용 해석(src/import/sites)과 그 원본 형식을 받아들이지 않는다(src/import isPersonalSource).
+   */
+  personalImport?: boolean;
 }
 
 export type StoreErrorCode = 'quota' | 'unavailable' | 'unknown';

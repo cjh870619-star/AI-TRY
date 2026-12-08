@@ -2,6 +2,8 @@
  * 앱 진입: 하단 탭(튜너/라이브러리/코드/설정) + 전체 화면(악보 보기, 가져오기 미리보기·실패, 붙여넣기, 단축어 안내).
  * 가져오기 수신: ① URL 해시(#import= / #importraw=, 시작 때와 hashchange) ② 홈 화면 앱 클립보드 배너(누를 때만 읽음).
  * 4차(개발팀 I): 연습 기록 화면, 할 줄 아는 코드(설정 KNOWN_CHORDS_KEY), 코드 전환 연습 화면(개발팀 H의 DrillScreen) 연결.
+ * 5차(개발팀 K): 기본 곡집(분류·난이도·출처, ./songbook.ts), 개인 가져오기 설정(기본 꺼짐) —
+ *   가져오기는 설정을 읽은 뒤 해석하고, 꺼짐으로 막히면 안내 → [설정 열기] → 켜기 → [다시 가져오기](받은 내용은 메모리에만).
  */
 import type { ComponentType } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -15,14 +17,15 @@ import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
 import {
-  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY,
+  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn,
   type AppSettings, type PersistState, type PracticeSession, type Song, type Store,
 } from '../store/index.ts';
 import { fail, type ImportFailure, type ImportPayload, type ImportSuccess } from '../import/index.ts';
 import {
-  isImportHash, isStandalone, receiveFromClipboard, receiveFromHash, receiveFromPaste, shouldOfferClipboard, songFromImport,
+  isImportHash, isStandalone, receiveFromClipboard, receiveFromHash, receiveFromPaste, receivePayload, shouldOfferClipboard, songFromImport,
   takeImportHash, type Received, type ReceiveChannel,
 } from './import-receive.ts';
+import { buildBook } from './songbook.ts';
 import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts';
 import { CalibrationScreen } from './CalibrationScreen.tsx';
 import { PracticeScreen } from './PracticeScreen.tsx';
@@ -75,6 +78,8 @@ type Screen =
   | { kind: 'drill'; initial?: [string, string]; back: Screen };
 
 const SOURCES = loadBuiltinSources();
+/** 기본 곡집 정보(분류·난이도·사용 코드·출처) — 시작 때 한 번 */
+const BOOK = buildBook(SOURCES);
 
 function clearImportHash() {
   if (isImportHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
@@ -105,6 +110,12 @@ export function App() {
   const [known, setKnown] = useState<string[]>([]);
   const [sessions, setSessions] = useState<PracticeSession[] | null>(null);
   const [storeObj, setStoreObj] = useState<Store | null>(null);
+  // 5차: 개인 가져오기(설정을 읽기 전에는 꺼짐으로 보고, 해시 가져오기는 설정을 읽은 뒤 해석)
+  const personalRef = useRef(false);
+  const settingsLoaded = useRef<{ done: Promise<void>; resolve: () => void } | null>(null);
+  if (!settingsLoaded.current) { let resolve = () => {}; const done = new Promise<void>((r) => { resolve = r; }); settingsLoaded.current = { done, resolve }; }
+  const [blocked, setBlocked] = useState<{ payload: ImportPayload; channel: ReceiveChannel } | null>(null);
+  const [focusPersonal, setFocusPersonal] = useState(false);
   const screenRef = useRef(screen);
   screenRef.current = screen;
   const pendingLink = useRef<string | null>(null);
@@ -113,7 +124,7 @@ export function App() {
     if (pendingLink.current && !BUSY_SCREENS.has(screen.kind)) {
       const h = pendingLink.current;
       pendingLink.current = null;
-      void runReceive(() => receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} } }));
+      void runReceive(() => receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} }, personalImport: personalRef.current }));
     }
   }, [screen.kind]);
 
@@ -132,7 +143,10 @@ export function App() {
         if (!alive) return;
         setStoreKind(store.kind);
         setStoreObj(store);
-        setSettings(await loadAppSettings(store));
+        const loaded = await loadAppSettings(store);
+        personalRef.current = personalImportOn(loaded);
+        setSettings(loaded);
+        settingsLoaded.current!.resolve();
         setKnown(normalizeKnown(await store.getSetting(KNOWN_CHORDS_KEY)));
         await reloadSongs(store);
         const views = await Promise.all(SOURCES.map((b) => store.getSetting<Song['view']>(builtinViewKey(b.id))));
@@ -142,6 +156,7 @@ export function App() {
       } catch (e) {
         setStoreError(toStoreError(e).code);
       }
+      settingsLoaded.current!.resolve();
       setReady(true);
     })();
     void checkHash();
@@ -169,8 +184,13 @@ export function App() {
     if (!isImportHash(location.hash)) return;
     // 연습·보정·검증 기록 중이면 해시만 먼저 지우고(해석 전) 끝난 뒤 연다(보안 검토 하6)
     if (BUSY_SCREENS.has(screenRef.current.kind)) { pendingLink.current = takeImportHash(); return; }
-    // receiveFromHash: 해시를 해석 전에 지우고(중1 ④) 워커에서 2초 제한으로 해석(중1 ⑤)
-    await runReceive(() => receiveFromHash());
+    // 해시를 해석 전에 지우고(중1 ④) 설정(개인 가져오기)을 읽은 뒤 워커에서 2초 제한으로 해석(중1 ⑤)
+    const h = takeImportHash();
+    if (h === null) return;
+    await runReceive(async () => {
+      await settingsLoaded.current!.done;
+      return receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} }, personalImport: personalRef.current });
+    });
   }
 
   async function runReceive(fn: () => Promise<Received | null>) {
@@ -189,7 +209,12 @@ export function App() {
   }
 
   function receive(r: Received) {
-    if (!r.ok) { setScreen({ kind: 'fail', failure: r }); return; }
+    if (!r.ok) {
+      if (r.retry) setBlocked(r.retry);
+      setScreen({ kind: 'fail', failure: r });
+      return;
+    }
+    setBlocked(null);
     setScreen({ kind: 'preview', payload: r.payload, result: r.result, dup: null, error: null, saving: false, source: r.channel });
   }
 
@@ -202,7 +227,7 @@ export function App() {
       receive(fail('empty', "클립보드를 읽지 못했습니다. iOS가 묻는 '붙여넣기'를 눌러 주세요"));
       return;
     }
-    await runReceive(() => receiveFromClipboard(text));
+    await runReceive(() => receiveFromClipboard(text, { personalImport: personalRef.current }));
   }
 
   function closeImport() {
@@ -247,6 +272,7 @@ export function App() {
   }
 
   function changeSettings(next: AppSettings) {
+    personalRef.current = personalImportOn(next);
     setSettings(next);
     void guard((s) => saveAppSettings(s, next));
   }
@@ -290,7 +316,8 @@ export function App() {
   let body;
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
-    body = <SongScreen song={openSong} settings={settings} backLabel={from === 'history' ? '연습 기록' : '라이브러리'}
+    body = <SongScreen song={openSong} settings={settings} credit={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.credit : undefined}
+      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : '라이브러리'}
       onBack={() => (from === 'history' ? openHistory() : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
@@ -347,17 +374,18 @@ export function App() {
     body = <ImportPreview result={screen.result} payload={screen.payload} duplicate={screen.dup} saving={screen.saving} error={screen.error} channel={screen.source}
       onCancel={closeImport} onSave={(e, m) => void saveImport(e, m)} />;
   } else if (screen.kind === 'fail') {
-    body = <ImportFailScreen failure={screen.failure} onClose={closeImport} />;
+    body = <ImportFailScreen failure={screen.failure} onClose={closeImport}
+      onOpenSettings={() => { setFocusPersonal(true); setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'paste') {
-    body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} onNext={(t) => void runReceive(() => receiveFromPaste(t))} />;
+    body = <PasteScreen onCancel={() => setScreen({ kind: 'tab' })} onNext={(t) => void runReceive(() => receiveFromPaste(t, { personalImport: personalRef.current }))} />;
   } else if (screen.kind === 'guide') {
-    body = <ShortcutGuide onClose={() => setScreen({ kind: 'tab' })} />;
+    body = <ShortcutGuide onClose={() => setScreen({ kind: 'tab' })} personalImport={personalImportOn(settings)} />;
   } else {
     body = (
       <>
         {tab === 'tuner' ? <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb} /> : null}
         {tab === 'library' ? (
-          <LibraryScreen builtin={builtin} imported={imported} banner={storeBanner}
+          <LibraryScreen builtin={builtin} imported={imported} banner={storeBanner} book={BOOK}
             known={known} onHistory={openHistory}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
@@ -379,10 +407,19 @@ export function App() {
             onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
             onRecordMode={() => setScreen({ kind: 'record' })}
             onLicenses={() => setScreen({ kind: 'licenses' })}
+            focusPersonal={focusPersonal}
+            onRetryImport={blocked ? () => {
+              const b = blocked;
+              setBlocked(null);
+              setFocusPersonal(false);
+              void runReceive(() => receivePayload(b.payload, b.channel, { personalImport: personalRef.current }));
+            } : undefined}
             onClearAll={() => guard(async (st) => {
               await st.clearAll();
               setImported([]);
               setKnown([]);
+              personalRef.current = false;
+              setBlocked(null);
               setSettings(DEFAULT_SETTINGS);
               setBuiltin(SOURCES.map((b) => builtinToSong(b)));
               setCals([]);
@@ -397,7 +434,7 @@ export function App() {
             <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}>✕</button>
           </div>
         ) : null}
-        <TabBar tab={tab} onChange={(t) => { setTab(t); setScreen({ kind: 'tab' }); }} />
+        <TabBar tab={tab} onChange={(t) => { setTab(t); setFocusPersonal(false); setScreen({ kind: 'tab' }); }} />
         {sheet ? (
           <ImportSheet onClose={() => setSheet(false)} clipboardAvailable={typeof navigator.clipboard?.readText === 'function'}
             onClipboard={() => { setSheet(false); void fromClipboard(); }}

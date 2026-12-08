@@ -1,4 +1,4 @@
-/** 앱 설정(튜닝·기준음·손잡이) 읽기/쓰기, 1단계 localStorage 임시 저장값 옮기기 */
+/** 앱 설정(튜닝·기준음·손잡이·개인 가져오기) 읽기/쓰기, 1단계 localStorage 임시 저장값 옮기기 */
 import type { AppSettings, Store } from './types.ts';
 
 export const SETTINGS_KEY = 'app';
@@ -8,14 +8,25 @@ export const A4_MIN = 430;
 export const A4_MAX = 450;
 export const DEFAULT_SETTINGS: AppSettings = { tuning: 'standard', a4: 440, hand: 'right' };
 
+/** 개인 가져오기가 켜져 있는가(true일 때만). 기본·기존 사용자·손상값은 꺼짐 */
+export function personalImportOn(s: Pick<AppSettings, 'personalImport'> | undefined | null): boolean {
+  return s?.personalImport === true;
+}
+
+/**
+ * 저장값 → 설정. 개인 가져오기는 기본 false: 켠 경우에만 personalImport: true를 담고, 꺼짐이면 필드를 두지 않는다
+ * (필드 없음 = false. 4차 이전 저장값과 같은 모양이라 기존 사용자도 그대로 꺼짐).
+ */
 export function normalizeSettings(x: unknown): AppSettings {
   const o = (typeof x === 'object' && x !== null ? x : {}) as Record<string, unknown>;
   const a4 = typeof o.a4 === 'number' && Number.isFinite(o.a4) && o.a4 >= A4_MIN && o.a4 <= A4_MAX ? Math.round(o.a4) : DEFAULT_SETTINGS.a4;
-  return {
+  const s: AppSettings = {
     tuning: o.tuning === 'lowG' || o.tuning === 'standard' ? o.tuning : DEFAULT_SETTINGS.tuning,
     a4,
     hand: o.hand === 'left' || o.hand === 'right' ? o.hand : DEFAULT_SETTINGS.hand,
   };
+  if (o.personalImport === true) s.personalImport = true;
+  return s;
 }
 
 export async function loadAppSettings(store: Store): Promise<AppSettings> {
@@ -39,7 +50,9 @@ export async function migrateLegacySettings(store: Store, ls: KV | undefined): P
   if (existing === undefined) {
     let v: unknown = null;
     try { v = JSON.parse(raw); } catch { /* 손상값은 버림 */ }
-    await saveAppSettings(store, { ...normalizeSettings(v), hand: 'right' });
+    // 1단계 임시 저장값에는 개인 가져오기가 없었다: 옮길 때는 늘 꺼짐
+    const { personalImport: _drop, ...rest } = normalizeSettings(v);
+    await saveAppSettings(store, { ...rest, hand: 'right' });
     moved = true;
   }
   try { ls.removeItem(LEGACY_TUNER_KEY); } catch { /* ignore */ }

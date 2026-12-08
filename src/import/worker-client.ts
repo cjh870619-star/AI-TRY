@@ -34,6 +34,8 @@ export interface RunImportOptions {
   timeoutMs?: number;
   /** 워커 만들기(시험에서 가짜 주입). null을 돌려주면 같은 스레드에서 해석 */
   createWorker?: () => WorkerLike | null;
+  /** 5차: 개인 가져오기 허용(생략 = 허용). 앱은 설정값을 넘긴다 */
+  personal?: boolean;
 }
 
 let seq = 0;
@@ -48,7 +50,8 @@ export async function runImport(input: unknown, opts: RunImportOptions = {}): Pr
   } catch {
     w = null;
   }
-  if (!w) return importPrepared(p.prepared);
+  const personal = opts.personal !== false;
+  if (!w) return importPrepared(p.prepared, { personal });
   const worker = w;
   const ms = opts.timeoutMs ?? IMPORT_TIMEOUT_MS;
   const id = ++seq;
@@ -73,7 +76,7 @@ export async function runImport(input: unknown, opts: RunImportOptions = {}): Pr
     };
     worker.onerror = () => finish(fail('parse-error', '워커 오류'));
     try {
-      worker.postMessage({ id, prepared: p.prepared } satisfies ImportWorkerIn);
+      worker.postMessage({ id, prepared: p.prepared, personal } satisfies ImportWorkerIn);
     } catch (e) {
       finish(fail('parse-error', e instanceof Error ? e.message : '워커로 보내기 실패'));
     }

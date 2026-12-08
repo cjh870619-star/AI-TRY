@@ -370,6 +370,11 @@ test('1차 하21: 인라인 이벤트 속성(onerror)이 든 가져온 HTML도 C
   page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   const { readFileSync } = await import('node:fs');
   const html = readFileSync('test/music/fixtures/import/chordtool/01-div-br.input.html', 'utf8');
+  // 5차: 코드툴 해석은 개인 가져오기를 켠 경우만(기본 꺼짐) — 설정에서 켠 뒤 같은 문서에서 해시로 받음
+  await page.goto('./');
+  await page.getByTestId('tab-settings').click();
+  await page.getByTestId('set-personal-import').click();
+  await expect(page.locator('.app')).toHaveAttribute('data-pending', '0');
   await page.goto('./' + hashOf({ v: 1, url: 'https://chordtool.com/song/1', title: '가짜 노래 하나 - 코드툴', html }));
   await expect(page.getByTestId('import-preview')).toBeVisible();
   await page.waitForTimeout(300);

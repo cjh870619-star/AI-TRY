@@ -22,7 +22,9 @@ export type FailureCode =
   | 'no-sheet'
   | 'no-chords'
   | 'parse-error'
-  | 'timeout';
+  | 'timeout'
+  /** 5차: 개인 가져오기가 꺼져 있어 사이트 전용 형식을 받지 않음 */
+  | 'personal-off';
 
 export const FAILURE_MESSAGES: Readonly<Record<FailureCode, string>> = {
   empty: '가져올 내용이 비어 있습니다.',
@@ -36,6 +38,7 @@ export const FAILURE_MESSAGES: Readonly<Record<FailureCode, string>> = {
   'no-chords': '코드가 있는 악보를 찾지 못했습니다. 저장하지 않습니다.',
   'parse-error': '악보를 해석하는 중 문제가 생겼습니다.',
   timeout: '악보를 해석하는 데 너무 오래 걸려 멈췄습니다.',
+  'personal-off': '개인 가져오기가 꺼져 있어 코드 사이트 악보를 읽지 않았습니다.',
 };
 
 export interface ImportFailure {

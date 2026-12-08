@@ -141,8 +141,13 @@ export function fmtDate(t: number): string {
   return `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`;
 }
 
-export function ImportFailScreen({ failure, onClose }: { failure: ImportFailure; onClose: () => void }) {
+export function ImportFailScreen({ failure, onClose, onOpenSettings }: {
+  failure: ImportFailure; onClose: () => void;
+  /** 5차: 개인 가져오기 꺼짐(personal-off)이면 [설정 열기] → 설정의 개인 가져오기 토글 */
+  onOpenSettings?: () => void;
+}) {
   const v = failureView(failure);
+  const toSettings = failure.code === 'personal-off' && onOpenSettings;
   return (
     <div class="screen" data-testid="import-fail">
       <header class="appbar">
@@ -151,14 +156,19 @@ export function ImportFailScreen({ failure, onClose }: { failure: ImportFailure;
         <span class="appbar-gap" />
       </header>
       <div class="body">
-        <Banner kind="bad" title={v.title} testid="fail-banner">{v.body}<small class="detail" data-testid="fail-code" data-code={failure.code}>{v.detail}</small></Banner>
-        <button type="button" class="btn primary l block" onClick={onClose}>닫기</button>
+        <Banner kind={toSettings ? 'info' : 'bad'} title={v.title} testid="fail-banner">{v.body}<small class="detail" data-testid="fail-code" data-code={failure.code}>{v.detail}</small></Banner>
+        {toSettings ? (
+          <>
+            <button type="button" class="btn primary l block" data-testid="fail-open-settings" onClick={onOpenSettings}>설정 열기</button>
+            <button type="button" class="btn l block" onClick={onClose}>닫기</button>
+          </>
+        ) : <button type="button" class="btn primary l block" onClick={onClose}>닫기</button>}
       </div>
     </div>
   );
 }
 
-export function ShortcutGuide({ onClose }: { onClose: () => void }) {
+export function ShortcutGuide({ onClose, personalImport = false }: { onClose: () => void; /** 5차: 설정의 개인 가져오기 */ personalImport?: boolean }) {
   const code = shortcutCode(shortcutTemplate, currentAppUrl());
   const [copied, setCopied] = useState<'' | 'ok' | 'fail'>('');
   return (
@@ -184,7 +194,12 @@ export function ShortcutGuide({ onClose }: { onClose: () => void }) {
           {copied === 'fail' ? <p class="muted" role="status">복사하지 못했습니다. 아래 코드를 길게 눌러 전체 선택 후 복사하세요.</p> : null}
           <pre class="code" data-testid="shortcut-code">{code}</pre>
         </div>
-        <p class="muted" data-testid="shortcut-privacy">이 코드는 선택한 글, 또는 코드툴 형식 악보(제목·가수·원키 포함)나 보이는 &lt;pre&gt; 블록만 골라(숨은 내용·주석·주소의 ?… 부분은 빼고) 앱 주소에 붙여 넘깁니다. 찾지 못하면 아무것도 보내지 않습니다. 서버나 다른 곳으로 보내지 않고, 가져온 곡은 이 기기에만 저장됩니다. 넘긴 내용의 사본은 사파리 방문 기록이나 클립보드에 남을 수 있으니 필요하면 지우세요(방문 기록: 설정 → 앱 → Safari → 방문 기록 및 웹 사이트 데이터 지우기).</p>
+        <p class="muted" data-testid="shortcut-privacy">이 코드는 페이지에서 선택한 글이나 보이는 &lt;pre&gt; 블록 같은 악보 부분만 골라(숨은 내용·주석·주소의 ?… 부분은 빼고) 앱 주소에 붙여 넘깁니다. 찾지 못하면 아무것도 보내지 않습니다. 서버나 다른 곳으로 보내지 않고, 가져온 곡은 이 기기에만 저장됩니다. 넘긴 내용의 사본은 사파리 방문 기록이나 클립보드에 남을 수 있으니 필요하면 지우세요(방문 기록: 설정 → 앱 → Safari → 방문 기록 및 웹 사이트 데이터 지우기).</p>
+        {personalImport ? (
+          <p class="muted" data-testid="shortcut-personal">개인 가져오기를 켠 경우: 코드툴 곡 페이지에서는 페이지 안의 악보 원본(또는 화면 악보의 코드·박 수·가사)과 제목·가수·원키를 읽어 개인 연습용으로 가져옵니다. 가져온 곡은 이 기기에만 저장되니 다른 사람과 공유하지 마세요.</p>
+        ) : (
+          <p class="muted" data-testid="shortcut-personal-off">코드 사이트 전용 악보 읽기는 설정 → 개인 가져오기를 켠 경우에만 받아들입니다.</p>
+        )}
       </div>
     </div>
   );

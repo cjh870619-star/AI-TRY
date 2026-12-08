@@ -112,18 +112,32 @@ export function takeImportHash(
 }
 
 export type ReceiveChannel = 'link' | 'clipboard' | 'paste';
-export type Received = { ok: true; payload: ImportPayload; result: ImportSuccess; channel: ReceiveChannel } | ImportFailure;
+/**
+ * 실패 중 'personal-off'(개인 가져오기 꺼짐)만 retry에 받은 페이로드를 담는다:
+ * 설정에서 켠 뒤 같은 내용을 다시 보내지 않고 [다시 가져오기]로 이어 가기 위함(메모리에만, 저장하지 않음).
+ */
+export type ReceiveFailure = ImportFailure & { retry?: { payload: ImportPayload; channel: ReceiveChannel } };
+export type Received = { ok: true; payload: ImportPayload; result: ImportSuccess; channel: ReceiveChannel } | ReceiveFailure;
 
-async function finishReceive(d: Decoded, channel: ReceiveChannel, o: RunImportOptions): Promise<Received> {
+/** 수신 옵션. personalImport = 설정의 개인 가져오기(앱은 늘 명시. 생략하면 허용 — 4차까지 동작, 시험용) */
+export type ReceiveOptions = RunImportOptions & { personalImport?: boolean };
+
+async function finishReceive(d: Decoded, channel: ReceiveChannel, o: ReceiveOptions): Promise<Received> {
   if (!d.ok) return d;
-  const result = await runImport(d.payload, o);
-  if (!result.ok) return result;
+  const { personalImport, ...rest } = o;
+  const result = await runImport(d.payload, personalImport === undefined ? rest : { ...rest, personal: personalImport });
+  if (!result.ok) return result.code === 'personal-off' ? { ...result, retry: { payload: d.payload, channel } } : result;
   return { ok: true, payload: d.payload, result, channel };
+}
+
+/** 이미 검증된 페이로드를 다시 해석(개인 가져오기를 켠 뒤 [다시 가져오기]). 값 검증부터 다시 한다 */
+export async function receivePayload(payload: unknown, channel: ReceiveChannel, o: ReceiveOptions = {}): Promise<Received> {
+  return finishReceive(normalizePayload(payload), channel, o);
 }
 
 /** 주소의 가져오기 해시 → (해시 먼저 지움) → 해독 → 워커 해석. 가져오기 해시가 없으면 null */
 export async function receiveFromHash(
-  o: RunImportOptions & { location?: LocationLike; history?: HistoryLike } = {},
+  o: ReceiveOptions & { location?: LocationLike; history?: HistoryLike } = {},
 ): Promise<Received | null> {
   const hash = takeImportHash(o.location ?? globalThis.location, o.history ?? globalThis.history);
   if (hash === null) return null;
@@ -131,12 +145,12 @@ export async function receiveFromHash(
 }
 
 /** 클립보드 글 → 해독 → 워커 해석 */
-export async function receiveFromClipboard(text: unknown, o: RunImportOptions = {}): Promise<Received> {
+export async function receiveFromClipboard(text: unknown, o: ReceiveOptions = {}): Promise<Received> {
   return finishReceive(await readClipboardImport(text), 'clipboard', o);
 }
 
 /** 붙여넣기 화면 글 → 워커 해석 */
-export async function receiveFromPaste(text: string, o: RunImportOptions = {}): Promise<Received> {
+export async function receiveFromPaste(text: string, o: ReceiveOptions = {}): Promise<Received> {
   return finishReceive(normalizePayload({ v: 1, url: '', title: '', text }), 'paste', o);
 }
 
@@ -209,6 +223,7 @@ export function songFromImport(
 }
 
 const FAIL_TEXT: Partial<Record<FailureCode, { title: string; body: string }>> = {
+  'personal-off': { title: '개인 가져오기가 꺼져 있습니다', body: '설정 → 개인 가져오기를 켜면 개인 연습용으로 가져올 수 있습니다.' },
   timeout: { title: '악보를 읽는 데 너무 오래 걸려 멈췄습니다', body: '받은 내용이 지나치게 크거나 이상합니다. 곡 페이지 하나만 연 상태에서 다시 보내 주세요.' },
   'bad-encoding': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 보내 주세요. 계속되면 단축어를 다시 만들어 주세요.' },
   'bad-json': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 보내 주세요.' },
