@@ -1,0 +1,36 @@
+{title: Home on the Range}
+{lyricist: Brewster M. Higley (1823~1911)}
+{composer: Daniel E. Kelley (1843~1905)}
+{key: C}
+{time: 3/4}
+{tempo: 92}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀 B(2026. 12. 8.) - C·C7·F·G7, 3/4 왈츠 스트로크
+# 가사: John A. Lomax 『Cowboy Songs and Other Frontier Ballads』(1910) 수록본 1·2연 + 후렴('A home, a home')
+# 후렴 첫 음(3박)을 가사 'A home,'에 맞춰 1박 + 2박으로 나눔. 1925 Guion 편곡판은 쓰지 않음
+{start_of_verse: 1연}
+[C:3]Oh, [C:3]give me a [C:2]home [C7:1]where the [F:3]buffalo [F:3]roam, where the
+[C:3]deer and the [C:3]antelope [G7:3]play, [G7:3]Where ne-
+[C:3]ver is [C:2]heard [C7:1]a dis[F:3]couraging [F:3]word, and the
+[C:3]sky is not [G7:3]clouded all [C:3]day. [C:3]
+{end_of_verse}
+
+{start_of_chorus}
+[C:3]A home, [G7:3]a home [C:3] [C:3]where the
+[C:3]deer and the [C:3]antelope [G7:3]play, [G7:3]Where ne-
+[C:3]ver is [C:2]heard [C7:1]a dis[F:3]couraging [F:3]word, and the
+[C:3]sky is not [G7:3]clouded all [C:3]day. [C:3]Oh,
+{end_of_chorus}
+
+{start_of_verse: 2연}
+[C:3]give me the [C:2]gale [C7:1]of the [F:3]Solomon [F:3]vale, where
+[C:3]light streams with [C:3]buoyancy [G7:3]flow, [G7:3]On the
+[C:3]banks of the [C:2]Bea[C7:1]ver, where [F:3]seldom if [F:3]ever, an-
+[C:3]y poisonous [G7:3]herbage doth [C:3]grow. [C:3]
+{end_of_verse}
+
+{start_of_chorus}
+[C:3]A home, [G7:3]a home [C:3] [C:3]where the
+[C:3]deer and the [C:3]antelope [G7:3]play, [G7:3]Where ne-
+[C:3]ver is [C:2]heard [C7:1]a dis[F:3]couraging [F:3]word, and the
+[C:3]sky is not [G7:3]clouded all [C:3]day.
+{end_of_chorus}

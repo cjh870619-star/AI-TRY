@@ -400,3 +400,134 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   },
 ];
 builtinSongs.push(...CONTENT_A_SONGS);
+
+// ════════════════════════════════════════════════════════════════════
+// 5차 콘텐츠팀 B: 저작권 만료·전래곡(외국 민요·옛 노래 원어 가사) 편곡·채보. 근거: LICENSES.md 5장
+// ════════════════════════════════════════════════════════════════════
+import ohSusannaCho from './songs/oh-susanna.cho?raw';
+import amazingGraceCho from './songs/amazing-grace.cho?raw';
+import homeOnTheRangeCho from './songs/home-on-the-range.cho?raw';
+import dannyBoyCho from './songs/danny-boy.cho?raw';
+import auldLangSyneCho from './songs/auld-lang-syne.cho?raw';
+import rowRowRowCho from './songs/row-row-row.cho?raw';
+import greensleevesCho from './songs/greensleeves.cho?raw';
+import alohaOeCho from './songs/aloha-oe.cho?raw';
+import stilleNachtCho from './songs/stille-nacht.cho?raw';
+import frereJacquesCho from './songs/frere-jacques.cho?raw';
+import {
+  OH_SUSANNA_MELODY,
+  AMAZING_GRACE_MELODY,
+  HOME_ON_THE_RANGE_MELODY,
+  DANNY_BOY_MELODY,
+  AULD_LANG_SYNE_MELODY,
+  ROW_YOUR_BOAT_MELODY,
+  GREENSLEEVES_MELODY,
+  ALOHA_OE_MELODY,
+  STILLE_NACHT_MELODY,
+  FRERE_JACQUES_MELODY,
+  parseMelody as parseMelodyB,
+} from './melody';
+
+const CONTENT_B_SONGS: (BuiltinSong & { category: 'traditional' })[] = [
+  {
+    id: 'pd-frere-jacques',
+    title: 'Frère Jacques',
+    artist: '프랑스 전래 돌림노래',
+    chordpro: frereJacquesCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(FRERE_JACQUES_MELODY),
+    meta: { timeSig: '4/4', bpm: 100, strumPatternId: 'down44' },
+  },
+  {
+    id: 'pd-row-row-row',
+    title: 'Row, Row, Row Your Boat',
+    artist: '미국 전래 동요',
+    chordpro: rowRowRowCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(ROW_YOUR_BOAT_MELODY),
+    meta: { timeSig: '6/8', bpm: 150, strumPatternId: 'six8' },
+  },
+  {
+    id: 'pd-oh-susanna',
+    title: 'Oh! Susanna',
+    artist: 'Stephen Foster',
+    chordpro: ohSusannaCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(OH_SUSANNA_MELODY),
+    meta: { timeSig: '4/4', bpm: 120, strumPatternId: 'basic44' },
+  },
+  {
+    id: 'pd-auld-lang-syne',
+    title: 'Auld Lang Syne',
+    artist: 'Robert Burns / 스코틀랜드 전래 선율',
+    chordpro: auldLangSyneCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(AULD_LANG_SYNE_MELODY),
+    meta: { timeSig: '4/4', bpm: 84, strumPatternId: 'down44' },
+  },
+  {
+    id: 'pd-stille-nacht',
+    title: 'Stille Nacht',
+    artist: 'Joseph Mohr / Franz Xaver Gruber',
+    chordpro: stilleNachtCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(STILLE_NACHT_MELODY),
+    meta: { timeSig: '6/8', bpm: 132, strumPatternId: 'six8' },
+  },
+  {
+    id: 'pd-amazing-grace',
+    title: 'Amazing Grace',
+    artist: 'John Newton / 미국 찬송 선율 NEW BRITAIN',
+    chordpro: amazingGraceCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(AMAZING_GRACE_MELODY),
+    meta: { timeSig: '3/4', bpm: 80, strumPatternId: 'waltz34' },
+  },
+  {
+    id: 'pd-home-on-the-range',
+    title: 'Home on the Range',
+    artist: 'Brewster M. Higley / Daniel E. Kelley',
+    chordpro: homeOnTheRangeCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(HOME_ON_THE_RANGE_MELODY),
+    meta: { timeSig: '3/4', bpm: 92, strumPatternId: 'waltz34' },
+  },
+  {
+    id: 'pd-aloha-oe',
+    title: 'Aloha ʻOe',
+    artist: 'Liliʻuokalani',
+    chordpro: alohaOeCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(ALOHA_OE_MELODY),
+    meta: { timeSig: '4/4', bpm: 76, strumPatternId: 'basic44' },
+  },
+  {
+    id: 'pd-greensleeves',
+    title: 'Greensleeves',
+    artist: '16세기 영국 전래',
+    chordpro: greensleevesCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(GREENSLEEVES_MELODY),
+    meta: { timeSig: '6/8', bpm: 144, strumPatternId: 'six8' },
+  },
+  {
+    id: 'pd-danny-boy',
+    title: 'Danny Boy',
+    artist: 'Frederic Weatherly / 아일랜드 전래 선율',
+    chordpro: dannyBoyCho,
+    license: 'public-domain',
+    category: 'traditional',
+    melody: parseMelodyB(DANNY_BOY_MELODY),
+    meta: { timeSig: '4/4', bpm: 66, strumPatternId: 'down44' },
+  },
+];
+builtinSongs.push(...CONTENT_B_SONGS);

@@ -1,0 +1,14 @@
+{title: Frère Jacques}
+{lyricist: 작자 미상(프랑스 전래)}
+{composer: 작자 미상(프랑스 전래, c.1780 필사본, J.-Ph. Rameau 작곡설)}
+{key: C}
+{time: 4/4}
+{tempo: 100}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀 B(2026. 12. 8.) - 입문용 코드 C 하나, 4박 다운 스트로크. 돌림노래로 불러도 됨
+# 가사: 프랑스어 원문만(영어 'Are you sleeping' 번역 가사는 넣지 않음)
+{start_of_verse: 1절}
+[C:4]Frère Jacques, [C:4]frère Jacques,
+[C:4]dormez-vous ? [C:4]Dormez-vous ?
+[C:4]Sonnez les matines ! [C:4]Sonnez les matines !
+[C:4]Din, din, don. [C:4]Din, din, don.
+{end_of_verse}

@@ -1,0 +1,35 @@
+{title: Amazing Grace}
+{lyricist: John Newton (1725~1807)}
+{composer: 선율 NEW BRITAIN, 작자 미상 미국 찬송 선율(1829 Columbian Harmony)}
+{key: C}
+{time: 3/4}
+{tempo: 80}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀 B(2026. 12. 8.) - C·C7·F·G7·Am, 3/4 왈츠 스트로크
+# 가사: Newton 『Olney Hymns』(1779) 원문 1~4연만(뒤에 흔히 붙는 'ten thousand years' 연은 Newton 작이 아니라 넣지 않음)
+{start_of_verse: 1연}
+[C:3]A[C:3]mazing [C:2]grace! [C7:1]how [F:3]sweet the [C:3]sound, that
+[C:3]saved a [C:2]wretch [G7:1]like [G7:3]me! [G7:3]I
+[C:3]once was [C:2]lost, [C7:1]but [F:3]now am [C:3]found, was
+[Am:3]blind, but [C:2]now [G7:1]I [C:3]see. [C:3]'Twas
+{end_of_verse}
+
+{start_of_verse: 2연}
+[C:3]grace that [C:2]taught [C7:1]my [F:3]heart to [C:3]fear, and
+[C:3]grace my [C:2]fears [G7:1]re[G7:3]lieved; [G7:3]how
+[C:3]precious [C:2]did [C7:1]that [F:3]grace ap[C:3]pear the
+[Am:3]hour I [C:2]first [G7:1]be[C:3]lieved! [C:3]Through
+{end_of_verse}
+
+{start_of_verse: 3연}
+[C:3]many [C:2]dangers, [C7:1] [F:3]toils and [C:3]snares, I
+[C:3]have al[C:2]read[G7:1]y [G7:3]come: [G7:3]'tis
+[C:3]grace has [C:2]brought [C7:1]me [F:3]safe thus [C:3]far, and
+[Am:3]grace will [C:2]lead [G7:1]me [C:3]home. [C:3]The
+{end_of_verse}
+
+{start_of_verse: 4연}
+[C:3]Lord has [C:2]prom[C7:1]ised [F:3]good to [C:3]me, his
+[C:3]word my [C:2]hope [G7:1]se[G7:3]cures; [G7:3]he
+[C:3]will my [C:2]shield [C7:1]and [F:3]portion [C:3]be as
+[Am:3]long as [C:2]life [G7:1]en[C:3]dures.
+{end_of_verse}

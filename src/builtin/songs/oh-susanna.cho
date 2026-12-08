@@ -1,0 +1,20 @@
+{title: Oh! Susanna}
+{lyricist: Stephen Foster (1826~1864)}
+{composer: Stephen Foster (1826~1864)}
+{key: C}
+{time: 4/4}
+{tempo: 120}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀 B(2026. 12. 8.) - 초보용 C·F·G7, 마디당 코드 1~2개, 스트로크 기본 8비트
+# 박: 원곡 2/4의 8분음표를 4분음표로 늘려 4/4로 적음(원곡 2마디 = 이 악보 1마디가 아니라 원곡 1마디 = 이 악보 1마디)
+# 가사: 1848년 출판본(Christy판) 1절 + 후렴만, 표준 철자로 바꿈. 2절 이후는 차별 표현이 있어 넣지 않음
+{start_of_verse: 1절}
+[C:4]I came [C:4]from Ala[C:4]bama with my [C:2]banjo [G7:2]on my [G7:4]knee, I'm
+[C:4]going to Loui[C:4]siana, my [C:2]true love [G7:2]for to [C:4]see. It
+[C:4]rained all night the [C:4]day I left, the [C:2]weather [G7:2]it was [G7:4]dry, the
+[C:4]sun so hot I [C:4]froze to death, Su[C:2]sanna, [G7:2]don't you [C:4]cry.
+{end_of_verse}
+
+{start_of_chorus}
+[F:4]Oh! Su[F:4]sanna, oh [C:4]don't you cry for [G7:4]me, I've
+[C:4]come from Ala[C:4]bama with my [C:2]banjo [G7:2]on my [C:4]knee.
+{end_of_chorus}

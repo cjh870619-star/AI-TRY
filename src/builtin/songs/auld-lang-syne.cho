@@ -1,0 +1,18 @@
+{title: Auld Lang Syne}
+{lyricist: Robert Burns (1759~1796)}
+{composer: 스코틀랜드 전래 5음 선율(1799 George Thomson 『Select Songs of Scotland』에서 가사와 결합)}
+{key: C}
+{time: 4/4}
+{tempo: 84}
+# 편곡: 우쿨렐레 연습 앱 콘텐츠팀 B(2026. 12. 8.) - 초보용 C·F·G7, 마디당 코드 1개, 4박 다운 스트로크
+# 음역: 로우G 악기에 맞춰 낮은 C조(G3~C5)로 적음
+# 가사: Burns(1788) 스코츠어 원문 1연 + 후렴
+{start_of_verse: 1연}
+[C:4]Should [C:4]auld acquaintance [G7:4]be forgot, and [C:4]never brought to [F:4]mind? Should
+[C:4]auld acquaintance [G7:4]be forgot, and [F:4]auld lang [C:4]syne? For
+{end_of_verse}
+
+{start_of_chorus}
+[C:4]auld lang syne, my [G7:4]jo, for auld [C:4]lang syne, we'll [F:4]tak' a
+[C:4]cup o' kindness [G7:4]yet, for [F:4]auld lang [C:4]syne.
+{end_of_chorus}

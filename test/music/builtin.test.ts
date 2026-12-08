@@ -75,11 +75,10 @@ function strongBeatFit(song: BuiltinSong, spans: ChordSpan[], total: number): { 
 const licensesMd = readFileSync(join(__dirname, '../../src/builtin/LICENSES.md'), 'utf8');
 
 describe('기본곡 목록', () => {
-  it('공공영역 3~5곡 + 창작 2곡 이상(5차 콘텐츠팀 A 추가분 포함), id 중복 없음', () => {
+  it('공공영역 3곡 이상(5차 콘텐츠팀 B 만료곡 포함) + 창작 2곡 이상(5차 콘텐츠팀 A 추가분 포함), id 중복 없음', () => {
     const pd = builtinSongs.filter((s) => s.license === 'public-domain');
     const orig = builtinSongs.filter((s) => s.license === 'original');
     expect(pd.length).toBeGreaterThanOrEqual(3);
-    expect(pd.length).toBeLessThanOrEqual(5);
     expect(orig.length).toBeGreaterThanOrEqual(2);
     expect(new Set(builtinSongs.map((s) => s.id)).size).toBe(builtinSongs.length);
   });

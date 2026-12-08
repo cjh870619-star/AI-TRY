@@ -68,3 +68,38 @@
 | 코드 진행 8: 캐논 진행 (C–G–Am–Em–F–C–F–G) | 없음(가사 없음) | Claude(콘텐츠팀 A) — 코드 배열만 | 해당 없음 | 관용적 코드 진행을 연습용으로 배열(songs/prog-canon.cho), 선율 없음 | 2026. 12. 8. | **창작(우쿨렐레 연습 앱, 2026) → 수록** |
 | 코드 진행 9: 6/8 아르페지오풍 | 없음(가사 없음) | Claude(콘텐츠팀 A) — 코드 배열만 | 해당 없음 | 관용적 코드 진행을 연습용으로 배열(songs/prog-arpeggio-68.cho), 선율 없음 | 2026. 12. 8. | **창작(우쿨렐레 연습 앱, 2026) → 수록** |
 | 코드 진행 10: 바레 연습 (Bb) | 없음(가사 없음) | Claude(콘텐츠팀 A) — 코드 배열만 | 해당 없음 | 관용적 코드 진행을 연습용으로 배열(songs/prog-barre-bb.cho), 선율 없음 | 2026. 12. 8. | **창작(우쿨렐레 연습 앱, 2026) → 수록** |
+
+## 5. 5차 추가: 저작권 만료·전래곡 편곡·채보(콘텐츠팀 B, 확인일 2026. 12. 8.)
+
+- 근거: 저작권 확인팀 목록(/home/claude/team/ukulele-app/20_pd_list.md, 2026. 12. 8. 열람 출처)의 작사·작곡·사망 연도·출처를 옮기고, 콘텐츠팀 B가 가사·선율 대조 출처를 2026. 12. 8. 직접 다시 열람해 덧붙였다.
+- 편곡(조·코드 배치·박·스트로크)은 콘텐츠팀 B가 새로 했다. 출판 편곡 악보의 코드·반주를 옮기지 않았다(Aloha ʻOe의 1912 Littig 우쿨렐레 코드, Home on the Range의 1925 Guion 편곡 등 참고하지 않음). 선율 대조에 쓴 ABC·전사본은 음 높이·리듬 확인용으로만 보고, 조를 옮겨 직접 다시 적었다.
+- 가사는 판정표에 적은 판본만 원어로 넣었다. 번역·번안 가사는 넣지 않았다.
+
+| 곡 | 작사 | 작곡 | 사망 연도 | 근거 출처 | 확인일 | 판정 |
+|---|---|---|---|---|---|---|
+| Frère Jacques(프랑스어 원문) | 작자 미상(프랑스 전래) | 작자 미상(c.1780 필사본) 또는 J.-Ph. Rameau 작곡설 | Rameau 설 채택 시 18세기 사망(c.1772 필사본 존재) | https://en.wikipedia.org/wiki/Fr%C3%A8re_Jacques , https://balladindex.org/Ballads/FSWB412F.html , https://imslp.org/wiki/Fr%C3%A8re_Jacques_(Rameau%2C_Jean-Philippe) / 가사 대조: 영어 위키백과 'Lyrics'(프랑스어 원문) | 2026. 12. 8. | **만료 → 수록**. 프랑스어 원문만 |
+| Row, Row, Row Your Boat(4행 표준 가사) | 작자 미상(1852 첫 인쇄) | 현재 선율 1881 첫 출판, E. O. Lyte 표기 | Lyte 1913 | https://en.wikipedia.org/wiki/Row,_Row,_Row_Your_Boat , https://www.balladindex.org/Ballads/FSWB412C.html , https://en.wikipedia.org/wiki/Eliphalet_Oram_Lyte / 가사 대조: 영어 위키백과 'Lyrics' | 2026. 12. 8. | **만료 → 수록** |
+| Oh! Susanna(1절 + 후렴) | Stephen Foster | Stephen Foster | 1864 | https://en.wikipedia.org/wiki/Oh!_Susanna , https://imslp.org/wiki/Oh!_Susanna_(Foster,_Stephen) / 가사 대조: 토론토대 RPO 1848 Christy판 원문 https://rpo.library.utoronto.ca/content/oh-susanna , 피츠버그대 https://sites.pitt.edu/~amerimus/lyrics.htm / 선율 대조: Gumbo Chaff 1851 banjo 교본 ABC https://tunearch.org/wiki/O!_Susanna | 2026. 12. 8. | **만료 → 수록**. 1절 + 후렴만 표준 철자로. 2절 이후는 차별 표현이 있어 제외 |
+| Auld Lang Syne(스코츠어 1연 + 후렴) | Robert Burns(1788) | 스코틀랜드 전래 선율(1799 Thomson 결합) | Burns 1796 | https://en.wikipedia.org/wiki/Auld_Lang_Syne , https://balladindex.org/Ballads/FSWB381B.html , https://imslp.org/wiki/Auld_lang_syne_(Folk_Songs%2C_Scottish) / 가사 대조: 영어 위키백과 'Burns's original Scots verse' / 선율 대조: https://www.tunesource.net/tune/901027/paul-hardy-auld-lang-syne , https://natunelist.net/auld-lang-syne/ | 2026. 12. 8. | **만료 → 수록** |
+| Stille Nacht(독일어 1절) | Joseph Mohr(표기 다듬음: Gustav Schreck) | Franz Xaver Gruber | Mohr 1848, Gruber 1863, Schreck 1918 | https://en.wikipedia.org/wiki/Silent_Night , https://en.wikipedia.org/wiki/Joseph_Mohr , https://en.wikipedia.org/wiki/Franz_Xaver_Gruber , https://imslp.org/wiki/Stille_Nacht,_heilige_Nacht_(Gruber,_Franz_Xaver) / 가사 대조: 독일어 위키백과 'Liedtext'(Originaltext·gebräuchliche Fassung) https://de.wikipedia.org/wiki/Stille_Nacht,_heilige_Nacht / 선율 대조: https://thewordalone.org/worship/silent-night-stille-nacht (PD 표시 ABC) | 2026. 12. 8. | **만료 → 수록**. 독일어만(영어 번역 가사 제외) |
+| Amazing Grace(1~4연) | John Newton(1779) | 선율 NEW BRITAIN, 작자 미상(1829 Columbian Harmony) | Newton 1807 | https://en.wikipedia.org/wiki/Amazing_Grace , https://hymnary.org/text/amazing_grace_how_sweet_the_sound , https://hymnary.org/tune/new_britain / 가사 대조: hymnary 대표 본문 1~4연 / 선율 대조: https://openhymnal.org/Abc/Amazing_Grace-New_Britain.abc , https://thewordalone.org/worship/amazing-grace-new-britain (PD 표시 ABC) | 2026. 12. 8. | **만료 → 수록**. Newton 1~4연만 |
+| Home on the Range(1·2연 + 후렴, Lomax 1910판) | Brewster M. Higley | Daniel E. Kelley | Higley 1911, Kelley 1905 | https://en.wikipedia.org/wiki/Home_on_the_Range , https://en.wikipedia.org/wiki/Brewster_M._Higley , https://imslp.org/wiki/Cowboy_Songs_and_other_Frontier_Ballads_(Lomax%2C_John_Avery) / 가사 대조: 영어 위키백과 'Major versions compared'의 Lomax 1910 본문 / 선율 대조: abcnotation(Musica Viva 전사) https://abcnotation.com/tunePage?a=trillian.mit.edu%2F%7Ejc%2Fmusic%2Fabc%2Fmirror%2FLesterBailey%2Fmelnets_big_abc_file%2F05678 | 2026. 12. 8. | **만료 → 수록**. 오늘날 흔한 'Home, home on the range' 후렴 표기는 첫 공표자를 확인 못 해 쓰지 않고 Lomax 1910 표기 사용. 1925 Guion 편곡 제외 |
+| Aloha ʻOe(하와이어 1연 + 후렴) | Liliʻuokalani | Liliʻuokalani | 1917 | https://en.wikipedia.org/wiki/Aloha_%CA%BBOe , https://www.britannica.com/biography/Liliuokalani , https://imslp.org/wiki/Aloha_Oe_(Liliuokalani) / 가사 대조: 영어 위키백과 'Lyrics' / 선율 대조: OpenScore Lieder(CC0, IMSLP #26121 전사) https://github.com/OpenScore/Lieder/blob/main/scores/Liliuokalani,_Queen_of_the_Hawaiian_Islands/_/Aloha_Oe/lc6650166.mscx | 2026. 12. 8. | **만료 → 수록**. 1916 Callahan 영어 가사·1912 Littig 코드 제외 |
+| Greensleeves(1584 원문 1연 + 후렴) | 작자 미상(1580 등록, 1584 출판) | 작자 미상(16세기 영국) | 해당 없음 | https://en.wikipedia.org/wiki/Greensleeves , http://balladindex.org/Ballads/ChWI239.html , https://www.ebsco.com/research-starters/history/greensleeves/ / 가사 대조: 위키문헌 『A Handful of Pleasant Delights』 https://en.wikisource.org/wiki/A_Handful_of_Pleasant_Delights/A_new_Courtly_Sonet,_of_the_Lady_Greensleeues / 선율 대조: abcnotation(Thornton Rose 전사) https://abcnotation.com/tunePage?a=trillian.mit.edu%2F%7Ejc%2Fmusic%2Fabc%2Fmirror%2Fmindspring.com%2F%7Ethornton.rose%2FGreenSleeves%2F0000 | 2026. 12. 8. | **만료 → 수록**. 현대 철자로 바꿈 |
+| Danny Boy(1913 Weatherly 원문 2연) | Frederic E. Weatherly | 아일랜드 전래 선율 Londonderry Air | Weatherly 1929 | https://en.wikipedia.org/wiki/Danny_Boy , https://en.wikipedia.org/wiki/Frederic_Weatherly , https://imslp.org/wiki/Danny_Boy_(Weatherly%2C_Frederic_Edward) / 가사 대조: 영어 위키백과 'Lyrics'(1913판) / 선율 대조: https://www.tunesource.net/tune/904001/paul-hardy-danny-boy , https://www.tradirishmusic.net/abcfileplayer.php?song=Londonderryair | 2026. 12. 8. | **만료 → 수록**. 1913 원문만 |
+
+### 5-1. 제외 표(5차, 20_pd_list.md '수록 가능' 21곡 중 이번에 넣지 않은 곡)
+
+| 곡 | 제외 판정 | 사유 |
+|---|---|---|
+| 밀양아리랑 | PM 판정 제외 | 작곡자 미확인 설('밀양 출신 작곡가가 지었다')이 있어 보수적으로 제외 |
+| Jingle Bells | PM 판정 제외 | 오늘날 부르는 후렴 선율이 1857 원판과 다르고 변형 시기·인물(출처) 미확인 |
+| 새야 새야 파랑새야 | PM 판정 제외 | 2소박 5박자 — 앱은 4/4·3/4·6/8만 지원 |
+| 달아 달아 밝은 달아 | PM 판정 제외 | 새야 새야와 같은 5박자 가락 — 앱 박자 미지원 |
+| 도라지타령 | 콘텐츠팀 B 보류 | 세마치(9/8) 리듬을 앱 박자로 옮기려면 셋잇단 표기가 필요하고, 직접 열람한 텍스트 계이름 자료 2곳(scoreforest·hynews)의 음이 서로 달라 선율을 확정 못 함. 국악원 오선보는 이미지라 이번 도구로 열람 불가 |
+| 쾌지나칭칭나네 | 콘텐츠팀 B 보류 | 공개 저작물 악보 미확인, 음계 설명만으로는 메김·받는소리 선율과 리듬을 정확히 확정할 수 없음 |
+| 강강술래(자진강강술래) | 콘텐츠팀 B 보류 | 게시 악보는 교과서 채보라 옮길 수 없고, 음계 설명(미라도)만으로 선율 확정 불가 |
+| 천안삼거리(흥타령) | 콘텐츠팀 B 보류 | 공개 저작물 악보 미확인, 텍스트로 대조할 선율 자료 확보 못 함 |
+| 두껍아 두껍아 | 콘텐츠팀 B 보류 | 공개 저작물 악보 미확인. 열람한 자료는 가사뿐이고 1988 국악동요판과 구별할 선율 자료를 확보 못 함 |
+| Beautiful Dreamer | 콘텐츠팀 B 보류 | 원곡 9/8 — 3/4로 옮기면 셋잇단 박이 필요(현재 멜로디 표기는 소수 박만 지원)하고, 이번에 PD 원판 선율을 텍스트로 대조하지 못함 |
+| Shenandoah | 콘텐츠팀 B 보류 | 널리 아는 선율·가사(현대판)의 첫 공표본을 확인 못 했고, 1910 Whall판·1921 Terry판 가사와 선율이 현대판과 달라 박자(불규칙 마디)를 확정 못 함 |
