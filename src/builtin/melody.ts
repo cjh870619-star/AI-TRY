@@ -64,27 +64,27 @@ export const MARY_MELODY = [MARY_VERSE, MARY_VERSE, MARY_VERSE].join(' ');
 
 // ── 창작1 아침 산책 C조 4/4, 절 8마디 + 후렴 8마디 ──
 const MW_VERSE =
-  'E4:1 E4:0.5 G4:0.5 G4:1 E4:1 | A4:1 C5:0.5 B4:0.5 A4:1 G4:0.5 E4:0.5 | ' +
+  'E4:1 E4:0.5 G4:0.5 G4:1 C5:1 | A4:1 C5:0.5 B4:0.5 A4:1 G4:0.5 E4:0.5 | ' +
   'F4:1 F4:0.5 A4:0.5 C5:1 A4:1 | B4:0.5 B4:0.5 D5:1 B4:0.5 A4:0.5 G4:1 | ' +
   'G4:0.5 G4:0.5 E4:1 G4:0.5 G4:0.5 C5:1 | E5:0.5 D5:0.5 C5:1 A4:1 A4:1 | ' +
-  'A4:0.5 A4:0.5 A4:1 C5:0.5 A4:0.5 F4:1 | G4:0.5 A4:0.5 B4:1 D5:1 B4:1 |';
+  'C5:0.5 B4:0.5 A4:1 F4:0.5 A4:0.5 C5:1 | G4:0.5 A4:0.5 B4:1 D5:1 B4:1 |';
 const MW_CHORUS =
   'C5:1 A4:1 F4:1 A4:0.5 C5:0.5 | D5:1 B4:0.5 A4:0.5 G4:1 G4:1 | ' +
-  'E5:0.5 E5:0.5 E5:1 C5:0.5 D5:0.5 E5:1 | C5:1 B4:0.5 A4:0.5 E5:1 C5:1 | ' +
-  'A4:1 A4:1 C5:1 A4:1 | B4:1 D5:1 D5:1 B4:1 | ' +
-  'G4:0.5 A4:0.5 G4:1 E5:1 D5:0.5 D5:0.5 | E5:0.5 D5:0.5 C5:1 C5:2 |';
+  'E5:0.5 E5:0.5 E5:1 C5:0.5 D5:0.5 E5:1 | A4:1 B4:0.5 A4:0.5 E5:1 C5:1 | ' +
+  'A4:1 A4:1 C5:1 A4:1 | B4:1 D5:1 G4:1 B4:1 | ' +
+  'G4:0.5 A4:0.5 G4:1 E5:1 D5:0.5 B4:0.5 | E5:0.5 D5:0.5 C5:1 C5:2 |';
 export const MORNING_WALK_MELODY = [MW_VERSE, MW_CHORUS, MW_VERSE, MW_CHORUS].join(' ');
 
 // ── 창작2 저녁 바닷가 G조 3/4 왈츠, 절 8 + 후렴 8 + 절 8 + 후렴 8 + 브리지 8 + 후렴 8 ──
 const EB_VERSE =
   'D5:1 B4:1 G4:1 | E5:1 D5:1 B4:1 | C5:1 E5:1 D5:1 | A4:3 | ' +
-  'B4:1 B4:1 D5:1 | E5:1 D5:1 B4:1 | G4:2 A4:1 | F#4:2 A4:1 |';
+  'B4:1 B4:1 D5:1 | E5:1 D5:1 B4:1 | G4:2 E4:1 | F#4:2 A4:1 |';
 const EB_CHORUS =
-  'G4:1 A4:1 B4:1 | C5:1 E5:1 D5:1 | D5:1 C5:1 A4:1 | B4:2 G4:1 | ' +
+  'G4:1 B4:1 D5:1 | C5:1 E5:1 D5:1 | D5:1 C5:1 A4:1 | B4:2 G4:1 | ' +
   'G4:1 B4:1 E5:1 | E5:1 D5:1 C5:1 | A4:2 C5:1 | B4:2 G4:1 |';
 const EB_BRIDGE =
-  'B4:1 B4:1 E5:1 | D5:1 B4:1 A4:1 | G4:2 A4:1 | B4:3 | ' +
-  'E5:1 E5:1 D5:1 | D5:1 B4:1 D5:1 | C#5:2 E5:1 | D5:3 |';
+  'E4:1 G4:1 B4:1 | D5:1 C5:1 B4:1 | E5:2 C5:1 | D5:3 | ' +
+  'B4:1 G4:1 E4:1 | F#4:1 A4:1 B4:1 | A4:2 C#5:1 | D5:3 |';
 export const EVENING_BEACH_MELODY = [EB_VERSE, EB_CHORUS, EB_VERSE, EB_CHORUS, EB_BRIDGE, EB_CHORUS].join(' ');
 
 // ════════ 5차 콘텐츠팀 A 창작곡 멜로디(2026. 12. 8.) ════════
@@ -92,7 +92,7 @@ export const EVENING_BEACH_MELODY = [EB_VERSE, EB_CHORUS, EB_VERSE, EB_CHORUS, E
 // ── 창작 우산 셋 C조 4/4, 16마디 (5차 콘텐츠팀 A) ──
 const UMBRELLA_A =
   'E4:1 E4:0.5 G4:0.5 C5:1 G4:1 | E5:0.5 E5:0.5 D5:0.5 C5:0.5 G4:2 | ' +
-  'D5:1 B4:0.5 B4:0.5 G4:0.5 A4:0.5 B4:1 | C5:0.5 C5:0.5 E4:0.5 G4:0.5 C5:2 | ' +
+  'D5:1 B4:0.5 B4:0.5 G4:0.5 G4:0.5 B4:1 | C5:0.5 C5:0.5 E4:0.5 G4:0.5 C5:2 | ' +
   'G4:1 G4:0.5 E4:0.5 G4:1 C5:1 | E5:1 D5:1 C5:1 G4:1 | ' +
   'F4:1 F4:0.5 G4:0.5 B4:1 D5:1 | E4:0.5 E4:0.5 G4:0.5 E4:0.5 C4:2 |';
 const UMBRELLA_B =
@@ -105,7 +105,7 @@ export const UMBRELLA_MELODY = [UMBRELLA_A, UMBRELLA_B].join(' ');
 // ── 창작 고양이 낮잠 C조 3/4, 16마디 (5차 콘텐츠팀 A) ──
 const CAT_NAP_A =
   'E5:1 C5:0.5 G4:0.5 C5:1 | E5:1 D5:1 C5:1 | ' +
-  'B4:1 D5:0.5 B4:0.5 G4:1 | F4:1 G4:0.5 A4:0.5 B4:1 | ' +
+  'G4:1 D5:0.5 B4:0.5 G4:1 | F4:1 G4:0.5 A4:0.5 B4:1 | ' +
   'D5:1 D5:0.5 B4:0.5 G4:1 | F4:1 A4:0.5 G4:0.5 B4:1 | ' +
   'C5:1 E5:0.5 D5:0.5 C5:1 | G4:1 E4:0.5 D4:0.5 C4:1 |';
 export const CAT_NAP_MELODY = [CAT_NAP_A, CAT_NAP_A].join(' ');
@@ -114,7 +114,7 @@ export const CAT_NAP_MELODY = [CAT_NAP_A, CAT_NAP_A].join(' ');
 const HELLO_UKULELE_A =
   'E4:1 G4:0.5 C5:0.5 E5:2 | E5:1 D5:0.5 C5:0.5 G4:2 | ' +
   'F4:1 G4:0.5 B4:0.5 D5:2 | C5:1 G4:1 C5:2 | ' +
-  'E4:1 G4:0.5 C5:0.5 E5:2 | E5:1 E5:0.5 D5:0.5 C5:1 G4:1 | ' +
+  'E4:1 A4:0.5 C5:0.5 E5:2 | E5:1 E5:0.5 D5:0.5 C5:1 G4:1 | ' +
   'D5:1 B4:0.5 G4:0.5 F4:1 G4:1 | E4:2 C4:2 |';
 const HELLO_UKULELE_B =
   'G4:0.5 G4:0.5 B4:0.5 B4:0.5 D5:1 B4:1 | C5:2 E5:2 | ' +
@@ -125,15 +125,15 @@ export const HELLO_UKULELE_MELODY = [HELLO_UKULELE_A, HELLO_UKULELE_B].join(' ')
 
 // ── 창작 그네 타기 F조 6/8, 16마디 (5차 콘텐츠팀 A) ──
 const SWING_RIDE_A =
-  'C5:2 A4:1 F4:2 A4:1 | A4:2 Bb4:1 C5:2 F4:1 | ' +
-  'G4:2 Bb4:1 C5:1 Bb4:1 G4:1 | A4:2 G4:1 F4:3 | ' +
+  'C5:2 A4:1 F4:2 A4:1 | F4:2 G4:1 A4:2 C5:1 | ' +
+  'G4:2 E4:1 G4:1 Bb4:1 G4:1 | C5:2 Bb4:1 A4:3 | ' +
   'A4:2 C5:1 A4:2 F4:1 | F4:2 A4:1 C5:2 A4:1 | ' +
-  'E4:2 G4:1 Bb4:1 A4:1 G4:1 | F4:2 G4:1 F4:3 |';
+  'E4:2 G4:1 C5:1 Bb4:1 G4:1 | F4:2 A4:1 F4:3 |';
 const SWING_RIDE_B =
   'C5:2 A4:1 F4:3 | Bb4:2 G4:1 E4:3 | ' +
-  'A4:2 G4:1 A4:3 | G4:2 Bb4:1 C5:2 Bb4:1 | ' +
-  'C5:2 D5:1 C5:3 | Bb4:2 A4:1 G4:1 A4:1 Bb4:1 | ' +
-  'A4:2 G4:1 A4:2 C5:1 | A4:2 G4:1 F4:3 |';
+  'F4:2 G4:1 A4:3 | C5:2 Bb4:1 G4:2 E4:1 | ' +
+  'F4:2 A4:1 C5:3 | E5:2 D5:1 C5:1 Bb4:1 G4:1 | ' +
+  'A4:2 F4:1 A4:2 C5:1 | A4:2 G4:1 F4:3 |';
 export const SWING_RIDE_MELODY = [SWING_RIDE_A, SWING_RIDE_B].join(' ');
 
 // ── 창작 봄 소풍 C조 4/4, 16마디 (5차 콘텐츠팀 A) ──
@@ -143,8 +143,8 @@ const SPRING_PICNIC_A =
   'C5:1 B4:0.5 C5:0.5 E5:1 C5:1 | A4:1 C5:1 F4:2 | ' +
   'B4:1 A4:0.5 G4:0.5 F4:1 D4:1 | E4:2 C4:2 |';
 const SPRING_PICNIC_B =
-  'A4:1 A4:0.5 A4:0.5 C5:1 F4:1 | G4:1 E4:1 C4:2 | ' +
-  'C5:1 C5:0.5 D5:0.5 C5:1 A4:1 | B4:0.5 B4:0.5 D5:0.5 B4:0.5 G4:1 G4:1 | ' +
+  'A4:1 A4:0.5 G4:0.5 C5:1 F4:1 | G4:1 E4:1 C4:2 | ' +
+  'C5:1 C5:0.5 D5:0.5 C5:1 A4:1 | B4:0.5 B4:0.5 D5:0.5 B4:0.5 G4:1 F4:1 | ' +
   'A4:1 G4:0.5 F4:0.5 A4:1 C5:1 | E5:1 D5:0.5 C5:0.5 G4:1 E4:1 | ' +
   'D5:0.5 D5:0.5 B4:0.5 G4:0.5 F4:1 G4:1 | E4:1 C4:3 |';
 export const SPRING_PICNIC_MELODY = [SPRING_PICNIC_A, SPRING_PICNIC_B].join(' ');
@@ -156,7 +156,7 @@ const WATERMELON_A =
   'E5:1 D5:0.5 C5:0.5 G4:1 E4:1 | A4:1 B4:1 C5:1 A4:1 | ' +
   'C5:1 A4:0.5 G4:0.5 F4:1 A4:1 | G4:1 B4:0.5 A4:0.5 G4:1 F4:1 |';
 const WATERMELON_B =
-  'A4:1 A4:1 C5:1 C5:1 | D5:1 B4:1 G4:1 B4:1 | ' +
+  'A4:1 A4:1 C5:1 D5:1 | D5:1 B4:1 G4:1 B4:1 | ' +
   'E5:1 C5:0.5 C5:0.5 G4:1 G4:1 | A4:1 C5:1 E5:1 A4:1 | ' +
   'F4:0.5 A4:0.5 C5:0.5 A4:0.5 F4:0.5 A4:0.5 C5:1 | B4:1 D5:1 G4:2 | ' +
   'G4:1 E4:0.5 G4:0.5 C5:1 E5:1 | E5:2 C5:2 |';
@@ -177,14 +177,14 @@ export const AUTUMN_LETTER_MELODY = [AUTUMN_LETTER_A, AUTUMN_LETTER_B].join(' ')
 
 // ── 창작 눈사람 친구 G조 4/4, 16마디 (5차 콘텐츠팀 A) ──
 const SNOWMAN_A =
-  'G4:1 D5:1 B4:0.5 C5:0.5 D5:1 | B4:1 D5:1 B4:1 G4:1 | ' +
-  'C5:1 E5:1 C5:1 G4:1 | B4:1 A4:0.5 G4:0.5 D4:2 | ' +
+  'G4:1 D5:1 B4:0.5 D5:0.5 D5:1 | B4:1 D5:1 B4:1 G4:1 | ' +
+  'C5:1 E5:1 C5:1 G4:1 | B4:1 G4:0.5 G4:0.5 D4:2 | ' +
   'G4:1 B4:1 D5:1 B4:1 | C5:1 C5:0.5 E5:0.5 E5:1 C5:1 | ' +
   'A4:1 F#4:0.5 A4:0.5 C5:1 A4:1 | G4:4 |';
 const SNOWMAN_B =
   'E5:1 C5:1 E5:1 C5:1 | D5:1 B4:0.5 G4:0.5 B4:1 D5:1 | ' +
   'C5:1 A4:1 F#4:1 D4:1 | G4:1 B4:1 G4:2 | ' +
-  'E4:1 G4:0.5 G4:0.5 C5:1 E5:1 | D5:1 B4:1 G4:1 B4:1 | ' +
+  'E4:1 G4:0.5 G4:0.5 C5:1 E5:1 | D5:1 B4:1 G4:1 C5:1 | ' +
   'A4:1 C#5:1 A4:1 F#4:1 | G4:1 D4:1 G4:2 |';
 export const SNOWMAN_MELODY = [SNOWMAN_A, SNOWMAN_B].join(' ');
 
@@ -197,7 +197,7 @@ const GRANDMA_GARDEN_A =
 const GRANDMA_GARDEN_B =
   'A4:1 A4:0.5 G4:0.5 F4:1 | E4:1 G4:1 C5:1 | ' +
   'D5:1 B4:1 G4:1 | E5:1 D5:1 C5:1 | ' +
-  'C5:1 C5:0.5 A4:0.5 F4:1 | G4:1 E4:0.5 G4:0.5 C5:1 | ' +
+  'C5:1 C5:0.5 A4:0.5 F4:1 | G4:1 E4:0.5 A4:0.5 C5:1 | ' +
   'B4:1 A4:0.5 G4:0.5 D4:1 | E4:1 D4:1 C4:1 |';
 export const GRANDMA_GARDEN_MELODY = [GRANDMA_GARDEN_A, GRANDMA_GARDEN_B].join(' ');
 
@@ -209,7 +209,7 @@ const PAPER_BOAT_A =
   'G4:2 B4:1 D5:2 B4:1 | C5:6 |';
 const PAPER_BOAT_B =
   'C5:3 A4:1 C5:1 F4:1 | E5:2 D5:1 C5:2 G4:1 | ' +
-  'D5:2 B4:1 G4:1 A4:1 B4:1 | C5:2 E4:1 G4:3 | ' +
+  'D5:2 C5:1 G4:1 A4:1 B4:1 | C5:2 E4:1 G4:3 | ' +
   'C5:3 A4:1 C5:1 F4:1 | E5:2 D5:1 C5:2 G4:1 | ' +
   'D5:1 D5:1 B4:1 G4:1 F4:1 G4:1 | E4:2 D4:1 C4:3 |';
 export const PAPER_BOAT_MELODY = [PAPER_BOAT_A, PAPER_BOAT_B].join(' ');
@@ -232,7 +232,7 @@ const CHEER_UP_A =
   'E5:1 C5:0.5 C5:0.5 G4:1 E4:1 | D5:1 B4:1 G#4:2 | ' +
   'A4:1 C5:1 E5:1 C5:1 | E5:1 C#5:1 A4:2 | ' +
   'D5:1 A4:1 F4:1 A4:1 | G4:1 B4:0.5 D5:0.5 B4:1 G4:1 | ' +
-  'C5:1 E5:0.5 D5:0.5 C5:1 G4:1 | C5:4 |';
+  'C5:1 E5:0.5 E5:0.5 C5:1 G4:1 | C5:4 |';
 const CHEER_UP_B =
   'F4:1 A4:1 C5:2 | D5:1 B4:1 G4:2 | ' +
   'E4:1 G#4:0.5 B4:0.5 D5:1 B4:1 | C5:2 A4:2 | ' +
@@ -244,14 +244,14 @@ export const CHEER_UP_MELODY = [CHEER_UP_A, CHEER_UP_B].join(' ');
 const MOON_LULLABY_A =
   'G4:2 E4:1 B4:2 A4:1 | G4:2 E4:1 C5:2 A4:1 | ' +
   'F4:2 A4:1 D5:3 | B4:2 A4:1 G4:1 F4:1 G4:1 | ' +
-  'E4:2 G4:1 B4:2 G4:1 | A4:2 G4:1 E4:2 C4:1 | ' +
+  'E4:2 G4:1 B4:2 A4:1 | A4:2 G4:1 E4:2 C4:1 | ' +
   'D4:2 F4:1 A4:2 F4:1 | G4:2 F4:1 E4:3 |';
 export const MOON_LULLABY_MELODY = [MOON_LULLABY_A, MOON_LULLABY_A].join(' ');
 
 // ── 창작 퇴근길 버스 G조 4/4, 16마디 (5차 콘텐츠팀 A) ──
 const BUS_HOME_A =
   'F#4:1 G4:1 B4:1 D5:1 | G4:1 B4:0.5 D5:0.5 E5:1 D5:1 | ' +
-  'A4:1 C5:1 E5:1 C5:1 | D5:1 C5:1 A4:2 | ' +
+  'A4:1 C5:1 E5:1 C5:1 | D5:1 D5:1 A4:2 | ' +
   'B4:1 A4:1 G4:1 F#4:1 | G#4:1 B4:1 D5:2 | ' +
   'C5:1 B4:1 A4:1 G4:1 | F#4:1 A4:1 D5:1 C5:1 |';
 const BUS_HOME_B =
@@ -269,8 +269,8 @@ const SLEEPY_TOWN_A =
   'D5:1 B4:0.5 G4:0.5 F4:1 | E4:3 |';
 const SLEEPY_TOWN_B =
   'G4:1 C5:0.5 C5:0.5 E5:0.5 D5:0.5 | Bb4:3 | ' +
-  'A4:1 A4:0.5 G4:0.5 F4:0.5 A4:0.5 | C5:3 | ' +
-  'D5:1 C5:0.5 A4:0.5 F4:0.5 A4:0.5 | B4:1 A4:1 G4:1 | ' +
+  'A4:1 A4:0.5 G4:0.5 E4:0.5 A4:0.5 | C5:3 | ' +
+  'D5:1 B4:0.5 A4:0.5 F4:0.5 A4:0.5 | B4:1 A4:1 G4:1 | ' +
   'E4:1 G4:2 | C5:3 |';
 export const SLEEPY_TOWN_MELODY = [SLEEPY_TOWN_A, SLEEPY_TOWN_B].join(' ');
 
@@ -282,7 +282,7 @@ const SEASIDE_VACATION_A =
   'D5:1 Bb4:1 F4:1 Bb4:1 | G4:1 Bb4:1 C5:1 E4:1 |';
 const SEASIDE_VACATION_B =
   'F4:1 Bb4:0.5 Bb4:0.5 D5:1 Bb4:1 | E5:1 C5:1 Bb4:1 G4:1 | ' +
-  'A4:1 G4:1 F4:2 | D4:1 F4:1 A4:1 F4:1 | ' +
+  'A4:1 A4:1 F4:2 | D4:1 F4:1 A4:1 F4:1 | ' +
   'D5:1 C5:1 Bb4:1 F4:1 | G4:1 C5:1 E5:1 C5:1 | ' +
   'C5:1 A4:1 C5:2 | A4:2 F4:2 |';
 export const SEASIDE_VACATION_MELODY = [SEASIDE_VACATION_A, SEASIDE_VACATION_B].join(' ');
