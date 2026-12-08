@@ -30,6 +30,8 @@ export interface BuiltinSong {
   artist?: string;
   chordpro: string;
   license: BuiltinLicense;
+  /** 5차: 라이브러리 분류. 없으면 license로 추정(public-domain → traditional, original → original) */
+  category?: 'traditional' | 'original' | 'progression';
   melody?: MelodyNote[];
   meta?: { timeSig: BuiltinTimeSig; bpm: number; strumPatternId?: string };
 }
