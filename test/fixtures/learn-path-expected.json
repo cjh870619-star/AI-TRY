@@ -1,0 +1,305 @@
+{
+ "stages": [
+  {
+   "n": 1,
+   "name": "첫 두 코드",
+   "newChords": [
+    "C",
+    "G7"
+   ]
+  },
+  {
+   "n": 2,
+   "name": "기본 코드",
+   "newChords": [
+    "F",
+    "Am",
+    "C7"
+   ]
+  },
+  {
+   "n": 3,
+   "name": "새 모양 코드",
+   "newChords": [
+    "G",
+    "Dm",
+    "E7",
+    "A7",
+    "Cmaj7",
+    "Am7"
+   ]
+  },
+  {
+   "n": 4,
+   "name": "G조 코드",
+   "newChords": [
+    "D7",
+    "Em",
+    "Em7",
+    "Gmaj7"
+   ]
+  },
+  {
+   "n": 5,
+   "name": "바레 코드",
+   "newChords": [
+    "Bm",
+    "Bb"
+   ]
+  }
+ ],
+ "songs": [
+  {
+   "id": "pd-frere-jacques",
+   "stage": 1,
+   "role": "song",
+   "order": 1
+  },
+  {
+   "id": "original-umbrella-three",
+   "stage": 1,
+   "role": "song",
+   "order": 2
+  },
+  {
+   "id": "original-hello-ukulele",
+   "stage": 1,
+   "role": "song",
+   "order": 3
+  },
+  {
+   "id": "builtin-mary-lamb",
+   "stage": 1,
+   "role": "song",
+   "order": 4
+  },
+  {
+   "id": "original-cat-nap",
+   "stage": 1,
+   "role": "song",
+   "order": 5
+  },
+  {
+   "id": "pd-row-row-row",
+   "stage": 1,
+   "role": "song",
+   "order": 6
+  },
+  {
+   "id": "pd-auld-lang-syne",
+   "stage": 2,
+   "role": "song",
+   "order": 1
+  },
+  {
+   "id": "builtin-twinkle",
+   "stage": 2,
+   "role": "song",
+   "order": 2
+  },
+  {
+   "id": "original-spring-picnic",
+   "stage": 2,
+   "role": "song",
+   "order": 3
+  },
+  {
+   "id": "pd-oh-susanna",
+   "stage": 2,
+   "role": "song",
+   "order": 4
+  },
+  {
+   "id": "pd-stille-nacht",
+   "stage": 2,
+   "role": "song",
+   "order": 5
+  },
+  {
+   "id": "original-swing-ride",
+   "stage": 2,
+   "role": "song",
+   "order": 6
+  },
+  {
+   "id": "pd-aloha-oe",
+   "stage": 2,
+   "role": "song",
+   "order": 7
+  },
+  {
+   "id": "builtin-arirang",
+   "stage": 2,
+   "role": "song",
+   "order": 8
+  },
+  {
+   "id": "pd-home-on-the-range",
+   "stage": 2,
+   "role": "song",
+   "order": 9
+  },
+  {
+   "id": "original-summer-watermelon",
+   "stage": 2,
+   "role": "song",
+   "order": 10
+  },
+  {
+   "id": "original-garden-grandma",
+   "stage": 2,
+   "role": "song",
+   "order": 11
+  },
+  {
+   "id": "original-paper-boat",
+   "stage": 2,
+   "role": "song",
+   "order": 12
+  },
+  {
+   "id": "pd-amazing-grace",
+   "stage": 2,
+   "role": "song",
+   "order": 13
+  },
+  {
+   "id": "progression-reggae",
+   "stage": 2,
+   "role": "support",
+   "order": 1
+  },
+  {
+   "id": "progression-waltz",
+   "stage": 2,
+   "role": "support",
+   "order": 2
+  },
+  {
+   "id": "progression-fifties",
+   "stage": 2,
+   "role": "support",
+   "order": 3
+  },
+  {
+   "id": "original-autumn-letter",
+   "stage": 3,
+   "role": "song",
+   "order": 1
+  },
+  {
+   "id": "pd-danny-boy",
+   "stage": 3,
+   "role": "song",
+   "order": 2
+  },
+  {
+   "id": "original-morning-walk",
+   "stage": 3,
+   "role": "song",
+   "order": 3
+  },
+  {
+   "id": "pd-greensleeves",
+   "stage": 3,
+   "role": "song",
+   "order": 4
+  },
+  {
+   "id": "original-sleepy-town",
+   "stage": 3,
+   "role": "song",
+   "order": 5
+  },
+  {
+   "id": "original-moon-lullaby",
+   "stage": 3,
+   "role": "song",
+   "order": 6
+  },
+  {
+   "id": "original-cheer-up",
+   "stage": 3,
+   "role": "song",
+   "order": 7
+  },
+  {
+   "id": "progression-four-chord-pop",
+   "stage": 3,
+   "role": "support",
+   "order": 1
+  },
+  {
+   "id": "progression-minor",
+   "stage": 3,
+   "role": "support",
+   "order": 2
+  },
+  {
+   "id": "original-snowman-friend",
+   "stage": 4,
+   "role": "song",
+   "order": 1
+  },
+  {
+   "id": "original-train-trip",
+   "stage": 4,
+   "role": "song",
+   "order": 2
+  },
+  {
+   "id": "original-bus-home",
+   "stage": 4,
+   "role": "song",
+   "order": 3
+  },
+  {
+   "id": "progression-twelve-bar-blues",
+   "stage": 4,
+   "role": "support",
+   "order": 1
+  },
+  {
+   "id": "progression-canon",
+   "stage": 4,
+   "role": "support",
+   "order": 2
+  },
+  {
+   "id": "progression-arpeggio-68",
+   "stage": 4,
+   "role": "support",
+   "order": 3
+  },
+  {
+   "id": "progression-two-five-one",
+   "stage": 4,
+   "role": "support",
+   "order": 4
+  },
+  {
+   "id": "original-evening-beach",
+   "stage": 5,
+   "role": "song",
+   "order": 1
+  },
+  {
+   "id": "original-neighborhood-dog",
+   "stage": 5,
+   "role": "song",
+   "order": 2
+  },
+  {
+   "id": "original-seaside-vacation",
+   "stage": 5,
+   "role": "song",
+   "order": 3
+  },
+  {
+   "id": "progression-barre-bb",
+   "stage": 5,
+   "role": "support",
+   "order": 1
+  }
+ ]
+}
