@@ -11,6 +11,9 @@
 .lv-bars { display: inline-flex; align-items: center; gap: 2px; }
 .lv-bars i { display: block; width: 4px; height: 11px; border-radius: 1px; background: var(--c-line); }
 .lv-bars i.on { background: var(--c-ink-2); }
+/* 글자 바탕을 행 바탕과 같게 명시(겉모습 그대로, 대비 측정이 실제 바탕으로 계산되게): C·B 행 = 카드, A 행 = 화면 바탕 */
+.lv { background: var(--c-surface); }
+:root[data-style="A"] .lv { background: var(--c-bg); }
 :root[data-style="A"] .lv-bars i { border-radius: 0; width: 3px; }
 :root[data-style="B"] .lv-bars i { border-radius: 2px; width: 5px; }
 .row .s.sb-chords { color: var(--c-ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
