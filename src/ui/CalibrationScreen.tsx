@@ -232,10 +232,9 @@ export function CalibrationScreen({ settings, onSave, onClose, onTuner }: {
           <>
             <div class="cal-strings" aria-label="줄별 진행">
               {strings.map((s, i) => {
-                const cls = s.done ? 'ok' : s.needsTuning ? 'bad' : phase === 'strings' && i === cur ? 'now' : 'na';
-                const icon = s.done ? 'i-ok' : s.needsTuning ? 'i-bad' : phase === 'strings' && i === cur ? 'i-mic' : 'i-wait';
+                const kind: CalKind = s.done ? 'ok' : s.needsTuning ? 'bad' : phase === 'strings' && i === cur ? 'now' : 'na';
                 const lb = s.done ? '2번 완료' : s.needsTuning ? '어긋남' : phase === 'strings' && i === cur ? `${s.plucks.length} / 2` : '대기';
-                return <div key={i} class={cls} data-testid={`calib-string-${i}`} data-done={s.done ? '1' : '0'}><span class="nm">{NAMES[i]}</span><Icon id={icon} /><span class="lb">{lb}</span></div>;
+                return <CalCell key={i} i={i} name={NAMES[i]!} kind={kind} label={lb} done={s.done} />;
               })}
             </div>
             <div>
@@ -318,6 +317,13 @@ export function CalibrationScreen({ settings, onSave, onClose, onTuner }: {
       </div>
     </div>
   );
+}
+
+type CalKind = 'ok' | 'bad' | 'now' | 'na';
+const CAL_ICON: Record<CalKind, string> = { ok: 'i-ok', bad: 'i-bad', now: 'i-mic', na: 'i-wait' };
+/** 보정 줄별 판정 칸(7차 D2-1): 판정 클래스 + 모양 아이콘 + 글자. 스타일별 모양은 styles/tuner.css */
+export function CalCell({ i, name, kind, label, done }: { i: number; name: string; kind: CalKind; label: string; done: boolean }) {
+  return <div class={`cal-cell ${kind}`} data-testid={`calib-string-${i}`} data-done={done ? '1' : '0'}><span class="nm">{name}</span><Icon id={CAL_ICON[kind]} /><span class="lb">{label}</span></div>;
 }
 
 export function latencyHow(c: Pick<Calibration, 'latencyMethod' | 'latencyTapSource' | 'latencyErrorMs'>): string {

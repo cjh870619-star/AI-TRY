@@ -9,51 +9,165 @@
 .strings .lock-tag { position: absolute; top: 2px; right: 4px; font-size: 11px; font-weight: var(--fw-bold); color: var(--c-ink); }
 .lock-line { margin: calc(-1 * var(--sp-2)) 0 var(--sp-2); font-size: var(--fs-small); color: var(--c-ink-2); text-align: center; }
 .lock-line.on { color: var(--c-ink); font-weight: var(--fw-bold); }
-.st-multi .status { color: var(--c-unsure); }
 .strings li b { display: block; font-size: var(--fs-title); }
 .strings li span { font-size: var(--fs-small); color: var(--c-ink-2); }
 .strings li > button.on { background: var(--c-accent-soft); border-color: var(--c-accent); }
 .readout { text-align: center; }
-.readout .ruler { display: block; background: var(--c-surface); border-radius: var(--r-m); padding: 8px 0 4px; }
-.readout.inactive { opacity: 1; } /* 7차 D2-0: 흐림(opacity .55)은 글자 대비 4.5 미달 → 대기 표시는 글자색(na)과 점선 바늘로. 대기 화면 다듬기는 D2-1 */
-.note { font-family: var(--font-display); font-size: var(--fs-far-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
-.note sub { font-size: .3em; font-weight: var(--fw-bold); color: var(--c-ink-2); vertical-align: baseline; margin-left: .05em; }
-.status { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-far-m); font-weight: var(--fw-bold); }
-.status .icon { width: 48px; height: 48px; }
-.st-none .status { color: var(--c-na); }
-.st-low .status, .st-high .status, .st-far .status { color: var(--c-unsure); }
-.st-ok .status, .st-intune .status { color: var(--c-ok); }
-.guide { margin: var(--sp-2) 0; font-size: var(--fs-body); color: var(--c-ink-2); min-height: 1.4em; }
-.ruler .zone { fill: var(--c-zone); }
-.ruler .tk { stroke: var(--c-line-strong); stroke-width: 2; }
-.ruler .tk.maj { stroke: var(--c-ink-2); stroke-width: 3; }
-.ruler text { fill: var(--c-ink-2); font-size: 13px; text-anchor: middle; font-family: var(--font-ui); }
-.ruler .needle { stroke: var(--c-needle); stroke-width: var(--stroke-needle); stroke-linecap: round; transition: all var(--dur-fast) var(--ease); }
-.ruler .hub { fill: var(--c-needle); transition: all var(--dur-fast) var(--ease); }
-.ruler.off .needle { stroke: var(--c-na); stroke-dasharray: 8 8; }
-.ruler.off .hub { fill: var(--c-na); }
-.nums { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; }
-.cents { font-size: var(--fs-far-s); font-weight: var(--fw-bold); }
-.cents small { font-size: var(--fs-small); margin-left: var(--sp-1); color: var(--c-ink-2); }
-.freq { color: var(--c-ink-2); }
+
+/* ── 계기 판(7차 D2-1). 기본 = C 무대 조명: 라이트에서도 어두운 무대 판, 판 위 판정 색은 p-* ── */
+.gauge-panel { position: relative; isolation: isolate; padding: var(--sp-4) var(--sp-3) var(--sp-3); border-radius: var(--r-card); background: var(--c-panel); color: var(--c-on-panel); box-shadow: inset 0 0 0 1px var(--c-panel-line); overflow: hidden; }
+.gauge-panel::before { content: ''; position: absolute; z-index: -1; left: 50%; top: 0; width: 300px; height: 240px; transform: translateX(-50%); background: radial-gradient(closest-side, color-mix(in srgb, var(--c-on-panel) 12%, transparent), transparent); pointer-events: none; }
+.standby .gauge-panel::before { display: none; }
+.note { font-family: var(--font-display); font-size: var(--fs-far-xl); font-weight: var(--fw-note); letter-spacing: var(--ls-note); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; color: var(--c-on-panel); }
+.note sub { font-size: .3em; font-weight: var(--fw-semibold); color: var(--c-on-panel-2); vertical-align: baseline; margin-left: .05em; letter-spacing: 0; }
+.status { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-far-s); font-weight: var(--fw-heavy); line-height: 1.15; }
+.status .icon { width: 36px; height: 36px; flex: none; }
+.guide { margin: var(--sp-1) 0 var(--sp-3); font-size: var(--fs-body); color: var(--c-on-panel-2); min-height: 1.4em; }
+.st-none .status, .st-multi .status { color: var(--c-p-na); }
+.st-low .status, .st-high .status, .st-far .status { color: var(--c-p-unsure); }
+.st-ok .status, .st-intune .status { color: var(--c-p-ok); }
+.st-multi .status { color: var(--c-p-unsure); }
+.nums { display: flex; justify-content: space-between; align-items: baseline; margin-top: var(--sp-2); font-variant-numeric: tabular-nums; }
+.cents { font-family: var(--font-num); font-size: 40px; font-weight: var(--fw-num); line-height: 1; color: var(--c-on-panel); }
+.cents small { font-family: var(--font-ui); font-size: var(--fs-small); font-weight: var(--fw-medium); margin-left: var(--sp-1); color: var(--c-on-panel-2); }
+.st-low .cents, .st-high .cents, .st-far .cents { color: var(--c-p-unsure); }
+.st-ok .cents, .st-intune .cents { color: var(--c-p-ok); }
+.freq { font-family: var(--font-num); font-size: var(--fs-body); color: var(--c-on-panel-2); }
+/* 대기(시작 전·멈춤): 흐림 없이 — 음 자리는 가는 줄표, 판정 자리는 시계 모양 + 「대기」(보조 글자색, 대비 4.5 이상), 계기는 위치 표시 없음 */
+.standby .note { font-family: var(--font-ui); font-size: 64px; font-weight: var(--fw-medium); color: var(--c-on-panel-2); }
+.standby .guide { min-height: 0; margin: 0 0 var(--sp-2); }
+.standby .status { font-size: var(--fs-title); font-weight: var(--fw-semibold); color: var(--c-on-panel-2); }
+.standby .status .icon { width: 28px; height: 28px; }
+.standby .cents, .standby .freq { color: var(--c-on-panel-2); }
+
+/* 계기 공통 */
+.ruler { display: block; width: 100%; height: auto; overflow: visible; }
+.ruler line, .ruler path { fill: none; }
+.ruler text { font-family: var(--font-ui); font-size: 14px; text-anchor: middle; }
+.ruler text.lab { font-family: var(--font-num); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* C LED 칸 */
+.gauge-C .led { fill: var(--c-panel-line); transition: fill var(--dur-fast) var(--ease); }
+.gauge-C .led.center { stroke: var(--c-p-ok); stroke-width: 2; }
+.gauge-C .mark { fill: var(--c-p-ok); }
+.gauge-C text { fill: var(--c-on-panel-2); }
+.gauge-C[data-judge="ok"] { color: var(--c-p-ok); }
+.gauge-C[data-judge="unsure"] { color: var(--c-p-unsure); }
+.gauge-C[data-judge="na"] { color: var(--c-p-na); }
+.gauge-C .led.lit { fill: currentColor; filter: drop-shadow(0 0 6px currentColor); }
+.gauge-C .led.trail { fill: currentColor; fill-opacity: .32; }
+
+/* ── A 모노 계측: 판 없음, 가는 선 눈금자, 판정 색 막대 바늘 ── */
+:root[data-style="A"] .gauge-panel { background: none; box-shadow: none; color: var(--c-ink); padding: var(--sp-3) 0 0; border-radius: 0; overflow: visible; }
+:root[data-style="A"] .gauge-panel::before { display: none; }
+:root[data-style="A"] .note { color: var(--c-ink); }
+:root[data-style="A"] .note sub, :root[data-style="A"] .guide, :root[data-style="A"] .cents small, :root[data-style="A"] .freq { color: var(--c-ink-2); }
+:root[data-style="A"] .cents { color: var(--c-ink); }
+:root[data-style="A"] .nums { border-top: var(--stroke-hair) solid var(--c-line); padding-top: var(--sp-3); }
+.gauge-A text { fill: var(--c-ink-2); }
+.gauge-A .tk { stroke: var(--c-line-strong); stroke-width: 1.5; }
+.gauge-A .tk.mid { stroke: var(--c-ink-2); }
+.gauge-A .tk.maj { stroke: var(--c-ink); stroke-width: 2.5; }
+.gauge-A .zone { fill: var(--c-ok-soft); }
+.gauge-A .needle { transition: x var(--dur-fast) var(--ease); }
+
+/* ── B 공방 노래책: 종이 위 반원 계기, 로즈우드 축 ── */
+:root[data-style="B"] .gauge-panel { background: none; box-shadow: none; color: var(--c-ink); padding: var(--sp-2) 0 0; border-radius: 0; overflow: visible; }
+:root[data-style="B"] .gauge-panel::before { display: none; }
+:root[data-style="B"] .note { color: var(--c-ink); }
+:root[data-style="B"] .note sub, :root[data-style="B"] .guide, :root[data-style="B"] .cents small, :root[data-style="B"] .freq { color: var(--c-ink-2); }
+:root[data-style="B"] .cents { color: var(--c-ink); }
+.gauge-B text { fill: var(--c-ink-2); font-size: 16px; }
+.gauge-B text.lab { font-size: 18px; }
+.gauge-B .rim { stroke: var(--c-ink); stroke-width: 3; }
+.gauge-B .rim-in { stroke: var(--c-line-strong); stroke-width: 1; }
+.gauge-B .tk { stroke: var(--c-ink-2); stroke-width: 2; stroke-linecap: round; }
+.gauge-B .tk.maj { stroke: var(--c-ink); stroke-width: 4; }
+.gauge-B .zone { stroke: var(--c-ok); stroke-width: 12; }
+.gauge-B .needle { stroke-width: 4; stroke-linecap: round; transform-box: view-box; transform-origin: 179px 184px; transition: transform var(--dur-fast) var(--ease); }
+.gauge-B .hub { fill: var(--c-panel); }
+.gauge-B[data-judge="ok"] .hub-dot { fill: var(--c-p-ok); }
+.gauge-B[data-judge="unsure"] .hub-dot { fill: var(--c-p-unsure); }
+.gauge-B[data-judge="na"] .hub-dot { fill: var(--c-p-na); }
+
+/* A·B 바늘 = 판정 색(바탕 위 ok/unsure/na), 신호 없음 = 가운데 점선 바늘 */
+.gauge-A[data-judge="ok"] .needle { fill: var(--c-ok); }
+.gauge-A[data-judge="unsure"] .needle { fill: var(--c-unsure); }
+.gauge-A .needle.idle { fill: none; stroke: var(--c-na); stroke-width: 2; stroke-dasharray: 6 5; }
+.gauge-B[data-judge="ok"] .needle { stroke: var(--c-ok); }
+.gauge-B[data-judge="unsure"] .needle { stroke: var(--c-unsure); }
+.gauge-B .needle.idle { stroke: var(--c-na); stroke-width: 3; stroke-dasharray: 8 7; }
+/* A·B 판정 글자는 바탕 위 판정 색 */
+:root[data-style="A"] .st-none .status, :root[data-style="B"] .st-none .status { color: var(--c-na); }
+:root[data-style="A"] .st-multi .status, :root[data-style="B"] .st-multi .status,
+:root[data-style="A"] .st-low .status, :root[data-style="B"] .st-low .status,
+:root[data-style="A"] .st-high .status, :root[data-style="B"] .st-high .status,
+:root[data-style="A"] .st-far .status, :root[data-style="B"] .st-far .status,
+:root[data-style="A"] .st-low .cents, :root[data-style="B"] .st-low .cents,
+:root[data-style="A"] .st-high .cents, :root[data-style="B"] .st-high .cents,
+:root[data-style="A"] .st-far .cents, :root[data-style="B"] .st-far .cents { color: var(--c-unsure); }
+:root[data-style="A"] .st-ok .status, :root[data-style="B"] .st-ok .status,
+:root[data-style="A"] .st-intune .status, :root[data-style="B"] .st-intune .status,
+:root[data-style="A"] .st-ok .cents, :root[data-style="B"] .st-ok .cents,
+:root[data-style="A"] .st-intune .cents, :root[data-style="B"] .st-intune .cents { color: var(--c-ok); }
+:root[data-style="A"] .standby .status, :root[data-style="B"] .standby .status,
+:root[data-style="A"] .standby .note, :root[data-style="B"] .standby .note,
+:root[data-style="A"] .standby .cents, :root[data-style="B"] .standby .cents { color: var(--c-ink-2); }
+
+/* 작은 화면(높이 720 이하, 예: 375×667): 음·판정·계기·센트가 탭 막대 위 첫 화면에 들도록 */
+@media (max-height: 720px) {
+  .strings { margin: var(--sp-2) 0 var(--sp-3); }
+  .strings li > button { padding: 2px 0; }
+  .strings li b { font-size: 19px; }
+  .gauge-panel { padding: var(--sp-2) var(--sp-3) var(--sp-2); }
+  .note { font-size: 84px; }
+  .status { font-size: 28px; }
+  .status .icon { width: 28px; height: 28px; }
+  .guide { margin: 0 0 var(--sp-2); font-size: var(--fs-small); }
+  .ruler { max-height: 112px; }
+  .gauge-B { max-height: 172px; }
+  .cents { font-size: 32px; }
+  .nums { margin-top: var(--sp-1); }
+  .ref { margin-top: var(--sp-2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gauge-A .needle, .gauge-B .needle, .gauge-C .led { transition: none; }
+}
 .ref { color: var(--c-ink-2); display: flex; align-items: center; justify-content: center; gap: var(--sp-2); white-space: nowrap; flex-wrap: nowrap; margin: var(--sp-3) 0 0; }
 .tuner .rate { margin: var(--sp-1) 0 0; text-align: center; }
 .step { min-width: var(--hit-min); min-height: var(--hit-min); border-radius: var(--r-s); border: var(--stroke-hair) solid var(--c-line-strong); background: var(--c-surface-2); }
 .rate { font-size: var(--fs-caption); }
 .tuner.screen { display: block; }
 .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-.steps div { border-radius: var(--r-s); padding: 8px 10px; background: var(--c-surface); font-size: 13px; font-weight: 700; color: var(--c-ink-2); border-top: 4px solid var(--c-line); }
-.steps div b { display: block; font-size: 15px; color: var(--c-ink); }
+.steps div { border-radius: var(--r-s); padding: 8px 10px; background: var(--c-surface); font-size: var(--fs-caption); font-weight: var(--fw-medium); color: var(--c-ink-2); border-top: 4px solid var(--c-line); }
+.steps div b { display: block; font-size: 15px; font-weight: var(--fw-bold); color: var(--c-ink); }
 .steps div.done { border-top-color: var(--c-ok); }
 .steps div.now { border-top-color: var(--c-accent); background: var(--c-accent-soft); }
-.cal-say { font-size: 26px; font-weight: 800; line-height: 1.3; letter-spacing: -.01em; margin: 0; }
+.cal-say { font-family: var(--font-h); font-size: 26px; font-weight: var(--fw-h); line-height: 1.3; letter-spacing: var(--ls-h); margin: 0; }
+/* 보정 줄별 판정 칸(7차 D2-1): 모양 아이콘 + 글자 + 색. 기본 = C 무대 판 */
 .cal-strings { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.cal-strings > div { background: var(--c-surface); border-radius: var(--r-m); padding: 12px 4px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 2px solid transparent; }
-.cal-strings .nm { font-size: 40px; font-weight: 900; line-height: 1; color: var(--c-ink); }
-.cal-strings .lb { font-size: 13px; font-weight: 800; text-align: center; }
-.cal-strings .icon { width: 26px; height: 26px; }
-.cal-strings .now { border-color: var(--c-accent); color: var(--c-accent); }
-.cal-strings .bad { border-color: currentColor; }
+.cal-cell { background: var(--c-panel); color: var(--c-on-panel-2); border-radius: var(--r-s); padding: 12px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: inset 0 0 0 1px var(--c-panel-line); }
+.cal-cell .nm { font-family: var(--font-display); font-size: 40px; font-weight: var(--fw-note); line-height: 1; color: var(--c-on-panel); }
+.cal-cell .lb { font-size: var(--fs-small); font-weight: var(--fw-bold); text-align: center; white-space: nowrap; }
+.cal-cell .icon { width: 26px; height: 26px; }
+.cal-cell.ok { color: var(--c-p-ok); }
+.cal-cell.bad { color: var(--c-p-bad); box-shadow: inset 0 0 0 1px currentColor; }
+.cal-cell.na { color: var(--c-p-na); }
+.cal-cell.now { color: var(--c-p-accent); box-shadow: inset 0 0 0 1px currentColor; }
+.cal-cell.ok .icon, .cal-cell.now .icon { filter: drop-shadow(0 0 5px currentColor); }
+/* A: 판 없이 선, 판정 칸만 옅은 판정 바탕 */
+:root[data-style="A"] .cal-cell { background: var(--c-bg); color: var(--c-na); box-shadow: inset 0 0 0 1px var(--c-line); border-radius: var(--r-s); }
+:root[data-style="A"] .cal-cell .nm { color: var(--c-ink); }
+:root[data-style="A"] .cal-cell.ok { color: var(--c-ok); background: var(--c-ok-soft); box-shadow: none; }
+:root[data-style="A"] .cal-cell.bad { color: var(--c-bad); background: var(--c-bad-soft); box-shadow: inset 0 0 0 1px currentColor; }
+:root[data-style="A"] .cal-cell.now { color: var(--c-accent); background: var(--c-accent-soft); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+/* B: 종이 카드(아래 1px), 판정 칸은 옅은 판정 바탕 */
+:root[data-style="B"] .cal-cell { background: var(--c-surface); color: var(--c-na); box-shadow: var(--card-edge); border-radius: var(--r-m); }
+:root[data-style="B"] .cal-cell .nm { color: var(--c-ink); }
+:root[data-style="B"] .cal-cell.ok { color: var(--c-ok); background: var(--c-ok-soft); }
+:root[data-style="B"] .cal-cell.bad { color: var(--c-bad); background: var(--c-bad-soft); box-shadow: inset 0 0 0 1px currentColor; }
+:root[data-style="B"] .cal-cell.now { color: var(--c-accent); background: var(--c-accent-soft); box-shadow: inset 0 0 0 1px var(--c-line-strong); }
+:root[data-style="A"] .cal-cell .icon, :root[data-style="B"] .cal-cell .icon { filter: none; }
 .meter { height: 28px; border-radius: 8px; background: var(--c-surface); overflow: hidden; position: relative; }
 .meter i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--c-accent); border-radius: 8px; }
 .meter b { position: absolute; top: 0; bottom: 0; width: 3px; background: var(--c-ink); }
