@@ -2,6 +2,7 @@
  * 연습 평가(11_plan 1.6, 시안 9·10): 준비(보정 확인·BPM 50~100%·스피커/이어폰) → 카운트인 4박 → 실시간 판정 → 결과 → 기록 저장.
  * 판정은 D 엔진(워커), 클릭은 E 재생기(같은 AudioContext). 박마다 다운 스트로크 1회를 기대한다.
  */
+import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, PracticeSession, Song } from '../store/types.ts';
 import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
@@ -55,9 +56,11 @@ const BAR_VIEW: Record<BarVerdict, { cls: string; icon: string; text: string }> 
   unsure: { cls: 'unsure', icon: 'i-unsure', text: '불확실' }, none: { cls: 'na', icon: 'i-na', text: '기록 없음' },
 };
 
-export function PracticeScreen({ song, settings, calibration, onBack, onCalibrate, onSave, onTuner }: {
+export function PracticeScreen({ song, settings, calibration, onBack, onCalibrate, onSave, onTuner, resultExtra }: {
   song: Song; settings: AppSettings; calibration: Calibration | undefined;
   onBack: () => void; onCalibrate: () => void; onSave: (s: PracticeSession) => Promise<void>; onTuner: () => void;
+  /** 6차 연결 자리: 결과 화면 '저장했습니다' 줄 다음에 그릴 내용(배우기 길의 다음 곡 1줄). 기록 저장 뒤에만 그림 */
+  resultExtra?: ComponentChildren;
 }) {
   // 연습 전 튜닝 점검: 'todo' → 점검 중 → 'ok'(통과) / 'skip'(건너뜀·그냥 시작)
   const [tuneGate, setTuneGate] = useState<'todo' | 'ok' | 'skip'>('todo');
@@ -432,6 +435,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             ))}
           </ol>
           {saved ? <p class="foot-note" data-testid="res-saved">연습 기록을 이 기기에 저장했습니다.</p> : null}
+          {saved ? resultExtra : null}
         </div>
         <div class="actions">
           <button type="button" class="btn l" onClick={() => { const t = Math.max(range.min, Math.round(bpm * 0.9)); setBpm(t); void begin(0, t); }}>느리게 다시</button>

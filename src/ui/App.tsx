@@ -38,6 +38,7 @@ import { pickCalibration } from '../practice/calibration-pick.ts';
 import type { Calibration } from '../store/index.ts';
 import { HistoryScreen } from './HistoryScreen.tsx';
 import { drillPartner, markAllKnown, normalizeKnown, toggleKnown, chordKey } from './known-chords.ts';
+import type { LearnModule } from './learn/contract.ts';
 
 /**
  * 코드 전환 연습 화면 연결 자리: 개발팀 H가 ./DrillScreen.tsx 에서 `export function DrillScreen(props: DrillScreenProps)`를
@@ -53,20 +54,27 @@ export interface DrillScreenProps {
 const drillMods = import.meta.glob<{ DrillScreen?: ComponentType<DrillScreenProps> }>('./DrillScreen.tsx', { eager: true });
 const DrillScreen = Object.values(drillMods)[0]?.DrillScreen;
 
+/**
+ * 6차 배우기 길 연결 자리: 개발팀 M이 ./learn/index.ts 에서 LearnModule(./learn/contract.ts)을 내보내면 빌드 때 붙는다.
+ * 파일이 없거나 일부 컴포넌트가 없으면 그 진입점(라이브러리 카드·연습 결과 다음 곡·배우기 길 화면)을 숨긴다.
+ */
+const learnMods = import.meta.glob<LearnModule>('./learn/index.ts', { eager: true });
+const Learn: LearnModule | undefined = Object.values(learnMods)[0];
+
 type ImportSource = ReceiveChannel;
 /** 연습·보정·검증 기록 중에는 링크 가져오기로 화면을 바꾸지 않고 끝난 뒤 연다(보안 검토 하6) */
 const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck', 'drill']);
 
 type Screen =
   | { kind: 'tab' }
-  /** from = 'history'면 뒤로 → 연습 기록(재작업 하8) */
-  | { kind: 'song'; id: string; from?: 'history' }
+  /** from = 'history'면 뒤로 → 연습 기록(재작업 하8), 'learn'이면 뒤로 → 배우기 길(6차) */
+  | { kind: 'song'; id: string; from?: 'history' | 'learn' }
   | { kind: 'paste' }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
   | { kind: 'calib'; back: Screen }
-  | { kind: 'practice'; id: string; from?: 'history' }
+  | { kind: 'practice'; id: string; from?: 'history' | 'learn' }
   | { kind: 'record' }
   | { kind: 'licenses' }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -75,7 +83,9 @@ type Screen =
   | { kind: 'chordCheck'; name: string; shapeIndex: number; back: Screen; ctx: AudioContext | null }
   /** 4차: 연습 기록 / 코드 전환 연습(back = 돌아갈 화면) */
   | { kind: 'history' }
-  | { kind: 'drill'; initial?: [string, string]; back: Screen };
+  | { kind: 'drill'; initial?: [string, string]; back: Screen }
+  /** 6차: 배우기 길(개발팀 M의 LearnPathScreen) */
+  | { kind: 'learn' };
 
 const SOURCES = loadBuiltinSources();
 /** 기본 곡집 정보(분류·난이도·사용 코드·출처) — 시작 때 한 번 */
@@ -110,6 +120,8 @@ export function App() {
   const [known, setKnown] = useState<string[]>([]);
   const [sessions, setSessions] = useState<PracticeSession[] | null>(null);
   const [storeObj, setStoreObj] = useState<Store | null>(null);
+  // 6차: 배우기 길 추천용 전체 연습 기록(시작 때·저장·삭제 뒤 다시 읽음, null = 읽는 중). 기록 화면용 sessions와 별개
+  const [allSessions, setAllSessions] = useState<PracticeSession[] | null>(null);
   // 5차: 개인 가져오기(설정을 읽기 전에는 꺼짐으로 보고, 해시 가져오기는 설정을 읽은 뒤 해석)
   const personalRef = useRef(false);
   const settingsLoaded = useRef<{ done: Promise<void>; resolve: () => void } | null>(null);
@@ -152,6 +164,7 @@ export function App() {
         const views = await Promise.all(SOURCES.map((b) => store.getSetting<Song['view']>(builtinViewKey(b.id))));
         setBuiltin(SOURCES.map((b, i) => builtinToSong(b, views[i])));
         setCals(await store.listCalibrations());
+        setAllSessions(await store.listSessions());
         setPersist(await requestPersistOnce(store));
       } catch (e) {
         setStoreError(toStoreError(e).code);
@@ -293,6 +306,10 @@ export function App() {
     ? (back: Screen, initial?: [string, string]) => setScreen(initial ? { kind: 'drill', initial, back } : { kind: 'drill', back })
     : undefined;
 
+  /** 6차: 배우기 길 컴포넌트에 넘기는 공통 입력 */
+  const learnInput = { builtin, book: BOOK, known, sessions: allSessions, extraPlayed: [] as string[] };
+  const openLearn = Learn?.LearnPathScreen ? () => setScreen({ kind: 'learn' }) : undefined;
+
   function changeView(song: Song, view: Song['view']) {
     if (song.origin.kind === 'builtin') {
       setBuiltin((list) => list.map((s) => (s.id === song.id ? { ...s, view } : s)));
@@ -317,8 +334,8 @@ export function App() {
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
     body = <SongScreen song={openSong} settings={settings} credit={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.credit : undefined}
-      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : '라이브러리'}
-      onBack={() => (from === 'history' ? openHistory() : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
+      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : '라이브러리'}
+      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
   } else if (screen.kind === 'chordRoot') {
@@ -348,8 +365,9 @@ export function App() {
     body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
-      onSave={(ps) => guard((st) => st.putSession(ps))}
-      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
+      onSave={(ps) => guard(async (st) => { await st.putSession(ps); setAllSessions(await st.listSessions()); })}
+      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }}
+      resultExtra={Learn?.NextSongLine ? <Learn.NextSongLine {...learnInput} currentSongId={openSong.id} onOpenSong={(id) => setScreen({ kind: 'song', id })} /> : undefined} />;
   } else if (screen.kind === 'calib') {
     body = <CalibrationScreen settings={settings}
       onSave={async (c) => { const st = await getStore(); await st.putCalibration(c); setCals(await st.listCalibrations()); }}
@@ -360,7 +378,13 @@ export function App() {
       onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
       onOpenSong={(id) => setScreen({ kind: 'song', id, from: 'history' })}
       onOpenDrill={openDrill ? (pair) => openDrill({ kind: 'history' }, pair) : undefined}
-      onDelete={(id) => guard(async (st) => { await st.deleteSession(id); setSessions(await st.listSessions()); })} />;
+      onDelete={(id) => guard(async (st) => { await st.deleteSession(id); const list = await st.listSessions(); setSessions(list); setAllSessions(list); })} />;
+  } else if (screen.kind === 'learn' && Learn?.LearnPathScreen) {
+    body = <Learn.LearnPathScreen {...learnInput}
+      onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
+      onOpenSong={(id) => setScreen({ kind: 'song', id, from: 'learn' })}
+      onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'learn' }, backLabel: '배우기 길' })}
+      onDrill={openDrill ? (pair) => openDrill({ kind: 'learn' }, pair) : undefined} />;
   } else if (screen.kind === 'drill' && DrillScreen && storeObj) {
     const cur = screen;
     body = <DrillScreen key={cur.initial ? cur.initial.join('|') : 'drill'} store={storeObj} settings={settings} initial={cur.initial}
@@ -385,7 +409,8 @@ export function App() {
       <>
         {tab === 'tuner' ? <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb} /> : null}
         {tab === 'library' ? (
-          <LibraryScreen builtin={builtin} imported={imported} banner={storeBanner} book={BOOK}
+          <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
+            banner={<>{storeBanner}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
             known={known} onHistory={openHistory}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
