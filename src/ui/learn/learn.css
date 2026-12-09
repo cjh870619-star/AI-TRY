@@ -1,41 +1,53 @@
 /* 6차 U2 배우기 길(개발팀 M). 값은 30_design_v6.md 5장 그대로, tokens.css 변수만 사용 */
-.lp-card { background: var(--c-surface); border-radius: var(--r-m); border: var(--stroke) solid var(--c-accent); overflow: hidden; }
-.lp-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 0; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
-.lp-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 8px 12px 10px 16px; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+/* 7차 D2-3: 배우기 카드 — 강조색 테두리 대신 '판'(C 무대 판·B 로즈우드, A는 옅은 회색 판). 판 위 글자는 on-panel·p-accent */
+.lp-card { background: var(--c-panel); color: var(--c-on-panel); border-radius: var(--r-card); box-shadow: inset 0 0 0 1px var(--c-panel-line); overflow: hidden; }
+.lp-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 16px 0; font-size: 13px; font-weight: var(--fw-semibold); color: var(--c-on-panel-2); }
+.lp-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 6px 12px 8px 16px; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
 .lp-next .grow { flex: 1; min-width: 0; }
-.lp-next .k { display: block; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-accent); }
-.lp-next .t { display: block; font-size: 19px; font-weight: var(--fw-heavy); line-height: 1.25; }
-.lp-next .why { display: block; font-size: var(--fs-small); color: var(--c-ink-2); margin-top: 2px; }
-.lp-next .chev, .lp-all .chev { font-size: 24px; color: var(--c-ink-2); }
-.lp-all { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--hit); padding: 0 12px 0 16px; border: 0; border-top: 1px solid var(--c-line);
-  background: none; font: inherit; font-weight: var(--fw-bold); color: var(--c-accent); }
+.lp-next .k { display: block; font-size: 13px; font-weight: var(--fw-semibold); color: var(--c-p-accent); }
+.lp-next .t { display: block; font-family: var(--font-h); font-size: 21px; font-weight: var(--fw-h); letter-spacing: var(--ls-h); line-height: 1.25; }
+.lp-next .why { display: block; font-size: var(--fs-small); color: var(--c-on-panel-2); margin-top: 2px; }
+.lp-card .icon.chev { width: 18px; height: 18px; color: var(--c-on-panel-2); }
+.lp-prog { display: block; height: 4px; margin: 0 16px 4px; border-radius: 2px; background: var(--c-panel-line); overflow: hidden; }
+.lp-prog i { display: block; height: 100%; background: var(--c-p-accent); border-radius: 2px; }
+.lp-all { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--hit-min); padding: 0 12px 0 16px; border: 0; border-top: 1px solid var(--c-panel-line);
+  background: none; font: inherit; font-size: 15px; font-weight: var(--fw-semibold); color: var(--c-on-panel); }
+.lp-card .lp-none { color: var(--c-on-panel-2); }
+:root[data-style="B"] .lp-card { box-shadow: var(--card-edge); }
+/* A 모노 계측: 판 대신 옅은 회색 면 + 잉크 글자(색은 판정·강조 한 가지뿐) */
+:root[data-style="A"] .lp-card { background: var(--c-surface); color: var(--c-ink); box-shadow: none; }
+:root[data-style="A"] .lp-card-h, :root[data-style="A"] .lp-next .why, :root[data-style="A"] .lp-card .lp-none, :root[data-style="A"] .lp-card .icon.chev { color: var(--c-ink-2); }
+:root[data-style="A"] .lp-next .k { color: var(--c-accent); }
+:root[data-style="A"] .lp-prog { background: var(--c-line); }
+:root[data-style="A"] .lp-prog i { background: var(--c-ink); }
+:root[data-style="A"] .lp-all { color: var(--c-ink); border-top-color: var(--c-line); }
 .lp-intro { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); }
-.lp-stage { background: var(--c-surface); border-radius: var(--r-m); overflow: hidden; }
+.lp-stage { background: var(--c-surface); box-shadow: var(--card-edge); border-radius: var(--r-card); overflow: hidden; }
 .lp-stage > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 16px; cursor: pointer; }
 .lp-stage > summary::-webkit-details-marker { display: none; }
 .lp-stage > summary .n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: var(--fw-heavy);
   background: var(--c-surface-2); color: var(--c-ink); }
 .lp-stage.now > summary .n { background: var(--c-accent); color: var(--c-on-accent); }
 .lp-stage > summary .grow { flex: 1; min-width: 0; }
-.lp-stage > summary b { display: block; font-size: var(--fs-body); }
+.lp-stage > summary b { display: block; font-family: var(--font-h); font-size: var(--fs-body); font-weight: var(--fw-title); }
 .lp-stage > summary small { display: block; font-size: var(--fs-small); color: var(--c-ink-2); }
 .lp-stage .jd.now { color: var(--c-accent); }
 .lp-stage .jd.ok { color: var(--c-ok); }
 .lp-in { padding: 0 16px 12px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--c-line); }
-.lp-lbl { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); margin: 10px 0 0; }
+.lp-lbl { font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--c-ink-2); margin: 10px 0 0; }
 .lp-note { margin: 8px 0 0; font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.4; }
 .lp-chords { display: flex; flex-wrap: wrap; gap: 6px; }
 .lp-chord { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit-min); min-width: var(--hit-min); padding: 0 12px; border-radius: var(--r-pill);
-  border: var(--stroke) solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-heavy); font-size: var(--fs-chord); }
-.lp-chord.known { border-color: var(--c-ok); background: var(--c-ok-soft); }
-.lp-chord small { font-size: var(--fs-caption); font-weight: var(--fw-bold); color: var(--c-ok); }
+  border: 0; box-shadow: inset 0 0 0 1px var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); font: inherit; font-family: var(--font-display); font-weight: var(--fw-num); font-size: var(--fs-chord); }
+.lp-chord.known { box-shadow: inset 0 0 0 1px var(--c-ok); background: var(--c-ok-soft); }
+.lp-chord small { font-family: var(--font-ui); font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--c-ok); }
 .lp-chord .icon { width: 18px; height: 18px; color: var(--c-ok); }
-.lp-songs { list-style: none; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--r-s); overflow: hidden; }
+.lp-songs { list-style: none; margin: 0; padding: 0; border-radius: var(--r-s); overflow: hidden; background: var(--c-bg); }
 .lp-song { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 6px 10px 6px 12px; border: 0; border-bottom: 1px solid var(--c-line);
   background: none; text-align: left; font: inherit; color: inherit; }
 .lp-songs li:last-child .lp-song { border-bottom: 0; }
 .lp-song .grow { flex: 1; min-width: 0; }
-.lp-song .t { display: block; font-weight: var(--fw-bold); line-height: 1.25; }
+.lp-song .t { display: block; font-family: var(--font-h); font-weight: var(--fw-title); line-height: 1.25; }
 .lp-song .s { display: block; font-size: var(--fs-small); color: var(--c-ink-2); }
 .lp-song.rec { background: var(--c-accent-soft); }
 .lp-song .jd { font-size: 13px; }
@@ -44,11 +56,11 @@
 .lp-song .jd.rec { color: var(--c-accent); }
 
 /* 연습 결과 화면의 '다음 곡' 1줄 (개발팀 M: NextSongLine) */
-.lp-line { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 12px 6px 14px; border-radius: var(--r-m);
-  border: var(--stroke) solid var(--c-accent); background: var(--c-surface); color: var(--c-ink); text-align: left; font: inherit; }
-.lp-line .k { flex: none; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-accent); }
+.lp-line { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 12px 6px 14px; border-radius: var(--r-card);
+  border: 0; box-shadow: var(--card-edge); background: var(--c-surface); color: var(--c-ink); text-align: left; font: inherit; } /* 7차: 강조 테두리 → 카드 */
+.lp-line .k { flex: none; font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--c-accent); }
 .lp-line .grow { flex: 1; min-width: 0; overflow: hidden; }
-.lp-line .t { font-weight: var(--fw-bold); }
+.lp-line .t { font-family: var(--font-h); font-weight: var(--fw-title); }
 .lp-line .s { display: block; font-size: var(--fs-small); color: var(--c-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lp-line .chev { font-size: 24px; color: var(--c-ink-2); }
 

@@ -22,6 +22,8 @@ export function LearnCard(props: LearnCardProps) {
       ) : (
         <p class="lp-none" data-testid="learn-next" data-reason="none">{reasonText(rec)}</p>
       )}
+      {/* 7차: 익힌 코드 진행 막대(글자 '익힌 코드 n/m'과 같은 정보, 장식) */}
+      <span class="lp-prog" aria-hidden="true"><i style={{ width: `${stage.newChords.length ? Math.round((got / stage.newChords.length) * 100) : 0}%` }} /></span>
       <button type="button" class="lp-all" data-testid="learn-open" onClick={props.onOpenPath}>배우기 길 전체 보기<Icon id="i-chev" class="chev" /></button>
     </div>
   );
