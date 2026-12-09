@@ -15,6 +15,10 @@
 @font-face { font-family: "UkeFrauncesB"; src: url("./fonts/B-fraunces-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
 @font-face { font-family: "UkeFrauncesB"; src: url("./fonts/B-fraunces-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
 @font-face { font-family: "UkeBricolageC"; src: url("./fonts/C-bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+/* 7차 재작업: ♭(U+266D)·♯(U+266F) 전용(Noto Sans CJK KR을 고친 OFL 글꼴, 3굵기 각 1KB 안팎). 세 스타일 공통, 미리 캐시 */
+@font-face { font-family: "UkeAcc"; src: url("./fonts/U-acc-500.woff2") format("woff2"); font-weight: 100 449; font-style: normal; font-display: swap; unicode-range: U+266D, U+266F; }
+@font-face { font-family: "UkeAcc"; src: url("./fonts/U-acc-700.woff2") format("woff2"); font-weight: 450 649; font-style: normal; font-display: swap; unicode-range: U+266D, U+266F; }
+@font-face { font-family: "UkeAcc"; src: url("./fonts/U-acc-900.woff2") format("woff2"); font-weight: 650 900; font-style: normal; font-display: swap; unicode-range: U+266D, U+266F; }
 
 :root {
   color-scheme: light dark;
@@ -76,7 +80,7 @@
 /* ===================== A 모노 계측 ===================== */
 :root[data-style="A"] {
   /* 모양·글꼴 */
-  --font-ui: "UkeSansA", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-ui: "UkeAcc", "UkeSansA", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
   --font-display: var(--font-ui);
   --font-num: var(--font-ui);
   --font-h: var(--font-ui);
@@ -270,10 +274,10 @@
 /* ===================== B 공방 노래책 ===================== */
 :root[data-style="B"] {
   /* 모양·글꼴 */
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
-  --font-display: "UkeFrauncesB", Georgia, "Noto Serif CJK KR", serif;
+  --font-ui: "UkeAcc", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-display: "UkeAcc", "UkeFrauncesB", Georgia, "Noto Serif CJK KR", serif;
   --font-num: var(--font-display);
-  --font-h: "UkeGowunB", "Noto Serif CJK KR", "AppleMyungjo", serif;
+  --font-h: "UkeAcc", "UkeGowunB", "Noto Serif CJK KR", "AppleMyungjo", serif;
   --font-lyric: var(--font-h);
   --fw-bold: 600;
   --fw-h: 700;
@@ -464,8 +468,8 @@
 /* ===================== C 무대 조명 ===================== */
 :root:not([data-style="A"]):not([data-style="B"]) {
   /* 모양·글꼴 */
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
-  --font-display: "UkeBricolageC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-ui: "UkeAcc", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-display: "UkeAcc", "UkeBricolageC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
   --font-num: var(--font-display);
   --font-h: var(--font-ui);
   --font-lyric: var(--font-ui);

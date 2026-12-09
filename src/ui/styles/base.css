@@ -158,7 +158,9 @@ button { font: inherit; color: inherit; }
 
 /* B 공방 노래책: 로즈우드 탭 판(위가 둥긂), 선택 탭은 옅은 알약, 곡 목록은 한 장의 종이에 점선 */
 :root[data-style="B"] .tabbar { border-radius: 22px 22px 0 0; border-top: 0; }
-:root[data-style="B"] .tab[aria-current]::before { top: 4px; width: 44px; height: 30px; border-radius: 15px; box-shadow: none; }
+:root[data-style="B"] .tab[aria-current]::before { content: none; }
+/* 7차 재작업: 알약을 아이콘 자체의 바탕으로 그려 늘 아이콘과 같은 중심(44×30, 바깥 여백을 음수로 되돌려 배치는 그대로) */
+:root[data-style="B"] .tab[aria-current] .icon { box-sizing: content-box; padding: 2px 9px; margin: -2px -9px; border-radius: 15px; background: var(--c-tab-mark); }
 :root[data-style="B"] .list { background: var(--c-surface); border-radius: var(--r-card); box-shadow: var(--card-edge); padding: 0 14px; gap: 0; }
 :root[data-style="B"] .row { background: none; border-radius: 0; border-bottom: 1px dashed var(--c-line-strong); }
 :root[data-style="B"] .row:last-child { border-bottom: 0; }
@@ -208,4 +210,4 @@ button { font: inherit; color: inherit; }
 .pv-C .pv-board { fill: #ffffff10; } .pv-C .pv-fret { stroke: #6A6EA3; stroke-width: .7; } .pv-C .pv-str { stroke: #9EA1CC; stroke-width: .7; } .pv-C .pv-nut { stroke: #F6F4FF; stroke-width: 2; } .pv-C .pv-dot { fill: #FF5DBA; }
 
 /* 7차 PM 통합: 코드 이름 ♭·♯ 조판(근음 칩과 같은 값) */
-.cn .acc { display: inline-block; font-family: var(--font-ui); font-weight: var(--fw-semibold); font-size: .72em; line-height: 1; vertical-align: .42em; margin-left: .03em; letter-spacing: 0; }
+.cn .acc { display: inline-block; font-family: inherit; font-weight: inherit; font-size: .66em; line-height: 1; vertical-align: .36em; margin-left: .05em; letter-spacing: 0; } /* 7차 재작업: ♭·♯은 UkeAcc(글꼴 목록 맨 앞, 폭 = 글자 + 0.04em 양옆) — 이름과 같은 굵기, 윗선을 대문자 높이에 맞춤 */

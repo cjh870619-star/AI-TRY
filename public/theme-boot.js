@@ -10,4 +10,13 @@
   var r = document.documentElement;
   r.setAttribute('data-style', style);
   r.setAttribute('data-scheme', scheme);
+  // 7차 재작업: 상태 표시줄 색(theme-color)도 고른 스타일·밝기의 바탕으로(src/ui/theme.ts THEME_BG와 같은 표)
+  var BG = { A: ['#FFFFFF', '#131316'], B: ['#EFE8DA', '#1B140F'], C: ['#F2F2F8', '#0C0D1C'] }[style];
+  try {
+    var ms = document.querySelectorAll('meta[name="theme-color"]');
+    for (var i = 0; i < ms.length; i++) {
+      var dark = scheme === 'dark' || (scheme === 'system' && /dark/.test(ms[i].getAttribute('media') || ''));
+      ms[i].setAttribute('content', dark ? BG[1] : BG[0]);
+    }
+  } catch (e) { /* meta 없음: 색만 기본값 */ }
 })();

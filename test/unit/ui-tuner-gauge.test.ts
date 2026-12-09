@@ -154,3 +154,45 @@ describe('보정 화면 판정 칸', () => {
     expect(cell('na').getAttribute('data-done')).toBe('0');
   });
 });
+
+// 7차 재작업(46, 검토 지적 6): 계기 표시가 판정과 어긋나지 않음 — 엔진 기준(OK_CENTS)의 '맞음' 범위면 C는 가운데 칸,
+// A 바늘·B 바늘은 맞음 띠·호 안. 경계값(±2.5, ±2.99, ±3, ±3.01, ±5, ±7.5) 단위 시험
+describe('계기 ↔ 판정 일치(경계값, 7차 재작업)', async () => {
+  const { OK_CENTS } = await import('../../src/dsp/tuner.ts');
+  // 엔진 build()와 같은 규칙: |c|>50 far, c<−OK low, c>OK high, 그 밖 ok(오래 유지되면 intune)
+  const statusOf = (c: number) => (Math.abs(c) > 50 ? 'far' : c < -OK_CENTS ? 'low' : c > OK_CENTS ? 'high' : 'ok');
+  const EDGES = [0, 1, 2.5, 2.9, 2.99, 3, 3.01, 3.4, 5, 7.4, 7.5, 12.5].flatMap((v) => (v === 0 ? [0] : [v, -v]));
+  const litOf = (c: number, status: string) => [...gauge('C', { cents: c, off: false, status }).querySelectorAll('.led')].findIndex((e) => e.classList.contains('lit'));
+  it('C LED: 맞음(ok·intune)이면 반드시 가운데 칸, 높음·낮음이면 가운데가 아닌 같은 쪽 칸', () => {
+    for (const c of EDGES) {
+      const st = statusOf(c);
+      for (const s of st === 'ok' ? ['ok', 'intune'] : [st]) {
+        const lit = litOf(c, s);
+        if (s === 'ok' || s === 'intune') expect(lit, `${c}센트 ${s}`).toBe(10);
+        else expect(Math.sign(lit - 10), `${c}센트 ${s} → 칸 ${lit}`).toBe(Math.sign(c));
+      }
+    }
+  });
+  it('C LED: 칸 번호는 센트 순서를 지킴(높을수록 오른쪽, 뒤집힘 없음)', () => {
+    let prev = -1;
+    for (let c = -60; c <= 60; c += 0.25) { const i = litOf(c, statusOf(c)); expect(i).toBeGreaterThanOrEqual(prev); prev = i; }
+  });
+  it('A 눈금자: 맞음이면 바늘 중심이 맞음 띠 안(경계 포함), 높음·낮음이면 띠 밖', () => {
+    for (const c of EDGES) {
+      const g = gauge('A', { cents: c, off: false, status: statusOf(c) });
+      const z = g.querySelector('.zone')!, n = g.querySelector('.needle')!;
+      const zx = Number(z.getAttribute('x')), zw = Number(z.getAttribute('width'));
+      const nx = Number(n.getAttribute('x')) + Number(n.getAttribute('width')) / 2;
+      const inside = nx >= zx - 1e-9 && nx <= zx + zw + 1e-9;
+      expect(inside, `${c}센트`).toBe(statusOf(c) === 'ok');
+    }
+  });
+  it('B 반원: 맞음이면 바늘 각도가 맞음 호 안(경계 포함), 높음·낮음이면 호 밖', () => {
+    const zoneHalf = arcAngle(OK_CENTS);
+    for (const c of EDGES) {
+      const g = gauge('B', { cents: c, off: false, status: statusOf(c) });
+      const deg = Number(/rotate\((-?[\d.]+)deg\)/.exec(g.querySelector('.needle')!.getAttribute('style')!)![1]);
+      expect(Math.abs(deg) <= zoneHalf + 0.01, `${c}센트 ${deg}°`).toBe(statusOf(c) === 'ok');
+    }
+  });
+});

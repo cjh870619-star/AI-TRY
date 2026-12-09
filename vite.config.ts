@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { fontNoticeTitle } from './src/ui/fonts/notice.ts';
 
 /**
  * 번들 제3자 라이선스 고지(보안 검토 하8·r2 N4): 실제로 배포되는 코드에 든 node_modules 패키지를 모아
@@ -60,7 +61,7 @@ function thirdPartyLicenses(): Plugin {
       const fontDir = join(root, 'src/ui/fonts');
       for (const f of existsSync(fontDir) ? readdirSync(fontDir).filter((n) => /^OFL-.*\.txt$/.test(n)).sort() : []) {
         const name = f.replace(/^OFL-|\.txt$/g, '');
-        out.push('='.repeat(72), `글꼴 ${name} — OFL-1.1`, '='.repeat(72), readFileSync(join(fontDir, f), 'utf8').trim(), '');
+        out.push('='.repeat(72), fontNoticeTitle(name), '='.repeat(72), readFileSync(join(fontDir, f), 'utf8').trim(), '');
       }
       this.emitFile({ type: 'asset', fileName: 'THIRD_PARTY_LICENSES.txt', source: out.join('\n') });
     },
@@ -111,7 +112,8 @@ export default defineConfig({
       },
       workbox: {
         // 7차: 글꼴은 기본 스타일 C 글꼴만 미리 캐시. A·B 글꼴은 처음 쓸 때 아래 runtimeCaching(CacheFirst)으로 캐시
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,txt}', 'assets/C-*.woff2'],
+        // 7차 재작업: ♭·♯ 전용 UkeAcc(U-acc-*, 3개 합계 약 3KB)는 세 스타일 공통이라 함께 미리 캐시
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,txt}', 'assets/C-*.woff2', 'assets/U-*.woff2'],
         runtimeCaching: [
           { urlPattern: /\/assets\/[AB]-[^/]+\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'uke-fonts' } },
         ],
@@ -121,5 +123,6 @@ export default defineConfig({
     }),
   ],
   worker: { format: 'es', plugins: () => [licenseCollector()] },
-  build: { target: 'es2022', sourcemap: false },
+  // 7차 재작업: 글꼴은 작아도(UkeAcc 1KB) data: URL로 넣지 않음 — CSP default-src 'self'가 data: 글꼴을 막고, 파일이어야 미리 캐시됨
+  build: { target: 'es2022', sourcemap: false, assetsInlineLimit: (file: string) => (file.endsWith('.woff2') ? false : undefined) },
 });

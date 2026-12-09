@@ -129,3 +129,61 @@ describe('설정 화면 「화면 스타일」 묶음(정적 렌더)', async () 
     expect(styleKeyTarget('B', 'Enter')).toBeNull();
   });
 });
+
+// 7차 재작업(46, 검토 지적 7·8)
+describe('상태 표시줄 색(theme-color)을 고른 스타일·밝기의 바탕색으로', async () => {
+  const { THEME_BG, applyThemeColor } = await import('../../src/ui/theme.ts');
+  const tokens = readFileSync(new URL('../../src/ui/tokens.css', import.meta.url), 'utf8');
+  const fakeMetas = () => {
+    const mk = (media: string) => { const a = new Map<string, string>([['name', 'theme-color'], ['media', media], ['content', '#000000']]); return { a, getAttribute: (k: string) => a.get(k) ?? null, setAttribute: (k: string, v: string) => void a.set(k, v) }; };
+    const metas = [mk('(prefers-color-scheme: light)'), mk('(prefers-color-scheme: dark)')];
+    return { metas, doc: { querySelectorAll: (s: string) => (s === 'meta[name="theme-color"]' ? metas : []) } };
+  };
+  it('표는 tokens.css의 --c-bg(라이트 블록 첫 값·강제 다크 블록 값)와 같음', () => {
+    const sel = { A: ':root[data-style="A"]', B: ':root[data-style="B"]', C: ':root:not([data-style="A"]):not([data-style="B"])' } as const;
+    for (const s of ['A', 'B', 'C'] as const) {
+      const light = new RegExp(`${sel[s].replace(/[[\]().:"=]/g, '\\$&')} \\{[^}]*?--c-bg: (#[0-9A-F]{6})`).exec(tokens)![1];
+      const dark = new RegExp(`${sel[s].replace(/[[\]().:"=]/g, '\\$&')}\\[data-scheme="dark"\\][^{]*\\{[^}]*?--c-bg: (#[0-9A-F]{6})`).exec(tokens)![1];
+      expect(THEME_BG[s], s).toEqual({ light, dark });
+    }
+  });
+  it('시스템 따름: 라이트·다크 meta 각각 그 스타일의 바탕, 강제 지정: 두 meta 모두 그 밝기 바탕', () => {
+    for (const s of ['A', 'B', 'C'] as const) {
+      const { metas, doc } = fakeMetas();
+      applyThemeColor({ style: s, scheme: 'system' }, doc);
+      expect(metas.map((m) => m.a.get('content'))).toEqual([THEME_BG[s].light, THEME_BG[s].dark]);
+      applyThemeColor({ style: s, scheme: 'dark' }, doc);
+      expect(metas.map((m) => m.a.get('content'))).toEqual([THEME_BG[s].dark, THEME_BG[s].dark]);
+      applyThemeColor({ style: s, scheme: 'light' }, doc);
+      expect(metas.map((m) => m.a.get('content'))).toEqual([THEME_BG[s].light, THEME_BG[s].light]);
+    }
+  });
+  it('applyTheme(설정 변경)도 theme-color를 바꿈', () => {
+    const { metas, doc } = fakeMetas();
+    applyTheme({ style: 'B', scheme: 'dark' }, fakeRoot(), fakeKV(), doc);
+    expect(metas.map((m) => m.a.get('content'))).toEqual([THEME_BG.B.dark, THEME_BG.B.dark]);
+  });
+  it('theme-boot.js도 첫 그리기 전에 같은 표로 theme-color를 바꿈(9조합)', () => {
+    const src = readFileSync(new URL('../../public/theme-boot.js', import.meta.url), 'utf8');
+    for (const s of ['A', 'B', 'C'] as const) for (const sc of ['system', 'light', 'dark'] as const) {
+      const { metas, doc } = fakeMetas();
+      runInNewContext(src, { document: { documentElement: fakeRoot(), querySelectorAll: doc.querySelectorAll }, localStorage: { getItem: () => JSON.stringify({ style: s, scheme: sc }) } });
+      const exp = sc === 'system' ? [THEME_BG[s].light, THEME_BG[s].dark] : [THEME_BG[s][sc], THEME_BG[s][sc]];
+      expect(metas.map((m) => m.a.get('content')), `${s}/${sc}`).toEqual(exp);
+    }
+  });
+});
+
+describe('저장소를 못 열 때 고른 스타일 사본을 지키기', async () => {
+  const { keepBootTheme } = await import('../../src/ui/theme.ts');
+  it('저장값에 스타일·밝기가 없으면 첫 화면 사본(boot) 값을 씀 → applyTheme가 사본을 C로 덮지 않음', () => {
+    const s = keepBootTheme(DEFAULT_SETTINGS, { style: 'A', scheme: 'dark' });
+    expect(styleOf(s)).toBe('A');
+    expect(schemeOf(s)).toBe('dark');
+    expect(s).toMatchObject({ tuning: DEFAULT_SETTINGS.tuning, a4: DEFAULT_SETTINGS.a4 });
+  });
+  it('저장값에 스타일·밝기가 있으면 저장값 우선', () => {
+    const s = keepBootTheme({ ...DEFAULT_SETTINGS, style: 'B', scheme: 'light' }, { style: 'A', scheme: 'dark' });
+    expect([styleOf(s), schemeOf(s)]).toEqual(['B', 'light']);
+  });
+});

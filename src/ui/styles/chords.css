@@ -49,7 +49,7 @@
 .root-chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
 .root-chip { min-height: var(--hit-min); border-radius: var(--r-s); background: var(--c-surface); border: var(--stroke-hair) solid transparent; box-shadow: var(--card-edge); font: inherit; font-family: var(--font-display); font-weight: var(--fw-num); font-size: 19px; line-height: 1; letter-spacing: -.01em; color: var(--c-ink); cursor: pointer; padding: 0; white-space: nowrap; }
 /* ♭·♯: 스타일 글꼴에 없는 글리프라 시스템 글꼴로 따로 맞춤 — 작게, 위첨자 높이, 글자에 붙여(진단 2 'E ♭' 해소) */
-.root-chip .acc { display: inline-block; font-family: var(--font-ui); font-weight: var(--fw-semibold); font-size: .72em; line-height: 1; vertical-align: .42em; margin-left: .03em; letter-spacing: 0; }
+.root-chip .acc { display: inline-block; font-family: inherit; font-weight: inherit; font-size: .66em; line-height: 1; vertical-align: .36em; margin-left: .05em; letter-spacing: 0; } /* 7차 재작업: ♭·♯은 UkeAcc(글꼴 목록 맨 앞, 폭 = 글자 + 0.04em 양옆) — 이름과 같은 굵기, 윗선을 대문자 높이에 맞춤 */
 .root-chip[aria-current], .root-chip[aria-pressed="true"] { background: var(--c-accent-soft); color: var(--c-accent); border-color: var(--c-accent); font-weight: var(--fw-heavy); }
 :root[data-style="A"] .root-chip { background: var(--c-bg); border-color: var(--c-line-strong); }
 :root[data-style="A"] .root-chip[aria-pressed="true"] { background: var(--c-accent-soft); border-color: var(--c-accent); }
@@ -211,72 +211,73 @@
 .drill .weak-list .drill-wk { flex: 1; }
 .drill .weak-list .cnt, .drill .weak-list > div > small { white-space: nowrap; }
 
-/* ================= 7차 D2-2: 판정 칸 변형(한 번 치기 확인 .verdict.chk · 전환 연습 .drill) =================
+/* ================= 7차 D2-2: 판정 칸 변형(한 번 치기 확인 .verdict.chk · 곡 연습·전환 연습 .practice .verdict) =================
+   7차 재작업(검토 지적 1): 곡 연습 판정 칸(.screen.practice)도 같은 규칙 — 같은 스타일 안에서 판정 칸 모양은 하나(전환 연습 화면은 .practice.drill)
    의미는 그대로 모양 + 글자(아이콘 원+체크 / 화살표 / 사각+X / 점선 원, 칸 테두리 실선·파선·점선)로 전달하고 색은 보조.
    기본 = C 무대 조명: 판정 칸은 무대 판(라이트에서도 어둡게), 판 위 판정 색(p-*), 판정 아이콘에만 같은 색 발광.
    B 공방 노래책: 종이 카드(아래 1px 겹침), 옅은 판정 바탕 칸. A 모노 계측: 카드 없이 위·아래 가는 선, 칸은 1px 선만. */
-.verdict.chk, .drill .verdict { background: var(--c-panel); color: var(--c-on-panel); border-radius: var(--r-card); }
-.verdict.chk .say, .verdict.chk .listen-head, .verdict.chk .head .jd.wait, .drill .verdict .drill-count { color: var(--c-on-panel); }
+.verdict.chk, .practice .verdict { background: var(--c-panel); color: var(--c-on-panel); border-radius: var(--r-card); }
+.verdict.chk .say, .verdict.chk .listen-head, .verdict.chk .head .jd.wait, .practice .verdict .drill-count { color: var(--c-on-panel); }
 .verdict.chk .sub, .verdict.chk .listen-line { color: var(--c-on-panel-2); }
 .verdict.chk .listen-line .icon { color: var(--c-p-accent); }
 .verdict.chk .meter { background: color-mix(in srgb, var(--c-on-panel) 12%, var(--c-panel)); }
 .verdict.chk .meter i { background: var(--c-p-accent); }
-.verdict.chk .ok, .drill .verdict .ok { color: var(--c-p-ok); }
-.verdict.chk .unsure, .drill .verdict .unsure { color: var(--c-p-unsure); }
-.verdict.chk .bad, .drill .verdict .bad { color: var(--c-p-bad); }
-.verdict.chk .na, .verdict.chk .strs .wait, .verdict.chk .strs .skip, .drill .verdict .na, .drill .verdict .ready { color: var(--c-p-na); }
-.verdict.chk .head .jd .icon, .drill .verdict .head .jd .icon { filter: drop-shadow(0 0 6px currentColor); }
-.verdict.chk .strs > div { border-width: 1.5px; background: color-mix(in srgb, var(--c-p-na) 10%, var(--c-panel)); }
-.verdict.chk .strs .ok { background: color-mix(in srgb, var(--c-p-ok) 14%, var(--c-panel)); }
-.verdict.chk .strs .unsure { background: color-mix(in srgb, var(--c-p-unsure) 14%, var(--c-panel)); }
-.verdict.chk .strs .bad { background: color-mix(in srgb, var(--c-p-bad) 14%, var(--c-panel)); }
-.verdict.chk .strs .nm, .verdict.chk .strs .wait .nm { color: var(--c-on-panel); }
-.drill .verdict .timing { background: color-mix(in srgb, var(--c-p-na) 12%, var(--c-panel)); }
-.drill .verdict .timing.ok { background: color-mix(in srgb, var(--c-p-ok) 16%, var(--c-panel)); }
-.drill .verdict .timing.unsure { background: color-mix(in srgb, var(--c-p-unsure) 16%, var(--c-panel)); }
-.drill .verdict .timing.bad { background: color-mix(in srgb, var(--c-p-bad) 16%, var(--c-panel)); }
+.verdict.chk .ok, .practice .verdict .ok { color: var(--c-p-ok); }
+.verdict.chk .unsure, .practice .verdict .unsure { color: var(--c-p-unsure); }
+.verdict.chk .bad, .practice .verdict .bad { color: var(--c-p-bad); }
+.verdict.chk .na, :is(.verdict.chk, .practice .verdict) .strs .wait, :is(.verdict.chk, .practice .verdict) .strs .skip, .practice .verdict .na, .practice .verdict .ready { color: var(--c-p-na); }
+.verdict.chk .head .jd .icon, .practice .verdict .head .jd .icon { filter: drop-shadow(0 0 6px currentColor); }
+:is(.verdict.chk, .practice .verdict) .strs > div { border-width: 1.5px; background: color-mix(in srgb, var(--c-p-na) 10%, var(--c-panel)); }
+:is(.verdict.chk, .practice .verdict) .strs .ok { background: color-mix(in srgb, var(--c-p-ok) 14%, var(--c-panel)); }
+:is(.verdict.chk, .practice .verdict) .strs .unsure { background: color-mix(in srgb, var(--c-p-unsure) 14%, var(--c-panel)); }
+:is(.verdict.chk, .practice .verdict) .strs .bad { background: color-mix(in srgb, var(--c-p-bad) 14%, var(--c-panel)); }
+:is(.verdict.chk, .practice .verdict) .strs .nm, :is(.verdict.chk, .practice .verdict) .strs .wait .nm { color: var(--c-on-panel); }
+.practice .verdict .timing { background: color-mix(in srgb, var(--c-p-na) 12%, var(--c-panel)); }
+.practice .verdict .timing.ok { background: color-mix(in srgb, var(--c-p-ok) 16%, var(--c-panel)); }
+.practice .verdict .timing.unsure { background: color-mix(in srgb, var(--c-p-unsure) 16%, var(--c-panel)); }
+.practice .verdict .timing.bad { background: color-mix(in srgb, var(--c-p-bad) 16%, var(--c-panel)); }
 /* 비슷한 코드 비교 칸은 판 위의 밝은 칸(운지 그림이 판 색과 섞이지 않게) */
 .verdict.chk .similar > div { background: var(--c-surface); color: var(--c-ink); }
 .verdict.chk .similar .lbl { color: var(--c-ink-2); }
 
 /* B 공방 노래책 */
-:root[data-style="B"] .verdict.chk, :root[data-style="B"] .drill .verdict { background: var(--c-surface); color: var(--c-ink); box-shadow: var(--card-edge); }
-:root[data-style="B"] .verdict.chk .say, :root[data-style="B"] .verdict.chk .listen-head, :root[data-style="B"] .verdict.chk .head .jd.wait, :root[data-style="B"] .drill .verdict .drill-count { color: var(--c-ink); font-family: var(--font-h); }
+:root[data-style="B"] .verdict.chk, :root[data-style="B"] .practice .verdict { background: var(--c-surface); color: var(--c-ink); box-shadow: var(--card-edge); }
+:root[data-style="B"] .verdict.chk .say, :root[data-style="B"] .verdict.chk .listen-head, :root[data-style="B"] .verdict.chk .head .jd.wait, :root[data-style="B"] .practice .verdict .drill-count { color: var(--c-ink); font-family: var(--font-h); }
 :root[data-style="B"] .verdict.chk .sub, :root[data-style="B"] .verdict.chk .listen-line { color: var(--c-ink-2); }
 :root[data-style="B"] .verdict.chk .listen-line .icon { color: var(--c-accent); }
 :root[data-style="B"] .verdict.chk .meter { background: var(--c-surface-2); }
 :root[data-style="B"] .verdict.chk .meter i { background: var(--c-accent); }
-:root[data-style="B"] .verdict.chk .ok, :root[data-style="B"] .drill .verdict .ok { color: var(--c-ok); }
-:root[data-style="B"] .verdict.chk .unsure, :root[data-style="B"] .drill .verdict .unsure { color: var(--c-unsure); }
-:root[data-style="B"] .verdict.chk .bad, :root[data-style="B"] .drill .verdict .bad { color: var(--c-bad); }
-:root[data-style="B"] .verdict.chk .na, :root[data-style="B"] .verdict.chk .strs .wait, :root[data-style="B"] .verdict.chk .strs .skip, :root[data-style="B"] .drill .verdict .na, :root[data-style="B"] .drill .verdict .ready { color: var(--c-na); }
-:root[data-style="B"] .verdict.chk .head .jd .icon, :root[data-style="B"] .drill .verdict .head .jd .icon { filter: none; }
-:root[data-style="B"] .verdict.chk .strs > div { background: var(--c-bg); }
-:root[data-style="B"] .verdict.chk .strs .ok { background: var(--c-ok-soft); }
-:root[data-style="B"] .verdict.chk .strs .bad { background: var(--c-bad-soft); }
-:root[data-style="B"] .verdict.chk .strs .unsure { background: var(--c-unsure-soft); }
-:root[data-style="B"] .verdict.chk .strs .na { background: var(--c-na-soft); }
-:root[data-style="B"] .verdict.chk .strs .nm, :root[data-style="B"] .verdict.chk .strs .wait .nm { color: var(--c-ink); }
-:root[data-style="B"] .drill .verdict .timing.ok { background: var(--c-ok-soft); }
-:root[data-style="B"] .drill .verdict .timing.unsure { background: var(--c-unsure-soft); }
-:root[data-style="B"] .drill .verdict .timing.bad { background: var(--c-bad-soft); }
+:root[data-style="B"] .verdict.chk .ok, :root[data-style="B"] .practice .verdict .ok { color: var(--c-ok); }
+:root[data-style="B"] .verdict.chk .unsure, :root[data-style="B"] .practice .verdict .unsure { color: var(--c-unsure); }
+:root[data-style="B"] .verdict.chk .bad, :root[data-style="B"] .practice .verdict .bad { color: var(--c-bad); }
+:root[data-style="B"] .verdict.chk .na, :root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .wait, :root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .skip, :root[data-style="B"] .practice .verdict .na, :root[data-style="B"] .practice .verdict .ready { color: var(--c-na); }
+:root[data-style="B"] .verdict.chk .head .jd .icon, :root[data-style="B"] .practice .verdict .head .jd .icon { filter: none; }
+:root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs > div { background: var(--c-bg); }
+:root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .ok { background: var(--c-ok-soft); }
+:root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .bad { background: var(--c-bad-soft); }
+:root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .unsure { background: var(--c-unsure-soft); }
+:root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .na { background: var(--c-na-soft); }
+:root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .nm, :root[data-style="B"] :is(.verdict.chk, .practice .verdict) .strs .wait .nm { color: var(--c-ink); }
+:root[data-style="B"] .practice .verdict .timing.ok { background: var(--c-ok-soft); }
+:root[data-style="B"] .practice .verdict .timing.unsure { background: var(--c-unsure-soft); }
+:root[data-style="B"] .practice .verdict .timing.bad { background: var(--c-bad-soft); }
 :root[data-style="B"] .verdict.chk .similar > div { background: var(--c-bg); }
 
 /* A 모노 계측 */
-:root[data-style="A"] .verdict.chk, :root[data-style="A"] .drill .verdict { background: var(--c-bg); color: var(--c-ink); border-radius: 0; box-shadow: inset 0 1px 0 var(--c-line-strong), inset 0 -1px 0 var(--c-line); }
-:root[data-style="A"] .verdict.chk .say, :root[data-style="A"] .verdict.chk .listen-head, :root[data-style="A"] .verdict.chk .head .jd.wait, :root[data-style="A"] .drill .verdict .drill-count { color: var(--c-ink); }
+:root[data-style="A"] .verdict.chk, :root[data-style="A"] .practice .verdict { background: var(--c-bg); color: var(--c-ink); border-radius: 0; box-shadow: inset 0 1px 0 var(--c-line-strong), inset 0 -1px 0 var(--c-line); }
+:root[data-style="A"] .verdict.chk .say, :root[data-style="A"] .verdict.chk .listen-head, :root[data-style="A"] .verdict.chk .head .jd.wait, :root[data-style="A"] .practice .verdict .drill-count { color: var(--c-ink); }
 :root[data-style="A"] .verdict.chk .sub, :root[data-style="A"] .verdict.chk .listen-line { color: var(--c-ink-2); }
 :root[data-style="A"] .verdict.chk .listen-line .icon { color: var(--c-accent); }
 :root[data-style="A"] .verdict.chk .meter { background: var(--c-surface-2); border-radius: 2px; }
 :root[data-style="A"] .verdict.chk .meter i { background: var(--c-accent); border-radius: 2px; }
-:root[data-style="A"] .verdict.chk .ok, :root[data-style="A"] .drill .verdict .ok { color: var(--c-ok); }
-:root[data-style="A"] .verdict.chk .unsure, :root[data-style="A"] .drill .verdict .unsure { color: var(--c-unsure); }
-:root[data-style="A"] .verdict.chk .bad, :root[data-style="A"] .drill .verdict .bad { color: var(--c-bad); }
-:root[data-style="A"] .verdict.chk .na, :root[data-style="A"] .verdict.chk .strs .wait, :root[data-style="A"] .verdict.chk .strs .skip, :root[data-style="A"] .drill .verdict .na, :root[data-style="A"] .drill .verdict .ready { color: var(--c-na); }
-:root[data-style="A"] .verdict.chk .head .jd .icon, :root[data-style="A"] .drill .verdict .head .jd .icon { filter: none; }
-:root[data-style="A"] .verdict.chk .strs > div { border-width: 1px; border-radius: var(--r-xs); background: var(--c-bg); }
-:root[data-style="A"] .verdict.chk .strs .nm, :root[data-style="A"] .verdict.chk .strs .wait .nm { color: var(--c-ink); }
-:root[data-style="A"] .drill .verdict .timing { background: none; box-shadow: inset 0 0 0 1px currentColor; border-radius: var(--r-xs); }
+:root[data-style="A"] .verdict.chk .ok, :root[data-style="A"] .practice .verdict .ok { color: var(--c-ok); }
+:root[data-style="A"] .verdict.chk .unsure, :root[data-style="A"] .practice .verdict .unsure { color: var(--c-unsure); }
+:root[data-style="A"] .verdict.chk .bad, :root[data-style="A"] .practice .verdict .bad { color: var(--c-bad); }
+:root[data-style="A"] .verdict.chk .na, :root[data-style="A"] :is(.verdict.chk, .practice .verdict) .strs .wait, :root[data-style="A"] :is(.verdict.chk, .practice .verdict) .strs .skip, :root[data-style="A"] .practice .verdict .na, :root[data-style="A"] .practice .verdict .ready { color: var(--c-na); }
+:root[data-style="A"] .verdict.chk .head .jd .icon, :root[data-style="A"] .practice .verdict .head .jd .icon { filter: none; }
+:root[data-style="A"] :is(.verdict.chk, .practice .verdict) .strs > div { border-width: 1px; border-radius: var(--r-xs); background: var(--c-bg); }
+:root[data-style="A"] :is(.verdict.chk, .practice .verdict) .strs .nm, :root[data-style="A"] :is(.verdict.chk, .practice .verdict) .strs .wait .nm { color: var(--c-ink); }
+:root[data-style="A"] .practice .verdict .timing { background: none; box-shadow: inset 0 0 0 1px currentColor; border-radius: var(--r-xs); }
 :root[data-style="A"] .verdict.chk .similar > div { background: var(--c-surface); }
 
 /* 전환 연습 결과: 전환별 칸(판 아닌 화면 바탕 위). 모양(아이콘)+글자는 그대로, 테두리 굵기·바탕만 스타일별 */

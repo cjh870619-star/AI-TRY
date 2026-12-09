@@ -16,7 +16,7 @@ import { SettingsScreen } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
-import { applyTheme, readMirror, StyleContext, type Theme } from './theme.ts';
+import { applyTheme, keepBootTheme, readMirror, StyleContext, type Theme } from './theme.ts';
 import {
   styleOf, schemeOf,
   openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn, SETTINGS_KEY,
@@ -178,15 +178,19 @@ export function App() {
   // 시작: 저장소 열기 → 설정·곡 읽기 → 영구 저장 요청 → 해시 가져오기 확인
   useEffect(() => {
     let alive = true;
+    let settingsOk = false;
     (async () => {
       try {
         const store = await getStore();
         if (!alive) return;
         setStoreKind(store.kind);
         setStoreObj(store);
-        const loaded = await loadAppSettings(store);
+        // 7차 재작업: IndexedDB를 못 열어 메모리 저장소면 저장값이 비어 있으므로 첫 화면 사본의 스타일·밝기를 유지(C로 덮지 않음)
+        const raw = await loadAppSettings(store);
+        const loaded = store.kind === 'memory' ? keepBootTheme(raw, bootTheme) : raw;
         personalRef.current = personalImportOn(loaded);
         setSettings(loaded);
+        settingsOk = true;
         setSettingsReady(true);
         settingsLoaded.current!.resolve();
         setKnown(normalizeKnown(await store.getSetting(KNOWN_CHORDS_KEY)));
@@ -215,6 +219,8 @@ export function App() {
         setPersist(await requestPersistOnce(store));
       } catch (e) {
         setStoreError(toStoreError(e).code);
+        // 설정을 읽기 전에 실패: 기본 설정에 첫 화면 사본의 스타일·밝기를 넣어 사본을 덮어쓰지 않음
+        if (!settingsOk) setSettings(keepBootTheme(DEFAULT_SETTINGS, bootTheme));
       }
       settingsLoaded.current!.resolve();
       setSettingsReady(true);

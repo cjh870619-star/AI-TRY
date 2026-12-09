@@ -24,9 +24,14 @@ export function arcAngle(c: number): number {
   const u = centsUnit(c)!;
   return u === 0 ? 0 : u * ARC;
 }
-/** C: 켜질 칸 번호(0..20, 가운데 10) */
-export function ledIndex(c: number): number {
+/**
+ * C: 켜질 칸 번호(0..20, 가운데 10).
+ * 7차 재작업: 판정이 '맞음'(tunerView status ok·intune = 엔진 ±OK_CENTS 안)이면 반드시 가운데 칸 — 반올림으로 옆 칸이 켜지지 않게.
+ * 맞음이 아니면 5센트 칸 반올림(높음·낮음은 |c| > 3이라 늘 가운데 밖 같은 쪽 칸).
+ */
+export function ledIndex(c: number, inZone = false): number {
   const half = (LED_COUNT - 1) / 2;
+  if (inZone) return half;
   return Math.round(centsUnit(c)! * half) + half;
 }
 /** 튜너 상태 → 판정 색 묶음(format.ts tunerView의 status) */
@@ -51,7 +56,7 @@ export function Ruler({ cents, off, status, standby = false }: GaugeProps) {
   const style = useStyle();
   const has = !standby && !off && cents !== null;
   const judge: GaugeJudge = standby ? 'na' : judgeOf(status ?? (has ? 'ok' : 'none'));
-  const p = { cents: has ? cents : null, standby, off: off || cents === null };
+  const p = { cents: has ? cents : null, standby, off: off || cents === null, ok: has && judge === 'ok' };
   const body = style === 'A' ? <Linear {...p} /> : style === 'B' ? <Arc {...p} /> : <Leds {...p} />;
   const vb = style === 'A' ? '0 0 358 128' : style === 'B' ? '0 0 358 204' : '0 0 358 128';
   return (
@@ -63,7 +68,7 @@ export function Ruler({ cents, off, status, standby = false }: GaugeProps) {
   );
 }
 
-interface Part { cents: number | null; standby: boolean; off: boolean }
+interface Part { cents: number | null; standby: boolean; off: boolean; /** 판정 '맞음'(C는 가운데 칸) */ ok: boolean }
 
 /** A 모노 계측: 선형 눈금자 */
 function Linear({ cents, standby, off }: Part) {
@@ -121,9 +126,9 @@ function Arc({ cents, standby, off }: Part) {
 }
 
 /** C 무대 조명: LED 21칸 */
-function Leds({ cents, standby }: Part) {
+function Leds({ cents, standby, ok }: Part) {
   const L = 14, R = 344, step = (R - L) / LED_COUNT, w = step - 4.5, MID = 60;
-  const lit = standby || cents === null ? -1 : ledIndex(cents);
+  const lit = standby || cents === null ? -1 : ledIndex(cents, ok);
   const c0 = (LED_COUNT - 1) / 2;
   const cells = [];
   for (let i = 0; i < LED_COUNT; i++) {

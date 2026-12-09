@@ -127,3 +127,18 @@ test('오프라인에서 아직 받지 않은 스타일로 바꿔도 화면은 �
   expect(fam).toContain('UkeFrauncesB'); // 지정은 B 글꼴, 받지 못하면 뒤의 시스템 글꼴로 그림(font-display: swap)
   await context.setOffline(false);
 });
+
+// 7차 재작업(46, 검토 지적 8): 저장소(IndexedDB)를 못 열어 메모리 저장소로 시작해도, 사용자가 고른 스타일 사본(localStorage)을 C로 덮지 않음
+test('IndexedDB를 못 열 때: 고른 스타일·밝기 사본을 유지(C로 덮어쓰지 않음), 다음 실행에도 그대로', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('uke.theme.v1')) localStorage.setItem('uke.theme.v1', JSON.stringify({ style: 'A', scheme: 'dark' }));
+    Object.defineProperty(window, 'indexedDB', { configurable: true, get() { return undefined; } });
+  });
+  await page.goto('./'); await ready(page);
+  await expect.poll(() => page.evaluate(() => document.querySelector('.app')?.getAttribute('data-ready'))).toBe('1');
+  await page.waitForTimeout(300);
+  expect(await rootAttr(page)).toEqual(['A', 'dark']);
+  expect(JSON.parse((await page.evaluate(() => localStorage.getItem('uke.theme.v1')))!)).toEqual({ style: 'A', scheme: 'dark' });
+  await page.reload(); await ready(page); await page.waitForTimeout(300);
+  expect(await rootAttr(page)).toEqual(['A', 'dark']);
+});

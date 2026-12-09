@@ -129,6 +129,10 @@
   .cents { font-size: 32px; }
   .nums { margin-top: var(--sp-1); }
   .ref { margin-top: var(--sp-2); }
+  /* 7차 재작업: 화면 꺼짐 안내 배너가 뜨면 계기·센트가 탭 막대 뒤로 밀리므로, 작은 화면에서는 배너를 읽기 판 아래로(문구 그대로).
+     읽는 순서(DOM)는 그대로이고 배너는 초점 받는 요소가 없어 키보드 순서와 어긋나지 않음 */
+  :root .tuner.screen { display: flex; flex-direction: column; }
+  .tuner > [data-testid="wake-notice"] { order: 1; margin-top: var(--sp-3); }
 }
 @media (prefers-reduced-motion: reduce) {
   .gauge-A .needle, .gauge-B .needle, .gauge-C .led { transition: none; }
