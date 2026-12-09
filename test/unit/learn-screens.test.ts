@@ -52,6 +52,17 @@ describe('LearnCard(라이브러리 맨 위 요약)', () => {
     expect(d.querySelector('[data-testid="learn-open"]')!.textContent).toContain('배우기 길 전체 보기');
     expect(EMOJI.test(card.textContent!)).toBe(false);
   });
+  it('안내를 마친 직후(extraPlayed Hello, Ukulele): C·G7 익힘으로 보고 2단계, \'C 하나만 배우면\' 문구 없음', () => {
+    const d = doc(h(LearnCard, { ...input([], [], ['original-hello-ukulele']), onOpenSong: noop, onOpenPath: noop }));
+    const card = d.querySelector('[data-testid="learn-card"]')!;
+    expect(card.textContent).toContain('배우기 길 · 2단계 기본 코드');
+    expect(card.textContent).not.toContain('하나만 배우면');
+    expect(card.textContent).not.toContain('1단계');
+    const next = d.querySelector('[data-testid="learn-next"]')!;
+    expect(next.getAttribute('data-song-id')).toBe('pd-frere-jacques');
+    expect(next.getAttribute('data-reason')).toBe('ready');
+    expect(next.textContent).toContain('할 줄 아는 코드로 칠 수 있습니다');
+  });
   it('기록에 따라 바뀜: C·G7 + 트윙클 80% → 2단계, Auld Lang Syne(ready), 익힌 코드 1/3', () => {
     const d = doc(h(LearnCard, { ...input(['C', 'G7'], [sess('builtin-twinkle', 0.8)]), onOpenSong: noop, onOpenPath: noop }));
     expect(d.querySelector('[data-testid="learn-card"]')!.textContent).toContain('2단계 기본 코드');
@@ -100,6 +111,18 @@ describe('LearnPathScreen(배우기 길 화면)', () => {
     const d2 = doc(h(LearnPathScreen, { ...st, onBack: noop, onOpenSong: noop, onChord: noop }));
     expect(d2.querySelector('[data-testid="learn-drill"]')).toBeNull();
     expect(d.querySelector('[data-testid="learn-stage-5"] [data-testid="learn-barre"]')!.textContent).toContain('바레 코드가 나옵니다');
+  });
+  it('5단계 바레 안내 문구 = 실제 추천 규칙(4단계 코드를 다 익히고 1~4단계 곡을 쳐 본 뒤)', () => {
+    const t = d.querySelector('[data-testid="learn-stage-5"] [data-testid="learn-barre"]')!.textContent!;
+    expect(t).toContain('4단계까지의 코드를 모두 익히고');
+    expect(t).toContain('1~4단계 곡을 쳐 본 뒤에');
+    expect(t).not.toContain('4단계까지의 코드를 익히면 다음 곡으로 추천합니다');
+  });
+  it('4단계 D7·Gmaj7: 코드 상세의 \'바레\' 표시와 맞도록 짧은 바레 안내 한 줄(5단계 바레 코드와 구분)', () => {
+    const note = d.querySelector('[data-testid="learn-stage-4"] [data-testid="learn-short-barre"]')!;
+    expect(note.textContent).toContain('D7·Gmaj7');
+    expect(note.textContent).toContain('짧은 바레');
+    expect(d.querySelector('[data-testid="learn-stage-3"] [data-testid="learn-short-barre"]')).toBeNull();
   });
   it('읽는 중(null)이면 그리지 않음, 이모지 없음', () => {
     expect(renderToString(h(LearnPathScreen, { ...input([], null), onBack: noop, onOpenSong: noop, onChord: noop }))).toBe('');

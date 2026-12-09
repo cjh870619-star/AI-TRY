@@ -1,6 +1,6 @@
 // 6차 U2 배우기 길 e2e(개발팀 M): 라이브러리 카드 → 배우기 길 → 코드 상세·곡 열기 → 뒤로 '배우기 길',
 // 연습 결과 화면의 '다음 곡' 1줄, 44pt, 390px 라이트·다크 캡처(SHOTS_DIR).
-// 새 사용자 첫 실행 안내(개발팀 L)가 뜨지 않도록 설정 저장소에 onboarding 'done'을 넣고, 연습 결과를 보려고 보정값을 넣는다(기존 사용자 상태).
+// 새 사용자 첫 실행 안내(개발팀 L)가 뜨지 않도록 설정 저장소에 onboarding 'skipped'를 넣고, 연습 결과를 보려고 보정값을 넣는다(기존 사용자 상태).
 import { type Page } from '@playwright/test';
 import { test, expect } from './fixtures.ts';
 import { calibSequence } from '../gen/eval-fixtures.ts';
@@ -44,7 +44,7 @@ function nodeCalibration(SR: number) {
   return { ...c, noiseFloorDb: Array.from(c.noiseFloorDb), id: 'e2e-cal', createdAt: Date.now() };
 }
 
-/** 기존 사용자 상태: 보정값 1개 + 처음 안내 마침(onboarding done) */
+/** 기존 사용자 상태: 보정값 1개 + 처음 안내 건너뜀(onboarding skipped) */
 async function seed(page: Page) {
   const sr = await page.evaluate(async () => { const c = new AudioContext(); const r = c.sampleRate; await c.close(); return r; });
   const cal = nodeCalibration(sr);
@@ -53,7 +53,9 @@ async function seed(page: Page) {
     await new Promise<void>((res, rej) => {
       const tx = db.transaction(['calibrations', 'settings'], 'readwrite');
       tx.objectStore('calibrations').put({ ...c, noiseFloorDb: new Float32Array(c.noiseFloorDb) });
-      tx.objectStore('settings').put({ key: 'onboarding', value: { v: 1, state: 'done', at: Date.now() } });
+      // 6차 재작업: 안내를 마친(done) 사용자는 Hello, Ukulele의 C·G7을 익힌 것으로 보아 2단계가 되므로(PM 결정 2),
+      // 이 시험(1단계 새 사용자 흐름)은 안내를 건너뛴(skipped) 상태로 시작한다. done 경우는 onboarding-flow.spec.ts '지적 1·2'에서 확인
+      tx.objectStore('settings').put({ key: 'onboarding', value: { v: 1, state: 'skipped', at: Date.now() } });
       tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
     });
     db.close();

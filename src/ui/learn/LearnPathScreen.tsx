@@ -66,8 +66,11 @@ export function LearnPathScreen(props: LearnPathScreenProps) {
               <div class="lp-in">
                 {p.n === 5 ? (
                   <Banner kind="unsure" title="바레 코드가 나옵니다" testid="learn-barre">
-                    검지로 여러 줄을 한꺼번에 누르는 코드입니다. 4단계까지의 코드를 익히면 다음 곡으로 추천합니다.
+                    검지로 여러 줄을 한꺼번에 누르는 코드입니다. 4단계까지의 코드를 모두 익히고 1~4단계 곡을 쳐 본 뒤에 다음 곡으로 추천합니다.
                   </Banner>
+                ) : null}
+                {p.n === 4 ? (
+                  <p class="lp-note" data-testid="learn-short-barre">D7·Gmaj7은 검지로 2~3줄만 누르는 짧은 바레입니다. 5단계의 바레 코드(Bm·Bb)보다 쉬워 이 단계에 둡니다.</p>
                 ) : null}
                 <p class="lp-lbl">이 단계에서 배우는 코드</p>
                 <div class="lp-chords">

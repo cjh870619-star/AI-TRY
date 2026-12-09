@@ -98,7 +98,8 @@ describe('곡 배정(buildPath) — 42곡 빠짐없이 한 단계', () => {
 
 describe('다음 곡 추천(recommend) — 설계서 2.4 기대값', () => {
   it('a 새 사용자', () => expect(short(recommend(input([])))).toEqual(['pd-frere-jacques', 'learn1', ['C'], 1]));
-  it('b 안내 마침(Hello 친 것으로 봄)', () => expect(short(recommend(input([], [], ['original-hello-ukulele'])))).toEqual(['pd-frere-jacques', 'learn1', ['C'], 1]));
+  // 6차 재작업(검토 중2, PM 결정 2): 안내를 마치면 Hello, Ukulele의 코드(C·G7)를 익힌 코드로 본다 → 'C 하나만 배우면'이 아니라 ready·2단계
+  it('b 안내 마침(Hello 친 것으로 봄, 그 곡 코드 C·G7 익힘)', () => expect(short(recommend(input([], [], ['original-hello-ukulele'])))).toEqual(['pd-frere-jacques', 'ready', [], 2]));
   it('c 할 줄 앎 C·G7', () => expect(short(recommend(input(['C', 'G7'])))).toEqual(['pd-frere-jacques', 'ready', [], 2]));
   it('d C·G7 + 트윙클 80%', () => expect(short(recommend(input(['C', 'G7'], [sess('builtin-twinkle', 0.8, 1)])))).toEqual(['pd-auld-lang-syne', 'ready', [], 2]));
   it('e C·G7·F·Am·C7', () => expect(short(recommend(input(['C', 'G7', 'F', 'Am', 'C7'])))).toEqual(['pd-auld-lang-syne', 'ready', [], 3]));
@@ -134,6 +135,16 @@ describe('추천 입력별 변화', () => {
     const r = recommend(input(['C', 'G7'], [sess('pd-frere-jacques', 1, 1, 'drill'), sess('builtin-twinkle', 1, 2, 'drill')]));
     expect(r.songId).toBe('pd-frere-jacques');
   });
+  it('extraPlayed 곡의 코드는 익힌 코드로 봄(배우기 길 계산에서만, 입력 known은 바꾸지 않음)', () => {
+    const known: string[] = [];
+    const inp = input(known, [], ['original-hello-ukulele']);
+    const st = learnState(inp);
+    expect(st.knownSet.has('C') && st.knownSet.has('G7')).toBe(true);
+    expect(st.current).toBe(2);
+    expect(known).toEqual([]);
+    expect(inp.known).toEqual([]);
+    expect(reasonText(recommend(inp))).not.toContain('하나만 배우면');
+  });
   it('extraPlayed는 연습한 곡으로 봄', () => {
     const played = ['pd-frere-jacques'];
     expect(recommend(input(['C', 'G7'], [], played)).songId).toBe('original-umbrella-three');
@@ -149,8 +160,9 @@ describe('추천 입력별 변화', () => {
     const k = ['C', 'G7'];
     const st2 = path.find((s) => s.n === 2)!.songs.filter((s) => s.keys.filter((x) => !k.includes(x)).length === 1);
     const st1 = path.find((s) => s.n === 1)!.songs;
-    const played = [...st1, ...st2].map((s) => s.id);
-    const r = recommend(input(k, [], played));
+    // 6차 재작업: extraPlayed 곡의 코드는 익힌 코드가 되므로, '쳤지만 코드는 못 익힘'은 일치율 0.5 기록으로 만든다
+    const played = [...st1, ...st2].map((s, i) => sess(s.id, 0.5, i));
+    const r = recommend(input(k, played));
     expect(r.reason).toBe('learnN');
     expect(r.missing.length).toBeGreaterThanOrEqual(2);
     expect(r.stage).toBe(2);

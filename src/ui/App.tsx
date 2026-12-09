@@ -41,7 +41,8 @@ import { drillPartner, markAllKnown, normalizeKnown, toggleKnown, chordKey } fro
 import type { LearnModule } from './learn/contract.ts';
 import { OnboardingBar, OnboardingOffer, type BarMode } from './onboarding/OnboardingBar.tsx';
 import {
-  ONBOARDING_KEY, FIRST_SONG_ID, addInTune, extraPlayedFrom, guideMatches, nextGuide, normalizeOnboarding, onboardingRecord, startDecision, withTuning,
+  ONBOARDING_KEY, FIRST_SONG_ID, addInTune, extraPlayedFrom, guideMatches, nextGuide, normalizeOnboarding, onboardingRecord, startDecision,
+  tuningChange, finishOnPlay, skipState, markStartedOnSettings,
   type Guide, type GuideView, type OnboardingRecord, type OnboardingState,
 } from './onboarding/onboarding-state.ts';
 import { openStrings } from '../dsp/tuning.ts';
@@ -135,6 +136,8 @@ export function App() {
   const [offer, setOffer] = useState(false);
   const offerSaved = useRef(false);
   const [inTune, setInTune] = useState<ReadonlySet<number>>(() => new Set());
+  // 4단계에서 반주가 한 번 재생됨(done 저장, 막대를 한 줄 완료 안내로 줄임 — 검토 중1)
+  const [guidePlayed, setGuidePlayed] = useState(false);
   // 링크 가져오기(#import)로 시작했으면 안내를 자동 시작하지 않는다(해시는 곧 지워지므로 처음 값을 기억)
   const startedWithImport = useRef(isImportHash(location.hash));
   // 5차: 개인 가져오기(설정을 읽기 전에는 꺼짐으로 보고, 해시 가져오기는 설정을 읽은 뒤 해석)
@@ -319,6 +322,8 @@ export function App() {
   }
 
   function changeSettings(next: AppSettings) {
+    // 6차 재작업(검토 하3): 새 사용자 자동 안내 중 설정을 저장하면 started를 남겨 다음 실행에도 1단계부터 다시 시작
+    if (markStartedOnSettings(guide, onbRec)) saveOnboarding('started');
     personalRef.current = personalImportOn(next);
     setSettings(next);
     void guard((s) => saveAppSettings(s, next));
@@ -365,6 +370,7 @@ export function App() {
     setGuideOff(false);
     setOffer(false);
     setInTune(new Set());
+    setGuidePlayed(false);
     setGuide({ step: 1 });
     setTab('tuner');
     setScreen({ kind: 'tab' });
@@ -376,16 +382,37 @@ export function App() {
     if (n && n.step >= 3) openGuideStep(n);
   }
   function guideFinish() {
-    saveOnboarding('done');
+    if (onbRec?.state !== 'done') saveOnboarding('done');
     setGuide(null);
+    setGuidePlayed(false);
     setTab('library');
     setScreen({ kind: 'tab' });
   }
   function guideSkip() {
-    saveOnboarding('skipped');
+    // 재생해서 이미 done이면 skipped로 덮어쓰지 않음
+    const st = skipState(onbRec);
+    if (st) saveOnboarding(st);
     setGuide(null);
+    setGuidePlayed(false);
     setGuideOff(true);
   }
+  // 6차 재작업(검토 중1, PM 결정 1): 4단계 곡 화면에서 반주가 처음 재생 상태가 되면 done 저장(목표 도달).
+  // 곡 화면·반주 막대(SongScreen·accomp)는 고치지 않고, 반주 막대의 data-status 값을 지켜본다.
+  const onFirstSong = guide?.step === 4 && screen.kind === 'song' && screen.id === FIRST_SONG_ID;
+  useEffect(() => {
+    if (!onFirstSong || guidePlayed) return;
+    const check = () => {
+      const status = document.querySelector('[data-testid="playback-bar"]')?.getAttribute('data-status') ?? null;
+      if (!finishOnPlay(guide, status, null)) return false;
+      setGuidePlayed(true);
+      if (onbRec?.state !== 'done') saveOnboarding('done');
+      return true;
+    };
+    if (check()) return;
+    const mo = new MutationObserver(() => { if (check()) mo.disconnect(); });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-status'] });
+    return () => mo.disconnect();
+  }, [onFirstSong, guidePlayed, guide, onbRec]);
   // 끝냄 한 줄 안내는 다른 화면으로 이동하면 사라짐
   useEffect(() => { setGuideOff(false); }, [screen, tab]);
   // 튜닝을 바꾸면 맞은 줄을 비움
@@ -574,7 +601,8 @@ export function App() {
       : guideOff ? { kind: 'off' } : null;
   const bar = barMode ? (
     <OnboardingBar mode={barMode} tuning={settings.tuning} strings={openStrings(settings.tuning)} inTune={inTune}
-      onTuning={(t) => changeSettings(withTuning(settings, t))}
+      played={guidePlayed}
+      onTuning={(t) => { const next = tuningChange(settings, t); if (next) changeSettings(next); }}
       onNext={guideNext} onFinish={guideFinish} onSkip={guideSkip}
       onResume={() => { if (guide) openGuideStep(guide); }}
       onCloseOff={() => setGuideOff(false)} />

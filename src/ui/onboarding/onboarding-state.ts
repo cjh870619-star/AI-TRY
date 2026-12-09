@@ -13,7 +13,11 @@ export const STEP_NAMES = ['악기 줄', '줄 맞추기', '첫 코드', '첫 곡
 /** 설정 > 도움말 > 의견 보내기(누를 때만 이동, 쿼리 없음) */
 export const FEEDBACK_URL = 'https://github.com/cjh870619-star/AI-TRY/issues/new';
 
-export type OnboardingState = 'done' | 'skipped' | 'offered';
+/**
+ * started(6차 재작업, 검토 하3) = 새 사용자에게 자동 시작한 안내를 아직 마치지 않음. 안내 도중 새로 고침·앱 종료 뒤에도
+ * 줄 선택(설정 'app' 저장) 여부와 관계없이 1단계부터 다시 자동 시작하게 하는 표시. 끝내기·마치기 때 덮어쓴다.
+ */
+export type OnboardingState = 'done' | 'skipped' | 'offered' | 'started';
 export interface OnboardingRecord { v: 1; state: OnboardingState; at: number }
 
 /** 저장값 → 기록. 손상값·모르는 값은 null(= 저장값 없음) */
@@ -21,7 +25,7 @@ export function normalizeOnboarding(x: unknown): OnboardingRecord | null {
   if (typeof x !== 'object' || x === null) return null;
   const o = x as Record<string, unknown>;
   if (o.v !== 1) return null;
-  if (o.state !== 'done' && o.state !== 'skipped' && o.state !== 'offered') return null;
+  if (o.state !== 'done' && o.state !== 'skipped' && o.state !== 'offered' && o.state !== 'started') return null;
   if (typeof o.at !== 'number' || !Number.isFinite(o.at)) return null;
   return { v: 1, state: o.state, at: o.at };
 }
@@ -61,14 +65,45 @@ export function isNewUser(s: StartInput): boolean {
  * 'offer' = 라이브러리 맨 위 제안 배너(처음 보일 때 offered 저장), 'none' = 아무것도 안 함.
  */
 export function startDecision(s: StartInput): 'start' | 'offer' | 'none' {
-  if (s.record) return 'none';
+  if (s.record && s.record.state !== 'started') return 'none';
   if (s.startedWithImport || !s.screenIsTab) return 'none';
-  return isNewUser(s) ? 'start' : 'offer';
+  // started: 안내 1단계에서 저장된 설정('app')은 기존 사용자 근거로 보지 않음(다른 데이터가 생겼으면 제안 1회)
+  const check = s.record?.state === 'started' ? { ...s, appSettingSaved: false } : s;
+  return isNewUser(check) ? 'start' : 'offer';
 }
 
 /** 1단계 줄 선택: 튜닝만 바꾼 설정 */
 export function withTuning(settings: AppSettings, tuning: Tuning): AppSettings {
   return { ...settings, tuning };
+}
+
+/** 1단계 줄 선택: 값이 바뀔 때만 저장할 설정(같은 값을 다시 누르면 null = 저장 안 함, 검토 하3) */
+export function tuningChange(settings: AppSettings, tuning: Tuning): AppSettings | null {
+  return settings.tuning === tuning ? null : withTuning(settings, tuning);
+}
+
+/** 줄 선택 라디오 화살표 키(검토 하7): 선택을 옮길 튜닝, 화살표가 아니면 null. 선택지가 2개라 어느 방향이든 다른 쪽 */
+export function radioKeyTarget(cur: Tuning, key: string): Tuning | null {
+  if (key !== 'ArrowRight' && key !== 'ArrowDown' && key !== 'ArrowLeft' && key !== 'ArrowUp') return null;
+  return cur === 'standard' ? 'lowG' : 'standard';
+}
+
+/** 4단계에서 반주가 처음 재생 상태가 되면 마침(done)을 저장한다(검토 중1, PM 결정 1). 이미 done이면 다시 쓰지 않음 */
+export function finishOnPlay(g: Guide | null, playbackStatus: string | null, rec: OnboardingRecord | null): boolean {
+  return g?.step === 4 && playbackStatus === 'playing' && rec?.state !== 'done';
+}
+
+/**
+ * 안내 중 설정('app')을 저장하면 다음 실행에 기존 사용자로 판정되는 문제(검토 하3)를 막는 표시.
+ * 안내 저장값이 없을 때(= 새 사용자 자동 시작)만 started를 남긴다. 다시 보기·제안에서 시작한 안내(저장값 있음)는 그대로 둔다.
+ */
+export function markStartedOnSettings(g: Guide | null, rec: OnboardingRecord | null): boolean {
+  return g !== null && rec === null;
+}
+
+/** [끝내기]로 저장할 상태: 재생해서 이미 done이면 덮어쓰지 않음(null) */
+export function skipState(rec: OnboardingRecord | null): OnboardingState | null {
+  return rec?.state === 'done' ? null : 'skipped';
 }
 
 export type GuideStep = 1 | 2 | 3 | 4;

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ONBOARDING_KEY, FIRST_SONG_ID, normalizeOnboarding, onboardingRecord, isNewUser, startDecision, extraPlayedFrom,
   withTuning, nextGuide, guideMatches, addInTune, STEP_NAMES, FEEDBACK_URL, type StartInput,
+  tuningChange, finishOnPlay, skipState, radioKeyTarget, markStartedOnSettings,
 } from '../../src/ui/onboarding/onboarding-state.ts';
 import { createMemoryStore } from '../../src/store/memory-store.ts';
 import { DEFAULT_SETTINGS, loadAppSettings, saveAppSettings } from '../../src/store/settings.ts';
@@ -125,5 +126,69 @@ describe('안내 단계 이동', () => {
   it('단계 이름 4개, 의견 보내기 주소에 쿼리 없음', () => {
     expect(STEP_NAMES).toEqual(['악기 줄', '줄 맞추기', '첫 코드', '첫 곡']);
     expect(FEEDBACK_URL).toBe('https://github.com/cjh870619-star/AI-TRY/issues/new');
+  });
+});
+
+// ---------- 6차 재작업(검토 90_review_v6 지적 1·3·7) ----------
+describe('재작업 지적 1: 4단계 반주가 처음 재생되면 done 저장(목표 도달)', () => {
+  it('4단계 + playing + 아직 done 아님 → 저장', () => {
+    expect(finishOnPlay({ step: 4 }, 'playing', null)).toBe(true);
+    expect(finishOnPlay({ step: 4 }, 'playing', onboardingRecord('offered', 1))).toBe(true);
+    expect(finishOnPlay({ step: 4 }, 'playing', onboardingRecord('started', 1))).toBe(true);
+  });
+  it('재생 전·다른 단계·이미 done·안내 없음이면 저장 안 함(한 번만)', () => {
+    expect(finishOnPlay({ step: 4 }, 'stopped', null)).toBe(false);
+    expect(finishOnPlay({ step: 4 }, null, null)).toBe(false);
+    expect(finishOnPlay({ step: 3, chord: 'G7' }, 'playing', null)).toBe(false);
+    expect(finishOnPlay(null, 'playing', null)).toBe(false);
+    expect(finishOnPlay({ step: 4 }, 'playing', onboardingRecord('done', 1))).toBe(false);
+  });
+  it('done 뒤 [끝내기]를 눌러도 skipped로 덮어쓰지 않음', () => {
+    expect(skipState(onboardingRecord('done', 1))).toBeNull();
+    expect(skipState(null)).toBe('skipped');
+    expect(skipState(onboardingRecord('started', 1))).toBe('skipped');
+    expect(skipState(onboardingRecord('offered', 1))).toBe('skipped');
+  });
+});
+
+describe('재작업 지적 3: 새로 고침 동작을 줄 선택과 무관하게 일관되게(1단계부터 다시)', () => {
+  it('1단계 줄 선택: 값이 바뀔 때만 저장할 설정을 돌려줌(같은 값이면 null)', () => {
+    expect(tuningChange(DEFAULT_SETTINGS, DEFAULT_SETTINGS.tuning)).toBeNull();
+    expect(tuningChange({ ...DEFAULT_SETTINGS, tuning: 'standard' }, 'lowG')).toEqual({ ...DEFAULT_SETTINGS, tuning: 'lowG' });
+  });
+  it('안내 중 설정(app)을 저장할 때, 안내 저장값이 없을 때만 started를 남김(다시 보기·제안에서 시작한 안내는 덮어쓰지 않음)', () => {
+    expect(markStartedOnSettings({ step: 1 }, null)).toBe(true);
+    expect(markStartedOnSettings({ step: 2 }, null)).toBe(true);
+    expect(markStartedOnSettings(null, null)).toBe(false);
+    expect(markStartedOnSettings({ step: 1 }, onboardingRecord('started', 1))).toBe(false);
+    for (const st of ['done', 'skipped', 'offered'] as const) expect(markStartedOnSettings({ step: 1 }, onboardingRecord(st, 1))).toBe(false);
+  });
+  it('started 저장값은 정규화에서 유지되고, Hello를 친 곡으로 넘기지 않음', () => {
+    expect(normalizeOnboarding({ v: 1, state: 'started', at: 3 })).toEqual({ v: 1, state: 'started', at: 3 });
+    expect(extraPlayedFrom(onboardingRecord('started', 1))).toEqual([]);
+  });
+  it('started(자동 시작한 안내를 마치지 않음) + 설정 저장값(app) → 다시 1단계 자동 시작(로우G를 골랐어도 같음)', () => {
+    const rec = onboardingRecord('started', 1);
+    expect(startDecision({ ...fresh, record: rec })).toBe('start');
+    expect(startDecision({ ...fresh, record: rec, appSettingSaved: true })).toBe('start');
+  });
+  it('started라도 그 뒤 다른 데이터가 생겼으면 자동 시작 대신 제안 1회(매번 뜨지 않음)', () => {
+    const rec = onboardingRecord('started', 1);
+    expect(startDecision({ ...fresh, record: rec, sessionCount: 1 })).toBe('offer');
+    expect(startDecision({ ...fresh, record: rec, importedCount: 1, appSettingSaved: true })).toBe('offer');
+    expect(startDecision({ ...fresh, record: rec, startedWithImport: true })).toBe('none');
+  });
+});
+
+describe('재작업 지적 7: 줄 선택 라디오 화살표 키', () => {
+  it('→·↓ 다음, ←·↑ 이전(두 개라 서로 바뀜), 다른 키는 null', () => {
+    expect(radioKeyTarget('standard', 'ArrowRight')).toBe('lowG');
+    expect(radioKeyTarget('standard', 'ArrowDown')).toBe('lowG');
+    expect(radioKeyTarget('lowG', 'ArrowLeft')).toBe('standard');
+    expect(radioKeyTarget('lowG', 'ArrowUp')).toBe('standard');
+    expect(radioKeyTarget('lowG', 'ArrowRight')).toBe('standard');
+    expect(radioKeyTarget('standard', 'ArrowUp')).toBe('lowG');
+    expect(radioKeyTarget('standard', 'Enter')).toBeNull();
+    expect(radioKeyTarget('standard', 'Tab')).toBeNull();
   });
 });

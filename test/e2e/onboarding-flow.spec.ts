@@ -228,3 +228,129 @@ test('기존 사용자 제안의 [안내 보기] → 튜너 탭 1단계', async 
   await expect(page.getByTestId('ob-bar')).toHaveAttribute('data-step', '1');
   await expect(page.getByTestId('ob-offer')).toHaveCount(0);
 });
+
+// ---------- 6차 재작업(검토 90_review_v6 지적 1·2·3·4·7) ----------
+/** 새 사용자로 4단계(Hello, Ukulele)까지 [다음]만 눌러 이동 */
+async function toStep4(page: import('@playwright/test').Page) {
+  await page.goto('./');
+  await ready(page);
+  for (let i = 0; i < 4; i++) await page.getByTestId('ob-next').click();
+  await expect(page.getByTestId('song-title')).toHaveText('Hello, Ukulele');
+  await expect(page.getByTestId('ob-bar')).toHaveAttribute('data-step', '4');
+}
+
+for (const vp of [{ width: 390, height: 844 }, { width: 375, height: 667 }]) {
+  test.describe(`${vp.width}×${vp.height}`, () => {
+    test.use({ viewport: vp });
+
+    test('지적 1·2: 4단계 재생 → 바로 done 저장, 자동 스크롤 중에도 [안내 마치기]가 화면 안, 새로 고쳐도 안 뜸, 배우기 길 2단계', async ({ page }) => {
+      await toStep4(page);
+      await page.getByTestId('pb-toggle').click();
+      await expect(page.getByTestId('playback-bar')).toHaveAttribute('data-status', 'playing', { timeout: 10_000 });
+      await settled(page);
+      await expect.poll(async () => (await readSetting(page, 'onboarding') as { state?: string } | undefined)?.state).toBe('done');
+      await page.waitForTimeout(2500); // 반주를 따라 자동 스크롤
+      const fin = page.getByTestId('ob-finish');
+      await expect(fin).toBeVisible();
+      const box = (await fin.boundingBox())!;
+      expect(box.y, '[안내 마치기] 위 끝이 화면 안').toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height, '[안내 마치기] 아래 끝이 화면 안').toBeLessThanOrEqual(vp.height);
+      await expectHit44(page, '[data-testid=ob-bar]');
+      await expectContrast(page, '[data-testid=ob-bar]');
+      await shot(page, `rw_ob4_playing_${vp.width}`);
+      // 막대가 기존 단추를 가리지 않음(막대는 흐름 안 자리를 차지한 채 위에 붙음 = 그 높이만큼 자리 확보):
+      // 반주를 멈춘 뒤 곡 화면 단추마다 화면 가운데로 옮겨 가운데 점이 안내 막대가 아님, 맨 위(스크롤 0)에서도 막대 아래 단추를 덮지 않음
+      await page.getByTestId('pb-toggle').click();
+      await expect(page.getByTestId('playback-bar')).not.toHaveAttribute('data-status', 'playing');
+      const covered = await page.evaluate(async () => {
+        const out: string[] = [];
+        const bar = document.querySelector('[data-testid=ob-bar]')!;
+        const btns = [...document.querySelectorAll<HTMLElement>('[data-testid=song-screen] button, [data-testid=song-screen] a')].filter((e) => e.offsetParent !== null);
+        const probe = (e: HTMLElement) => { const r = e.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && bar.contains(hit); };
+        window.scrollTo(0, 0);
+        await new Promise((r) => requestAnimationFrame(() => r(null)));
+        for (const e of btns) { const r = e.getBoundingClientRect(); if (r.top >= 0 && r.bottom <= innerHeight && probe(e)) out.push(`top:${(e.textContent ?? '').trim().slice(0, 12)}`); }
+        for (const e of btns) {
+          e.scrollIntoView({ block: 'center' });
+          await new Promise((r) => requestAnimationFrame(() => r(null)));
+          if (probe(e)) out.push(`center:${(e.textContent ?? '').trim().slice(0, 12)}`);
+        }
+        return out;
+      });
+      expect(covered, '안내 막대에 가려진 단추').toEqual([]);
+      // 마치지 않고 새로 고침 → 안내가 다시 뜨지 않음
+      await page.reload();
+      await ready(page);
+      await expect(page.getByTestId('tuner-screen')).toBeVisible();
+      await expect(page.getByTestId('ob-bar')).toHaveCount(0);
+      // 배우기 길 카드: C·G7을 익힌 것으로 보고 2단계, 'C 하나만 배우면' 없음
+      await page.getByTestId('tab-library').click();
+      const card = page.getByTestId('learn-card');
+      await expect(card).toContainText('2단계 기본 코드');
+      await expect(card).not.toContainText('하나만 배우면');
+      await expect(page.getByTestId('learn-next')).toHaveAttribute('data-reason', 'ready');
+      expect(await readSetting(page, 'knownChords'), '할 줄 아는 코드 설정값은 바꾸지 않음').toBeUndefined();
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await shot(page, `rw_lib_after_done_${vp.width}`);
+    });
+
+    test('지적 3: 새로 고침하면 줄 선택 여부와 관계없이 1단계부터 다시(같은 값 다시 누르면 저장 안 함)', async ({ page }) => {
+      await page.goto('./');
+      await ready(page);
+      const bar = page.getByTestId('ob-bar');
+      await page.getByTestId('ob-tuning-standard').click();
+      await settled(page);
+      expect(await readSetting(page, 'app'), '이미 선택된 표준을 다시 눌러도 저장 안 함').toBeUndefined();
+      await page.reload();
+      await ready(page);
+      await expect(bar).toHaveAttribute('data-step', '1');
+      // 로우G를 고른 뒤 3단계에서 새로 고침 → 역시 1단계 자동 시작(제안 배너 아님)
+      await page.getByTestId('ob-tuning-lowG').click();
+      await settled(page);
+      await page.getByTestId('ob-next').click();
+      await page.getByTestId('ob-next').click();
+      await expect(bar).toHaveAttribute('data-step', '3');
+      await page.reload();
+      await ready(page);
+      await expect(bar).toHaveAttribute('data-step', '1');
+      await expect(page.getByTestId('ob-tuning-lowG')).toHaveAttribute('aria-checked', 'true');
+      await page.getByTestId('tab-library').click();
+      await expect(page.getByTestId('ob-offer')).toHaveCount(0);
+    });
+
+    test('지적 4: 1·2단계 튜너 시작 단추가 첫 화면(탭 막대 위)에 다 보임', async ({ page }) => {
+      await page.goto('./');
+      await ready(page);
+      const tabTop = (await page.locator('.tabbar').boundingBox())!.y;
+      const start1 = (await page.getByTestId('start').boundingBox())!;
+      const m1 = { bar: Math.round((await page.getByTestId('ob-bar').boundingBox())!.height), startBottom: Math.round(start1.y + start1.height), tabTop: Math.round(tabTop) };
+      console.log('ob1-start', vp.width, JSON.stringify(m1));
+      expect(start1.y + start1.height, '1단계 튜너 시작 단추 아래 끝 ≤ 탭 막대 위 끝').toBeLessThanOrEqual(tabTop);
+      await expectHit44(page, '[data-testid=ob-bar]');
+      await shot(page, `rw_ob1_${vp.width}`);
+      await page.getByTestId('ob-next').click();
+      await expect(page.getByTestId('ob-bar')).toHaveAttribute('data-step', '2');
+      const start2 = (await page.getByTestId('start').boundingBox())!;
+      console.log('ob2-start', vp.width, JSON.stringify({ startBottom: Math.round(start2.y + start2.height), tabTop: Math.round(tabTop) }));
+      expect(start2.y + start2.height, '2단계 튜너 시작 단추 아래 끝 ≤ 탭 막대 위 끝').toBeLessThanOrEqual(tabTop);
+      await shot(page, `rw_ob2_${vp.width}`);
+    });
+  });
+}
+
+test('지적 7: 줄 선택 라디오 — 선택된 항목만 Tab 대상, 화살표로 선택 이동', async ({ page }) => {
+  await page.goto('./');
+  await ready(page);
+  const std = page.getByTestId('ob-tuning-standard');
+  const low = page.getByTestId('ob-tuning-lowG');
+  await expect(std).toHaveAttribute('tabindex', '0');
+  await expect(low).toHaveAttribute('tabindex', '-1');
+  await std.focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(low).toHaveAttribute('aria-checked', 'true');
+  await expect(low).toBeFocused();
+  await expect(page.getByTestId('tuning-chip')).toHaveText('로우 G');
+  await page.keyboard.press('ArrowUp');
+  await expect(std).toHaveAttribute('aria-checked', 'true');
+  await expect(std).toBeFocused();
+});

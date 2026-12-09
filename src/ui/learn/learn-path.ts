@@ -113,7 +113,7 @@ export interface Recommendation {
 
 export interface LearnState {
   path: LearnPath;
-  /** 익힌 코드 K = known ∪ 일치율 0.7 이상 기록이 있는 곡의 코드 */
+  /** 익힌 코드 K = known ∪ 일치율 0.7 이상 기록이 있는 곡의 코드 ∪ extraPlayed 곡의 코드 */
   knownSet: Set<string>;
   /** 연습한 곡 = 연습 기록(drill 제외)이 있는 곡 ∪ extraPlayed */
   played: Set<string>;
@@ -135,6 +135,8 @@ export function learnState(input: LearnInput): LearnState {
   const knownSet = new Set<string>();
   for (const k of input.known) { const n = chordKey(k); if (n) knownSet.add(n); }
   const played = new Set<string>(input.extraPlayed);
+  // 6차 재작업(검토 중2, PM 결정 2): extraPlayed(안내에서 친 곡)의 코드도 익힌 코드로 본다. 이 계산에서만 쓰고 known(할 줄 아는 코드 설정값)은 바꾸지 않음
+  for (const id of input.extraPlayed) for (const k of byId.get(id)?.keys ?? []) if (!k.startsWith('?')) knownSet.add(k);
   const lastAt = new Map<string, number>();
   for (const s of songSessions(input.sessions)) {
     played.add(s.songId);

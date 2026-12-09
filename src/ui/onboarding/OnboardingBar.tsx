@@ -4,7 +4,7 @@
  */
 import type { Tuning } from '../../store/types.ts';
 import { Icon } from '../Icons.tsx';
-import { STEP_NAMES, type Guide } from './onboarding-state.ts';
+import { STEP_NAMES, radioKeyTarget, type Guide } from './onboarding-state.ts';
 import './onboarding.css';
 
 export type BarMode =
@@ -12,8 +12,10 @@ export type BarMode =
   | { kind: 'paused'; guide: Guide }
   | { kind: 'off' };
 
-export function OnboardingBar({ mode, tuning, strings, inTune, onTuning, onNext, onFinish, onSkip, onResume, onCloseOff }: {
+export function OnboardingBar({ mode, tuning, strings, inTune, played = false, onTuning, onNext, onFinish, onSkip, onResume, onCloseOff }: {
   mode: BarMode;
+  /** 4단계에서 반주가 한 번 재생됨(done 저장됨) → 한 줄 완료 안내로 줄이고 화면 위에 붙여 자동 스크롤에도 보이게 함(검토 중1) */
+  played?: boolean;
   tuning: Tuning;
   /** 지금 튜닝의 줄(튜너와 같은 순서, number = 줄 번호) */
   strings: { number: number; name: string }[];
@@ -49,7 +51,26 @@ export function OnboardingBar({ mode, tuning, strings, inTune, onTuning, onNext,
       </section>
     );
   }
+  if (g.step === 4 && played) {
+    return (
+      <section class="ob-bar ob-stick" role="region" aria-label="처음 안내" data-testid="ob-bar" data-step="4" data-played="1">
+        <div class="ob-off">
+          <p class="ob-say" role="status">첫 곡까지 마쳤습니다. 다 듣고 안내를 마치세요.</p>
+          <button type="button" class="btn primary ob-done" data-testid="ob-finish" onClick={onFinish}>안내 마치기</button>
+        </div>
+      </section>
+    );
+  }
   const okCount = strings.filter((x) => inTune.has(x.number)).length;
+  // 줄 선택 라디오(검토 하7): 선택된 항목만 Tab 대상, 화살표로 선택 이동
+  const radioKey = (e: KeyboardEvent) => {
+    const t = radioKeyTarget(tuning, e.key);
+    if (!t) return;
+    e.preventDefault();
+    onTuning(t);
+    const group = (e.currentTarget as HTMLElement).closest('[role=radiogroup]');
+    group?.querySelector<HTMLElement>(`[data-testid="ob-tuning-${t}"]`)?.focus();
+  };
   return (
     <section class="ob-bar" role="region" aria-label="처음 안내" data-testid="ob-bar" data-step={g.step}>
       <div class="ob-top">
@@ -63,11 +84,11 @@ export function OnboardingBar({ mode, tuning, strings, inTune, onTuning, onNext,
         <>
           <p class="ob-say">내 우쿨렐레의 4번 줄(맨 위 줄)은 어느 쪽입니까?</p>
           <div class="ob-choice" role="radiogroup" aria-label="악기 줄">
-            <button type="button" class="ob-opt" role="radio" aria-checked={tuning === 'standard'} data-testid="ob-tuning-standard" onClick={() => onTuning('standard')}>
-              <span class="dot" aria-hidden="true" /><span><b>표준 (높은 G)</b><small>4번 줄이 가늘고 3번 줄보다 높은 소리입니다. 대부분의 악기입니다.</small></span>
+            <button type="button" class="ob-opt" role="radio" aria-checked={tuning === 'standard'} tabIndex={tuning === 'standard' ? 0 : -1} onKeyDown={radioKey} data-testid="ob-tuning-standard" onClick={() => onTuning('standard')}>
+              <span class="dot" aria-hidden="true" /><span><b>표준 (높은 G)</b><small class="ob-long">4번 줄이 가늘고 3번 줄보다 높은 소리입니다. 대부분의 악기입니다.</small><small class="ob-short">가늘고 높은 4번 줄</small></span>
             </button>
-            <button type="button" class="ob-opt" role="radio" aria-checked={tuning === 'lowG'} data-testid="ob-tuning-lowG" onClick={() => onTuning('lowG')}>
-              <span class="dot" aria-hidden="true" /><span><b>로우 G</b><small>4번 줄이 가장 굵고(감은 줄) 가장 낮은 소리입니다.</small></span>
+            <button type="button" class="ob-opt" role="radio" aria-checked={tuning === 'lowG'} tabIndex={tuning === 'lowG' ? 0 : -1} onKeyDown={radioKey} data-testid="ob-tuning-lowG" onClick={() => onTuning('lowG')}>
+              <span class="dot" aria-hidden="true" /><span><b>로우 G</b><small class="ob-long">4번 줄이 가장 굵고(감은 줄) 가장 낮은 소리입니다.</small><small class="ob-short">굵고 낮은 4번 줄</small></span>
             </button>
           </div>
           <p class="ob-sub">모르면 표준을 고르세요. 설정에서 언제든 바꿀 수 있습니다.</p>
