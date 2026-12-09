@@ -15,10 +15,12 @@ const STATUS_ICON: Record<string, string> = {
 };
 
 // 설정은 저장소(App)가 관리하고 props로 받는다(1단계 localStorage 임시 저장은 src/store/settings.ts가 옮김)
-export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb }: {
+export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, onInTune }: {
   makeSource: () => AudioSource; settings: AppSettings; onSettings: (s: AppSettings) => void;
   /** 기기 보정의 잡음 RMS(dBFS). 있으면 튜너 잡음 게이트에 씀 */
   noiseFloorDb?: number;
+  /** 6차 첫 실행 안내 2단계: 줄이 '맞음'이 된 프레임에서 그 줄 번호(1~4)로 호출(같은 줄 반복은 받는 쪽이 무시) */
+  onInTune?: (stringNumber: 1 | 2 | 3 | 4) => void;
 }) {
   const [state, setState] = useState<SourceState>('idle');
   const [detail, setDetail] = useState<string>('');
@@ -69,6 +71,8 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb }: 
 
   const v = tunerView(state === 'running' ? result : null, settings.a4);
   const strings = openStrings(settings.tuning);
+  const inTuneString = v.status === 'intune' && v.stringNumber ? v.stringNumber : null;
+  useEffect(() => { if (inTuneString) onInTune?.(inTuneString as 1 | 2 | 3 | 4); }, [inTuneString]);
 
   return (
     <main class="tuner screen" data-testid="tuner-screen" data-wake={wake} data-locked={locked ?? ''}>

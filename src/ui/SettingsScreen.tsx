@@ -9,8 +9,10 @@ import { Banner, Dialog, Seg, Stepper } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import { personalImportOn } from '../store/settings.ts';
 import './songbook.css';
+import './onboarding/onboarding.css';
+import { FEEDBACK_URL } from './onboarding/onboarding-state.ts';
 
-export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport }: {
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
   storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
   /** 지금 튜닝의 최근 보정 */
@@ -20,6 +22,8 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
   focusPersonal?: boolean;
   /** 5차: 개인 가져오기가 꺼져 막혔던 내용이 있으면(켠 뒤) [다시 가져오기] */
   onRetryImport?: () => void;
+  /** 6차: 도움말 > 처음 안내 다시 보기 */
+  onReplayGuide?: () => void;
 }) {
   const personalRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -79,6 +83,18 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
               </Banner>
             ) : null}
           </div>
+        </section>
+
+        <section class="set-group" data-testid="help-group">
+          <div class="set-row"><span class="lbl">도움말</span></div>
+          {onReplayGuide ? <div class="set-row"><button type="button" class="btn block" data-testid="ob-replay" onClick={onReplayGuide}>처음 안내 다시 보기</button></div> : null}
+          <div class="set-row">
+            <a class="btn block" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" data-testid="feedback-link" aria-describedby="feedback-note">
+              의견 보내기
+              <svg class="ext-mark" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3 4 12" /></svg>
+            </a>
+          </div>
+          <div class="set-pad"><p class="set-help-note" id="feedback-note">누르면 GitHub 공개 게시판(이슈)이 새 창으로 열립니다. 글을 쓰려면 GitHub 계정이 필요합니다. 이름·연락처 같은 개인 정보는 적지 마세요.</p></div>
         </section>
 
         <section class="set-group">

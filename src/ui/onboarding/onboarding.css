@@ -1,0 +1,45 @@
+/* 6차 U1 첫 실행 안내 막대·U3 설정 도움말 (개발팀 L). 30_design_v6.md 5장 CSS. tokens.css 변수만 사용.
+   화면 위 '흐름 안'에 놓는다(position: fixed·absolute 금지 → 기존 화면을 덮지 않고 아래로 민다). */
+.ob-bar { max-width: 480px; margin: 0 auto; background: var(--c-surface); border-bottom: var(--stroke-hair) solid var(--c-line);
+  padding: calc(env(safe-area-inset-top) + 8px) var(--screen-pad) 12px; display: flex; flex-direction: column; gap: 8px; }
+.app.with-guide .screen, .app.with-guide .tuner { padding-top: 0; }
+.app.with-guide .tuner { padding-top: var(--sp-3); }
+.app.with-guide .screen { min-height: 0; }
+.ob-top { display: flex; align-items: center; gap: 10px; min-height: var(--hit-min); }
+.ob-step { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); white-space: nowrap; }
+.ob-prog { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; list-style: none; margin: 0; padding: 0; }
+.ob-prog li { height: 6px; border-radius: var(--r-pill); background: var(--c-surface-2); border: 1px solid var(--c-line-strong); }
+.ob-prog li.done { background: var(--c-accent); border-color: var(--c-accent); }
+.ob-prog li.now { background: var(--c-accent-soft); border: 2px solid var(--c-accent); }
+.ob-skip { flex: none; min-height: var(--hit-min); min-width: var(--hit-min); padding: 0 8px; border: 0; background: none; color: var(--c-accent); font-weight: var(--fw-bold); font-size: var(--fs-small); }
+.ob-say { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: 1.35; }
+.ob-sub { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.4; }
+.ob-acts { display: flex; gap: 8px; }
+.ob-acts .btn { flex: 1; }
+.ob-choice { display: grid; gap: 8px; }
+.ob-opt { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: var(--r-m); border: var(--stroke) solid var(--c-line-strong);
+  background: var(--c-surface); color: var(--c-ink); text-align: left; font: inherit; }
+.ob-opt b { display: block; font-size: var(--fs-body); }
+.ob-opt small { display: block; font-size: var(--fs-small); color: var(--c-ink-2); }
+.ob-opt .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: var(--stroke) solid var(--c-line-strong); }
+.ob-opt[aria-checked="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); }
+.ob-opt[aria-checked="true"] .dot { border: 7px solid var(--c-accent); }
+.ob-strs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: var(--fs-small); color: var(--c-ink-2); }
+.ob-str { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-xs); font-weight: var(--fw-bold); background: var(--c-surface-2); color: var(--c-ink-2); }
+.ob-str.ok { background: var(--c-ok-soft); color: var(--c-ok); }
+.ob-str .icon { width: 16px; height: 16px; }
+.ob-wait { width: 12px; height: 12px; border-radius: 50%; border: 2px dotted var(--c-ink-2); }
+.ob-off { display: flex; align-items: center; gap: 4px; }
+.ob-off .ob-say { flex: 1; font-size: var(--fs-small); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* 1단계 높이: 실제 앱 390×844에서 막대 385px, 튜너 줄 표시 아래 끝 545px < 첫 화면(탭 막대 위) 761px → 시안 값 그대로(줄이지 않음, e2e 측정) */
+
+/* 기존 사용자 제안 배너 */
+.ob-offer .ob-offer-body { margin: 2px 0 8px; }
+.ob-offer > div { flex: 1; }
+
+/* U3 설정 '도움말' 묶음 */
+a.btn { text-decoration: none; }
+.set-help-note { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+.ext-mark { width: 16px; height: 16px; flex: none; }

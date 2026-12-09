@@ -1,6 +1,7 @@
 // 앱 골격·저장소·라이브러리·악보 보기·가져오기 연결 e2e (개발팀 C). 가사는 모두 가짜 문구.
 import { type Page } from '@playwright/test';
 import { test, expect } from './fixtures.ts';
+import { skipOnboarding } from './onboarding-helpers.ts';
 import { deflateRawSync } from 'node:zlib';
 
 const b64url = (b: Buffer) => b.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -300,7 +301,7 @@ test('설정 → 오픈소스 라이선스: 번들 패키지 고지 표시', asy
 
 test('튜너 머리말: 제목 왼쪽·튜닝 칩 오른쪽 한 줄(시안 1), 기준음 줄 한 줄', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('./');
+  await skipOnboarding(page); // 6차: 첫 실행 안내 막대 없이 머리말 배치만 본다
   const h1 = await page.getByRole('heading', { name: '튜너' }).boundingBox();
   const chip = await page.getByTestId('tuning-chip').boundingBox();
   expect(h1 && chip).toBeTruthy();
