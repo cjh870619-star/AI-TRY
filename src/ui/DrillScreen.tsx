@@ -221,7 +221,7 @@ export function DrillScreen({ store, settings, onBack, initial, onOpenCalibratio
                 <ChordDiagram name={displayChord(c)} shape={shapes[i]} size={120} lefty={lefty} />
               </figure>
             ))}
-            <span class="drill-swap" aria-hidden="true">↔</span>
+            <span class="drill-swap" aria-hidden="true"><Icon id="i-swap" /></span>
           </div>
           <div class="h3">추천 짝</div>
           <div class="drill-pairs" role="group" aria-label="추천 짝">
