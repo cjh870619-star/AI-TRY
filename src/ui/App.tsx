@@ -17,7 +17,7 @@ import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
 import {
-  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn,
+  openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn, SETTINGS_KEY,
   type AppSettings, type PersistState, type PracticeSession, type Song, type Store,
 } from '../store/index.ts';
 import { fail, type ImportFailure, type ImportPayload, type ImportSuccess } from '../import/index.ts';
@@ -38,6 +38,14 @@ import { pickCalibration } from '../practice/calibration-pick.ts';
 import type { Calibration } from '../store/index.ts';
 import { HistoryScreen } from './HistoryScreen.tsx';
 import { drillPartner, markAllKnown, normalizeKnown, toggleKnown, chordKey } from './known-chords.ts';
+import type { LearnModule } from './learn/contract.ts';
+import { OnboardingBar, OnboardingOffer, type BarMode } from './onboarding/OnboardingBar.tsx';
+import {
+  ONBOARDING_KEY, FIRST_SONG_ID, addInTune, extraPlayedFrom, guideMatches, nextGuide, normalizeOnboarding, onboardingRecord, startDecision,
+  tuningChange, finishOnPlay, skipState, markStartedOnSettings,
+  type Guide, type GuideView, type OnboardingRecord, type OnboardingState,
+} from './onboarding/onboarding-state.ts';
+import { openStrings } from '../dsp/tuning.ts';
 
 /**
  * 코드 전환 연습 화면 연결 자리: 개발팀 H가 ./DrillScreen.tsx 에서 `export function DrillScreen(props: DrillScreenProps)`를
@@ -53,20 +61,27 @@ export interface DrillScreenProps {
 const drillMods = import.meta.glob<{ DrillScreen?: ComponentType<DrillScreenProps> }>('./DrillScreen.tsx', { eager: true });
 const DrillScreen = Object.values(drillMods)[0]?.DrillScreen;
 
+/**
+ * 6차 배우기 길 연결 자리: 개발팀 M이 ./learn/index.ts 에서 LearnModule(./learn/contract.ts)을 내보내면 빌드 때 붙는다.
+ * 파일이 없거나 일부 컴포넌트가 없으면 그 진입점(라이브러리 카드·연습 결과 다음 곡·배우기 길 화면)을 숨긴다.
+ */
+const learnMods = import.meta.glob<LearnModule>('./learn/index.ts', { eager: true });
+const Learn: LearnModule | undefined = Object.values(learnMods)[0];
+
 type ImportSource = ReceiveChannel;
 /** 연습·보정·검증 기록 중에는 링크 가져오기로 화면을 바꾸지 않고 끝난 뒤 연다(보안 검토 하6) */
 const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck', 'drill']);
 
 type Screen =
   | { kind: 'tab' }
-  /** from = 'history'면 뒤로 → 연습 기록(재작업 하8) */
-  | { kind: 'song'; id: string; from?: 'history' }
+  /** from = 'history'면 뒤로 → 연습 기록(재작업 하8), 'learn'이면 뒤로 → 배우기 길(6차) */
+  | { kind: 'song'; id: string; from?: 'history' | 'learn' }
   | { kind: 'paste' }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
   | { kind: 'calib'; back: Screen }
-  | { kind: 'practice'; id: string; from?: 'history' }
+  | { kind: 'practice'; id: string; from?: 'history' | 'learn' }
   | { kind: 'record' }
   | { kind: 'licenses' }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -75,7 +90,9 @@ type Screen =
   | { kind: 'chordCheck'; name: string; shapeIndex: number; back: Screen; ctx: AudioContext | null }
   /** 4차: 연습 기록 / 코드 전환 연습(back = 돌아갈 화면) */
   | { kind: 'history' }
-  | { kind: 'drill'; initial?: [string, string]; back: Screen };
+  | { kind: 'drill'; initial?: [string, string]; back: Screen }
+  /** 6차: 배우기 길(개발팀 M의 LearnPathScreen) */
+  | { kind: 'learn' };
 
 const SOURCES = loadBuiltinSources();
 /** 기본 곡집 정보(분류·난이도·사용 코드·출처) — 시작 때 한 번 */
@@ -110,6 +127,19 @@ export function App() {
   const [known, setKnown] = useState<string[]>([]);
   const [sessions, setSessions] = useState<PracticeSession[] | null>(null);
   const [storeObj, setStoreObj] = useState<Store | null>(null);
+  // 6차: 배우기 길 추천용 전체 연습 기록(시작 때·저장·삭제 뒤 다시 읽음, null = 읽는 중). 기록 화면용 sessions와 별개
+  const [allSessions, setAllSessions] = useState<PracticeSession[] | null>(null);
+  // 6차 U1 첫 실행 안내: 저장값(onboarding 키), 진행 중 단계(메모리만), 끝냄 한 줄 안내, 기존 사용자 제안, 2단계 맞은 줄
+  const [onbRec, setOnbRec] = useState<OnboardingRecord | null>(null);
+  const [guide, setGuide] = useState<Guide | null>(null);
+  const [guideOff, setGuideOff] = useState(false);
+  const [offer, setOffer] = useState(false);
+  const offerSaved = useRef(false);
+  const [inTune, setInTune] = useState<ReadonlySet<number>>(() => new Set());
+  // 4단계에서 반주가 한 번 재생됨(done 저장, 막대를 한 줄 완료 안내로 줄임 — 검토 중1)
+  const [guidePlayed, setGuidePlayed] = useState(false);
+  // 링크 가져오기(#import)로 시작했으면 안내를 자동 시작하지 않는다(해시는 곧 지워지므로 처음 값을 기억)
+  const startedWithImport = useRef(isImportHash(location.hash));
   // 5차: 개인 가져오기(설정을 읽기 전에는 꺼짐으로 보고, 해시 가져오기는 설정을 읽은 뒤 해석)
   const personalRef = useRef(false);
   const settingsLoaded = useRef<{ done: Promise<void>; resolve: () => void } | null>(null);
@@ -118,6 +148,8 @@ export function App() {
   const [focusPersonal, setFocusPersonal] = useState(false);
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  const tabRef = useRef(tab);
+  tabRef.current = tab;
   const pendingLink = useRef<string | null>(null);
   // 연습 등이 끝나 다른 화면으로 가면 미뤄 둔 링크를 연다
   useEffect(() => {
@@ -152,6 +184,24 @@ export function App() {
         const views = await Promise.all(SOURCES.map((b) => store.getSetting<Song['view']>(builtinViewKey(b.id))));
         setBuiltin(SOURCES.map((b, i) => builtinToSong(b, views[i])));
         setCals(await store.listCalibrations());
+        const sessionList = await store.listSessions();
+        setAllSessions(sessionList);
+        // 6차: 첫 실행 안내 자동 시작·제안 판단(저장값은 여기서 쓰지 않음)
+        const rec = normalizeOnboarding(await store.getSetting(ONBOARDING_KEY));
+        setOnbRec(rec);
+        const decision = startDecision({
+          record: rec,
+          importedCount: (await store.listSongs()).length,
+          sessionCount: sessionList.length,
+          knownCount: normalizeKnown(await store.getSetting(KNOWN_CHORDS_KEY)).length,
+          calibrationCount: (await store.listCalibrations()).length,
+          appSettingSaved: (await store.getSetting(SETTINGS_KEY)) !== undefined,
+          storeKind: store.kind,
+          // 저장소를 읽는 동안 사용자가 이미 다른 탭으로 옮겼으면 자동 시작하지 않음(다음 실행에 다시 판단)
+          screenIsTab: screenRef.current.kind === 'tab' && tabRef.current === 'tuner',
+          startedWithImport: startedWithImport.current,
+        });
+        if (decision === 'start') setGuide({ step: 1 }); else if (decision === 'offer') setOffer(true);
         setPersist(await requestPersistOnce(store));
       } catch (e) {
         setStoreError(toStoreError(e).code);
@@ -272,6 +322,8 @@ export function App() {
   }
 
   function changeSettings(next: AppSettings) {
+    // 6차 재작업(검토 하3): 새 사용자 자동 안내 중 설정을 저장하면 started를 남겨 다음 실행에도 1단계부터 다시 시작
+    if (markStartedOnSettings(guide, onbRec)) saveOnboarding('started');
     personalRef.current = personalImportOn(next);
     setSettings(next);
     void guard((s) => saveAppSettings(s, next));
@@ -292,6 +344,87 @@ export function App() {
   const openDrill = DrillScreen && storeObj
     ? (back: Screen, initial?: [string, string]) => setScreen(initial ? { kind: 'drill', initial, back } : { kind: 'drill', back })
     : undefined;
+
+  /** 6차: 배우기 길 컴포넌트에 넘기는 공통 입력(안내를 마쳤으면 첫 곡을 친 것으로 봄) */
+  const learnInput = { builtin, book: BOOK, known, sessions: allSessions, extraPlayed: extraPlayedFrom(onbRec) };
+
+  // ---------- 6차 첫 실행 안내 ----------
+  function saveOnboarding(state: OnboardingState) {
+    const r = onboardingRecord(state);
+    setOnbRec(r);
+    void guard((st) => st.setSetting(ONBOARDING_KEY, r));
+  }
+  /** 그 단계 화면 열기. 3단계는 누름 처리 안에서 AudioContext를 만든다(iOS 마이크 조건) */
+  function openGuideStep(g: Guide) {
+    if (g.step === 1 || g.step === 2) { setTab('tuner'); setScreen({ kind: 'tab' }); return; }
+    if (g.step === 3) {
+      const name = g.chord ?? 'C';
+      setTab('chords');
+      setScreen({ kind: 'chordCheck', name, shapeIndex: 0, back: { kind: 'chord', name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '코드' }, ctx: newAudioContext() });
+      return;
+    }
+    setTab('library');
+    setScreen({ kind: 'song', id: FIRST_SONG_ID });
+  }
+  function startGuide() {
+    setGuideOff(false);
+    setOffer(false);
+    setInTune(new Set());
+    setGuidePlayed(false);
+    setGuide({ step: 1 });
+    setTab('tuner');
+    setScreen({ kind: 'tab' });
+  }
+  function guideNext() {
+    if (!guide) return;
+    const n = nextGuide(guide);
+    setGuide(n);
+    if (n && n.step >= 3) openGuideStep(n);
+  }
+  function guideFinish() {
+    if (onbRec?.state !== 'done') saveOnboarding('done');
+    setGuide(null);
+    setGuidePlayed(false);
+    setTab('library');
+    setScreen({ kind: 'tab' });
+  }
+  function guideSkip() {
+    // 재생해서 이미 done이면 skipped로 덮어쓰지 않음
+    const st = skipState(onbRec);
+    if (st) saveOnboarding(st);
+    setGuide(null);
+    setGuidePlayed(false);
+    setGuideOff(true);
+  }
+  // 6차 재작업(검토 중1, PM 결정 1): 4단계 곡 화면에서 반주가 처음 재생 상태가 되면 done 저장(목표 도달).
+  // 곡 화면·반주 막대(SongScreen·accomp)는 고치지 않고, 반주 막대의 data-status 값을 지켜본다.
+  const onFirstSong = guide?.step === 4 && screen.kind === 'song' && screen.id === FIRST_SONG_ID;
+  useEffect(() => {
+    if (!onFirstSong || guidePlayed) return;
+    const check = () => {
+      const status = document.querySelector('[data-testid="playback-bar"]')?.getAttribute('data-status') ?? null;
+      if (!finishOnPlay(guide, status, null)) return false;
+      setGuidePlayed(true);
+      if (onbRec?.state !== 'done') saveOnboarding('done');
+      return true;
+    };
+    if (check()) return;
+    const mo = new MutationObserver(() => { if (check()) mo.disconnect(); });
+    mo.observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-status'] });
+    return () => mo.disconnect();
+  }, [onFirstSong, guidePlayed, guide, onbRec]);
+  // 끝냄 한 줄 안내는 다른 화면으로 이동하면 사라짐
+  useEffect(() => { setGuideOff(false); }, [screen, tab]);
+  // 튜닝을 바꾸면 맞은 줄을 비움
+  useEffect(() => { setInTune(new Set()); }, [settings.tuning]);
+  // 기존 사용자 제안: 라이브러리에 처음 보이는 순간 offered 저장(다음 실행부터 안 보임)
+  useEffect(() => {
+    if (offer && !guide && tab === 'library' && screen.kind === 'tab' && !offerSaved.current) {
+      offerSaved.current = true;
+      saveOnboarding('offered');
+    }
+  }, [offer, guide, tab, screen.kind]);
+  const openLearn = Learn?.LearnPathScreen ? () => setScreen({ kind: 'learn' }) : undefined;
 
   function changeView(song: Song, view: Song['view']) {
     if (song.origin.kind === 'builtin') {
@@ -317,8 +450,8 @@ export function App() {
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
     body = <SongScreen song={openSong} settings={settings} credit={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.credit : undefined}
-      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : '라이브러리'}
-      onBack={() => (from === 'history' ? openHistory() : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
+      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : '라이브러리'}
+      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
   } else if (screen.kind === 'chordRoot') {
@@ -348,8 +481,9 @@ export function App() {
     body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
-      onSave={(ps) => guard((st) => st.putSession(ps))}
-      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }} />;
+      onSave={(ps) => guard(async (st) => { await st.putSession(ps); setAllSessions(await st.listSessions()); })}
+      onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }}
+      resultExtra={Learn?.NextSongLine ? <Learn.NextSongLine {...learnInput} currentSongId={openSong.id} onOpenSong={(id) => setScreen({ kind: 'song', id })} /> : undefined} />;
   } else if (screen.kind === 'calib') {
     body = <CalibrationScreen settings={settings}
       onSave={async (c) => { const st = await getStore(); await st.putCalibration(c); setCals(await st.listCalibrations()); }}
@@ -360,7 +494,13 @@ export function App() {
       onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
       onOpenSong={(id) => setScreen({ kind: 'song', id, from: 'history' })}
       onOpenDrill={openDrill ? (pair) => openDrill({ kind: 'history' }, pair) : undefined}
-      onDelete={(id) => guard(async (st) => { await st.deleteSession(id); setSessions(await st.listSessions()); })} />;
+      onDelete={(id) => guard(async (st) => { await st.deleteSession(id); const list = await st.listSessions(); setSessions(list); setAllSessions(list); })} />;
+  } else if (screen.kind === 'learn' && Learn?.LearnPathScreen) {
+    body = <Learn.LearnPathScreen {...learnInput}
+      onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
+      onOpenSong={(id) => setScreen({ kind: 'song', id, from: 'learn' })}
+      onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'learn' }, backLabel: '배우기 길' })}
+      onDrill={openDrill ? (pair) => openDrill({ kind: 'learn' }, pair) : undefined} />;
   } else if (screen.kind === 'drill' && DrillScreen && storeObj) {
     const cur = screen;
     body = <DrillScreen key={cur.initial ? cur.initial.join('|') : 'drill'} store={storeObj} settings={settings} initial={cur.initial}
@@ -383,9 +523,11 @@ export function App() {
   } else {
     body = (
       <>
-        {tab === 'tuner' ? <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb} /> : null}
+        {tab === 'tuner' ? <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb}
+          onInTune={guide?.step === 2 ? (n) => setInTune((cur) => addInTune(cur, n)) : undefined} /> : null}
         {tab === 'library' ? (
-          <LibraryScreen builtin={builtin} imported={imported} banner={storeBanner} book={BOOK}
+          <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
+            banner={<>{storeBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
             known={known} onHistory={openHistory}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
@@ -407,6 +549,7 @@ export function App() {
             onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
             onRecordMode={() => setScreen({ kind: 'record' })}
             onLicenses={() => setScreen({ kind: 'licenses' })}
+            onReplayGuide={startGuide}
             focusPersonal={focusPersonal}
             onRetryImport={blocked ? () => {
               const b = blocked;
@@ -424,6 +567,9 @@ export function App() {
               setBuiltin(SOURCES.map((b) => builtinToSong(b)));
               setCals([]);
               setPersist(null);
+              // 6차: onboarding 저장값도 지워짐. 같은 실행 중에는 자동 시작하지 않음
+              setOnbRec(null);
+              setOffer(false);
             })} />
         ) : null}
         {clipOffer ? (
@@ -445,9 +591,27 @@ export function App() {
     );
   }
 
+  // 안내 막대: 탭·코드 상세·코드 확인·곡 화면에서만 그림(그 밖의 화면에서는 상태만 유지)
+  const guideView: GuideView = screen.kind === 'tab' ? { kind: 'tab', tab }
+    : screen.kind === 'chordCheck' ? { kind: 'chordCheck', name: screen.name }
+      : screen.kind === 'chord' ? { kind: 'chord', name: screen.name }
+        : screen.kind === 'song' ? { kind: 'song', id: screen.id } : { kind: 'other' };
+  const barMode: BarMode | null = guideView.kind === 'other' ? null
+    : guide ? (guideMatches(guide, guideView) ? { kind: 'step', guide } : { kind: 'paused', guide })
+      : guideOff ? { kind: 'off' } : null;
+  const bar = barMode ? (
+    <OnboardingBar mode={barMode} tuning={settings.tuning} strings={openStrings(settings.tuning)} inTune={inTune}
+      played={guidePlayed}
+      onTuning={(t) => { const next = tuningChange(settings, t); if (next) changeSettings(next); }}
+      onNext={guideNext} onFinish={guideFinish} onSkip={guideSkip}
+      onResume={() => { if (guide) openGuideStep(guide); }}
+      onCloseOff={() => setGuideOff(false)} />
+  ) : null;
+
   return (
-    <div class={`app${screen.kind === 'tab' ? ' with-tabs' : ''}`} data-ready={ready ? '1' : '0'} data-pending={pending}>
+    <div class={`app${screen.kind === 'tab' ? ' with-tabs' : ''}${bar ? ' with-guide' : ''}`} data-ready={ready ? '1' : '0'} data-pending={pending}>
       <IconDefs />
+      {bar}
       {body}
       {reading ? (
         <div class="reading" role="status" aria-live="polite" data-testid="import-reading">

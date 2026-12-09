@@ -1,0 +1,60 @@
+/* 6차 U2 배우기 길(개발팀 M). 값은 30_design_v6.md 5장 그대로, tokens.css 변수만 사용 */
+.lp-card { background: var(--c-surface); border-radius: var(--r-m); border: var(--stroke) solid var(--c-accent); overflow: hidden; }
+.lp-card-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px 0; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); }
+.lp-next { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 8px 12px 10px 16px; border: 0; background: none; text-align: left; font: inherit; color: inherit; }
+.lp-next .grow { flex: 1; min-width: 0; }
+.lp-next .k { display: block; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-accent); }
+.lp-next .t { display: block; font-size: 19px; font-weight: var(--fw-heavy); line-height: 1.25; }
+.lp-next .why { display: block; font-size: var(--fs-small); color: var(--c-ink-2); margin-top: 2px; }
+.lp-next .chev, .lp-all .chev { font-size: 24px; color: var(--c-ink-2); }
+.lp-all { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: var(--hit); padding: 0 12px 0 16px; border: 0; border-top: 1px solid var(--c-line);
+  background: none; font: inherit; font-weight: var(--fw-bold); color: var(--c-accent); }
+.lp-intro { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+.lp-stage { background: var(--c-surface); border-radius: var(--r-m); overflow: hidden; }
+.lp-stage > summary { list-style: none; display: flex; align-items: center; gap: 10px; min-height: 60px; padding: 8px 16px; cursor: pointer; }
+.lp-stage > summary::-webkit-details-marker { display: none; }
+.lp-stage > summary .n { flex: none; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: var(--fw-heavy);
+  background: var(--c-surface-2); color: var(--c-ink); }
+.lp-stage.now > summary .n { background: var(--c-accent); color: var(--c-on-accent); }
+.lp-stage > summary .grow { flex: 1; min-width: 0; }
+.lp-stage > summary b { display: block; font-size: var(--fs-body); }
+.lp-stage > summary small { display: block; font-size: var(--fs-small); color: var(--c-ink-2); }
+.lp-stage .jd.now { color: var(--c-accent); }
+.lp-stage .jd.ok { color: var(--c-ok); }
+.lp-in { padding: 0 16px 12px; display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--c-line); }
+.lp-lbl { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); margin: 10px 0 0; }
+.lp-note { margin: 8px 0 0; font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.4; }
+.lp-chords { display: flex; flex-wrap: wrap; gap: 6px; }
+.lp-chord { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit-min); min-width: var(--hit-min); padding: 0 12px; border-radius: var(--r-pill);
+  border: var(--stroke) solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); font: inherit; font-weight: var(--fw-heavy); font-size: var(--fs-chord); }
+.lp-chord.known { border-color: var(--c-ok); background: var(--c-ok-soft); }
+.lp-chord small { font-size: var(--fs-caption); font-weight: var(--fw-bold); color: var(--c-ok); }
+.lp-chord .icon { width: 18px; height: 18px; color: var(--c-ok); }
+.lp-songs { list-style: none; margin: 0; padding: 0; border: 1px solid var(--c-line); border-radius: var(--r-s); overflow: hidden; }
+.lp-song { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 56px; padding: 6px 10px 6px 12px; border: 0; border-bottom: 1px solid var(--c-line);
+  background: none; text-align: left; font: inherit; color: inherit; }
+.lp-songs li:last-child .lp-song { border-bottom: 0; }
+.lp-song .grow { flex: 1; min-width: 0; }
+.lp-song .t { display: block; font-weight: var(--fw-bold); line-height: 1.25; }
+.lp-song .s { display: block; font-size: var(--fs-small); color: var(--c-ink-2); }
+.lp-song.rec { background: var(--c-accent-soft); }
+.lp-song .jd { font-size: 13px; }
+.lp-song .jd .icon { width: 18px; height: 18px; }
+.lp-song .jd.ok { color: var(--c-ok); }
+.lp-song .jd.rec { color: var(--c-accent); }
+
+/* 연습 결과 화면의 '다음 곡' 1줄 (개발팀 M: NextSongLine) */
+.lp-line { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 56px; padding: 6px 12px 6px 14px; border-radius: var(--r-m);
+  border: var(--stroke) solid var(--c-accent); background: var(--c-surface); color: var(--c-ink); text-align: left; font: inherit; }
+.lp-line .k { flex: none; font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-accent); }
+.lp-line .grow { flex: 1; min-width: 0; overflow: hidden; }
+.lp-line .t { font-weight: var(--fw-bold); }
+.lp-line .s { display: block; font-size: var(--fs-small); color: var(--c-ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lp-line .chev { font-size: 24px; color: var(--c-ink-2); }
+
+/* 개발팀 M 추가: 설계서에 없는 보조 규칙 */
+.lp-none { margin: 0; padding: 10px 16px 12px; font-size: var(--fs-small); color: var(--c-ink-2); }
+.lp-stage > summary .jd { font-size: 15px; }
+.lp-stage > summary .jd .icon { width: 20px; height: 20px; }
+.lp-song .chev { font-size: 24px; color: var(--c-ink-2); }
+.lp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
