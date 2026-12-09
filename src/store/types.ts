@@ -66,6 +66,11 @@ export interface Calibration {
   latencyErrorMs?: number;
 }
 
+/** 7차: 화면 스타일 A 모노 계측 · B 공방 노래책 · C 무대 조명(기본) */
+export type ThemeStyle = 'A' | 'B' | 'C';
+/** 7차: 밝기 — 시스템 따름(기본) · 라이트 · 다크 */
+export type ThemeScheme = 'system' | 'light' | 'dark';
+
 export interface AppSettings {
   tuning: Tuning;
   a4: number;
@@ -75,6 +80,10 @@ export interface AppSettings {
    * 꺼짐이면 사이트 전용 해석(src/import/sites)과 그 원본 형식을 받아들이지 않는다(src/import isPersonalSource).
    */
   personalImport?: boolean;
+  /** 7차: 화면 스타일. 없으면 'C'(기존 사용자 포함) — 읽을 때는 styleOf() */
+  style?: ThemeStyle;
+  /** 7차: 밝기. 없으면 'system' — 읽을 때는 schemeOf() */
+  scheme?: ThemeScheme;
 }
 
 export type StoreErrorCode = 'quota' | 'unavailable' | 'unknown';

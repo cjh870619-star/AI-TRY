@@ -16,7 +16,9 @@ import { SettingsScreen } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
+import { applyTheme, readMirror, StyleContext, type Theme } from './theme.ts';
 import {
+  styleOf, schemeOf,
   openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn, SETTINGS_KEY,
   type AppSettings, type PersistState, type PracticeSession, type Song, type Store,
 } from '../store/index.ts';
@@ -102,11 +104,18 @@ function clearImportHash() {
   if (isImportHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 }
 
+/** theme-boot.js가 적용한 값(설정을 읽기 전까지 화면 코드의 useStyle()에 씀) */
+const bootTheme: Theme = readMirror();
+
 export function App() {
   const [tab, setTab] = useState<Tab>('tuner');
   const [screen, setScreen] = useState<Screen>({ kind: 'tab' });
   const [sheet, setSheet] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  // 7차: 저장소 설정을 읽기 전에는 theme-boot.js가 적용한 사본을 그대로 둔다(기본값으로 덮어 깜빡이지 않게)
+  const [settingsReady, setSettingsReady] = useState(false);
+  const theme: Theme = settingsReady ? { style: styleOf(settings), scheme: schemeOf(settings) } : bootTheme;
+  useEffect(() => { if (settingsReady) applyTheme(theme); }, [settingsReady, theme.style, theme.scheme]);
   const [imported, setImported] = useState<Song[]>([]);
   const [builtin, setBuiltin] = useState<Song[]>(() => SOURCES.map((b) => builtinToSong(b)));
   const [storeKind, setStoreKind] = useState<'indexeddb' | 'memory'>('indexeddb');
@@ -178,6 +187,7 @@ export function App() {
         const loaded = await loadAppSettings(store);
         personalRef.current = personalImportOn(loaded);
         setSettings(loaded);
+        setSettingsReady(true);
         settingsLoaded.current!.resolve();
         setKnown(normalizeKnown(await store.getSetting(KNOWN_CHORDS_KEY)));
         await reloadSongs(store);
@@ -207,6 +217,7 @@ export function App() {
         setStoreError(toStoreError(e).code);
       }
       settingsLoaded.current!.resolve();
+      setSettingsReady(true);
       setReady(true);
     })();
     void checkHash();
@@ -609,6 +620,7 @@ export function App() {
   ) : null;
 
   return (
+    <StyleContext.Provider value={theme.style}>
     <div class={`app${screen.kind === 'tab' ? ' with-tabs' : ''}${bar ? ' with-guide' : ''}`} data-ready={ready ? '1' : '0'} data-pending={pending}>
       <IconDefs />
       {bar}
@@ -619,5 +631,6 @@ export function App() {
         </div>
       ) : null}
     </div>
+    </StyleContext.Provider>
   );
 }
