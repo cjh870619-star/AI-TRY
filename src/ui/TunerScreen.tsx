@@ -71,6 +71,7 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
 
   const v = tunerView(state === 'running' ? result : null, settings.a4);
   const strings = openStrings(settings.tuning);
+  const standby = state !== 'running';
   const inTuneString = v.status === 'intune' && v.stringNumber ? v.stringNumber : null;
   useEffect(() => { if (inTuneString) onInTune?.(inTuneString as 1 | 2 | 3 | 4); }, [inTuneString]);
 
@@ -124,16 +125,19 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
         </section>
       ) : null}
 
-      <section class={`readout st-${v.status}${state === 'running' ? '' : ' inactive'}`} aria-live="polite">
-        <div class="note" data-testid="tuner-note">{v.note}<sub>{v.octave}</sub></div>
-        <div class="status" data-testid="tuner-status" data-status={v.status}>
-          <Icon id={STATUS_ICON[v.status]} />{v.statusText}
-        </div>
-        <p class="guide">{v.guide}</p>
-        <Ruler cents={v.centsValue} off={v.status === 'none'} />
-        <div class="nums">
-          <span class="cents" data-testid="tuner-cents" data-cents={v.centsValue ?? ''}>{v.cents}<small>센트</small></span>
-          <span class="freq" data-testid="tuner-freq">{v.freq}</span>
+      {/* 7차 D2-1: 대기(시작 전·멈춤) = 흐림 대신 「대기」 글자 + 시계 모양, 계기는 위치 표시 없이. data-status는 그대로(none) */}
+      <section class={`readout st-${v.status}${standby ? ' standby' : ''}`} aria-live="polite">
+        <div class="gauge-panel">
+          <div class="note" data-testid="tuner-note">{v.note}<sub>{v.octave}</sub></div>
+          <div class="status" data-testid="tuner-status" data-status={v.status}>
+            <Icon id={standby ? 'i-wait' : STATUS_ICON[v.status]} />{standby ? '대기' : v.statusText}
+          </div>
+          <p class="guide">{standby ? '' : v.guide}</p>
+          <Ruler cents={v.centsValue} off={v.status === 'none'} status={v.status} standby={standby} />
+          <div class="nums">
+            <span class="cents" data-testid="tuner-cents" data-cents={v.centsValue ?? ''}>{v.cents}<small>센트</small></span>
+            <span class="freq" data-testid="tuner-freq">{v.freq}</span>
+          </div>
         </div>
         <p class="ref">
           <span class="ref-l">기준 A4</span>

@@ -1,5 +1,5 @@
 /** 앱 설정(튜닝·기준음·손잡이·개인 가져오기) 읽기/쓰기, 1단계 localStorage 임시 저장값 옮기기 */
-import type { AppSettings, Store } from './types.ts';
+import type { AppSettings, Store, ThemeScheme, ThemeStyle } from './types.ts';
 
 export const SETTINGS_KEY = 'app';
 /** 개발팀 A가 쓰던 임시 저장 키(src/ui/settings.ts) */
@@ -7,6 +7,21 @@ export const LEGACY_TUNER_KEY = 'uke.tuner.settings.v1';
 export const A4_MIN = 430;
 export const A4_MAX = 450;
 export const DEFAULT_SETTINGS: AppSettings = { tuning: 'standard', a4: 440, hand: 'right' };
+
+export const DEFAULT_STYLE: ThemeStyle = 'C';
+export const DEFAULT_SCHEME: ThemeScheme = 'system';
+export const isThemeStyle = (v: unknown): v is ThemeStyle => v === 'A' || v === 'B' || v === 'C';
+export const isThemeScheme = (v: unknown): v is ThemeScheme => v === 'system' || v === 'light' || v === 'dark';
+/** 7차: 화면 스타일(필드 없음·손상값 = 기본 C) */
+export function styleOf(s: Pick<AppSettings, 'style'> | undefined | null): ThemeStyle {
+  const v = s?.style;
+  return isThemeStyle(v) ? v : DEFAULT_STYLE;
+}
+/** 7차: 밝기(필드 없음·손상값 = 시스템 따름) */
+export function schemeOf(s: Pick<AppSettings, 'scheme'> | undefined | null): ThemeScheme {
+  const v = s?.scheme;
+  return isThemeScheme(v) ? v : DEFAULT_SCHEME;
+}
 
 /** 개인 가져오기가 켜져 있는가(true일 때만). 기본·기존 사용자·손상값은 꺼짐 */
 export function personalImportOn(s: Pick<AppSettings, 'personalImport'> | undefined | null): boolean {
@@ -26,6 +41,9 @@ export function normalizeSettings(x: unknown): AppSettings {
     hand: o.hand === 'left' || o.hand === 'right' ? o.hand : DEFAULT_SETTINGS.hand,
   };
   if (o.personalImport === true) s.personalImport = true;
+  // 7차: 고른 적이 있을 때만 담는다(필드 없음 = 기본값, 6차 이전 저장값과 같은 모양)
+  if (isThemeStyle(o.style)) s.style = o.style;
+  if (isThemeScheme(o.scheme)) s.scheme = o.scheme;
   return s;
 }
 

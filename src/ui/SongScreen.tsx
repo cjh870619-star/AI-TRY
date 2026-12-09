@@ -70,6 +70,13 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
     <div class="screen song" data-testid="song-screen">
       <header class="appbar">
         <button type="button" class="btn ghost" onClick={onBack} data-testid="back"><Icon id="i-back" />{backLabel}</button>
+        {/* 7차(시안): '구간'은 전폭 단추 대신 머리말 오른쪽 */}
+        {bars.barCount > 0 ? (
+          <button type="button" class={`btn ghost rg-btn${range ? ' on' : ''}`} data-testid="range-btn" aria-expanded={picking}
+            onClick={() => { setPending(null); setPicking(!picking); }}>
+            <Icon id="i-restart" />{range ? `구간 ${rangeLabel(range)}` : '구간'}
+          </button>
+        ) : null}
       </header>
       <div class="body">
         <div>
@@ -94,13 +101,9 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
           </button>
         </div>
 
-        {bars.barCount > 0 ? (
+        {bars.barCount > 0 && range ? (
           <div class="rg-row">
-            <button type="button" class={`btn rg-btn${range ? ' on' : ''}`} data-testid="range-btn" aria-expanded={picking}
-              onClick={() => { setPending(null); setPicking(!picking); }}>
-              <Icon id="i-restart" />{range ? `구간 ${rangeLabel(range)}` : '구간'}
-            </button>
-            {range ? <button type="button" class="btn rg-clear" data-testid="range-clear" onClick={() => { setPicking(false); setPending(null); onView(withRange(view, null)); }}>구간 해제</button> : null}
+            <button type="button" class="btn rg-clear" data-testid="range-clear" onClick={() => { setPicking(false); setPending(null); onView(withRange(view, null)); }}>구간 해제</button>
           </div>
         ) : null}
         {picking ? (

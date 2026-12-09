@@ -1,16 +1,69 @@
-/** 설정(시안 11): 튜닝, 기준 A4, 손잡이, 기기 보정(자리만), 개인 가져오기(5차), 저장 위치, 저장 데이터 삭제 */
+/** 설정(시안 11): 튜닝, 기준 A4, 손잡이, 화면 스타일·밝기(7차), 기기 보정(자리만), 개인 가져오기(5차), 저장 위치, 저장 데이터 삭제 */
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { AppSettings, Calibration } from '../store/types.ts';
+import type { AppSettings, Calibration, ThemeScheme, ThemeStyle } from '../store/types.ts';
 import { calibState, fmtDateTime } from '../practice/calibration-pick.ts';
 import { APP_VERSION } from './RecordScreen.tsx';
 import { A4_MAX, A4_MIN } from '../store/settings.ts';
 import type { PersistState } from '../store/index.ts';
 import { Banner, Dialog, Seg, Stepper } from './Common.tsx';
 import { Icon } from './Icons.tsx';
-import { personalImportOn } from '../store/settings.ts';
+import { personalImportOn, schemeOf, styleOf } from '../store/settings.ts';
+import { StylePreview } from './StylePreview.tsx';
 import './songbook.css';
 import './onboarding/onboarding.css';
 import { FEEDBACK_URL } from './onboarding/onboarding-state.ts';
+
+/** 7차: 화면 스타일 선택지(순서 = 화살표 키 순서) */
+export const STYLE_OPTIONS: { id: ThemeStyle; name: string; desc: string }[] = [
+  { id: 'A', name: '모노 계측', desc: '흰 여백과 가는 선, 정밀한 눈금' },
+  { id: 'B', name: '공방 노래책', desc: '종이와 나무 질감, 반원 바늘' },
+  { id: 'C', name: '무대 조명', desc: '어두운 무대 판과 LED 칸(기본)' },
+];
+const SCHEME_OPTIONS: { value: ThemeScheme; label: string }[] = [
+  { value: 'system', label: '시스템 따름' }, { value: 'light', label: '라이트' }, { value: 'dark', label: '다크' },
+];
+
+/** 스타일 카드 화살표 키: 오른쪽·아래 = 다음, 왼쪽·위 = 이전(끝에서 돌아감). 화살표가 아니면 null */
+export function styleKeyTarget(cur: ThemeStyle, key: string): ThemeStyle | null {
+  const step = key === 'ArrowRight' || key === 'ArrowDown' ? 1 : key === 'ArrowLeft' || key === 'ArrowUp' ? -1 : 0;
+  if (!step) return null;
+  const i = STYLE_OPTIONS.findIndex((o) => o.id === cur);
+  return STYLE_OPTIONS[(i + step + STYLE_OPTIONS.length) % STYLE_OPTIONS.length]!.id;
+}
+
+function StyleGroup({ settings, onSettings }: { settings: AppSettings; onSettings: (s: AppSettings) => void }) {
+  const style = styleOf(settings);
+  const cards = useRef<Record<string, HTMLButtonElement | null>>({});
+  const onKey = (e: KeyboardEvent) => {
+    const t = styleKeyTarget(style, e.key);
+    if (!t) return;
+    e.preventDefault();
+    onSettings({ ...settings, style: t });
+    cards.current[t]?.focus();
+  };
+  return (
+    <section class="set-group" data-testid="style-group">
+      <div class="set-row"><span class="lbl" id="style-label">화면 스타일<small>앱 전체의 색·글꼴·모양이 바뀝니다</small></span></div>
+      <div class="set-pad">
+        <div class="style-cards" role="radiogroup" aria-labelledby="style-label" data-testid="set-style">
+          {STYLE_OPTIONS.map((o) => (
+            <button type="button" key={o.id} class="style-card" role="radio" aria-checked={style === o.id} tabIndex={style === o.id ? 0 : -1}
+              data-testid={`set-style-${o.id}`} ref={(el) => { cards.current[o.id] = el; }} onKeyDown={onKey}
+              onClick={() => { if (style !== o.id) onSettings({ ...settings, style: o.id }); }}>
+              <StylePreview id={o.id} />
+              <span class="sc-text"><span class="sc-radio" aria-hidden="true" /><b>{o.name}</b></span>
+              <small>{o.desc}</small>
+            </button>
+          ))}
+        </div>
+      </div>
+      <div class="set-row"><span class="lbl">밝기</span></div>
+      <div class="set-pad">
+        <Seg label="밝기" value={schemeOf(settings)} testid="set-scheme" onChange={(v) => onSettings({ ...settings, scheme: v })} options={SCHEME_OPTIONS} />
+      </div>
+    </section>
+  );
+}
 
 export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
@@ -58,6 +111,8 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
               options={[{ value: 'right', label: '오른손' }, { value: 'left', label: '왼손' }]} />
           </div>
         </section>
+
+        <StyleGroup settings={settings} onSettings={onSettings} />
 
         <section class="set-group" data-testid="calib-group" data-state={cs}>
           <div class="set-row"><span class="lbl">기기 보정<small class="num">{calibration ? `${fmtDateTime(calibration.createdAt)}, 소리 지연 ${Math.round(calibration.latencyMs)}ms` : calibrationCount ? '이 튜닝의 보정 기록이 없습니다' : '연습 평가 전에 한 번 해 주세요(약 30초)'}</small></span>

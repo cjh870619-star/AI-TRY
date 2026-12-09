@@ -4,6 +4,7 @@ import { VitePWA } from 'vite-plugin-pwa';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
+import { fontNoticeTitle } from './src/ui/fonts/notice.ts';
 
 /**
  * 번들 제3자 라이선스 고지(보안 검토 하8·r2 N4): 실제로 배포되는 코드에 든 node_modules 패키지를 모아
@@ -56,6 +57,12 @@ function thirdPartyLicenses(): Plugin {
         out.push('='.repeat(72), `${name} ${version} — ${license}`, '='.repeat(72), text, '');
         listed.add(name);
       }
+      // 7차: 화면 스타일 글꼴(src/ui/fonts, OFL 1.1)도 같은 고지에 싣는다
+      const fontDir = join(root, 'src/ui/fonts');
+      for (const f of existsSync(fontDir) ? readdirSync(fontDir).filter((n) => /^OFL-.*\.txt$/.test(n)).sort() : []) {
+        const name = f.replace(/^OFL-|\.txt$/g, '');
+        out.push('='.repeat(72), fontNoticeTitle(name), '='.repeat(72), readFileSync(join(fontDir, f), 'utf8').trim(), '');
+      }
       this.emitFile({ type: 'asset', fileName: 'THIRD_PARTY_LICENSES.txt', source: out.join('\n') });
     },
     closeBundle: {
@@ -93,8 +100,9 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#EEF2F6',
-        theme_color: '#2A43C4',
+        // 7차: 앱 아이콘·시작 화면은 C(무대 조명) 기준 하나
+        background_color: '#0C0D1C',
+        theme_color: '#0C0D1C',
         icons: [
           // iOS는 PNG를 쓴다(WebKit 256429: SVG가 있으면 PNG를 안 고르는 경우가 있어 PNG를 앞에 둠, QA r2 신11)
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -103,12 +111,18 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,txt}'],
+        // 7차: 글꼴은 기본 스타일 C 글꼴만 미리 캐시. A·B 글꼴은 처음 쓸 때 아래 runtimeCaching(CacheFirst)으로 캐시
+        // 7차 재작업: ♭·♯ 전용 UkeAcc(U-acc-*, 3개 합계 약 3KB)는 세 스타일 공통이라 함께 미리 캐시
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,txt}', 'assets/C-*.woff2', 'assets/U-*.woff2'],
+        runtimeCaching: [
+          { urlPattern: /\/assets\/[AB]-[^/]+\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'uke-fonts' } },
+        ],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },
     }),
   ],
   worker: { format: 'es', plugins: () => [licenseCollector()] },
-  build: { target: 'es2022', sourcemap: false },
+  // 7차 재작업: 글꼴은 작아도(UkeAcc 1KB) data: URL로 넣지 않음 — CSP default-src 'self'가 data: 글꼴을 막고, 파일이어야 미리 캐시됨
+  build: { target: 'es2022', sourcemap: false, assetsInlineLimit: (file: string) => (file.endsWith('.woff2') ? false : undefined) },
 });

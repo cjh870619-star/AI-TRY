@@ -117,7 +117,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
             return (
               <li key={it.id} class="row" data-testid="history-item" data-kind={it.drill ? 'drill' : 'song'}>
                 {open ? <button type="button" class="row-main" onClick={open}>{inner}</button> : <div class="row-main static">{inner}</div>}
-                <button type="button" class="btn icon ghost" aria-label={`${it.title} ${it.when} 기록 지우기`} data-testid="history-delete" onClick={() => setDeleting(it)}>✕</button>
+                <button type="button" class="btn icon ghost" aria-label={`${it.title} ${it.when} 기록 지우기`} data-testid="history-delete" onClick={() => setDeleting(it)}><Icon id="i-close" /></button>
               </li>
             );
           })}

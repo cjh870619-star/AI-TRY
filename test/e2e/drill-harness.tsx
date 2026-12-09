@@ -6,7 +6,10 @@ import { DrillScreen } from '../../src/ui/DrillScreen.tsx';
 import { openStore, DEFAULT_SETTINGS, type Calibration } from '../../src/store/index.ts';
 import workletUrl from '../../src/audio/capture.worklet.ts?worker&url';
 import '../../src/ui/tokens.css';
-import '../../src/ui/app.css';
+import '../../src/ui/styles/base.css';
+import '../../src/ui/styles/tuner.css';
+import '../../src/ui/styles/songs.css';
+import '../../src/ui/styles/chords.css';
 
 const q = new URLSearchParams(location.search);
 if (q.get('theme')) document.documentElement.dataset.theme = q.get('theme')!;

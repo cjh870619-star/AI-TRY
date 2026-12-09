@@ -6,29 +6,32 @@
 .app.with-guide .tuner { padding-top: var(--sp-3); }
 .app.with-guide .screen { min-height: 0; }
 .ob-top { display: flex; align-items: center; gap: 10px; min-height: var(--hit-min); }
-.ob-step { font-size: var(--fs-small); font-weight: var(--fw-bold); color: var(--c-ink-2); white-space: nowrap; }
+.ob-step { font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--c-ink-2); white-space: nowrap; }
 .ob-prog { flex: 1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; list-style: none; margin: 0; padding: 0; }
-.ob-prog li { height: 6px; border-radius: var(--r-pill); background: var(--c-surface-2); border: 1px solid var(--c-line-strong); }
-.ob-prog li.done { background: var(--c-accent); border-color: var(--c-accent); }
-.ob-prog li.now { background: var(--c-accent-soft); border: 2px solid var(--c-accent); }
-.ob-skip { flex: none; min-height: var(--hit-min); min-width: var(--hit-min); padding: 0 8px; border: 0; background: none; color: var(--c-accent); font-weight: var(--fw-bold); font-size: var(--fs-small); }
-.ob-say { margin: 0; font-size: var(--fs-body); font-weight: var(--fw-bold); line-height: 1.35; }
+/* 7차: 진행 칸 — 지난 단계 채움, 지금 단계는 절반 채움(모양), 남은 단계는 빈 칸. 굵은 2px 테두리 없앰 */
+.ob-prog li { height: 6px; border-radius: var(--r-pill); background: var(--c-surface-2); box-shadow: inset 0 0 0 1px var(--c-line-strong); overflow: hidden; }
+.ob-prog li.done { background: var(--c-accent); box-shadow: none; }
+.ob-prog li.now { background: linear-gradient(90deg, var(--c-accent) 50%, var(--c-accent-soft) 50%); box-shadow: inset 0 0 0 1px var(--c-accent); }
+.ob-skip { flex: none; min-height: var(--hit-min); min-width: var(--hit-min); padding: 0 8px; border: 0; background: none; color: var(--c-accent); font-weight: var(--fw-semibold); font-size: var(--fs-small); }
+.ob-say { margin: 0; font-family: var(--font-h); font-size: var(--fs-body); font-weight: var(--fw-title); line-height: 1.35; }
 .ob-sub { margin: 0; font-size: var(--fs-small); color: var(--c-ink-2); line-height: 1.4; }
 .ob-acts { display: flex; gap: 8px; }
 .ob-acts .btn { flex: 1; }
 .ob-choice { display: grid; gap: 8px; }
-.ob-opt { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: var(--r-m); border: var(--stroke) solid var(--c-line-strong);
+.ob-opt { display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 14px; border-radius: var(--r-m); border: 0; box-shadow: inset 0 0 0 1px var(--c-line-strong);
   background: var(--c-surface); color: var(--c-ink); text-align: left; font: inherit; }
-.ob-opt b { display: block; font-size: var(--fs-body); }
+.ob-opt b { display: block; font-size: var(--fs-body); font-weight: var(--fw-semibold); }
 .ob-opt small { display: block; font-size: var(--fs-small); color: var(--c-ink-2); }
-.ob-opt .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: var(--stroke) solid var(--c-line-strong); }
-.ob-opt[aria-checked="true"] { border-color: var(--c-accent); background: var(--c-accent-soft); }
-.ob-opt[aria-checked="true"] .dot { border: 7px solid var(--c-accent); }
+.ob-opt .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-line-strong); }
+/* 선택 = 옅은 강조 바탕 + 강조색 윤곽 + 라디오 동그라미 채움(모양) + 굵기 — 설정 「화면 스타일」 카드와 같은 규칙 */
+.ob-opt[aria-checked="true"] { box-shadow: inset 0 0 0 1.5px var(--c-accent); background: var(--c-accent-soft); }
+.ob-opt[aria-checked="true"] b { font-weight: var(--fw-bold); }
+.ob-opt[aria-checked="true"] .dot { box-shadow: inset 0 0 0 1.5px var(--c-accent), inset 0 0 0 5px var(--c-surface); background: var(--c-accent); }
 .ob-strs { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; font-size: var(--fs-small); color: var(--c-ink-2); }
-.ob-str { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-xs); font-weight: var(--fw-bold); background: var(--c-surface-2); color: var(--c-ink-2); }
+.ob-str { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-xs); font-weight: var(--fw-semibold); background: var(--c-surface-2); color: var(--c-ink-2); }
 .ob-str.ok { background: var(--c-ok-soft); color: var(--c-ok); }
 .ob-str .icon { width: 16px; height: 16px; }
-.ob-wait { width: 12px; height: 12px; border-radius: 50%; border: 2px dotted var(--c-ink-2); }
+.ob-wait { width: 12px; height: 12px; border-radius: 50%; border: 1.5px dotted var(--c-ink-2); }
 .ob-off { display: flex; align-items: center; gap: 4px; }
 .ob-off .ob-say { flex: 1; font-size: var(--fs-small); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

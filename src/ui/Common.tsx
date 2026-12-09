@@ -37,8 +37,17 @@ export function Dialog({ title, children, onClose, testid }: { title: string; ch
 export function Seg<T extends string>({ label, value, options, onChange, testid }: { label: string; value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; testid?: string }) {
   return (
     <div class="seg" role="radiogroup" aria-label={label} data-testid={testid}>
-      {options.map((o) => (
-        <button type="button" role="radio" aria-checked={o.value === value} key={o.value} onClick={() => onChange(o.value)}>{o.label}</button>
+      {options.map((o, i) => (
+        <button type="button" role="radio" aria-checked={o.value === value} key={o.value} onClick={() => onChange(o.value)}
+          onKeyDown={(e) => {
+            // 7차: 라디오 화살표 키(다음·이전, 끝에서 돌아감). 누름·탭 이동은 그대로
+            const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+            if (!step) return;
+            e.preventDefault();
+            const j = (i + step + options.length) % options.length;
+            onChange(options[j]!.value);
+            ((e.currentTarget as HTMLElement).parentElement?.children[j] as HTMLElement | undefined)?.focus();
+          }}>{o.label}</button>
       ))}
     </div>
   );
@@ -61,7 +70,8 @@ export function Stepper({ value, unit, min, max, onChange, downLabel, upLabel, f
 export function ChordText({ display, class: cls }: { display: string; class?: string }) {
   const m = /^([A-G][♯♭]?)(m(?!aj))?(.*)$/.exec(display);
   if (!m) return <span class={`cn ${cls ?? ''}`}>{display}</span>;
-  return <span class={`cn ${cls ?? ''}`}>{m[1]}{m[2] ?? ''}{m[3] ? <i>{m[3]}</i> : null}</span>;
+  const root = m[1].length > 1 ? <>{m[1][0]}<span class="acc">{m[1].slice(1)}</span></> : m[1];
+  return <span class={`cn ${cls ?? ''}`}>{root}{m[2] ?? ''}{m[3] ? <i>{m[3]}</i> : null}</span>;
 }
 
 export function signed(n: number): string {

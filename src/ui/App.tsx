@@ -16,7 +16,9 @@ import { SettingsScreen } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
 import { Banner } from './Common.tsx';
+import { applyTheme, keepBootTheme, readMirror, StyleContext, type Theme } from './theme.ts';
 import {
+  styleOf, schemeOf,
   openStore, requestPersistOnce, loadAppSettings, saveAppSettings, DEFAULT_SETTINGS, STORE_ERROR_TEXT, toStoreError, KNOWN_CHORDS_KEY, personalImportOn, SETTINGS_KEY,
   type AppSettings, type PersistState, type PracticeSession, type Song, type Store,
 } from '../store/index.ts';
@@ -102,11 +104,18 @@ function clearImportHash() {
   if (isImportHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
 }
 
+/** theme-boot.js가 적용한 값(설정을 읽기 전까지 화면 코드의 useStyle()에 씀) */
+const bootTheme: Theme = readMirror();
+
 export function App() {
   const [tab, setTab] = useState<Tab>('tuner');
   const [screen, setScreen] = useState<Screen>({ kind: 'tab' });
   const [sheet, setSheet] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  // 7차: 저장소 설정을 읽기 전에는 theme-boot.js가 적용한 사본을 그대로 둔다(기본값으로 덮어 깜빡이지 않게)
+  const [settingsReady, setSettingsReady] = useState(false);
+  const theme: Theme = settingsReady ? { style: styleOf(settings), scheme: schemeOf(settings) } : bootTheme;
+  useEffect(() => { if (settingsReady) applyTheme(theme); }, [settingsReady, theme.style, theme.scheme]);
   const [imported, setImported] = useState<Song[]>([]);
   const [builtin, setBuiltin] = useState<Song[]>(() => SOURCES.map((b) => builtinToSong(b)));
   const [storeKind, setStoreKind] = useState<'indexeddb' | 'memory'>('indexeddb');
@@ -169,15 +178,20 @@ export function App() {
   // 시작: 저장소 열기 → 설정·곡 읽기 → 영구 저장 요청 → 해시 가져오기 확인
   useEffect(() => {
     let alive = true;
+    let settingsOk = false;
     (async () => {
       try {
         const store = await getStore();
         if (!alive) return;
         setStoreKind(store.kind);
         setStoreObj(store);
-        const loaded = await loadAppSettings(store);
+        // 7차 재작업: IndexedDB를 못 열어 메모리 저장소면 저장값이 비어 있으므로 첫 화면 사본의 스타일·밝기를 유지(C로 덮지 않음)
+        const raw = await loadAppSettings(store);
+        const loaded = store.kind === 'memory' ? keepBootTheme(raw, bootTheme) : raw;
         personalRef.current = personalImportOn(loaded);
         setSettings(loaded);
+        settingsOk = true;
+        setSettingsReady(true);
         settingsLoaded.current!.resolve();
         setKnown(normalizeKnown(await store.getSetting(KNOWN_CHORDS_KEY)));
         await reloadSongs(store);
@@ -205,8 +219,11 @@ export function App() {
         setPersist(await requestPersistOnce(store));
       } catch (e) {
         setStoreError(toStoreError(e).code);
+        // 설정을 읽기 전에 실패: 기본 설정에 첫 화면 사본의 스타일·밝기를 넣어 사본을 덮어쓰지 않음
+        if (!settingsOk) setSettings(keepBootTheme(DEFAULT_SETTINGS, bootTheme));
       }
       settingsLoaded.current!.resolve();
+      setSettingsReady(true);
       setReady(true);
     })();
     void checkHash();
@@ -577,7 +594,7 @@ export function App() {
             <button type="button" class="clip-main" onClick={() => void fromClipboard()}>
               <Icon id="i-clip" /><span><b>클립보드에 곡이 있습니다 — 가져오기</b><small>단축어로 복사했다면 누르세요. iOS가 붙여넣기 허용을 묻습니다.</small></span>
             </button>
-            <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}>✕</button>
+            <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}><Icon id="i-close" /></button>
           </div>
         ) : null}
         <TabBar tab={tab} onChange={(t) => { setTab(t); setFocusPersonal(false); setScreen({ kind: 'tab' }); }} />
@@ -609,6 +626,7 @@ export function App() {
   ) : null;
 
   return (
+    <StyleContext.Provider value={theme.style}>
     <div class={`app${screen.kind === 'tab' ? ' with-tabs' : ''}${bar ? ' with-guide' : ''}`} data-ready={ready ? '1' : '0'} data-pending={pending}>
       <IconDefs />
       {bar}
@@ -619,5 +637,6 @@ export function App() {
         </div>
       ) : null}
     </div>
+    </StyleContext.Provider>
   );
 }

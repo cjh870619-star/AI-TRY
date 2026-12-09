@@ -11,8 +11,15 @@ import { Icon } from './Icons.tsx';
 import { displayChord } from './song-view.ts';
 import { guessKey, chordsOf, parseChordPro } from '../music/index.ts';
 import { filterByKnown, type KnownFilter } from './known-chords.ts';
-import { CATEGORIES, CATEGORY_LABEL, filterBook, LEVEL_LABEL, type BookInfo, type SongCategory } from './songbook.ts';
+import { CATEGORIES, CATEGORY_LABEL, filterBook, LEVEL_LABEL, type BookInfo, type SongCategory, type SongLevel } from './songbook.ts';
 import './songbook.css';
+
+/** 7차: 난이도 = 중립 막대 3칸(채운 칸 수) + 글자. 판정 색(맞음·높낮음·틀림)을 쓰지 않음(진단 3) */
+const LEVEL_BARS: Readonly<Record<SongLevel, number>> = { easy: 1, normal: 2, hard: 3 };
+function LevelBars({ level }: { level: SongLevel }) {
+  const n = LEVEL_BARS[level];
+  return <span class="lv-bars" aria-hidden="true">{[1, 2, 3].map((i) => <i key={i} class={i <= n ? 'on' : undefined} />)}</span>;
+}
 
 /** 행에 보일 사용 코드 최대 수(넘으면 '…') */
 const CHORDS_SHOWN = 6;
@@ -89,7 +96,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
         {info ? (
           <span class="grow">
             <span class="t-line"><span class="t" data-testid="song-title-cell">{s.title}</span>
-              <span class={`lv lv-${info.level}`} data-testid="song-level" data-level={info.level}>{LEVEL_LABEL[info.level]}</span></span>
+              <span class="lv" data-testid="song-level" data-level={info.level}><LevelBars level={info.level} />{LEVEL_LABEL[info.level]}</span></span>
             <span class="s">{`${CATEGORY_LABEL[info.category]} · ${s.meta.timeSig}박자 · ${s.meta.bpm} BPM`}</span>
             <span class="s sb-chords num" data-testid="song-chords">{`코드 ${info.chords.length}개 · ${info.chords.slice(0, CHORDS_SHOWN).map(displayChord).join(' ')}${info.chords.length > CHORDS_SHOWN ? ' …' : ''}`}</span>
           </span>
@@ -120,9 +127,11 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
       <div class="body">
         {banner}
         {onHistory ? (
-          <button type="button" class="hist-open" data-testid="open-history" onClick={onHistory}>
-            <Icon id="i-wait" /><span class="grow">연습 기록</span><span class="chev" aria-hidden="true">›</span>
-          </button>
+          <div class="lib-links">
+            <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
+              <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
+            </button>
+          </div>
         ) : null}
         <label class="search">
           <Icon id="i-search" />
@@ -134,7 +143,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
         {book && f !== 'import' ? (
           <div class="known-filter-box">
             <div class="known-filter-label" id="category-filter-label">기본 곡집 분류</div>
-            <div class="known-chips sb-cats" role="radiogroup" aria-labelledby="category-filter-label" data-testid="category-filter">
+            <div class="known-chips sb-cats sb-scroll" role="radiogroup" aria-labelledby="category-filter-label" data-testid="category-filter">
               {(['all', ...CATEGORIES] as const).map((v) => (
                 <button type="button" role="radio" key={v} aria-checked={category === v} class="known-chip" data-category={v} onClick={() => setCat(v)}>
                   {v === 'all' ? '모든 분류' : CATEGORY_LABEL[v]} <span class="num sb-n">{v === 'all' ? builtin.length : catCount[v]}</span>
@@ -165,19 +174,11 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
           <p class="empty-search" data-testid="no-result">'{q.trim()}' 제목의 곡이 없습니다</p>
         ) : null}
 
-        {f !== 'builtin' && category === 'all' && (mode === 'all' || imp.length > 0) ? (
+        {/* 7차(진단 11): 가져온 곡이 있으면 기본곡 위, 없을 때의 빈 상태 안내는 기본곡 목록 아래(첫 화면에 곡이 보이게) */}
+        {f !== 'builtin' && category === 'all' && imported.length > 0 && imp.length ? (
           <>
             <div class="group-label">가져온 곡</div>
-            {imported.length === 0 ? (
-              <div class="state" data-testid="empty-imported">
-                <div class="st-h"><Icon id="i-library" />아직 가져온 곡이 없습니다</div>
-                <p>사파리에서 곡 페이지를 열고 공유 버튼에서 '우쿨렐레로 보내기'를 고르세요.</p>
-                <div class="btns">
-                  <button type="button" class="btn primary" onClick={onImport}><Icon id="i-import" />가져오기</button>
-                  {f === 'import' ? <button type="button" class="btn" onClick={() => setF('builtin')}>기본곡 보기</button> : null}
-                </div>
-              </div>
-            ) : imp.length ? <ul class="list" data-testid="list-imported">{imp.map(row)}</ul> : null}
+            <ul class="list" data-testid="list-imported">{imp.map(row)}</ul>
           </>
         ) : null}
 
@@ -185,6 +186,19 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
           <>
             <div class="group-label">{category === 'all' ? '기본곡' : `기본곡 · ${CATEGORY_LABEL[category]}`} <span class="num sb-n">{bi.length}곡</span></div>
             <ul class="list" data-testid="list-builtin">{bi.map(row)}</ul>
+          </>
+        ) : null}
+        {f !== 'builtin' && category === 'all' && mode === 'all' && imported.length === 0 ? (
+          <>
+            <div class="group-label">가져온 곡</div>
+            <div class="state" data-testid="empty-imported">
+              <div class="st-h"><Icon id="i-library" />아직 가져온 곡이 없습니다</div>
+              <p>사파리에서 곡 페이지를 열고 공유 버튼에서 '우쿨렐레로 보내기'를 고르세요.</p>
+              <div class="btns">
+                <button type="button" class="btn primary" onClick={onImport}><Icon id="i-import" />가져오기</button>
+                {f === 'import' ? <button type="button" class="btn" onClick={() => setF('builtin')}>기본곡 보기</button> : null}
+              </div>
+            </div>
           </>
         ) : null}
       </div>

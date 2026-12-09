@@ -232,16 +232,15 @@ export function CalibrationScreen({ settings, onSave, onClose, onTuner }: {
           <>
             <div class="cal-strings" aria-label="줄별 진행">
               {strings.map((s, i) => {
-                const cls = s.done ? 'ok' : s.needsTuning ? 'bad' : phase === 'strings' && i === cur ? 'now' : 'na';
-                const icon = s.done ? 'i-ok' : s.needsTuning ? 'i-bad' : phase === 'strings' && i === cur ? 'i-mic' : 'i-wait';
+                const kind: CalKind = s.done ? 'ok' : s.needsTuning ? 'bad' : phase === 'strings' && i === cur ? 'now' : 'na';
                 const lb = s.done ? '2번 완료' : s.needsTuning ? '어긋남' : phase === 'strings' && i === cur ? `${s.plucks.length} / 2` : '대기';
-                return <div key={i} class={cls} data-testid={`calib-string-${i}`} data-done={s.done ? '1' : '0'}><span class="nm">{NAMES[i]}</span><Icon id={icon} /><span class="lb">{lb}</span></div>;
+                return <CalCell key={i} i={i} name={NAMES[i]!} kind={kind} label={lb} done={s.done} />;
               })}
             </div>
             <div>
               <div class="field-row"><b>입력 크기</b><span class="muted num">{level > -100 ? `${Math.round(level)} dBFS` : '–'}</span></div>
               <div class="meter"><i style={{ width: pct(level) }} />{st?.noiseDb != null ? <b style={{ left: pct(st.noiseDb) }} title="잡음 바닥" /> : null}</div>
-              <p class="foot-note">검은 선은 방금 잰 조용할 때 소리 크기입니다.</p>
+              <p class="foot-note">기준선은 방금 잰 조용할 때 소리 크기입니다.</p>
             </div>
             {st?.quietNoisy ? <Banner kind="unsure" title="주변이 조금 시끄럽습니다">가장 조용했던 2초로 쟀습니다. 판정이 불확실로 나오면 조용한 곳에서 다시 보정하세요.</Banner> : null}
             {cur >= 0 && strings[cur]!.needsTuning ? (
@@ -318,6 +317,13 @@ export function CalibrationScreen({ settings, onSave, onClose, onTuner }: {
       </div>
     </div>
   );
+}
+
+type CalKind = 'ok' | 'bad' | 'now' | 'na';
+const CAL_ICON: Record<CalKind, string> = { ok: 'i-ok', bad: 'i-bad', now: 'i-mic', na: 'i-wait' };
+/** 보정 줄별 판정 칸(7차 D2-1): 판정 클래스 + 모양 아이콘 + 글자. 스타일별 모양은 styles/tuner.css */
+export function CalCell({ i, name, kind, label, done }: { i: number; name: string; kind: CalKind; label: string; done: boolean }) {
+  return <div class={`cal-cell ${kind}`} data-testid={`calib-string-${i}`} data-done={done ? '1' : '0'}><span class="nm">{name}</span><Icon id={CAL_ICON[kind]} /><span class="lb">{label}</span></div>;
 }
 
 export function latencyHow(c: Pick<Calibration, 'latencyMethod' | 'latencyTapSource' | 'latencyErrorMs'>): string {

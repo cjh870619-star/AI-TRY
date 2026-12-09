@@ -49,7 +49,7 @@ export function LearnPathScreen(props: LearnPathScreenProps) {
           {rec.songId ? (
             <button type="button" class="lp-next" data-testid="learn-next" data-song-id={rec.songId} data-reason={rec.reason} onClick={() => props.onOpenSong(rec.songId!)}>
               <span class="grow"><span class="k">다음 곡</span><span class="t">{titleOf(st, rec.songId)}</span><span class="why">{reasonText(rec)}</span></span>
-              <span class="chev" aria-hidden="true">›</span>
+              <Icon id="i-chev" class="chev" />
             </button>
           ) : <p class="lp-none" data-testid="learn-next" data-reason="none">{reasonText(rec)}</p>}
         </div>
@@ -93,7 +93,7 @@ export function LearnPathScreen(props: LearnPathScreenProps) {
                     <li>
                       <button type="button" class="lp-song" data-testid="learn-drill" onClick={() => props.onDrill!(['C', 'G7'])}>
                         <span class="grow"><span class="t">전환 연습 C ↔ G7</span><span class="s">두 코드를 번갈아 잡는 연습입니다</span></span>
-                        <span class="chev" aria-hidden="true">›</span>
+                        <Icon id="i-chev" class="chev" />
                       </button>
                     </li>
                   </ul>

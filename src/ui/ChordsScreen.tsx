@@ -7,7 +7,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { AppSettings } from '../store/types.ts';
 import { getShapes, bestShape, parseChord } from '../music/index.ts';
 import { chordHowTo, DIFFICULTY_LABELS, STRING_LABELS } from '../music/howto.ts';
-import { ChordDiagram } from './ChordDiagram.tsx';
+import { ChordDiagram, diagramStringGap } from './ChordDiagram.tsx';
 import { ChordText, Seg } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import {
@@ -28,9 +28,19 @@ export function DifficultyLabel({ level }: { level: number }) {
   );
 }
 
+/**
+ * 근음 칩 글자(7차 D2-2 ♭·♯ 조판): 스타일 글꼴(라틴 부분집합)에 ♭·♯ 글리프가 없어 시스템 글꼴로 대체되며
+ * 폭·높이가 들쭉날쭉해지므로(진단 2 'E ♭'), 변화표만 따로 감싸 크기·위치·간격을 맞춘다. 글자 내용은 그대로(E♭).
+ */
+function RootLabel({ root }: { root: string }) {
+  const d = displayName(root);
+  const m = /^([A-G])([♯♭])$/.exec(d);
+  return m ? <>{m[1]}<span class="acc">{m[2]}</span></> : <>{d}</>;
+}
+
 /** 할 줄 아는 코드 작은 표시(별 + 글자, 색만으로 구분하지 않음) */
 function KnownMark() {
-  return <span class="known-mark"><span aria-hidden="true">★</span>할 줄 앎</span>;
+  return <span class="known-mark"><Icon id="i-star-fill" /><span class="vh" aria-hidden="true">★</span>할 줄 앎</span>;
 }
 
 function ChordRows({ names, hit, lefty, onChord, testid, known }: { names: string[]; hit?: string | null; lefty: boolean; onChord: (n: string) => void; testid: string; known?: Set<string> }) {
@@ -82,7 +92,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
       <div class="body">
         {onDrill ? (
           <button type="button" class="drill-card" data-testid="drill-card" onClick={onDrill}>
-            <span class="dc-ic" aria-hidden="true">⇄</span>
+            <span class="dc-ic" aria-hidden="true"><Icon id="i-swap" /></span>
             <span class="grow"><b>코드 전환 연습</b><small>메트로놈에 맞춰 두 코드를 번갈아 바꿔 칩니다</small></span>
             <Icon id="i-play" />
           </button>
@@ -109,7 +119,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
             <p class="group-label">근음으로 전체 보기 · 192개</p>
             <div class="root-chips" role="group" aria-label="근음">
               {ROOT_CHIPS.map((r) => (
-                <button type="button" key={r} class="root-chip" data-testid={`root-chip-${r}`} aria-label={`${displayName(r)} 코드 전체 보기`} onClick={() => onRoot(r)}>{displayName(r)}</button>
+                <button type="button" key={r} class="root-chip" data-testid={`root-chip-${r}`} aria-label={`${displayName(r)} 코드 전체 보기`} onClick={() => onRoot(r)}><RootLabel root={r} /></button>
               ))}
             </div>
             <p class="group-label">기초 코드 · 처음 배우는 순서</p>
@@ -118,7 +128,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
                 <div class="stage-row">
                   <h2 class="stage-h">{st.title} <small>{st.sub}</small></h2>
                   {knownSet && onKnownMany ? (st.names.every(isKnown)
-                    ? <span class="known-mark stage-all" data-testid={`stage-known-${si}`}><span aria-hidden="true">★</span>모두 할 줄 앎</span>
+                    ? <span class="known-mark stage-all" data-testid={`stage-known-${si}`}><Icon id="i-star-fill" /><span class="vh" aria-hidden="true">★</span>모두 할 줄 앎</span>
                     : <button type="button" class="btn ghost known-stage-btn" data-testid={`stage-known-${si}`} aria-label={`${st.title} ${st.names.map(displayName).join(', ')} 모두 할 줄 앎으로 표시`} onClick={() => onKnownMany(st.names)}>이 단계 모두 할 줄 앎</button>
                   ) : null}
                 </div>
@@ -162,7 +172,7 @@ export function ChordRootScreen({ root, settings, onRoot, onChord, onBack, known
       <div class="body">
         <div class="root-scroll" role="group" aria-label="근음 바꾸기">
           {ROOT_CHIPS.map((r) => (
-            <button type="button" key={r} class="root-chip" aria-pressed={r === root} data-testid={`root-tab-${r}`} onClick={() => onRoot(r)}>{displayName(r)}</button>
+            <button type="button" key={r} class="root-chip" aria-pressed={r === root} data-testid={`root-tab-${r}`} onClick={() => onRoot(r)}><RootLabel root={r} /></button>
           ))}
         </div>
         <ChordRows names={names} lefty={settings.hand === 'left'} onChord={onChord} testid="root-list" known={known ? new Set(known) : undefined} />
@@ -218,7 +228,7 @@ export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onSha
           <div>
             <div class="kind">{chordKind(name)}</div>
             <div class="meta">
-              {shape ? <span class="tag"><DifficultyLabel level={shape.difficulty} /></span> : null}
+              {shape ? <DifficultyLabel level={shape.difficulty} /> : null}
               {shape?.barre ? <span class="tag">바레</span> : null}
               <span class="tag">{tuningLabel(settings)}</span>
             </div>
@@ -228,12 +238,12 @@ export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onSha
           <div class="known-actions">
             {onKnown ? (
               <button type="button" class={`btn known-toggle${known ? ' on' : ''}`} data-testid="known-toggle" aria-pressed={!!known} onClick={() => onKnown(!known)}>
-                <span class="star" aria-hidden="true">{known ? '★' : '☆'}</span>할 줄 앎
+                <Icon id={known ? 'i-star-fill' : 'i-star'} /><span class="vh" aria-hidden="true">{known ? '★' : '☆'}</span>할 줄 앎
               </button>
             ) : null}
             {onDrill ? (
               <button type="button" class="btn" data-testid="drill-from-chord" onClick={() => { stopChordSound(); setPlaying(null); onDrill(); }}>
-                <span aria-hidden="true">⇄</span>이 코드로 전환 연습
+                <Icon id="i-swap" />이 코드로 전환 연습
               </button>
             ) : null}
           </div>
@@ -241,7 +251,7 @@ export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onSha
         <div class="dg-card">
           <ChordDiagram name={disp} shape={shape} size={200} lefty={lefty} highlight={hl} />
           {how ? (
-            <div class="str-notes" style={{ width: `${Math.round(200 * 0.68 * 4 / 3)}px` }}
+            <div class="str-notes" style={{ '--sn-w': `${Math.round(diagramStringGap(200, shape?.baseFret ?? 1) * 4)}px` } as Record<string, string>}
               aria-label={`줄별 소리: ${[0, 1, 2, 3].map((i) => `${STRING_LABELS[i]} ${notes[i]!.name} ${notes[i]!.role}`).join(', ')}`}>
               {order.map((i) => (
                 <div key={i} class={`${notes[i]!.root ? 'root' : ''}${hl === i ? ' playing' : ''}`.trim() || undefined}><b>{notes[i]!.name}</b><span>{notes[i]!.role}</span></div>
@@ -249,22 +259,22 @@ export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onSha
             </div>
           ) : null}
           {lowg ? <p class="lowg-note">{lowg}</p> : null}
-          {shapes.length > 1 ? (
-            <div style={{ width: '100%' }}>
-              <Seg label="다른 운지" testid="shape-seg" value={String(idx)} options={shapeOptions(shapes)} onChange={(v) => { stopChordSound(); setPlaying(null); onShape(Number(v)); }} />
-            </div>
-          ) : null}
-          {shape ? (
-            <div class="snd">
-              <button type="button" class="btn" data-testid="play-strings" aria-pressed={playing?.mode === 'strings'} onClick={() => play('strings')}>
-                {playing?.mode === 'strings' ? <><Icon id="i-stop" />멈춤{playing.string !== null ? ` · ${STRING_LABELS[playing.string]}` : ''}</> : <><Icon id="i-play" />한 줄씩 듣기</>}
-              </button>
-              <button type="button" class="btn" data-testid="play-strum" aria-pressed={playing?.mode === 'strum'} onClick={() => play('strum')}>
-                {playing?.mode === 'strum' ? <><Icon id="i-stop" />멈춤</> : <><Icon id="i-down" />스트럼 듣기</>}
-              </button>
-            </div>
-          ) : null}
         </div>
+        {shapes.length > 1 ? (
+          <div class="shape-seg">
+            <Seg label="다른 운지" testid="shape-seg" value={String(idx)} options={shapeOptions(shapes)} onChange={(v) => { stopChordSound(); setPlaying(null); onShape(Number(v)); }} />
+          </div>
+        ) : null}
+        {shape ? (
+          <div class="snd">
+            <button type="button" class="btn" data-testid="play-strings" aria-pressed={playing?.mode === 'strings'} onClick={() => play('strings')}>
+              {playing?.mode === 'strings' ? <><Icon id="i-stop" />멈춤{playing.string !== null ? ` · ${STRING_LABELS[playing.string]}` : ''}</> : <><Icon id="i-play" />한 줄씩 듣기</>}
+            </button>
+            <button type="button" class="btn" data-testid="play-strum" aria-pressed={playing?.mode === 'strum'} onClick={() => play('strum')}>
+              {playing?.mode === 'strum' ? <><Icon id="i-stop" />멈춤</> : <><Icon id="i-down" />스트럼 듣기</>}
+            </button>
+          </div>
+        ) : null}
         {how ? (
           <>
             <section class="sec-card">

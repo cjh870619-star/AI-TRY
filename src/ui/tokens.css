@@ -1,28 +1,34 @@
 /* =========================================================================
-   우쿨렐레 연습 앱 — 디자인 토큰 (디자인·UX팀, 2026. 12. 5.)
-   - 개발팀은 이 파일을 그대로 가져다 쓴다. 값만 바꾸고 변수 이름은 유지.
-   - 라이트가 기본. 시스템 다크 모드 자동 적용,
-     <html data-theme="light|dark"> 로 강제 지정 가능.
-   - 단위: CSS px = iOS pt (아이폰 390pt 폭 기준).
+   우쿨렐레 연습 앱 — 디자인 토큰 (7차 D2-0, 개발팀 N, 2026. 12. 9.)
+   자동 생성: team/ukulele-app/42_tools/gen_tokens_css.mjs (색 원본 tokens_v7.mjs). 손으로 고치지 말고 생성기를 고친다.
+   - 화면 스타일: <html data-style="A|B|C"> (없으면 C). A 모노 계측 · B 공방 노래책 · C 무대 조명
+   - 밝기: <html data-scheme="system|light|dark"> (system = 기기 설정을 따름). 예전 data-theme="light|dark"도 같은 뜻으로 받음(시험 호환)
+   - 값만 스타일마다 다르고 이름은 모두 같다. 화면 CSS는 var(--c-*) 등 이름만 쓴다(안내서 42_theme_guide.md)
+   - 단위: CSS px = iOS pt (아이폰 390pt 폭 기준)
    - 판정 색은 절대 단독 사용 금지: 반드시 아이콘(모양) + 글자와 함께 쓴다.
    ========================================================================= */
 
+/* ---- 글꼴: 이 이름들은 아래 스타일 블록의 --font-* 에서만 쓴다 → 고른 스타일의 글꼴만 내려받는다.
+   font-display: swap — 아직 받지 않았거나 오프라인이면 시스템 글꼴로 그린다(깨짐 없음) ---- */
+@font-face { font-family: "UkeSansA"; src: url("./fonts/A-ukesans-ksx.woff2") format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "UkeGowunB"; src: url("./fonts/B-gowun-batang-700-ksx.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "UkeFrauncesB"; src: url("./fonts/B-fraunces-600.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "UkeFrauncesB"; src: url("./fonts/B-fraunces-800.woff2") format("woff2"); font-weight: 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "UkeBricolageC"; src: url("./fonts/C-bricolage-grotesque.woff2") format("woff2"); font-weight: 200 800; font-style: normal; font-display: swap; }
+/* 7차 재작업: ♭(U+266D)·♯(U+266F) 전용(Noto Sans CJK KR을 고친 OFL 글꼴, 3굵기 각 1KB 안팎). 세 스타일 공통, 미리 캐시 */
+@font-face { font-family: "UkeAcc"; src: url("./fonts/U-acc-500.woff2") format("woff2"); font-weight: 100 449; font-style: normal; font-display: swap; unicode-range: U+266D, U+266F; }
+@font-face { font-family: "UkeAcc"; src: url("./fonts/U-acc-700.woff2") format("woff2"); font-weight: 450 649; font-style: normal; font-display: swap; unicode-range: U+266D, U+266F; }
+@font-face { font-family: "UkeAcc"; src: url("./fonts/U-acc-900.woff2") format("woff2"); font-weight: 650 900; font-style: normal; font-display: swap; unicode-range: U+266D, U+266F; }
+
 :root {
   color-scheme: light dark;
-
-  /* ---- 글꼴 (시스템 글꼴만, 외부 글꼴 없음) ---- */
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo",
-             "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo",
-                  "Noto Sans KR", "Noto Sans CJK KR", sans-serif;
-  --font-num: var(--font-display);            /* 숫자는 font-variant-numeric: tabular-nums 와 함께 */
 
   /* ---- 글자 크기 (가까이: 손에 든 거리 30~50cm / 멀리: 보면대 1~1.5m) ---- */
   --fs-caption: 13px;   /* 보조 설명만. 판정·조작 글자에 사용 금지 */
   --fs-small: 15px;
   --fs-body: 17px;      /* 기본 본문 (iOS 기본과 같음) */
   --fs-lyric: 20px;     /* 악보 가사 */
-  --fs-chord: 18px;     /* 가사 위 코드 이름 (굵게) */
+  --fs-chord: 18px;     /* 가사 위 코드 이름 */
   --fs-title: 22px;     /* 목록 제목, 시트 제목 */
   --fs-h1: 30px;        /* 화면 제목 */
   --fs-far-s: 34px;     /* 멀리서 읽는 보조 정보 (다음 코드, 센트 수치) */
@@ -36,8 +42,9 @@
 
   --fw-regular: 400;
   --fw-medium: 500;
-  --fw-bold: 700;
-  --fw-heavy: 800;
+  --fw-semibold: 600;
+  --fw-bold: 600;       /* 7차: 굵기 남용 해소 — 일반 강조는 600. 스타일 블록에서 바꿀 수 있음 */
+  --fw-heavy: 800;      /* 화면 제목·음 이름·코드 이름·판정 글자 전용 */
 
   /* ---- 간격 (4pt 격자) ---- */
   --sp-1: 4px;
@@ -49,11 +56,6 @@
   --sp-7: 48px;
   --screen-pad: 16px;   /* 화면 좌우 여백 */
 
-  /* ---- 둥근 모서리 (위계에 따라 다르게) ---- */
-  --r-xs: 6px;          /* 칩, 작은 표시 */
-  --r-s: 10px;          /* 입력칸, 판정 칸 */
-  --r-m: 16px;          /* 버튼, 목록 묶음 */
-  --r-l: 24px;          /* 아래에서 올라오는 시트 */
   --r-pill: 999px;
 
   /* ---- 터치 영역 ---- */
@@ -71,102 +73,589 @@
   --dur-fast: 120ms;
   --dur: 200ms;
   --ease: cubic-bezier(.2, .7, .2, 1);
-
-  /* ================= 색: 라이트 ================= */
-  --c-page: #E4E9EF;        /* 시안 페이지 바탕 (앱에서는 미사용) */
-  --c-bg: #EEF2F6;          /* 화면 바탕: 분필빛 회청 */
-  --c-surface: #FFFFFF;     /* 카드·시트·목록 */
-  --c-surface-2: #E2E8EF;   /* 눌림, 보조 칸, 스테퍼 */
-  --c-line: #C3CCD6;        /* 구분선 (장식용, 대비 요건 없음) */
-  --c-line-strong: #7A8796; /* 입력칸 테두리, 운지 프렛 (3:1 이상) */
-
-  --c-ink: #142131;         /* 본문 글자: 깊은 남색 */
-  --c-ink-2: #44546A;       /* 보조 글자 */
-  --c-ink-inv: #FFFFFF;     /* 진한 바탕 위 글자 */
-
-  --c-accent: #2A43C4;      /* 강조: 군청 (버튼, 선택, 코드 이름) */
-  --c-on-accent: #FFFFFF;
-  --c-accent-soft: #DCE2FF; /* 선택된 칸 바탕 */
-  --c-focus: #2A43C4;
-
-  /* 판정 (모양 아이콘과 함께) */
-  --c-ok: #0A7553;          /* 맞음 / 울림 / 박자 정확 : 원 + 체크 */
-  --c-ok-soft: #D5F1E5;
-  --c-bad: #B5360A;         /* 틀림 / 안 울림 : 사각 + X */
-  --c-bad-soft: #FBE1D4;
-  --c-unsure: #835600;      /* 불확실 / 빠름·느림 : 삼각 + ? */
-  --c-unsure-soft: #F7EAC6;
-  --c-na: #55606D;          /* 줄 구분 불가 / 신호 없음 : 점선 원 + = */
-  --c-na-soft: #E3E7EC;
-
-  /* 튜너 */
-  --c-needle: var(--c-ink);
-  --c-zone: var(--c-ok-soft);   /* ±3센트 구간 */
-
-  /* 운지 그림 */
-  --c-dg-line: #4A5868;
-  --c-dg-dot: var(--c-ink);
-  --c-dg-dot-text: #FFFFFF;
-  --c-easy-mark: var(--c-unsure); /* 쉬운 코드로 바뀐 코드의 점선 밑줄 */
-
-  --c-scrim: rgba(10, 18, 30, .45);
 }
+:root[data-scheme="light"], :root[data-theme="light"] { color-scheme: light; }
+:root[data-scheme="dark"], :root[data-theme="dark"] { color-scheme: dark; }
 
-/* ================= 색: 다크 (시스템 설정) ================= */
+/* ===================== A 모노 계측 ===================== */
+:root[data-style="A"] {
+  /* 모양·글꼴 */
+  --font-ui: "UkeAcc", "UkeSansA", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-display: var(--font-ui);
+  --font-num: var(--font-ui);
+  --font-h: var(--font-ui);
+  --font-lyric: var(--font-ui);
+  --fw-bold: 600;
+  --fw-h: 700;
+  --fw-note: 600;
+  --fw-num: 700;
+  --fw-title: 600;
+  --ls-h: -.035em;
+  --ls-note: -.06em;
+  --ls-ui: -.01em;
+  --r-xs: 4px;
+  --r-s: 10px;
+  --r-m: 12px;
+  --r-seg: 10px;
+  --r-card: 14px;
+  --r-bar: 18px;
+  --r-l: 20px;
+  --ic-w: 1.6;
+  --gap: 14px;
+  --gap-group: 24px;
+  --btn-bg: var(--c-bg);
+  --btn-edge: inset 0 0 0 1px var(--c-line-strong);
+  --shadow-primary: none;
+  --seg-on-shadow: 0 1px 2px rgba(0, 0, 0, .12);
+  --card-edge: none;
+  --shadow-bar: 0 8px 24px rgba(0, 0, 0, .18);
+  --glow-accent: none;
+  --bg-texture: none;
+  --row-gap: 0px;
+  /* 색: 라이트 */
+  --c-bg: #FFFFFF;
+  --c-surface: #F4F4F2;
+  --c-surface-2: #E9E9E6;
+  --c-line: #E2E2DE;
+  --c-line-strong: #86868C;
+  --c-ink: #18181B;
+  --c-ink-2: #5C5C64;
+  --c-ink-inv: #FFFFFF;
+  --c-accent: #4B2FD6;
+  --c-on-accent: #FFFFFF;
+  --c-accent-soft: #EEEBFF;
+  --c-focus: #4B2FD6;
+  --c-ok: #08774A;
+  --c-ok-soft: #E2F3EA;
+  --c-bad: #BE321B;
+  --c-bad-soft: #FCE6E1;
+  --c-unsure: #935600;
+  --c-unsure-soft: #FBEFD8;
+  --c-na: #5F5F68;
+  --c-na-soft: #EDEDEF;
+  --c-panel: #18181B;
+  --c-on-panel: #FFFFFF;
+  --c-on-panel-2: #BDBDC4;
+  --c-panel-line: #34343A;
+  --c-p-ok: #4FD394;
+  --c-p-unsure: #F2B54A;
+  --c-p-bad: #FF8B76;
+  --c-p-accent: #AA9CFF;
+  --c-p-na: #A0A0AA;
+  --c-fret: #F4F4F2;
+  --c-fret-line: #86868C;
+  --c-dg-board: #F4F4F2;
+  --c-dg-fret: #86868C;
+  --c-dg-str: #86868C;
+  --c-dg-nut: #18181B;
+  --c-dg-dot: #18181B;
+  --c-dg-dot-text: #FFFFFF;
+  --c-dg-open: #18181B;
+  --c-dg-label: #5C5C64;
+  --c-tab-bg: #FFFFFF;
+  --c-tab-fg: #5C5C64;
+  --c-tab-on: #18181B;
+  --c-tab-line: #E2E2DE;
+  --c-tab-mark: #4B2FD6;
+  --c-dg-line: var(--c-dg-fret);
+  --c-needle: var(--c-ink);
+  --c-zone: var(--c-ok-soft);
+  --c-easy-mark: var(--c-unsure);
+  --c-page: #FFFFFF;
+  --c-scrim: rgba(10, 12, 30, .45);
+}
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --c-page: #070C13;
-    --c-bg: #0C1520;
-    --c-surface: #152131;
-    --c-surface-2: #1F2D40;
-    --c-line: #2E3E53;
-    --c-line-strong: #7F8FA3;
-    --c-ink: #F0F4F8;
-    --c-ink-2: #B2BECC;
-    --c-ink-inv: #0C1520;
-    --c-accent: #9DB0FF;
-    --c-on-accent: #0C1520;
-    --c-accent-soft: #24316A;
-    --c-focus: #9DB0FF;
-    --c-ok: #4FD6A5;
-    --c-ok-soft: #0F3A2C;
-    --c-bad: #FF946A;
-    --c-bad-soft: #47200F;
-    --c-unsure: #F3C24F;
-    --c-unsure-soft: #3E3110;
-    --c-na: #A9B5C3;
-    --c-na-soft: #243143;
-    --c-dg-line: #8C9BAE;
-    --c-dg-dot-text: #0C1520;
+  :root[data-style="A"]:not([data-scheme="light"]):not([data-theme="light"]) {
+    --c-bg: #131316;
+    --c-surface: #1C1C20;
+    --c-surface-2: #27272C;
+    --c-line: #2E2E34;
+    --c-line-strong: #7A7A84;
+    --c-ink: #F3F3F1;
+    --c-ink-2: #A9A9B2;
+    --c-ink-inv: #131316;
+    --c-accent: #AA9CFF;
+    --c-on-accent: #131316;
+    --c-accent-soft: #2A2552;
+    --c-focus: #AA9CFF;
+    --c-ok: #4FD394;
+    --c-ok-soft: #12352A;
+    --c-bad: #FF8B76;
+    --c-bad-soft: #45190F;
+    --c-unsure: #F2B54A;
+    --c-unsure-soft: #3A2A0E;
+    --c-na: #A0A0AA;
+    --c-na-soft: #25252B;
+    --c-panel: #2A2A30;
+    --c-on-panel: #F3F3F1;
+    --c-on-panel-2: #B4B4BC;
+    --c-panel-line: #3C3C44;
+    --c-p-ok: #4FD394;
+    --c-p-unsure: #F2B54A;
+    --c-p-bad: #FF8B76;
+    --c-p-accent: #AA9CFF;
+    --c-p-na: #A0A0AA;
+    --c-fret: #1C1C20;
+    --c-fret-line: #7A7A84;
+    --c-dg-board: #1C1C20;
+    --c-dg-fret: #7A7A84;
+    --c-dg-str: #7A7A84;
+    --c-dg-nut: #F3F3F1;
+    --c-dg-dot: #F3F3F1;
+    --c-dg-dot-text: #131316;
+    --c-dg-open: #F3F3F1;
+    --c-dg-label: #A9A9B2;
+    --c-tab-bg: #131316;
+    --c-tab-fg: #A9A9B2;
+    --c-tab-on: #F3F3F1;
+    --c-tab-line: #2E2E34;
+    --c-tab-mark: #AA9CFF;
+    --c-dg-line: var(--c-dg-fret);
+    --c-needle: var(--c-ink);
+    --c-zone: var(--c-ok-soft);
+    --c-easy-mark: var(--c-unsure);
+    --c-page: #131316;
     --c-scrim: rgba(0, 0, 0, .6);
   }
 }
+:root[data-style="A"][data-scheme="dark"], :root[data-style="A"][data-theme="dark"] {
+  --c-bg: #131316;
+  --c-surface: #1C1C20;
+  --c-surface-2: #27272C;
+  --c-line: #2E2E34;
+  --c-line-strong: #7A7A84;
+  --c-ink: #F3F3F1;
+  --c-ink-2: #A9A9B2;
+  --c-ink-inv: #131316;
+  --c-accent: #AA9CFF;
+  --c-on-accent: #131316;
+  --c-accent-soft: #2A2552;
+  --c-focus: #AA9CFF;
+  --c-ok: #4FD394;
+  --c-ok-soft: #12352A;
+  --c-bad: #FF8B76;
+  --c-bad-soft: #45190F;
+  --c-unsure: #F2B54A;
+  --c-unsure-soft: #3A2A0E;
+  --c-na: #A0A0AA;
+  --c-na-soft: #25252B;
+  --c-panel: #2A2A30;
+  --c-on-panel: #F3F3F1;
+  --c-on-panel-2: #B4B4BC;
+  --c-panel-line: #3C3C44;
+  --c-p-ok: #4FD394;
+  --c-p-unsure: #F2B54A;
+  --c-p-bad: #FF8B76;
+  --c-p-accent: #AA9CFF;
+  --c-p-na: #A0A0AA;
+  --c-fret: #1C1C20;
+  --c-fret-line: #7A7A84;
+  --c-dg-board: #1C1C20;
+  --c-dg-fret: #7A7A84;
+  --c-dg-str: #7A7A84;
+  --c-dg-nut: #F3F3F1;
+  --c-dg-dot: #F3F3F1;
+  --c-dg-dot-text: #131316;
+  --c-dg-open: #F3F3F1;
+  --c-dg-label: #A9A9B2;
+  --c-tab-bg: #131316;
+  --c-tab-fg: #A9A9B2;
+  --c-tab-on: #F3F3F1;
+  --c-tab-line: #2E2E34;
+  --c-tab-mark: #AA9CFF;
+  --c-dg-line: var(--c-dg-fret);
+  --c-needle: var(--c-ink);
+  --c-zone: var(--c-ok-soft);
+  --c-easy-mark: var(--c-unsure);
+  --c-page: #131316;
+  --c-scrim: rgba(0, 0, 0, .6);
+}
 
-/* ================= 색: 다크 (강제 지정) ================= */
-:root[data-theme="dark"] {
-  --c-page: #070C13;
-  --c-bg: #0C1520;
-  --c-surface: #152131;
-  --c-surface-2: #1F2D40;
-  --c-line: #2E3E53;
-  --c-line-strong: #7F8FA3;
-  --c-ink: #F0F4F8;
-  --c-ink-2: #B2BECC;
-  --c-ink-inv: #0C1520;
-  --c-accent: #9DB0FF;
-  --c-on-accent: #0C1520;
-  --c-accent-soft: #24316A;
-  --c-focus: #9DB0FF;
-  --c-ok: #4FD6A5;
-  --c-ok-soft: #0F3A2C;
-  --c-bad: #FF946A;
-  --c-bad-soft: #47200F;
-  --c-unsure: #F3C24F;
-  --c-unsure-soft: #3E3110;
-  --c-na: #A9B5C3;
-  --c-na-soft: #243143;
-  --c-dg-line: #8C9BAE;
-  --c-dg-dot-text: #0C1520;
+/* ===================== B 공방 노래책 ===================== */
+:root[data-style="B"] {
+  /* 모양·글꼴 */
+  --font-ui: "UkeAcc", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-display: "UkeAcc", "UkeFrauncesB", Georgia, "Noto Serif CJK KR", serif;
+  --font-num: var(--font-display);
+  --font-h: "UkeAcc", "UkeGowunB", "Noto Serif CJK KR", "AppleMyungjo", serif;
+  --font-lyric: var(--font-h);
+  --fw-bold: 600;
+  --fw-h: 700;
+  --fw-note: 800;
+  --fw-num: 600;
+  --fw-title: 700;
+  --ls-h: -.02em;
+  --ls-note: -.02em;
+  --ls-ui: 0;
+  --r-xs: 6px;
+  --r-s: 14px;
+  --r-m: 16px;
+  --r-seg: 14px;
+  --r-card: 20px;
+  --r-bar: 22px;
+  --r-l: 24px;
+  --ic-w: 1.9;
+  --gap: 14px;
+  --gap-group: 24px;
+  --btn-bg: var(--c-surface);
+  --btn-edge: inset 0 0 0 1px var(--c-line);
+  --shadow-primary: 0 2px 0 rgba(0, 0, 0, .18);
+  --seg-on-shadow: 0 1px 0 rgba(58, 36, 24, .18), 0 2px 6px rgba(58, 36, 24, .10);
+  --card-edge: 0 1px 0 var(--c-line);
+  --shadow-bar: 0 6px 18px rgba(30, 16, 8, .22);
+  --glow-accent: none;
+  --bg-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  --row-gap: 0px;
+  /* 색: 라이트 */
+  --c-bg: #EFE8DA;
+  --c-surface: #FBF7EF;
+  --c-surface-2: #E3D8C3;
+  --c-line: #D8CAB0;
+  --c-line-strong: #8A765A;
+  --c-ink: #2A1C11;
+  --c-ink-2: #664F3B;
+  --c-ink-inv: #FBF7EF;
+  --c-accent: #8B3613;
+  --c-on-accent: #FFF8EE;
+  --c-accent-soft: #F2DCCB;
+  --c-focus: #8B3613;
+  --c-ok: #2B6A2E;
+  --c-ok-soft: #DDEBD5;
+  --c-bad: #A22D66;
+  --c-bad-soft: #F6DDE8;
+  --c-unsure: #845600;
+  --c-unsure-soft: #F3E4C2;
+  --c-na: #6B5E50;
+  --c-na-soft: #E6DED0;
+  --c-panel: #3A2418;
+  --c-on-panel: #F6EAD7;
+  --c-on-panel-2: #D2BFA4;
+  --c-fret: #E8DBC2;
+  --c-fret-line: #8C6A3A;
+  --c-panel-line: #5A3A28;
+  --c-p-ok: #85CF7F;
+  --c-p-unsure: #E9B95E;
+  --c-p-bad: #F081A5;
+  --c-p-accent: #EBA27A;
+  --c-p-na: #B5A894;
+  --c-dg-board: #E8DBC2;
+  --c-dg-fret: #8C6A3A;
+  --c-dg-str: #664F3B;
+  --c-dg-nut: #2A1C11;
+  --c-dg-dot: #3A2418;
+  --c-dg-dot-text: #F6EAD7;
+  --c-dg-open: #2A1C11;
+  --c-dg-label: #664F3B;
+  --c-tab-bg: #3A2418;
+  --c-tab-fg: #D2BFA4;
+  --c-tab-on: #F6EAD7;
+  --c-tab-line: transparent;
+  --c-tab-mark: rgba(255, 240, 220, .14);
+  --c-dg-line: var(--c-dg-fret);
+  --c-needle: var(--c-ink);
+  --c-zone: var(--c-ok-soft);
+  --c-easy-mark: var(--c-unsure);
+  --c-page: #EFE8DA;
+  --c-scrim: rgba(10, 12, 30, .45);
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-style="B"]:not([data-scheme="light"]):not([data-theme="light"]) {
+    --c-bg: #1B140F;
+    --c-surface: #261D16;
+    --c-surface-2: #34291F;
+    --c-line: #45372A;
+    --c-line-strong: #937F66;
+    --c-ink: #F4EADB;
+    --c-ink-2: #C7B59D;
+    --c-ink-inv: #1B140F;
+    --c-accent: #EBA27A;
+    --c-on-accent: #1B140F;
+    --c-accent-soft: #4A2A18;
+    --c-focus: #EBA27A;
+    --c-ok: #85CF7F;
+    --c-ok-soft: #1F3519;
+    --c-bad: #F081A5;
+    --c-bad-soft: #4A1630;
+    --c-unsure: #E9B95E;
+    --c-unsure-soft: #3D2D10;
+    --c-na: #B5A894;
+    --c-na-soft: #2F271F;
+    --c-panel: #100B08;
+    --c-on-panel: #F4EADB;
+    --c-on-panel-2: #BFAE95;
+    --c-fret: #33261B;
+    --c-fret-line: #A88A5C;
+    --c-panel-line: #2E2118;
+    --c-p-ok: #85CF7F;
+    --c-p-unsure: #E9B95E;
+    --c-p-bad: #F081A5;
+    --c-p-accent: #EBA27A;
+    --c-p-na: #B5A894;
+    --c-dg-board: #33261B;
+    --c-dg-fret: #A88A5C;
+    --c-dg-str: #C7B59D;
+    --c-dg-nut: #F4EADB;
+    --c-dg-dot: #EBA27A;
+    --c-dg-dot-text: #1B140F;
+    --c-dg-open: #F4EADB;
+    --c-dg-label: #C7B59D;
+    --c-tab-bg: #100B08;
+    --c-tab-fg: #BFAE95;
+    --c-tab-on: #F4EADB;
+    --c-tab-line: transparent;
+    --c-tab-mark: rgba(255, 240, 220, .14);
+    --c-dg-line: var(--c-dg-fret);
+    --c-needle: var(--c-ink);
+    --c-zone: var(--c-ok-soft);
+    --c-easy-mark: var(--c-unsure);
+    --c-page: #1B140F;
+    --c-scrim: rgba(0, 0, 0, .6);
+  }
+}
+:root[data-style="B"][data-scheme="dark"], :root[data-style="B"][data-theme="dark"] {
+  --c-bg: #1B140F;
+  --c-surface: #261D16;
+  --c-surface-2: #34291F;
+  --c-line: #45372A;
+  --c-line-strong: #937F66;
+  --c-ink: #F4EADB;
+  --c-ink-2: #C7B59D;
+  --c-ink-inv: #1B140F;
+  --c-accent: #EBA27A;
+  --c-on-accent: #1B140F;
+  --c-accent-soft: #4A2A18;
+  --c-focus: #EBA27A;
+  --c-ok: #85CF7F;
+  --c-ok-soft: #1F3519;
+  --c-bad: #F081A5;
+  --c-bad-soft: #4A1630;
+  --c-unsure: #E9B95E;
+  --c-unsure-soft: #3D2D10;
+  --c-na: #B5A894;
+  --c-na-soft: #2F271F;
+  --c-panel: #100B08;
+  --c-on-panel: #F4EADB;
+  --c-on-panel-2: #BFAE95;
+  --c-fret: #33261B;
+  --c-fret-line: #A88A5C;
+  --c-panel-line: #2E2118;
+  --c-p-ok: #85CF7F;
+  --c-p-unsure: #E9B95E;
+  --c-p-bad: #F081A5;
+  --c-p-accent: #EBA27A;
+  --c-p-na: #B5A894;
+  --c-dg-board: #33261B;
+  --c-dg-fret: #A88A5C;
+  --c-dg-str: #C7B59D;
+  --c-dg-nut: #F4EADB;
+  --c-dg-dot: #EBA27A;
+  --c-dg-dot-text: #1B140F;
+  --c-dg-open: #F4EADB;
+  --c-dg-label: #C7B59D;
+  --c-tab-bg: #100B08;
+  --c-tab-fg: #BFAE95;
+  --c-tab-on: #F4EADB;
+  --c-tab-line: transparent;
+  --c-tab-mark: rgba(255, 240, 220, .14);
+  --c-dg-line: var(--c-dg-fret);
+  --c-needle: var(--c-ink);
+  --c-zone: var(--c-ok-soft);
+  --c-easy-mark: var(--c-unsure);
+  --c-page: #1B140F;
+  --c-scrim: rgba(0, 0, 0, .6);
+}
+
+/* ===================== C 무대 조명 ===================== */
+:root:not([data-style="A"]):not([data-style="B"]) {
+  /* 모양·글꼴 */
+  --font-ui: "UkeAcc", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-display: "UkeAcc", "UkeBricolageC", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Noto Sans KR", "Noto Sans CJK KR", "Malgun Gothic", sans-serif;
+  --font-num: var(--font-display);
+  --font-h: var(--font-ui);
+  --font-lyric: var(--font-ui);
+  --fw-bold: 600;
+  --fw-h: 800;
+  --fw-note: 800;
+  --fw-num: 800;
+  --fw-title: 700;
+  --ls-h: -.03em;
+  --ls-note: -.05em;
+  --ls-ui: 0;
+  --r-xs: 6px;
+  --r-s: 12px;
+  --r-m: 14px;
+  --r-seg: 12px;
+  --r-card: 18px;
+  --r-bar: 20px;
+  --r-l: 24px;
+  --ic-w: 2.1;
+  --gap: 12px;
+  --gap-group: 20px;
+  --btn-bg: var(--c-surface-2);
+  --btn-edge: none;
+  --shadow-primary: 0 6px 20px color-mix(in srgb, var(--c-accent) 35%, transparent);
+  --seg-on-shadow: none;
+  --card-edge: none;
+  --shadow-bar: inset 0 0 0 1px var(--c-panel-line);
+  --glow-accent: drop-shadow(0 0 6px var(--c-p-accent));
+  --bg-texture: none;
+  --row-gap: 6px;
+  /* 색: 라이트 */
+  --c-bg: #F2F2F8;
+  --c-surface: #FFFFFF;
+  --c-surface-2: #E6E6F1;
+  --c-line: #DCDCEA;
+  --c-line-strong: #7D7FA3;
+  --c-ink: #13142B;
+  --c-ink-2: #4B4E73;
+  --c-ink-inv: #FFFFFF;
+  --c-accent: #B8146F;
+  --c-on-accent: #FFFFFF;
+  --c-accent-soft: #FBE1EF;
+  --c-focus: #B8146F;
+  --c-ok: #087A4D;
+  --c-ok-soft: #DDF4E9;
+  --c-bad: #BC3A06;
+  --c-bad-soft: #FCE4D9;
+  --c-unsure: #8C5B00;
+  --c-unsure-soft: #F9EBCB;
+  --c-na: #5B5E80;
+  --c-na-soft: #E8E8F2;
+  --c-panel: #101124;
+  --c-on-panel: #F6F4FF;
+  --c-on-panel-2: #B3B5DA;
+  --c-panel-line: #2A2C52;
+  --c-p-ok: #45E39D;
+  --c-p-unsure: #FFC94D;
+  --c-p-bad: #FF7B4A;
+  --c-p-accent: #FF5DBA;
+  --c-p-na: #A6A9CF;
+  --c-fret: #101124;
+  --c-fret-line: #5A5D8C;
+  --c-dg-board: #101124;
+  --c-dg-fret: #6A6EA3;
+  --c-dg-str: #9EA1CC;
+  --c-dg-nut: #F6F4FF;
+  --c-dg-dot: #FF5DBA;
+  --c-dg-dot-text: #1A0613;
+  --c-dg-open: #13142B;
+  --c-dg-label: #4B4E73;
+  --c-tab-bg: #101124;
+  --c-tab-fg: #B3B5DA;
+  --c-tab-on: #FF5DBA;
+  --c-tab-line: #2A2C52;
+  --c-tab-mark: #FF5DBA;
+  --c-dg-line: var(--c-dg-fret);
+  --c-needle: var(--c-ink);
+  --c-zone: var(--c-ok-soft);
+  --c-easy-mark: var(--c-unsure);
+  --c-page: #F2F2F8;
+  --c-scrim: rgba(10, 12, 30, .45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-style="A"]):not([data-style="B"]):not([data-scheme="light"]):not([data-theme="light"]) {
+    --c-bg: #0C0D1C;
+    --c-surface: #161830;
+    --c-surface-2: #20234A;
+    --c-line: #2A2D55;
+    --c-line-strong: #7176AA;
+    --c-ink: #F6F4FF;
+    --c-ink-2: #B3B5DA;
+    --c-ink-inv: #0C0D1C;
+    --c-accent: #FF5DBA;
+    --c-on-accent: #1A0613;
+    --c-accent-soft: #3E1736;
+    --c-focus: #FF5DBA;
+    --c-ok: #45E39D;
+    --c-ok-soft: #0E3528;
+    --c-bad: #FF7B4A;
+    --c-bad-soft: #43190B;
+    --c-unsure: #FFC94D;
+    --c-unsure-soft: #3D2E0C;
+    --c-na: #A6A9CF;
+    --c-na-soft: #222546;
+    --c-panel: #07081A;
+    --c-on-panel: #F6F4FF;
+    --c-on-panel-2: #B3B5DA;
+    --c-panel-line: #24264A;
+    --c-p-ok: #45E39D;
+    --c-p-unsure: #FFC94D;
+    --c-p-bad: #FF7B4A;
+    --c-p-accent: #FF5DBA;
+    --c-p-na: #A6A9CF;
+    --c-fret: #07081A;
+    --c-fret-line: #5A5D8C;
+    --c-dg-board: #07081A;
+    --c-dg-fret: #6A6EA3;
+    --c-dg-str: #9EA1CC;
+    --c-dg-nut: #F6F4FF;
+    --c-dg-dot: #FF5DBA;
+    --c-dg-dot-text: #1A0613;
+    --c-dg-open: #F6F4FF;
+    --c-dg-label: #B3B5DA;
+    --c-tab-bg: #07081A;
+    --c-tab-fg: #B3B5DA;
+    --c-tab-on: #FF5DBA;
+    --c-tab-line: #24264A;
+    --c-tab-mark: #FF5DBA;
+    --c-dg-line: var(--c-dg-fret);
+    --c-needle: var(--c-ink);
+    --c-zone: var(--c-ok-soft);
+    --c-easy-mark: var(--c-unsure);
+    --c-page: #0C0D1C;
+    --c-scrim: rgba(0, 0, 0, .6);
+  }
+}
+:root:not([data-style="A"]):not([data-style="B"])[data-scheme="dark"], :root:not([data-style="A"]):not([data-style="B"])[data-theme="dark"] {
+  --c-bg: #0C0D1C;
+  --c-surface: #161830;
+  --c-surface-2: #20234A;
+  --c-line: #2A2D55;
+  --c-line-strong: #7176AA;
+  --c-ink: #F6F4FF;
+  --c-ink-2: #B3B5DA;
+  --c-ink-inv: #0C0D1C;
+  --c-accent: #FF5DBA;
+  --c-on-accent: #1A0613;
+  --c-accent-soft: #3E1736;
+  --c-focus: #FF5DBA;
+  --c-ok: #45E39D;
+  --c-ok-soft: #0E3528;
+  --c-bad: #FF7B4A;
+  --c-bad-soft: #43190B;
+  --c-unsure: #FFC94D;
+  --c-unsure-soft: #3D2E0C;
+  --c-na: #A6A9CF;
+  --c-na-soft: #222546;
+  --c-panel: #07081A;
+  --c-on-panel: #F6F4FF;
+  --c-on-panel-2: #B3B5DA;
+  --c-panel-line: #24264A;
+  --c-p-ok: #45E39D;
+  --c-p-unsure: #FFC94D;
+  --c-p-bad: #FF7B4A;
+  --c-p-accent: #FF5DBA;
+  --c-p-na: #A6A9CF;
+  --c-fret: #07081A;
+  --c-fret-line: #5A5D8C;
+  --c-dg-board: #07081A;
+  --c-dg-fret: #6A6EA3;
+  --c-dg-str: #9EA1CC;
+  --c-dg-nut: #F6F4FF;
+  --c-dg-dot: #FF5DBA;
+  --c-dg-dot-text: #1A0613;
+  --c-dg-open: #F6F4FF;
+  --c-dg-label: #B3B5DA;
+  --c-tab-bg: #07081A;
+  --c-tab-fg: #B3B5DA;
+  --c-tab-on: #FF5DBA;
+  --c-tab-line: #24264A;
+  --c-tab-mark: #FF5DBA;
+  --c-dg-line: var(--c-dg-fret);
+  --c-needle: var(--c-ink);
+  --c-zone: var(--c-ok-soft);
+  --c-easy-mark: var(--c-unsure);
+  --c-page: #0C0D1C;
   --c-scrim: rgba(0, 0, 0, .6);
 }
 
