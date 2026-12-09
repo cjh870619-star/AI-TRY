@@ -1,1 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#1f6f5c"/><circle cx="26" cy="40" r="14" fill="#f4e3c1"/><circle cx="26" cy="40" r="4" fill="#1f6f5c"/><rect x="34" y="10" width="6" height="28" rx="2" transform="rotate(30 37 24)" fill="#f4e3c1"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<!-- 7차 앱 아이콘(C 무대 조명): 어두운 무대 판 + 발광 LED 칸 튜너. 가운데 초록 윤곽 칸 = 맞음 자리, 자홍 칸 = 지금 음 -->
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1B1D3F"/><stop offset="1" stop-color="#07081A"/></linearGradient>
+<radialGradient id="spot" cx=".5" cy=".18" r=".62"><stop offset="0" stop-color="#ffffff" stop-opacity=".16"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient>
+<filter id="g" x="-80%" y="-30%" width="260%" height="160%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" fill="url(#bg)"/>
+<rect width="512" height="512" fill="url(#spot)"/>
+<path d="M256 150l17 22h-34z" fill="#45E39D"/>
+<rect x="65.0" y="239.0" width="30" height="122" rx="9" fill="#ffffff" opacity=".12"/><rect x="109.0" y="233.0" width="30" height="134" rx="9" fill="#ffffff" opacity=".12"/><rect x="153.0" y="227.0" width="30" height="146" rx="9" fill="#ffffff" opacity=".12"/><rect x="197.0" y="221.0" width="30" height="158" rx="9" fill="#ffffff" opacity=".12"/><rect x="241.0" y="185.0" width="30" height="230" rx="9" fill="none" stroke="#45E39D" stroke-width="7"/><rect x="285.0" y="221.0" width="30" height="158" rx="9" fill="#FF5DBA" opacity=".45"/><rect x="329.0" y="227.0" width="30" height="146" rx="9" fill="#FF5DBA" filter="url(#g)"/><rect x="373.0" y="233.0" width="30" height="134" rx="9" fill="#ffffff" opacity=".12"/><rect x="417.0" y="239.0" width="30" height="122" rx="9" fill="#ffffff" opacity=".12"/>
+</svg>

@@ -1,6 +1,6 @@
 /* 5차 U4(개발팀 K): 기본 곡집 — 라이브러리 분류 칩·난이도 표시, 곡 화면 출처, 설정 개인 가져오기. 공용 app.css와 따로 둔다 */
 .sb-cats .known-chip { display: inline-flex; align-items: center; gap: 4px; }
-.sb-n { font-weight: 500; opacity: .8; font-size: 12px; }
+.sb-n { font-weight: 500; font-size: 12px; } /* 7차: 흐림(opacity .8) 제거 — 12px 글자 대비 4.5 확보 */
 .known-chip[aria-checked="true"] .sb-n { opacity: 1; }
 
 .row .t-line { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
@@ -38,3 +38,5 @@
 .sheetmusic { overflow-x: visible; }
 .sheetmusic .ln { white-space: normal; display: flex; flex-wrap: wrap; align-items: flex-start; row-gap: 4px; }
 .sheetmusic .cw { white-space: pre-wrap; max-width: 100%; overflow-wrap: anywhere; }
+/* 7차 D2-0: 곡 출처 펼침 안의 확인표 링크도 누름 영역 44pt */
+[data-testid="song-credit-detail"] a, a[data-testid="licenses-link"] { display: inline-flex; align-items: center; min-height: 44px; }

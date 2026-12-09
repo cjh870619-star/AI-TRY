@@ -93,3 +93,39 @@ describe('첫 화면 깜빡임 방지 스크립트(public/theme-boot.js)', () =>
     expect(head.indexOf('theme-boot.js')).toBeLessThan(html.indexOf('src/main.tsx'));
   });
 });
+
+describe('설정 화면 「화면 스타일」 묶음(정적 렌더)', async () => {
+  const { h } = await import('preact');
+  const { renderToString } = await import('preact-render-to-string');
+  const { JSDOM } = await import('jsdom');
+  const { SettingsScreen, styleKeyTarget } = await import('../../src/ui/SettingsScreen.tsx');
+  const render = (settings: Record<string, unknown>) => new JSDOM(`<body>${renderToString(h(SettingsScreen, {
+    settings: { tuning: 'standard', a4: 440, hand: 'right', ...settings } as never, onSettings() {}, storeKind: 'indexeddb', persist: null,
+    calibration: undefined, calibrationCount: 0, onClearAll: async () => {}, onCalibrate() {}, onClearCalibrations: async () => {}, onRecordMode() {}, onLicenses() {},
+  }))}</body>`).window.document;
+  it('미리보기 카드 3장(라디오), 기본 C 선택, 선택된 카드만 탭 이동 대상', () => {
+    const d = render({});
+    const group = d.querySelector('[data-testid="set-style"]')!;
+    expect(group.getAttribute('role')).toBe('radiogroup');
+    const cards = [...group.querySelectorAll('[role="radio"]')];
+    expect(cards.map((c) => c.getAttribute('data-testid'))).toEqual(['set-style-A', 'set-style-B', 'set-style-C']);
+    expect(cards.map((c) => c.getAttribute('aria-checked'))).toEqual(['false', 'false', 'true']);
+    expect(cards.map((c) => c.getAttribute('tabindex'))).toEqual(['-1', '-1', '0']);
+    for (const c of cards) expect(c.querySelector('svg[aria-hidden="true"]')).not.toBeNull(); // 작은 견본(장식)
+  });
+  it('밝기: 시스템 따름·라이트·다크, 저장값 반영', () => {
+    const d = render({ style: 'B', scheme: 'dark' });
+    expect(d.querySelector('[data-testid="set-style-B"]')!.getAttribute('aria-checked')).toBe('true');
+    const seg = d.querySelector('[data-testid="set-scheme"]')!;
+    expect([...seg.querySelectorAll('[role="radio"]')].map((b) => b.textContent)).toEqual(['시스템 따름', '라이트', '다크']);
+    expect(seg.querySelector('[aria-checked="true"]')!.textContent).toBe('다크');
+  });
+  it('화살표 키: 다음·이전으로 이동, 끝에서 돌아감, 다른 키는 무시', () => {
+    expect(styleKeyTarget('A', 'ArrowRight')).toBe('B');
+    expect(styleKeyTarget('A', 'ArrowDown')).toBe('B');
+    expect(styleKeyTarget('C', 'ArrowRight')).toBe('A');
+    expect(styleKeyTarget('A', 'ArrowLeft')).toBe('C');
+    expect(styleKeyTarget('B', 'ArrowUp')).toBe('A');
+    expect(styleKeyTarget('B', 'Enter')).toBeNull();
+  });
+});

@@ -121,7 +121,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
         {banner}
         {onHistory ? (
           <button type="button" class="hist-open" data-testid="open-history" onClick={onHistory}>
-            <Icon id="i-wait" /><span class="grow">연습 기록</span><span class="chev" aria-hidden="true">›</span>
+            <Icon id="i-wait" /><span class="grow">연습 기록</span><Icon id="i-chev" class="chev" />
           </button>
         ) : null}
         <label class="search">

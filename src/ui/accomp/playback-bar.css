@@ -2,11 +2,11 @@
 .pb { font-family: var(--font-ui); }
 .pb .num { font-variant-numeric: tabular-nums; }
 
-/* 접힘: 반전 색(라이트 남색 바탕/흰 글자, 다크 밝은 바탕/어두운 글자) */
+/* 접힘: 판 색(7차 D2-0: --c-panel — 다크에서도 흰 판이 뜨지 않게. 모양 다듬기는 D2-3) */
 .pb-mini, .pb-resume {
   display: flex; align-items: center; gap: 10px; min-height: var(--hit-xl);
-  padding: var(--sp-2); border-radius: var(--r-m);
-  background: var(--c-ink); color: var(--c-ink-inv); box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+  padding: var(--sp-2); border-radius: var(--r-bar);
+  background: var(--c-panel); color: var(--c-on-panel); box-shadow: var(--shadow-bar);
 }
 .pb-resume { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .pb-resume b { display: block; font-size: var(--fs-body); font-weight: var(--fw-heavy); }
@@ -14,7 +14,7 @@
 .pb-play {
   width: var(--hit-l); height: var(--hit-l); border-radius: 50%; flex: none; border: 0; cursor: pointer;
   display: flex; align-items: center; justify-content: center;
-  background: var(--c-ink-inv); color: var(--c-ink);
+  background: var(--c-on-panel); color: var(--c-panel);
 }
 .pb-play svg { width: 28px; height: 28px; }
 .pb-grow { flex: 1; min-width: 0; }
@@ -25,7 +25,7 @@
 .pb-tag { padding: 1px 6px; border-radius: var(--r-xs); border: 1px solid currentColor; font-size: 12px; }
 .pb-icon {
   width: var(--hit); height: var(--hit); min-width: var(--hit-min); flex: none; border: 0; border-radius: var(--r-s);
-  background: transparent; color: var(--c-ink-inv); display: flex; align-items: center; justify-content: center; cursor: pointer;
+  background: transparent; color: var(--c-on-panel); display: flex; align-items: center; justify-content: center; cursor: pointer;
 }
 .pb-icon svg { width: 24px; height: 24px; }
 .pb-expand.on svg { transform: rotate(180deg); }

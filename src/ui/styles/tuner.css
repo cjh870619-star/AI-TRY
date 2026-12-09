@@ -15,7 +15,7 @@
 .strings li > button.on { background: var(--c-accent-soft); border-color: var(--c-accent); }
 .readout { text-align: center; }
 .readout .ruler { display: block; background: var(--c-surface); border-radius: var(--r-m); padding: 8px 0 4px; }
-.readout.inactive { opacity: .55; }
+.readout.inactive { opacity: 1; } /* 7차 D2-0: 흐림(opacity .55)은 글자 대비 4.5 미달 → 대기 표시는 글자색(na)과 점선 바늘로. 대기 화면 다듬기는 D2-1 */
 .note { font-family: var(--font-display); font-size: var(--fs-far-xl); font-weight: var(--fw-heavy); line-height: var(--lh-tight); font-variant-numeric: tabular-nums; }
 .note sub { font-size: .3em; font-weight: var(--fw-bold); color: var(--c-ink-2); vertical-align: baseline; margin-left: .05em; }
 .status { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: var(--fs-far-m); font-weight: var(--fw-bold); }

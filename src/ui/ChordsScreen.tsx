@@ -30,7 +30,7 @@ export function DifficultyLabel({ level }: { level: number }) {
 
 /** 할 줄 아는 코드 작은 표시(별 + 글자, 색만으로 구분하지 않음) */
 function KnownMark() {
-  return <span class="known-mark"><span aria-hidden="true">★</span>할 줄 앎</span>;
+  return <span class="known-mark"><Icon id="i-star-fill" /><span class="vh" aria-hidden="true">★</span>할 줄 앎</span>;
 }
 
 function ChordRows({ names, hit, lefty, onChord, testid, known }: { names: string[]; hit?: string | null; lefty: boolean; onChord: (n: string) => void; testid: string; known?: Set<string> }) {
@@ -82,7 +82,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
       <div class="body">
         {onDrill ? (
           <button type="button" class="drill-card" data-testid="drill-card" onClick={onDrill}>
-            <span class="dc-ic" aria-hidden="true">⇄</span>
+            <span class="dc-ic" aria-hidden="true"><Icon id="i-swap" /></span>
             <span class="grow"><b>코드 전환 연습</b><small>메트로놈에 맞춰 두 코드를 번갈아 바꿔 칩니다</small></span>
             <Icon id="i-play" />
           </button>
@@ -118,7 +118,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
                 <div class="stage-row">
                   <h2 class="stage-h">{st.title} <small>{st.sub}</small></h2>
                   {knownSet && onKnownMany ? (st.names.every(isKnown)
-                    ? <span class="known-mark stage-all" data-testid={`stage-known-${si}`}><span aria-hidden="true">★</span>모두 할 줄 앎</span>
+                    ? <span class="known-mark stage-all" data-testid={`stage-known-${si}`}><Icon id="i-star-fill" /><span class="vh" aria-hidden="true">★</span>모두 할 줄 앎</span>
                     : <button type="button" class="btn ghost known-stage-btn" data-testid={`stage-known-${si}`} aria-label={`${st.title} ${st.names.map(displayName).join(', ')} 모두 할 줄 앎으로 표시`} onClick={() => onKnownMany(st.names)}>이 단계 모두 할 줄 앎</button>
                   ) : null}
                 </div>
@@ -228,12 +228,12 @@ export function ChordDetailScreen({ name, shapeIndex, settings, backLabel, onSha
           <div class="known-actions">
             {onKnown ? (
               <button type="button" class={`btn known-toggle${known ? ' on' : ''}`} data-testid="known-toggle" aria-pressed={!!known} onClick={() => onKnown(!known)}>
-                <span class="star" aria-hidden="true">{known ? '★' : '☆'}</span>할 줄 앎
+                <Icon id={known ? 'i-star-fill' : 'i-star'} /><span class="vh" aria-hidden="true">{known ? '★' : '☆'}</span>할 줄 앎
               </button>
             ) : null}
             {onDrill ? (
               <button type="button" class="btn" data-testid="drill-from-chord" onClick={() => { stopChordSound(); setPlaying(null); onDrill(); }}>
-                <span aria-hidden="true">⇄</span>이 코드로 전환 연습
+                <Icon id="i-swap" />이 코드로 전환 연습
               </button>
             ) : null}
           </div>

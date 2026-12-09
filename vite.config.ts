@@ -56,6 +56,12 @@ function thirdPartyLicenses(): Plugin {
         out.push('='.repeat(72), `${name} ${version} — ${license}`, '='.repeat(72), text, '');
         listed.add(name);
       }
+      // 7차: 화면 스타일 글꼴(src/ui/fonts, OFL 1.1)도 같은 고지에 싣는다
+      const fontDir = join(root, 'src/ui/fonts');
+      for (const f of existsSync(fontDir) ? readdirSync(fontDir).filter((n) => /^OFL-.*\.txt$/.test(n)).sort() : []) {
+        const name = f.replace(/^OFL-|\.txt$/g, '');
+        out.push('='.repeat(72), `글꼴 ${name} — OFL-1.1`, '='.repeat(72), readFileSync(join(fontDir, f), 'utf8').trim(), '');
+      }
       this.emitFile({ type: 'asset', fileName: 'THIRD_PARTY_LICENSES.txt', source: out.join('\n') });
     },
     closeBundle: {
@@ -93,8 +99,9 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        background_color: '#EEF2F6',
-        theme_color: '#2A43C4',
+        // 7차: 앱 아이콘·시작 화면은 C(무대 조명) 기준 하나
+        background_color: '#0C0D1C',
+        theme_color: '#0C0D1C',
         icons: [
           // iOS는 PNG를 쓴다(WebKit 256429: SVG가 있으면 PNG를 안 고르는 경우가 있어 PNG를 앞에 둠, QA r2 신11)
           { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -103,7 +110,11 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,txt}'],
+        // 7차: 글꼴은 기본 스타일 C 글꼴만 미리 캐시. A·B 글꼴은 처음 쓸 때 아래 runtimeCaching(CacheFirst)으로 캐시
+        globPatterns: ['**/*.{js,css,html,svg,png,webmanifest,txt}', 'assets/C-*.woff2'],
+        runtimeCaching: [
+          { urlPattern: /\/assets\/[AB]-[^/]+\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'uke-fonts' } },
+        ],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },

@@ -588,7 +588,7 @@ export function App() {
             <button type="button" class="clip-main" onClick={() => void fromClipboard()}>
               <Icon id="i-clip" /><span><b>클립보드에 곡이 있습니다 — 가져오기</b><small>단축어로 복사했다면 누르세요. iOS가 붙여넣기 허용을 묻습니다.</small></span>
             </button>
-            <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}>✕</button>
+            <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}><Icon id="i-close" /></button>
           </div>
         ) : null}
         <TabBar tab={tab} onChange={(t) => { setTab(t); setFocusPersonal(false); setScreen({ kind: 'tab' }); }} />
