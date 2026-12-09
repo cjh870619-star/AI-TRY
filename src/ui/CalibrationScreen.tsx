@@ -240,7 +240,7 @@ export function CalibrationScreen({ settings, onSave, onClose, onTuner }: {
             <div>
               <div class="field-row"><b>입력 크기</b><span class="muted num">{level > -100 ? `${Math.round(level)} dBFS` : '–'}</span></div>
               <div class="meter"><i style={{ width: pct(level) }} />{st?.noiseDb != null ? <b style={{ left: pct(st.noiseDb) }} title="잡음 바닥" /> : null}</div>
-              <p class="foot-note">검은 선은 방금 잰 조용할 때 소리 크기입니다.</p>
+              <p class="foot-note">기준선은 방금 잰 조용할 때 소리 크기입니다.</p>
             </div>
             {st?.quietNoisy ? <Banner kind="unsure" title="주변이 조금 시끄럽습니다">가장 조용했던 2초로 쟀습니다. 판정이 불확실로 나오면 조용한 곳에서 다시 보정하세요.</Banner> : null}
             {cur >= 0 && strings[cur]!.needsTuning ? (

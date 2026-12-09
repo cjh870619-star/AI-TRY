@@ -206,3 +206,6 @@ button { font: inherit; color: inherit; }
 .pv-C .pv-bg { fill: var(--c-pv-bg); } .pv-C .pv-note { fill: var(--c-pv-ink); font-family: -apple-system, "Helvetica Neue", sans-serif; font-weight: 800; }
 .pv-C .pv-led { fill: var(--c-pv-led); } .pv-C .pv-led.mid { fill: none; stroke: #45E39D; stroke-width: 1.2; } .pv-C .pv-led.on { fill: #FFC94D; opacity: .5; } .pv-C .pv-led.head { opacity: 1; }
 .pv-C .pv-board { fill: #ffffff10; } .pv-C .pv-fret { stroke: #6A6EA3; stroke-width: .7; } .pv-C .pv-str { stroke: #9EA1CC; stroke-width: .7; } .pv-C .pv-nut { stroke: #F6F4FF; stroke-width: 2; } .pv-C .pv-dot { fill: #FF5DBA; }
+
+/* 7차 PM 통합: 코드 이름 ♭·♯ 조판(근음 칩과 같은 값) */
+.cn .acc { display: inline-block; font-family: var(--font-ui); font-weight: var(--fw-semibold); font-size: .72em; line-height: 1; vertical-align: .42em; margin-left: .03em; letter-spacing: 0; }

@@ -70,7 +70,8 @@ export function Stepper({ value, unit, min, max, onChange, downLabel, upLabel, f
 export function ChordText({ display, class: cls }: { display: string; class?: string }) {
   const m = /^([A-G][♯♭]?)(m(?!aj))?(.*)$/.exec(display);
   if (!m) return <span class={`cn ${cls ?? ''}`}>{display}</span>;
-  return <span class={`cn ${cls ?? ''}`}>{m[1]}{m[2] ?? ''}{m[3] ? <i>{m[3]}</i> : null}</span>;
+  const root = m[1].length > 1 ? <>{m[1][0]}<span class="acc">{m[1].slice(1)}</span></> : m[1];
+  return <span class={`cn ${cls ?? ''}`}>{root}{m[2] ?? ''}{m[3] ? <i>{m[3]}</i> : null}</span>;
 }
 
 export function signed(n: number): string {

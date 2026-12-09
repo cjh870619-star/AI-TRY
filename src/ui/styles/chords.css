@@ -163,7 +163,7 @@
 .known-chip { flex: none; min-height: var(--hit-min); padding: 0 10px; border-radius: var(--r-pill); border: var(--stroke) solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-bold); cursor: pointer; }
 .known-chip[aria-checked="true"] { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
 .known-hint { margin: 0; padding: 10px 12px; border-radius: var(--r-s); background: var(--c-surface); color: var(--c-ink-2); font-size: var(--fs-small); font-weight: var(--fw-bold); }
-.learn-chord { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; min-height: var(--hit-min); padding: 4px 8px; border-radius: var(--r-s); border: var(--stroke) solid var(--c-accent); background: var(--c-accent-soft); color: var(--c-accent); font: inherit; cursor: pointer; }
+.learn-chord { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 64px; min-height: var(--hit-min); padding: 4px 8px; border-radius: var(--r-s); border: 1px solid transparent; background: var(--c-accent-soft); color: var(--c-accent); font: inherit; cursor: pointer; }
 .learn-chord small { font-size: var(--fs-caption); font-weight: var(--fw-bold); }
 .learn-chord .cn { font-size: 20px; font-weight: var(--fw-heavy); }
 /* 코드 탭 맨 위: 코드 전환 연습 카드 */
