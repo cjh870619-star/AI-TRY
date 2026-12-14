@@ -1,0 +1,26 @@
+{
+  "name": "plant-note",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "식물 노트 — 내 식물 이름·관리법·물 준 기록을 기기 안에 저장하는 PWA 시험판",
+  "scripts": {
+    "dev": "vite",
+    "check:catalog": "node scripts/check-catalog.mjs",
+    "build": "node scripts/check-catalog.mjs && vite build && node scripts/make-preview.mjs",
+    "preview": "node scripts/serve.mjs",
+    "preview:single": "node scripts/make-preview.mjs",
+    "test": "TZ=America/Los_Angeles vitest run",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run build && playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "fake-indexeddb": "^6.2.9",
+    "ical.js": "^2.2.1",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

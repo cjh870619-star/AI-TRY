@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="식물 노트 앱 아이콘">
+  <title>식물 노트</title>
+  <!-- 바탕: 쪽빛(indigo) 정사각 전면. iOS가 모서리를 깎으므로 둥근 모서리·투명 영역 없음 -->
+  <rect width="1024" height="1024" fill="#2C3E7A"/>
+  <!-- 온실 아치 창(시그니처 모양) -->
+  <path d="M262 852V452a250 250 0 0 1 500 0v400z" fill="#F1F3EE"/>
+  <!-- 새순색 바닥 띠: 흙/창틀 -->
+  <rect x="262" y="790" width="500" height="62" fill="#CFE36A"/>
+  <!-- 잎자루 -->
+  <path d="M512 790V700" stroke="#2E6338" stroke-width="22" stroke-linecap="round"/>
+  <!-- 갈라진 잎(몬스테라형) 하나: 180px에서도 실루엣이 읽히도록 크게 -->
+  <g transform="translate(512 712) scale(5.4)">
+    <path d="M0 0C-27-3-41-29-27-49c8-11 20-11 27-3 7-8 19-8 27 3C41-29 27-3 0 0z" fill="#2E6338"/>
+    <g fill="none" stroke="#F1F3EE" stroke-width="3.2" stroke-linecap="round">
+      <path d="M-3-12L-33-17M-3-25L-38-33M-3-37L-25-48"/>
+      <path d="M3-12L33-17M3-25L38-33M3-37L25-48"/>
+    </g>
+  </g>
+</svg>

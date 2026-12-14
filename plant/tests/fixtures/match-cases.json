@@ -1,0 +1,282 @@
+[
+ {
+  "input": "Monstera deliciosa",
+  "expectedMatch": "species",
+  "expectedIds": [
+   "monstera-deliciosa"
+  ],
+  "note": "현재 학명"
+ },
+ {
+  "input": "Monstera borsigiana",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "monstera-deliciosa"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Epipremnum aureum",
+  "expectedMatch": "species",
+  "expectedIds": [
+   "epipremnum-aureum"
+  ],
+  "note": "현재 학명"
+ },
+ {
+  "input": "Scindapsus aureus",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "epipremnum-aureum"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Pothos aureus",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "epipremnum-aureum"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Sansevieria trifasciata",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "dracaena-trifasciata"
+  ],
+  "note": "이전 학명(산세베리아)"
+ },
+ {
+  "input": "dracaena  trifasciata",
+  "expectedMatch": "species",
+  "expectedIds": [
+   "dracaena-trifasciata"
+  ],
+  "note": "소문자·공백 정규화"
+ },
+ {
+  "input": "Sansevieria cylindrica",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "dracaena-angolensis"
+  ],
+  "note": "이전 학명(스투키)"
+ },
+ {
+  "input": "Zamioculcas zamiifolia",
+  "expectedMatch": "species",
+  "expectedIds": [
+   "zamioculcas-zamiifolia"
+  ],
+  "note": "현재 학명"
+ },
+ {
+  "input": "Ficus pandurata",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "ficus-lyrata"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Dracaena deremensis",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "dracaena-fragrans"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Dracaena fragrans 'Massangeana'",
+  "expectedMatch": "species",
+  "expectedIds": [
+   "dracaena-fragrans"
+  ],
+  "note": "재배품종 표기 제거"
+ },
+ {
+  "input": "Neanthe bella",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "chamaedorea-elegans"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Dypsis lutescens",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "chrysalidocarpus-lutescens"
+  ],
+  "note": "이전 학명(ASPCA·Pl@ntNet이 쓸 수 있음)"
+ },
+ {
+  "input": "Calathea makoyana",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "goeppertia-makoyana"
+  ],
+  "note": "이전 학명(농사로 표기)"
+ },
+ {
+  "input": "Dieffenbachia amoena",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "dieffenbachia-seguine"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Cupressus macrocarpa",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "hesperocyparis-macrocarpa"
+  ],
+  "note": "이전 학명(율마)"
+ },
+ {
+  "input": "Cupressus macrocarpa 'Goldcrest Wilma'",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "hesperocyparis-macrocarpa"
+  ],
+  "note": "품종 제거 후 동의어"
+ },
+ {
+  "input": "Rosmarinus officinalis",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "salvia-rosmarinus"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Echinocactus grusonii",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "kroenleinia-grusonii"
+  ],
+  "note": "이전 학명(금호)"
+ },
+ {
+  "input": "Pelargonium x hortorum",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "pelargonium-x-hybridum"
+  ],
+  "note": "잡종 기호 x→× + 이전 학명"
+ },
+ {
+  "input": "Pelargonium × hybridum",
+  "expectedMatch": "species",
+  "expectedIds": [
+   "pelargonium-x-hybridum"
+  ],
+  "note": "현재 학명, × 기호"
+ },
+ {
+  "input": "Begonia semperflorens",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "begonia-cucullata"
+  ],
+  "note": "이전 학명(농사로 표기)"
+ },
+ {
+  "input": "Saintpaulia ionantha",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "streptocarpus-ionanthus"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Poinsettia pulcherrima",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "euphorbia-pulcherrima"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Hortensia macrophylla",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "hydrangea-macrophylla"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Cyclaminus persica",
+  "expectedMatch": "synonym",
+  "expectedIds": [
+   "cyclamen-persicum"
+  ],
+  "note": "이전 학명"
+ },
+ {
+  "input": "Hoya carnosa var. compacta",
+  "expectedMatch": "speciesKey",
+  "expectedIds": [
+   "hoya-carnosa"
+  ],
+  "note": "변종 차이만 있음(규칙 3)"
+ },
+ {
+  "input": "Phalaenopsis amabilis",
+  "expectedMatch": "species",
+  "expectedIds": [
+   "phalaenopsis-amabilis"
+  ],
+  "note": "현재 학명"
+ },
+ {
+  "input": "Phalaenopsis aphrodite",
+  "expectedMatch": "genus",
+  "expectedIds": [
+   "phalaenopsis-amabilis"
+  ],
+  "note": "속 일치(시판 호접란 대부분)"
+ },
+ {
+  "input": "Pachira glabra",
+  "expectedMatch": "genus",
+  "expectedIds": [
+   "pachira-aquatica"
+  ],
+  "note": "속 일치"
+ },
+ {
+  "input": "Goeppertia orbifolia",
+  "expectedMatch": "genus",
+  "expectedIds": [
+   "goeppertia-makoyana"
+  ],
+  "note": "속 일치(다른 칼라테아)"
+ },
+ {
+  "input": "Sansevieria kirkii",
+  "expectedMatch": "genus",
+  "expectedIds": [
+   "dracaena-trifasciata",
+   "dracaena-angolensis"
+  ],
+  "note": "속 일치가 2개 항목에 걸림(genusSynonyms 공유) — 개발팀 처리 방식 결정 필요"
+ },
+ {
+  "input": "Ficus benjamina",
+  "expectedMatch": "genus",
+  "expectedIds": [
+   "ficus-elastica",
+   "ficus-lyrata"
+  ],
+  "note": "속 일치가 2개 항목에 걸림 — 개발팀 처리 방식 결정 필요"
+ },
+ {
+  "input": "Alocasia macrorrhizos",
+  "expectedMatch": "none",
+  "expectedIds": [],
+  "note": "도감에 없음"
+ }
+]

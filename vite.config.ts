@@ -118,6 +118,8 @@ export default defineConfig({
           { urlPattern: /\/assets\/[AB]-[^/]+\.woff2$/, handler: 'CacheFirst', options: { cacheName: 'uke-fonts' } },
         ],
         navigateFallback: 'index.html',
+        // 식물 노트(plant/)는 같은 저장소의 별도 앱 — 우쿨렐레 서비스워커가 그 주소를 가로채지 않게 제외
+        navigateFallbackDenylist: [/\/plant(\/|$)/],
         cleanupOutdatedCaches: true,
       },
     }),

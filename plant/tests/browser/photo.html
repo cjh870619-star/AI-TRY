@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>E5 사진 처리 브라우저 검사</title>
+<script type="module">
+import { processPhoto, jpegHasExif } from '/src/lib/photo.js';
+window.runPhoto = async (url) => {
+  const blob = await (await fetch(url)).blob();
+  const out = await processPhoto(new File([blob], 'x.jpg', { type: blob.type }));
+  const info = async (b) => {
+    const buf = await b.arrayBuffer();
+    const bmp = await createImageBitmap(b);
+    const c = new OffscreenCanvas(bmp.width, bmp.height);
+    const g = c.getContext('2d');
+    g.drawImage(bmp, 0, 0);
+    const px = (x, y) => [...g.getImageData(Math.floor(x * bmp.width), Math.floor(y * bmp.height), 1, 1).data].slice(0, 3);
+    return { w: bmp.width, h: bmp.height, exif: jpegHasExif(buf), type: b.type, gps: new TextDecoder('latin1').decode(buf).includes('GPS'), top: px(0.5, 0.15), bottom: px(0.5, 0.85) };
+  };
+  return { identify: await info(out.identify), main: await info(out.main), thumb: await info(out.thumb), src: { exif: jpegHasExif(await blob.arrayBuffer()) } };
+};
+window.runBad = async (url) => {
+  const blob = await (await fetch(url)).blob();
+  try { await processPhoto(new File([blob], 'x.jpg')); return 'ok'; } catch (e) { return e.kind || e.name; }
+};
+window.ready = true;
+</script>

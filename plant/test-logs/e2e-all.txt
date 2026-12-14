@@ -1,0 +1,138 @@
+
+Running 131 tests using 1 worker
+
+[1/131] tests/e2e/e5-photo.spec.js:7:1 › EXIF(GPS·방향 6) 사진 → 출력 3종 모두 EXIF·GPS 없음, 세로로 바로 섬
+[2/131] tests/e2e/e5-photo.spec.js:26:1 › 작은 사진(짧은 변 1200)은 확대하지 않음
+[3/131] tests/e2e/e5-photo.spec.js:36:1 › 이미지가 아닌 파일 → unreadable
+[4/131] tests/e2e/e5-photo.spec.js:42:1 › 큰 사진 4032×3024 → 판별·저장 1707×1280, 썸네일 320×240
+[5/131] tests/e2e/flows.spec.js:8:3 › 흐름 ① 사진으로 이름 찾기 → 후보 → 등록 (시연 모드) › 하단 탭에서 시작: 3단계 이내, 등록 후 관리법이 첫 화면에 보임
+[6/131] tests/e2e/flows.spec.js:44:3 › 흐름 ① 사진으로 이름 찾기 → 후보 → 등록 (시연 모드) › 오늘 화면 버튼에서 시작해도 3단계
+[7/131] tests/e2e/flows.spec.js:54:3 › 흐름 ① 사진으로 이름 찾기 → 후보 → 등록 (시연 모드) › 같은 무리(속 일치) 후보에서 스투키를 골라 등록
+[8/131] tests/e2e/flows.spec.js:64:3 › 흐름 ① 사진으로 이름 찾기 → 후보 → 등록 (시연 모드) › 1순위가 가능성 낮음: 렌즈 안내 펼침 + 확인 대화상자 1회(4단계, 기획서 예외)
+[9/131] tests/e2e/flows.spec.js:78:3 › 흐름 ① 사진으로 이름 찾기 → 후보 → 등록 (시연 모드) › 후보 카드를 길게 누르면 일치 정도(%)
+[10/131] tests/e2e/flows.spec.js:89:3 › 흐름 ① 사진으로 이름 찾기 → 후보 → 등록 (시연 모드) › ①-보조: 이름 모르고 먼저 등록(내 식물 [+] → 1탭 저장)
+[11/131] tests/e2e/flows.spec.js:101:3 › 흐름 ① 사진으로 이름 찾기 → 후보 → 등록 (시연 모드) › 도감에 없는 후보 [이 이름으로 등록] → 도감에 없음 표시
+[12/131] tests/e2e/flows.spec.js:115:3 › 흐름 ② 오늘 물 줄 식물 확인 → 물 준 기록 › 앱 열기 → [물 줬어요] 1단계, 다음 날짜 갱신, 되돌리기
+[13/131] tests/e2e/flows.spec.js:135:3 › 흐름 ② 오늘 물 줄 식물 확인 → 물 준 기록 › [아직 젖어 있어요] → 이틀 뒤, [모두 물 줬어요] → 빈 상태
+[14/131] tests/e2e/flows.spec.js:147:3 › 흐름 ③ 내 식물 관리법 보기 › 카드 탭 1번 → 관리법 요약이 첫 화면, [관리법 전체 보기] → 도감 상세
+[15/131] tests/e2e/flows.spec.js:163:3 › 흐름 ③ 내 식물 관리법 보기 › 내 식물 탭에서 시작해도 1단계
+[16/131] tests/e2e/flows.spec.js:175:5 › 이름 찾기 오류·설정 없음(2-6) › 시연 오류 notfound
+[17/131] tests/e2e/flows.spec.js:175:5 › 이름 찾기 오류·설정 없음(2-6) › 시연 오류 limit
+[18/131] tests/e2e/flows.spec.js:175:5 › 이름 찾기 오류·설정 없음(2-6) › 시연 오류 timeout
+[19/131] tests/e2e/flows.spec.js:175:5 › 이름 찾기 오류·설정 없음(2-6) › 시연 오류 unavailable
+[20/131] tests/e2e/flows.spec.js:175:5 › 이름 찾기 오류·설정 없음(2-6) › 시연 오류 server
+[21/131] tests/e2e/flows.spec.js:187:3 › 이름 찾기 오류·설정 없음(2-6) › 오프라인 → 전송 안 하고 E-01
+[22/131] tests/e2e/flows.spec.js:197:3 › 이름 찾기 오류·설정 없음(2-6) › 키가 비어 있고 시연 모드가 아니면 "설정이 아직 안 됐어요" + 렌즈 안내, 외부 전송 없음
+[23/131] tests/e2e/flows.spec.js:208:3 › 이름 찾기 오류·설정 없음(2-6) › 읽을 수 없는 사진 → E-08
+[24/131] tests/e2e/flows.spec.js:214:3 › 이름 찾기 오류·설정 없음(2-6) › 사진 6장 → 앞 5장만, 안내 문구
+[25/131] tests/e2e/flows.spec.js:224:3 › 이름 모름 → 나중에 이름 정하기(2-8) › 상세 [이름 찾기] → 저장된 사진으로 바로 판별 → 같은 식물에 이름이 붙고 기록 유지
+[26/131] tests/e2e/flows.spec.js:238:3 › 이름 모름 → 나중에 이름 정하기(2-8) › 렌즈 안내 [도감에서 찾기] → 검색 → [이 식물로 정하기]
+[27/131] tests/e2e/flows.spec.js:254:3 › 기록·주기·백업·캘린더 › 기록 추가 시트: 비료 기록, 미래 날짜 막기
+[28/131] tests/e2e/flows.spec.js:264:3 › 기록·주기·백업·캘린더 › 주기 바꾸기: 10일 저장 → 내가 정한 주기, 되돌리기
+[29/131] tests/e2e/flows.spec.js:277:3 › 기록·주기·백업·캘린더 › 백업 만들기 → 모두 지움 → 불러오기(합치기) 왕복
+[30/131] tests/e2e/flows.spec.js:292:3 › 기록·주기·백업·캘린더 › 손상된 백업 파일 → 거부, 데이터 그대로
+[31/131] tests/e2e/flows.spec.js:300:3 › 기록·주기·백업·캘린더 › 캘린더 .ics 내려받기(Blob 링크)
+[32/131] tests/e2e/flows.spec.js:315:1 › 하단 탭 4개가 모든 주요 화면에 보임 + 금지 기능 없음
+[33/131] tests/e2e/offline.spec.js:5:1 › 서비스워커 저장 후 오프라인에서 열림(하위 경로 /plant-note/)
+[34/131] tests/e2e/preview.spec.js:11:1 › 미리보기 파일: 외부 참조 없음(정적 검사)
+[35/131] tests/e2e/preview.spec.js:20:1 › 미리보기 파일: 요청은 파일 자신과 data:/blob: 뿐, 시연 흐름 ① 동작, 기록 저장
+tests/e2e/preview.spec.js:20:1 › 미리보기 파일: 요청은 파일 자신과 data:/blob: 뿐, 시연 흐름 ① 동작, 기록 저장
+요청 기록 5건(파일 자신·data:·blob: 만)
+
+[36/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S1_today
+[37/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S1_today_empty
+[38/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S2_plants
+[39/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S3_detail
+[40/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S3_detail_scrolled
+[41/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S3_unknown
+[42/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S4_photo
+[43/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S4_not_configured
+[44/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S5_candidates
+[45/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S5_candidates_scrolled
+[46/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S5_low
+[47/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S5_low_confirm
+[48/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S5e_notfound
+[49/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S5e_limit
+[50/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S5e_timeout
+[51/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S6_add
+[52/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S7_catalog
+[53/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S8_dex
+[54/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S8_dex_scrolled
+[55/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S9_record_sheet
+[56/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S3b_cycle_sheet
+[57/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S10_settings
+[58/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › S10_settings_scrolled
+[59/131] tests/e2e/shots.spec.js:87:9 › 390x844 light › F2_after_water
+[60/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S1_today
+[61/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S1_today_empty
+[62/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S2_plants
+[63/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S3_detail
+[64/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S3_detail_scrolled
+[65/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S3_unknown
+[66/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S4_photo
+[67/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S4_not_configured
+[68/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S5_candidates
+[69/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S5_candidates_scrolled
+[70/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S5_low
+[71/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S5_low_confirm
+[72/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S5e_notfound
+[73/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S5e_limit
+[74/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S5e_timeout
+[75/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S6_add
+[76/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S7_catalog
+[77/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S8_dex
+[78/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S8_dex_scrolled
+[79/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S9_record_sheet
+[80/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S3b_cycle_sheet
+[81/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S10_settings
+[82/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › S10_settings_scrolled
+[83/131] tests/e2e/shots.spec.js:87:9 › 390x844 dark › F2_after_water
+[84/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S1_today
+[85/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S1_today_empty
+[86/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S2_plants
+[87/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S3_detail
+[88/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S3_detail_scrolled
+[89/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S3_unknown
+[90/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S4_photo
+[91/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S4_not_configured
+[92/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S5_candidates
+[93/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S5_candidates_scrolled
+[94/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S5_low
+[95/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S5_low_confirm
+[96/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S5e_notfound
+[97/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S5e_limit
+[98/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S5e_timeout
+[99/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S6_add
+[100/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S7_catalog
+[101/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S8_dex
+[102/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S8_dex_scrolled
+[103/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S9_record_sheet
+[104/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S3b_cycle_sheet
+[105/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S10_settings
+[106/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › S10_settings_scrolled
+[107/131] tests/e2e/shots.spec.js:87:9 › 375x667 light › F2_after_water
+[108/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S1_today
+[109/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S1_today_empty
+[110/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S2_plants
+[111/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S3_detail
+[112/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S3_detail_scrolled
+[113/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S3_unknown
+[114/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S4_photo
+[115/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S4_not_configured
+[116/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S5_candidates
+[117/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S5_candidates_scrolled
+[118/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S5_low
+[119/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S5_low_confirm
+[120/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S5e_notfound
+[121/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S5e_limit
+[122/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S5e_timeout
+[123/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S6_add
+[124/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S7_catalog
+[125/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S8_dex
+[126/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S8_dex_scrolled
+[127/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S9_record_sheet
+[128/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S3b_cycle_sheet
+[129/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S10_settings
+[130/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › S10_settings_scrolled
+[131/131] tests/e2e/shots.spec.js:87:9 › 375x667 dark › F2_after_water
+  131 passed (2.1m)

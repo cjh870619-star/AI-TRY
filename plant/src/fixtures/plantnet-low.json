@@ -1,0 +1,8 @@
+{
+  "results": [
+    { "score": 0.14, "species": { "scientificNameWithoutAuthor": "Alocasia macrorrhizos", "genus": { "scientificNameWithoutAuthor": "Alocasia" }, "family": { "scientificNameWithoutAuthor": "Araceae" }, "commonNames": ["Giant taro"] } },
+    { "score": 0.09, "species": { "scientificNameWithoutAuthor": "Hedera helix", "genus": { "scientificNameWithoutAuthor": "Hedera" }, "family": { "scientificNameWithoutAuthor": "Araliaceae" }, "commonNames": ["Common ivy"] } }
+  ],
+  "version": "2026-demo",
+  "remainingIdentificationRequests": 31
+}

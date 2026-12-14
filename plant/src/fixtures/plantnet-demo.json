@@ -1,0 +1,59 @@
+{
+  "query": { "project": "all", "images": ["demo"], "organs": ["auto"], "includeRelatedImages": false, "noReject": false },
+  "predictedOrgans": [{ "image": "demo", "filename": "demo.jpg", "organ": "leaf", "score": 0.91 }],
+  "language": "en",
+  "preferedReferential": "k-world-flora",
+  "bestMatch": "Epipremnum aureum (Linden & André) G.S.Bunting",
+  "results": [
+    {
+      "score": 0.82,
+      "species": {
+        "scientificNameWithoutAuthor": "Epipremnum aureum",
+        "scientificNameAuthorship": "(Linden & André) G.S.Bunting",
+        "genus": { "scientificNameWithoutAuthor": "Epipremnum", "scientificNameAuthorship": "Schott", "scientificName": "Epipremnum Schott" },
+        "family": { "scientificNameWithoutAuthor": "Araceae", "scientificNameAuthorship": "", "scientificName": "Araceae" },
+        "commonNames": ["Golden pothos", "Devil's ivy"],
+        "scientificName": "Epipremnum aureum (Linden & André) G.S.Bunting"
+      },
+      "gbif": { "id": "5330776" },
+      "powo": { "id": "87447-1" }
+    },
+    {
+      "score": 0.31,
+      "species": {
+        "scientificNameWithoutAuthor": "Sansevieria kirkii",
+        "scientificNameAuthorship": "Baker",
+        "genus": { "scientificNameWithoutAuthor": "Sansevieria", "scientificNameAuthorship": "Thunb.", "scientificName": "Sansevieria Thunb." },
+        "family": { "scientificNameWithoutAuthor": "Asparagaceae", "scientificNameAuthorship": "", "scientificName": "Asparagaceae" },
+        "commonNames": ["Star sansevieria"],
+        "scientificName": "Sansevieria kirkii Baker"
+      },
+      "gbif": { "id": "2768816" }
+    },
+    {
+      "score": 0.08,
+      "species": {
+        "scientificNameWithoutAuthor": "Alocasia macrorrhizos",
+        "scientificNameAuthorship": "(L.) G.Don",
+        "genus": { "scientificNameWithoutAuthor": "Alocasia", "scientificNameAuthorship": "(Schott) G.Don", "scientificName": "Alocasia (Schott) G.Don" },
+        "family": { "scientificNameWithoutAuthor": "Araceae", "scientificNameAuthorship": "", "scientificName": "Araceae" },
+        "commonNames": ["Giant taro", "Elephant ear"],
+        "scientificName": "Alocasia macrorrhizos (L.) G.Don"
+      },
+      "gbif": { "id": "2868323" }
+    },
+    {
+      "score": 0.02,
+      "species": {
+        "scientificNameWithoutAuthor": "Scindapsus pictus",
+        "scientificNameAuthorship": "Hassk.",
+        "genus": { "scientificNameWithoutAuthor": "Scindapsus", "scientificNameAuthorship": "Schott", "scientificName": "Scindapsus Schott" },
+        "family": { "scientificNameWithoutAuthor": "Araceae", "scientificNameAuthorship": "", "scientificName": "Araceae" },
+        "commonNames": ["Satin pothos"],
+        "scientificName": "Scindapsus pictus Hassk."
+      }
+    }
+  ],
+  "version": "2026-demo",
+  "remainingIdentificationRequests": 487
+}

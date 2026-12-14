@@ -1,0 +1,116 @@
+
+ RUN  v5.1.2 /home/claude/team/plant-care/app
+
+ ❯ tests/unit/e2-catalog.test.js (0 test)
+ ❯ tests/unit/e3-match.test.js (0 test)
+ ❯ tests/unit/e1-db.test.js (0 test)
+ ❯ tests/unit/e4-water.test.js (0 test)
+ ❯ tests/unit/e5-photo.test.js (0 test)
+ ❯ tests/unit/e6-plantnet.test.js (0 test)
+ ❯ tests/unit/e8-backup.test.js (0 test)
+ ❯ tests/unit/e9-ics.test.js (0 test)
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/e1-db.test.js [ tests/unit/e1-db.test.js ]
+Error: Cannot find module '../../src/lib/db.js' imported from /home/claude/team/plant-care/app/tests/unit/e1-db.test.js
+ ❯ tests/unit/e1-db.test.js:4:1
+      2| import { describe, it, expect, beforeEach } from 'vitest';
+      3| import { IDBFactory } from 'fake-indexeddb';
+      4| import { openDb } from '../../src/lib/db.js';
+       | ^
+      5|
+      6| let db, clock;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  tests/unit/e2-catalog.test.js [ tests/unit/e2-catalog.test.js ]
+Error: Cannot find module '../../src/lib/catalog-check.js' imported from /home/claude/team/plant-care/app/tests/unit/e2-catalog.test.js
+ ❯ tests/unit/e2-catalog.test.js:4:1
+      2| import { describe, it, expect } from 'vitest';
+      3| import { readFileSync } from 'node:fs';
+      4| import { checkCatalog } from '../../src/lib/catalog-check.js';
+       | ^
+      5|
+      6| const real = JSON.parse(readFileSync(new URL('../../src/data/plants.js…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  tests/unit/e3-match.test.js [ tests/unit/e3-match.test.js ]
+Error: Cannot find module '../../src/lib/match.js' imported from /home/claude/team/plant-care/app/tests/unit/e3-match.test.js
+ ❯ tests/unit/e3-match.test.js:4:1
+      2| import { describe, it, expect } from 'vitest';
+      3| import { readFileSync, existsSync } from 'node:fs';
+      4| import { norm, speciesKey, matchName, buildCandidates } from '../../sr…
+       | ^
+      5|
+      6| const catalog = JSON.parse(readFileSync(new URL('../../src/data/plants…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  tests/unit/e4-water.test.js [ tests/unit/e4-water.test.js ]
+Error: Cannot find module '../../src/lib/water.js' imported from /home/claude/team/plant-care/app/tests/unit/e4-water.test.js
+ ❯ tests/unit/e4-water.test.js:4:1
+      2| import { describe, it, expect } from 'vitest';
+      3| import { readFileSync } from 'node:fs';
+      4| import { todayKst, kstDateOf, addDays, diffDays, seasonOf, computeWate…
+       | ^
+      5|
+      6| const catalog = JSON.parse(readFileSync(new URL('../../src/data/plants…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  tests/unit/e5-photo.test.js [ tests/unit/e5-photo.test.js ]
+Error: Cannot find module '../../src/lib/photo.js' imported from /home/claude/team/plant-care/app/tests/unit/e5-photo.test.js
+ ❯ tests/unit/e5-photo.test.js:4:1
+      2| import { describe, it, expect } from 'vitest';
+      3| import { readFileSync } from 'node:fs';
+      4| import { sizeForIdentify, sizeForMain, sizeForThumb, jpegSegments, jpe…
+       | ^
+      5|
+      6| describe('E5 크기 기준(3-4)', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  tests/unit/e6-plantnet.test.js [ tests/unit/e6-plantnet.test.js ]
+Error: Cannot find module '../../src/lib/plantnet.js' imported from /home/claude/team/plant-care/app/tests/unit/e6-plantnet.test.js
+ ❯ tests/unit/e6-plantnet.test.js:3:1
+      1| // E6 Pl@ntNet 연동 — 모의 응답으로 2-6 오류표 동작 확인
+      2| import { describe, it, expect, vi } from 'vitest';
+      3| import { identify, sanitizeResponse, nextKst9am, PLANTNET_HOST } from …
+       | ^
+      4| import okFixture from '../../src/fixtures/plantnet-demo.json';
+      5|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  tests/unit/e8-backup.test.js [ tests/unit/e8-backup.test.js ]
+Error: Cannot find module '../../src/lib/db.js' imported from /home/claude/team/plant-care/app/tests/unit/e8-backup.test.js
+ ❯ tests/unit/e8-backup.test.js:4:1
+      2| import { describe, it, expect, beforeEach } from 'vitest';
+      3| import { IDBFactory } from 'fake-indexeddb';
+      4| import { openDb } from '../../src/lib/db.js';
+       | ^
+      5| import { exportBackup, serializeBackup, parseBackup, importBackup, bac…
+      6|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+ FAIL  tests/unit/e9-ics.test.js [ tests/unit/e9-ics.test.js ]
+Error: Cannot find module '../../src/lib/ics.js' imported from /home/claude/team/plant-care/app/tests/unit/e9-ics.test.js
+ ❯ tests/unit/e9-ics.test.js:5:1
+      3| import { readFileSync } from 'node:fs';
+      4| import ICAL from 'ical.js';
+      5| import { buildIcs, foldLine, escapeText, icsStartDate } from '../../sr…
+       | ^
+      6|
+      7| const opts = (over = {}) => ({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/8]⎯
+
+
+ Test Files  8 failed (8)
+      Tests  no tests
+   Start at  18:06:47
+   Duration  290ms (worker 96%, environment 4%)
+

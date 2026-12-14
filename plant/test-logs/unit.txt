@@ -1,0 +1,13 @@
+
+> plant-note@0.1.0 test
+> TZ=America/Los_Angeles vitest run
+
+
+ RUN  v5.1.2 /home/claude/team/plant-care/app
+
+
+ Test Files  9 passed (9)
+      Tests  211 passed (211)
+   Start at  18:33:07
+   Duration  390ms (tests 47%, import 40%, transform 8%, worker 4%)
+

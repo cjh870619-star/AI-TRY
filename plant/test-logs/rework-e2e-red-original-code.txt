@@ -1,0 +1,716 @@
+
+Running 26 tests using 1 worker
+
+  ✘   1 tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 디펜바키아(시연 표시 있음, 긴 애칭) (338ms)
+  ✘   2 tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 몬스테라(시연 표시 있음, 긴 애칭) (299ms)
+  ✘   3 tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 스킨답서스(시연 표시 있음, 긴 애칭) (312ms)
+  ✘   4 tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 에케베리아(시연 표시 있음, 긴 애칭) (290ms)
+  ✘   5 tests/e2e/rework.spec.js:49:3 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 흐름 ①(사진 → 이름 찾기 → 등록) 직후 상세에서도 요약 전체가 첫 화면 (1.8s)
+  ✘   6 tests/e2e/rework.spec.js:66:5 › QA 중2 — 주의 줄에 사람 독성 › 디펜바키아(humans: toxic) → "사람도 먹으면 위험해요. 어린이 손이 닿지 않게 두세요." (5.3s)
+  ✘   7 tests/e2e/rework.spec.js:66:5 › QA 중2 — 주의 줄에 사람 독성 › 몬스테라(humans: caution) → "사람도 씹거나 즙이 닿으면 탈이 날 수 있어요." (5.3s)
+  ✘   8 tests/e2e/rework.spec.js:75:3 › QA 중2 — 주의 줄에 사람 독성 › 사람 독성 미확인(파키라)은 사람 줄을 덧붙이지 않음 (5.3s)
+  ✘   9 tests/e2e/rework.spec.js:84:3 › 보안 S1 — 백업에서 온 사진도 EXIF 없이 저장·전송(T3 재현) › 위치 정보·표식이 든 JPEG 백업 → 저장본에 없음 → [이름 찾기] 전송 본문에도 없음 (489ms)
+  ✘  10 tests/e2e/rework.spec.js:121:3 › 보안 S1 — 백업에서 온 사진도 EXIF 없이 저장·전송(T3 재현) › mime과 실제 바이트가 다른 사진이 든 백업은 거부 (5.3s)
+  ✘  11 tests/e2e/rework.spec.js:133:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › catalogId "__proto__" 백업 가져오기 → 새로 고침 후에도 정상, '이름 모름'으로 (5.3s)
+  ✘  12 tests/e2e/rework.spec.js:133:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › catalogId "constructor" 백업 가져오기 → 새로 고침 후에도 정상, '이름 모름'으로 (5.4s)
+  ✘  13 tests/e2e/rework.spec.js:148:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 식물 id·기록 plantId가 '__proto__'인 백업 → 새로 고침 후에도 정상 (5.4s)
+  ✘  14 tests/e2e/rework.spec.js:158:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 저장소에 이미 catalogId "__proto__"가 있어도(가져오기 검사 이전 데이터) 시작 화면이 열림 (45.0s)
+  ✘  15 tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/constructor → '도감에 없는 항목이에요' (5.2s)
+  ✘  16 tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/__proto__ → '도감에 없는 항목이에요' (5.2s)
+  ✘  17 tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/toString → '도감에 없는 항목이에요' (5.3s)
+  ✘  18 tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/%3Csvg%3E → '도감에 없는 항목이에요' (5.2s)
+  ✘  19 tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/plant/constructor → '식물을 찾을 수 없어요' (5.3s)
+  ✘  20 tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/plant/..%2F.. → '식물을 찾을 수 없어요' (5.2s)
+  ✘  21 tests/e2e/rework.spec.js:175:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 화면을 그리다 예외가 나면 복구 화면 → 백업 파일 만들기·설정 열기 가능 (45.0s)
+  ✘  22 tests/e2e/rework.spec.js:190:3 › 하 지적(쉬운 것) › 보안 S7: 운영 빌드에서 ?mock=1은 무시, 설정의 시연 모드 스위치는 동작 (5.3s)
+  ✘  23 tests/e2e/rework.spec.js:200:3 › 하 지적(쉬운 것) › 도감 상세 독성 상자: 독성 없음은 중립색·정보 아이콘, 독성 있음·모름은 주의색 (5.3s)
+  ✘  24 tests/e2e/rework.spec.js:212:3 › 하 지적(쉬운 것) › 오늘 카드: 애칭이 국명과 같으면 부제에 국명을 겹쳐 쓰지 않음 (5.3s)
+  ✘  25 tests/e2e/rework.spec.js:217:3 › 하 지적(쉬운 것) › 숫자로 끝나는 애칭의 등록 알림 조사: "이름 모를 식물 1을" (5.3s)
+  ✘  26 tests/e2e/rework.spec.js:223:3 › 하 지적(쉬운 것) › 에케베리아 도감 상세: 여름 21~30일, 여름 문구는 쉬는 시기 (5.3s)
+
+
+  1) tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 디펜바키아(시연 표시 있음, 긴 애칭) ───
+
+    Error: 아래 끝이 하단 탭 위
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 609
+    Received:    664.5
+
+       at helpers.js:73
+
+      71 |   expect(box, '요소가 보여야 함').not.toBeNull();
+      72 |   expect(box.y).toBeGreaterThanOrEqual(0);
+    > 73 |   expect(box.y + box.height, '아래 끝이 하단 탭 위').toBeLessThanOrEqual(tab.y);
+         |                                              ^
+      74 | }
+      75 |
+      76 | export function trackExternal(page, allowedPrefixes = ['http://127.0.0.1:4173/', 'http://127.0.0.1:5173/', 'data:', 'blob:']) {
+        at expectInFirstScreen (/tmp/orig/tests/e2e/helpers.js:73:46)
+        at /tmp/orig/tests/e2e/rework.spec.js:46:7
+
+    Error Context: test-results/rework-QA-중1-—-375×667에서도--ea3b9--첫-화면에-디펜바키아-시연-표시-있음-긴-애칭-/error-context.md
+
+  2) tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 몬스테라(시연 표시 있음, 긴 애칭) ────
+
+    Error: 아래 끝이 하단 탭 위
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 609
+    Received:    618.125
+
+       at helpers.js:73
+
+      71 |   expect(box, '요소가 보여야 함').not.toBeNull();
+      72 |   expect(box.y).toBeGreaterThanOrEqual(0);
+    > 73 |   expect(box.y + box.height, '아래 끝이 하단 탭 위').toBeLessThanOrEqual(tab.y);
+         |                                              ^
+      74 | }
+      75 |
+      76 | export function trackExternal(page, allowedPrefixes = ['http://127.0.0.1:4173/', 'http://127.0.0.1:5173/', 'data:', 'blob:']) {
+        at expectInFirstScreen (/tmp/orig/tests/e2e/helpers.js:73:46)
+        at /tmp/orig/tests/e2e/rework.spec.js:46:7
+
+    Error Context: test-results/rework-QA-중1-—-375×667에서도--6c9be-이-첫-화면에-몬스테라-시연-표시-있음-긴-애칭-/error-context.md
+
+  3) tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 스킨답서스(시연 표시 있음, 긴 애칭) ───
+
+    Error: 아래 끝이 하단 탭 위
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 609
+    Received:    664.5
+
+       at helpers.js:73
+
+      71 |   expect(box, '요소가 보여야 함').not.toBeNull();
+      72 |   expect(box.y).toBeGreaterThanOrEqual(0);
+    > 73 |   expect(box.y + box.height, '아래 끝이 하단 탭 위').toBeLessThanOrEqual(tab.y);
+         |                                              ^
+      74 | }
+      75 |
+      76 | export function trackExternal(page, allowedPrefixes = ['http://127.0.0.1:4173/', 'http://127.0.0.1:5173/', 'data:', 'blob:']) {
+        at expectInFirstScreen (/tmp/orig/tests/e2e/helpers.js:73:46)
+        at /tmp/orig/tests/e2e/rework.spec.js:46:7
+
+    Error Context: test-results/rework-QA-중1-—-375×667에서도--66f74--첫-화면에-스킨답서스-시연-표시-있음-긴-애칭-/error-context.md
+
+  4) tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 에케베리아(시연 표시 있음, 긴 애칭) ───
+
+    Error: 아래 끝이 하단 탭 위
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 609
+    Received:    664.5
+
+       at helpers.js:73
+
+      71 |   expect(box, '요소가 보여야 함').not.toBeNull();
+      72 |   expect(box.y).toBeGreaterThanOrEqual(0);
+    > 73 |   expect(box.y + box.height, '아래 끝이 하단 탭 위').toBeLessThanOrEqual(tab.y);
+         |                                              ^
+      74 | }
+      75 |
+      76 | export function trackExternal(page, allowedPrefixes = ['http://127.0.0.1:4173/', 'http://127.0.0.1:5173/', 'data:', 'blob:']) {
+        at expectInFirstScreen (/tmp/orig/tests/e2e/helpers.js:73:46)
+        at /tmp/orig/tests/e2e/rework.spec.js:46:7
+
+    Error Context: test-results/rework-QA-중1-—-375×667에서도--2da8d--첫-화면에-에케베리아-시연-표시-있음-긴-애칭-/error-context.md
+
+  5) tests/e2e/rework.spec.js:49:3 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 흐름 ①(사진 → 이름 찾기 → 등록) 직후 상세에서도 요약 전체가 첫 화면 
+
+    Error: 아래 끝이 하단 탭 위
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 609
+    Received:    664.5
+
+       at helpers.js:73
+
+      71 |   expect(box, '요소가 보여야 함').not.toBeNull();
+      72 |   expect(box.y).toBeGreaterThanOrEqual(0);
+    > 73 |   expect(box.y + box.height, '아래 끝이 하단 탭 위').toBeLessThanOrEqual(tab.y);
+         |                                              ^
+      74 | }
+      75 |
+      76 | export function trackExternal(page, allowedPrefixes = ['http://127.0.0.1:4173/', 'http://127.0.0.1:5173/', 'data:', 'blob:']) {
+        at expectInFirstScreen (/tmp/orig/tests/e2e/helpers.js:73:46)
+        at /tmp/orig/tests/e2e/rework.spec.js:56:5
+
+    Error Context: test-results/rework-QA-중1-—-375×667에서도--96fba-기-→-등록-직후-상세에서도-요약-전체가-첫-화면/error-context.md
+
+  6) tests/e2e/rework.spec.js:66:5 › QA 중2 — 주의 줄에 사람 독성 › 디펜바키아(humans: toxic) → "사람도 먹으면 위험해요. 어린이 손이 닿지 않게 두세요." 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('care-tox')
+    Expected substring: "반려동물에게 독성이 있어요."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('care-tox') with timeout 5000ms
+      - waiting for getByTestId('care-tox')
+
+
+      68 |       await page.goto(APP + '#/plant/p1');
+      69 |       const row = page.getByTestId('care-tox');
+    > 70 |       await expect(row).toContainText('반려동물에게 독성이 있어요.');
+         |                         ^
+      71 |       await expect(row).toContainText(line);
+      72 |       await expect(row).toHaveClass(/warn/);
+      73 |     });
+        at /tmp/orig/tests/e2e/rework.spec.js:70:25
+
+    Error Context: test-results/rework-QA-중2-—-주의-줄에-사람-독성-9e81e--먹으면-위험해요-어린이-손이-닿지-않게-두세요-/error-context.md
+
+  7) tests/e2e/rework.spec.js:66:5 › QA 중2 — 주의 줄에 사람 독성 › 몬스테라(humans: caution) → "사람도 씹거나 즙이 닿으면 탈이 날 수 있어요." 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByTestId('care-tox')
+    Expected substring: "반려동물에게 독성이 있어요."
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toContainText" getByTestId('care-tox') with timeout 5000ms
+      - waiting for getByTestId('care-tox')
+
+
+      68 |       await page.goto(APP + '#/plant/p1');
+      69 |       const row = page.getByTestId('care-tox');
+    > 70 |       await expect(row).toContainText('반려동물에게 독성이 있어요.');
+         |                         ^
+      71 |       await expect(row).toContainText(line);
+      72 |       await expect(row).toHaveClass(/warn/);
+      73 |     });
+        at /tmp/orig/tests/e2e/rework.spec.js:70:25
+
+    Error Context: test-results/rework-QA-중2-—-주의-줄에-사람-독성-dc15e--사람도-씹거나-즙이-닿으면-탈이-날-수-있어요-/error-context.md
+
+  8) tests/e2e/rework.spec.js:75:3 › QA 중2 — 주의 줄에 사람 독성 › 사람 독성 미확인(파키라)은 사람 줄을 덧붙이지 않음 ───────────
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('care-tox')
+    Expected pattern: /반려동물에게 독성이 없다고 알려져 있어요\./
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('care-tox') with timeout 5000ms
+      - waiting for getByTestId('care-tox')
+
+
+      76 |     await seed(page, { plants: [plant({ id: 'p1', catalogId: 'pachira-aquatica', scientificName: 'Pachira aquatica' })] });
+      77 |     await page.goto(APP + '#/plant/p1');
+    > 78 |     await expect(page.getByTestId('care-tox')).toHaveText(/반려동물에게 독성이 없다고 알려져 있어요\./);
+         |                                                ^
+      79 |     await expect(page.getByTestId('care-tox')).not.toContainText('사람');
+      80 |   });
+      81 | });
+        at /tmp/orig/tests/e2e/rework.spec.js:78:48
+
+    Error Context: test-results/rework-QA-중2-—-주의-줄에-사람-독성-사람-독성-미확인-파키라-은-사람-줄을-덧붙이지-않음/error-context.md
+
+  9) tests/e2e/rework.spec.js:84:3 › 보안 S1 — 백업에서 온 사진도 EXIF 없이 저장·전송(T3 재현) › 위치 정보·표식이 든 JPEG 백업 → 저장본에 없음 → [이름 찾기] 전송 본문에도 없음 
+
+    Error: main에 EXIF 없음
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      103 |     for (const part of ['main', 'thumb']) {
+      104 |       expect(stored[0][part].startsWith('\xff\xd8\xff'), `${part}는 JPEG`).toBe(true);
+    > 105 |       expect(stored[0][part].includes('Exif'), `${part}에 EXIF 없음`).toBe(false);
+          |                                                                    ^
+      106 |       expect(stored[0][part].includes(MARKER), `${part}에 표식 없음`).toBe(false);
+      107 |     }
+      108 |
+        at /tmp/orig/tests/e2e/rework.spec.js:105:68
+
+    Error Context: test-results/rework-보안-S1-—-백업에서-온-사진도--788ba--저장본에-없음-→-이름-찾기-전송-본문에도-없음/error-context.md
+
+  10) tests/e2e/rework.spec.js:121:3 › 보안 S1 — 백업에서 온 사진도 EXIF 없이 저장·전송(T3 재현) › mime과 실제 바이트가 다른 사진이 든 백업은 거부 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: getByRole('alertdialog')
+    Expected substring: "백업 파일이 아니거나 손상됐어요"
+    Received string:    "백업 파일을 불러올까요?식물 1개, 기록 0개, 사진 1장이 들어 있어요.지금 기록과 합치기지금 기록을 지우고 바꾸기취소"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" getByRole('alertdialog') with timeout 5000ms
+      - waiting for getByRole('alertdialog')
+        14 × locator resolved to <div id="dialog" class="dialog on" aria-modal="true" role="alertdialog">…</div>
+           - unexpected value "백업 파일을 불러올까요?식물 1개, 기록 0개, 사진 1장이 들어 있어요.지금 기록과 합치기지금 기록을 지우고 바꾸기취소"
+
+
+      125 |     const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.getByRole('button', { name: '백업 파일 불러오기' }).click()]);
+      126 |     await ch.setFiles(backupFile([plant({ id: 'p1', photoId: 'ph1' })], [{ id: 'ph1', mime: 'image/jpeg', main: png, thumb: png }]));
+    > 127 |     await expect(page.getByRole('alertdialog')).toContainText('백업 파일이 아니거나 손상됐어요');
+          |                                                 ^
+      128 |   });
+      129 | });
+      130 |
+        at /tmp/orig/tests/e2e/rework.spec.js:127:49
+
+    Error Context: test-results/rework-보안-S1-—-백업에서-온-사진도--d3859-me과-실제-바이트가-다른-사진이-든-백업은-거부/error-context.md
+
+  11) tests/e2e/rework.spec.js:133:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › catalogId "__proto__" 백업 가져오기 → 새로 고침 후에도 정상, '이름 모름'으로 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#toast')
+    Expected substring: "불러왔어요"
+    Received string:    "백업 파일이 아니거나 손상됐어요. 아무것도 바뀌지 않았어요.되돌리기"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('#toast') with timeout 5000ms
+      - waiting for locator('#toast')
+        - locator resolved to <div id="toast" class="toast" role="status" aria-live="polite">…</div>
+        - unexpected value "되돌리기"
+        13 × locator resolved to <div id="toast" role="status" class="toast on" aria-live="polite">…</div>
+           - unexpected value "백업 파일이 아니거나 손상됐어요. 아무것도 바뀌지 않았어요.되돌리기"
+
+
+      25 |   await ch.setFiles(file);
+      26 |   await page.getByRole('button', { name: mode }).click();
+    > 27 |   await expect(page.locator('#toast')).toContainText('불러왔어요');
+         |                                        ^
+      28 | }
+      29 | /** 저장된 사진 전체 바이트(latin1 문자열) */
+      30 | const storedPhotoBytes = (page) => page.evaluate(async () => {
+        at importFile (/tmp/orig/tests/e2e/rework.spec.js:27:40)
+        at /tmp/orig/tests/e2e/rework.spec.js:136:7
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-c015a-져오기-→-새로-고침-후에도-정상-이름-모름-으로/error-context.md
+
+  12) tests/e2e/rework.spec.js:133:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › catalogId "constructor" 백업 가져오기 → 새로 고침 후에도 정상, '이름 모름'으로 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#toast')
+    Expected substring: "불러왔어요"
+    Received string:    "백업 파일이 아니거나 손상됐어요. 아무것도 바뀌지 않았어요.되돌리기"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('#toast') with timeout 5000ms
+      - waiting for locator('#toast')
+        - locator resolved to <div id="toast" class="toast" role="status" aria-live="polite">…</div>
+        - unexpected value "되돌리기"
+        13 × locator resolved to <div id="toast" role="status" class="toast on" aria-live="polite">…</div>
+           - unexpected value "백업 파일이 아니거나 손상됐어요. 아무것도 바뀌지 않았어요.되돌리기"
+
+
+      25 |   await ch.setFiles(file);
+      26 |   await page.getByRole('button', { name: mode }).click();
+    > 27 |   await expect(page.locator('#toast')).toContainText('불러왔어요');
+         |                                        ^
+      28 | }
+      29 | /** 저장된 사진 전체 바이트(latin1 문자열) */
+      30 | const storedPhotoBytes = (page) => page.evaluate(async () => {
+        at importFile (/tmp/orig/tests/e2e/rework.spec.js:27:40)
+        at /tmp/orig/tests/e2e/rework.spec.js:136:7
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-36d86-져오기-→-새로-고침-후에도-정상-이름-모름-으로/error-context.md
+
+  13) tests/e2e/rework.spec.js:148:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 식물 id·기록 plantId가 '__proto__'인 백업 → 새로 고침 후에도 정상 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#toast')
+    Expected substring: "불러왔어요"
+    Received string:    "백업 파일이 아니거나 손상됐어요. 아무것도 바뀌지 않았어요.되돌리기"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('#toast') with timeout 5000ms
+      - waiting for locator('#toast')
+        - locator resolved to <div id="toast" class="toast" role="status" aria-live="polite">…</div>
+        - unexpected value "되돌리기"
+        13 × locator resolved to <div id="toast" role="status" class="toast on" aria-live="polite">…</div>
+           - unexpected value "백업 파일이 아니거나 손상됐어요. 아무것도 바뀌지 않았어요.되돌리기"
+
+
+      25 |   await ch.setFiles(file);
+      26 |   await page.getByRole('button', { name: mode }).click();
+    > 27 |   await expect(page.locator('#toast')).toContainText('불러왔어요');
+         |                                        ^
+      28 | }
+      29 | /** 저장된 사진 전체 바이트(latin1 문자열) */
+      30 | const storedPhotoBytes = (page) => page.evaluate(async () => {
+        at importFile (/tmp/orig/tests/e2e/rework.spec.js:27:40)
+        at /tmp/orig/tests/e2e/rework.spec.js:151:5
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-99aa2-가-proto-인-백업-→-새로-고침-후에도-정상/error-context.md
+
+  14) tests/e2e/rework.spec.js:158:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 저장소에 이미 catalogId "__proto__"가 있어도(가져오기 검사 이전 데이터) 시작 화면이 열림 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: page.waitForSelector: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for locator('.tabbar') to be visible
+
+
+       at helpers.js:41
+
+      39 |   }, { plants, records, settings });
+      40 |   await page.goto(url);
+    > 41 |   await page.waitForSelector('.tabbar');
+         |              ^
+      42 | }
+      43 |
+      44 | export async function readStore(page, store) {
+        at seed (/tmp/orig/tests/e2e/helpers.js:41:14)
+        at /tmp/orig/tests/e2e/rework.spec.js:160:5
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-b9a44-어도-가져오기-검사-이전-데이터-시작-화면이-열림/error-context.md
+
+  15) tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/constructor → '도감에 없는 항목이에요' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '도감에 없는 항목이에요' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '도감에 없는 항목이에요' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: '도감에 없는 항목이에요' })
+
+
+      169 |       await seed(page);
+      170 |       await page.goto(APP + h);
+    > 171 |       await expect(page.getByRole('heading', { name: msg })).toBeVisible();
+          |                                                              ^
+      172 |       expect(errs).toEqual([]);
+      173 |     });
+      174 |   }
+        at /tmp/orig/tests/e2e/rework.spec.js:171:62
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-0d886-constructor-→-도감에-없는-항목이에요-/error-context.md
+
+  16) tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/__proto__ → '도감에 없는 항목이에요' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '도감에 없는 항목이에요' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '도감에 없는 항목이에요' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: '도감에 없는 항목이에요' })
+
+
+      169 |       await seed(page);
+      170 |       await page.goto(APP + h);
+    > 171 |       await expect(page.getByRole('heading', { name: msg })).toBeVisible();
+          |                                                              ^
+      172 |       expect(errs).toEqual([]);
+      173 |     });
+      174 |   }
+        at /tmp/orig/tests/e2e/rework.spec.js:171:62
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-1fdb2-talog-proto-→-도감에-없는-항목이에요-/error-context.md
+
+  17) tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/toString → '도감에 없는 항목이에요' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '도감에 없는 항목이에요' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '도감에 없는 항목이에요' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: '도감에 없는 항목이에요' })
+
+
+      169 |       await seed(page);
+      170 |       await page.goto(APP + h);
+    > 171 |       await expect(page.getByRole('heading', { name: msg })).toBeVisible();
+          |                                                              ^
+      172 |       expect(errs).toEqual([]);
+      173 |     });
+      174 |   }
+        at /tmp/orig/tests/e2e/rework.spec.js:171:62
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-b896a-og-toString-→-도감에-없는-항목이에요-/error-context.md
+
+  18) tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/%3Csvg%3E → '도감에 없는 항목이에요' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '도감에 없는 항목이에요' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '도감에 없는 항목이에요' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: '도감에 없는 항목이에요' })
+
+
+      169 |       await seed(page);
+      170 |       await page.goto(APP + h);
+    > 171 |       await expect(page.getByRole('heading', { name: msg })).toBeVisible();
+          |                                                              ^
+      172 |       expect(errs).toEqual([]);
+      173 |     });
+      174 |   }
+        at /tmp/orig/tests/e2e/rework.spec.js:171:62
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-11223-og-3Csvg-3E-→-도감에-없는-항목이에요-/error-context.md
+
+  19) tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/plant/constructor → '식물을 찾을 수 없어요' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '식물을 찾을 수 없어요' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '식물을 찾을 수 없어요' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: '식물을 찾을 수 없어요' })
+
+
+      169 |       await seed(page);
+      170 |       await page.goto(APP + h);
+    > 171 |       await expect(page.getByRole('heading', { name: msg })).toBeVisible();
+          |                                                              ^
+      172 |       expect(errs).toEqual([]);
+      173 |     });
+      174 |   }
+        at /tmp/orig/tests/e2e/rework.spec.js:171:62
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-bc134-constructor-→-식물을-찾을-수-없어요-/error-context.md
+
+  20) tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/plant/..%2F.. → '식물을 찾을 수 없어요' 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: '식물을 찾을 수 없어요' })
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: '식물을 찾을 수 없어요' }) with timeout 5000ms
+      - waiting for getByRole('heading', { name: '식물을 찾을 수 없어요' })
+
+
+      169 |       await seed(page);
+      170 |       await page.goto(APP + h);
+    > 171 |       await expect(page.getByRole('heading', { name: msg })).toBeVisible();
+          |                                                              ^
+      172 |       expect(errs).toEqual([]);
+      173 |     });
+      174 |   }
+        at /tmp/orig/tests/e2e/rework.spec.js:171:62
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-266db-주소-plant-2F-→-식물을-찾을-수-없어요-/error-context.md
+
+  21) tests/e2e/rework.spec.js:175:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 화면을 그리다 예외가 나면 복구 화면 → 백업 파일 만들기·설정 열기 가능 
+
+    Test timeout of 45000ms exceeded.
+
+    Error: page.waitForSelector: Test timeout of 45000ms exceeded.
+    Call log:
+      - waiting for locator('.tabbar') to be visible
+
+
+       at helpers.js:41
+
+      39 |   }, { plants, records, settings });
+      40 |   await page.goto(url);
+    > 41 |   await page.waitForSelector('.tabbar');
+         |              ^
+      42 | }
+      43 |
+      44 | export async function readStore(page, store) {
+        at seed (/tmp/orig/tests/e2e/helpers.js:41:14)
+        at /tmp/orig/tests/e2e/rework.spec.js:177:5
+
+    Error Context: test-results/rework-보안-S2-—-프로토타입-이름이-든-7a5e6--복구-화면-→-백업-파일-만들기·설정-열기-가능/error-context.md
+
+  22) tests/e2e/rework.spec.js:190:3 › 하 지적(쉬운 것) › 보안 S7: 운영 빌드에서 ?mock=1은 무시, 설정의 시연 모드 스위치는 동작 ──
+
+    Error: expect(locator).toBeHidden() failed
+
+    Locator:  locator('#demoFlag')
+    Expected: hidden
+    Received: visible
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeHidden" locator('#demoFlag') with timeout 5000ms
+      - waiting for locator('#demoFlag')
+        14 × locator resolved to <span id="demoFlag" class="demo-flag">시연</span>
+           - unexpected value "visible"
+
+
+      190 |   test('보안 S7: 운영 빌드에서 ?mock=1은 무시, 설정의 시연 모드 스위치는 동작', async ({ page }) => {
+      191 |     await seed(page, {}, APP + '?mock=1');
+    > 192 |     await expect(page.locator('#demoFlag')).toBeHidden();
+          |                                             ^
+      193 |     const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.locator('.finder').click()]);
+      194 |     await ch.setFiles([PHOTO]);
+      195 |     await expect(page.getByTestId('not-configured')).toBeVisible();
+        at /tmp/orig/tests/e2e/rework.spec.js:192:45
+
+    Error Context: test-results/rework-하-지적-쉬운-것-보안-S7-운영-빌드에서-mock-1은-무시-설정의-시연-모드-스위치는-동작/error-context.md
+
+  23) tests/e2e/rework.spec.js:200:3 › 하 지적(쉬운 것) › 도감 상세 독성 상자: 독성 없음은 중립색·정보 아이콘, 독성 있음·모름은 주의색 ──
+
+    Error: expect(locator).toHaveClass(expected) failed
+
+    Locator: getByTestId('dex-tox')
+    Expected pattern: /safe/
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveClass" getByTestId('dex-tox') with timeout 5000ms
+      - waiting for getByTestId('dex-tox')
+
+
+      201 |     await seed(page);
+      202 |     await page.goto(APP + '#/catalog/echeveria-elegans');
+    > 203 |     await expect(page.getByTestId('dex-tox')).toHaveClass(/safe/);
+          |                                               ^
+      204 |     await expect(page.getByTestId('dex-tox').locator('use')).toHaveAttribute('href', '#i-info');
+      205 |     const safeBg = await page.getByTestId('dex-tox').evaluate((el) => getComputedStyle(el).backgroundColor);
+      206 |     for (const id of ['dieffenbachia-seguine', 'pilea-peperomioides']) {
+        at /tmp/orig/tests/e2e/rework.spec.js:203:47
+
+    Error Context: test-results/rework-하-지적-쉬운-것-도감-상세-독성-상자-독성-없음은-중립색·정보-아이콘-독성-있음·모름은-주의색/error-context.md
+
+  24) tests/e2e/rework.spec.js:212:3 › 하 지적(쉬운 것) › 오늘 카드: 애칭이 국명과 같으면 부제에 국명을 겹쳐 쓰지 않음 ────────────
+
+    Error: expect(locator).toHaveCount(expected) failed
+
+    Locator:  locator('.tcard').filter({ hasText: '스킨답서스' }).locator('.kind')
+    Expected: 0
+    Received: 1
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toHaveCount" locator('.tcard').filter({ hasText: '스킨답서스' }).locator('.kind') with timeout 5000ms
+      - waiting for locator('.tcard').filter({ hasText: '스킨답서스' }).locator('.kind')
+        14 × locator resolved to 1 element
+           - unexpected value "1"
+
+
+      212 |   test('오늘 카드: 애칭이 국명과 같으면 부제에 국명을 겹쳐 쓰지 않음', async ({ page }) => {
+      213 |     await seed(page, { plants: [plant({ id: 'a', nickname: '스킨답서스', catalogId: 'epipremnum-aureum', scientificName: 'Epipremnum aureum', location: '' }), plant({ id: 'b', nickname: '몬스테라', location: '거실' })], records: [rec('a', 20), rec('b', 20)] });
+    > 214 |     await expect(page.locator('.tcard', { hasText: '스킨답서스' }).locator('.kind')).toHaveCount(0);
+          |                                                                                 ^
+      215 |     await expect(page.locator('.tcard', { hasText: '몬스테라' }).locator('.kind')).toHaveText('거실');
+      216 |   });
+      217 |   test('숫자로 끝나는 애칭의 등록 알림 조사: "이름 모를 식물 1을"', async ({ page }) => {
+        at /tmp/orig/tests/e2e/rework.spec.js:214:81
+
+    Error Context: test-results/rework-하-지적-쉬운-것-오늘-카드-애칭이-국명과-같으면-부제에-국명을-겹쳐-쓰지-않음/error-context.md
+
+  25) tests/e2e/rework.spec.js:217:3 › 하 지적(쉬운 것) › 숫자로 끝나는 애칭의 등록 알림 조사: "이름 모를 식물 1을" ────────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('#toast')
+    Expected substring: "이름 모를 식물 1을 내 식물에 등록했어요"
+    Received string:    "이름 모를 식물 1을(를) 내 식물에 등록했어요. 애칭·위치는 여기서 바꿀 수 있어요되돌리기"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('#toast') with timeout 5000ms
+      - waiting for locator('#toast')
+        - locator resolved to <div id="toast" class="toast" role="status" aria-live="polite">…</div>
+        - unexpected value "되돌리기"
+        13 × locator resolved to <div id="toast" role="status" class="toast on" aria-live="polite">…</div>
+           - unexpected value "이름 모를 식물 1을(를) 내 식물에 등록했어요. 애칭·위치는 여기서 바꿀 수 있어요되돌리기"
+
+
+      219 |     await page.goto(APP + '#/add');
+      220 |     await page.getByRole('button', { name: /이름 모르고 먼저 등록/ }).click();
+    > 221 |     await expect(page.locator('#toast')).toContainText('이름 모를 식물 1을 내 식물에 등록했어요');
+          |                                          ^
+      222 |   });
+      223 |   test('에케베리아 도감 상세: 여름 21~30일, 여름 문구는 쉬는 시기', async ({ page }) => {
+      224 |     await seed(page);
+        at /tmp/orig/tests/e2e/rework.spec.js:221:42
+
+    Error Context: test-results/rework-하-지적-쉬운-것-숫자로-끝나는-애칭의-등록-알림-조사-이름-모를-식물-1을-/error-context.md
+
+  26) tests/e2e/rework.spec.js:223:3 › 하 지적(쉬운 것) › 에케베리아 도감 상세: 여름 21~30일, 여름 문구는 쉬는 시기 ───────────
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('.seasons div').filter({ hasText: '여름' })
+    Expected substring: "21~30일"
+    Received string:    "여름14~21일"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('.seasons div').filter({ hasText: '여름' }) with timeout 5000ms
+      - waiting for locator('.seasons div').filter({ hasText: '여름' })
+        14 × locator resolved to <div class="">…</div>
+           - unexpected value "여름14~21일"
+
+
+      224 |     await seed(page);
+      225 |     await page.goto(APP + '#/catalog/echeveria-elegans');
+    > 226 |     await expect(page.locator('.seasons div', { hasText: '여름' })).toContainText('21~30일');
+          |                                                                   ^
+      227 |     await expect(page.locator('.seasons div', { hasText: '봄' })).toContainText('14~21일');
+      228 |   });
+      229 | });
+        at /tmp/orig/tests/e2e/rework.spec.js:226:67
+
+    Error Context: test-results/rework-하-지적-쉬운-것-에케베리아-도감-상세-여름-21-30일-여름-문구는-쉬는-시기/error-context.md
+
+  26 failed
+    tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 디펜바키아(시연 표시 있음, 긴 애칭) ────
+    tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 몬스테라(시연 표시 있음, 긴 애칭) ─────
+    tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 스킨답서스(시연 표시 있음, 긴 애칭) ────
+    tests/e2e/rework.spec.js:40:5 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 에케베리아(시연 표시 있음, 긴 애칭) ────
+    tests/e2e/rework.spec.js:49:3 › QA 중1 — 375×667에서도 관리법 요약 5줄이 첫 화면에 › 흐름 ①(사진 → 이름 찾기 → 등록) 직후 상세에서도 요약 전체가 첫 화면 
+    tests/e2e/rework.spec.js:66:5 › QA 중2 — 주의 줄에 사람 독성 › 디펜바키아(humans: toxic) → "사람도 먹으면 위험해요. 어린이 손이 닿지 않게 두세요." 
+    tests/e2e/rework.spec.js:66:5 › QA 중2 — 주의 줄에 사람 독성 › 몬스테라(humans: caution) → "사람도 씹거나 즙이 닿으면 탈이 날 수 있어요." 
+    tests/e2e/rework.spec.js:75:3 › QA 중2 — 주의 줄에 사람 독성 › 사람 독성 미확인(파키라)은 사람 줄을 덧붙이지 않음 ────────────
+    tests/e2e/rework.spec.js:84:3 › 보안 S1 — 백업에서 온 사진도 EXIF 없이 저장·전송(T3 재현) › 위치 정보·표식이 든 JPEG 백업 → 저장본에 없음 → [이름 찾기] 전송 본문에도 없음 
+    tests/e2e/rework.spec.js:121:3 › 보안 S1 — 백업에서 온 사진도 EXIF 없이 저장·전송(T3 재현) › mime과 실제 바이트가 다른 사진이 든 백업은 거부 
+    tests/e2e/rework.spec.js:133:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › catalogId "__proto__" 백업 가져오기 → 새로 고침 후에도 정상, '이름 모름'으로 
+    tests/e2e/rework.spec.js:133:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › catalogId "constructor" 백업 가져오기 → 새로 고침 후에도 정상, '이름 모름'으로 
+    tests/e2e/rework.spec.js:148:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 식물 id·기록 plantId가 '__proto__'인 백업 → 새로 고침 후에도 정상 
+    tests/e2e/rework.spec.js:158:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 저장소에 이미 catalogId "__proto__"가 있어도(가져오기 검사 이전 데이터) 시작 화면이 열림 
+    tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/constructor → '도감에 없는 항목이에요' 
+    tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/__proto__ → '도감에 없는 항목이에요' 
+    tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/toString → '도감에 없는 항목이에요' 
+    tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/catalog/%3Csvg%3E → '도감에 없는 항목이에요' 
+    tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/plant/constructor → '식물을 찾을 수 없어요' 
+    tests/e2e/rework.spec.js:167:5 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 주소 #/plant/..%2F.. → '식물을 찾을 수 없어요' 
+    tests/e2e/rework.spec.js:175:3 › 보안 S2 — 프로토타입 이름이 든 백업·주소에도 앱이 정상 시작(T4 재현) › 화면을 그리다 예외가 나면 복구 화면 → 백업 파일 만들기·설정 열기 가능 
+    tests/e2e/rework.spec.js:190:3 › 하 지적(쉬운 것) › 보안 S7: 운영 빌드에서 ?mock=1은 무시, 설정의 시연 모드 스위치는 동작 ────
+    tests/e2e/rework.spec.js:200:3 › 하 지적(쉬운 것) › 도감 상세 독성 상자: 독성 없음은 중립색·정보 아이콘, 독성 있음·모름은 주의색 ────
+    tests/e2e/rework.spec.js:212:3 › 하 지적(쉬운 것) › 오늘 카드: 애칭이 국명과 같으면 부제에 국명을 겹쳐 쓰지 않음 ──────────────
+    tests/e2e/rework.spec.js:217:3 › 하 지적(쉬운 것) › 숫자로 끝나는 애칭의 등록 알림 조사: "이름 모를 식물 1을" ──────────────
+    tests/e2e/rework.spec.js:223:3 › 하 지적(쉬운 것) › 에케베리아 도감 상세: 여름 21~30일, 여름 문구는 쉬는 시기 ─────────────

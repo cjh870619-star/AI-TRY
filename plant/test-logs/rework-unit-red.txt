@@ -1,0 +1,727 @@
+
+ RUN  v5.1.2 /home/claude/team/plant-care/app
+
+ ❯ tests/unit/r1-rework.test.js (44 tests | 32 failed) 42ms
+   ❯ 보안 S2 — 백업 catalogId·프로토타입 키 (8)
+     × catalogId "__proto__" → null + 이름 모름(가져오기는 받아들임) 9ms
+     × catalogId "constructor" → null + 이름 모름(가져오기는 받아들임) 1ms
+     × catalogId "toString" → null + 이름 모름(가져오기는 받아들임) 1ms
+     × catalogId "hasOwnProperty" → null + 이름 모름(가져오기는 받아들임) 1ms
+     × catalogId "not-a-real-plant" → null + 이름 모름(가져오기는 받아들임) 1ms
+     × 도감 id 목록을 넘기지 않아도 Object.prototype 이름은 받지 않음 1ms
+     × 물 주기 계산은 Map 도감 + 이상한 catalogId에서도 예외 없음(임시 주기) 1ms
+   ❯ 보안 S1 — 백업 사진 재인코딩·형식 검사 (3)
+     × mime과 실제 바이트(매직 넘버)가 다르면 손상으로 거부 1ms
+     × 가져온 사진은 모두 재인코딩 함수를 거쳐 JPEG로 바뀜, 실패한 사진은 빼고 식물의 photoId는 비움 1ms
+   ❯ QA 중5 — Pl@ntNet 요청에 referrerPolicy 지정하지 않음(브라우저 기본값) (2)
+     × fetch init에 referrerPolicy 없음, credentials omit 유지 12ms
+     × index.html에 no-referrer 메타가 없음(문서 정책이 요청 기본값을 덮지 않게) 1ms
+   ❯ 보안 S8(하) — 점수 비정상 값 (1)
+     × 0~1 밖의 점수(1e308, 1.7, -0.1)는 버림 1ms
+   ❯ QA 하 — 숫자로 끝나는 애칭의 조사 (19)
+     × 이름 모를 식물 1 → 을 1ms
+     × 몬디3 → 을 0ms
+     × 식물 0 → 을 0ms
+     × 식물 6 → 을 0ms
+     × 식물 7 → 을 0ms
+     × 식물 8 → 을 0ms
+     × 식물 2 → 를 0ms
+     × 식물 4 → 를 0ms
+     × 식물 5 → 를 0ms
+     × 식물 9 → 를 0ms
+     × 식물 10 → 을 0ms
+   ❯ 새 문구 등록(copy.js) (1)
+     × 사람 독성(QA 중2), 같은 무리 안내·확인(QA 중4), 복구 화면(S2) 0ms
+   ❯ QA 중3 — 에케베리아 여름 휴면 (4)
+     × 여름 확인 간격이 봄·가을보다 김 0ms
+     × 여름 문구가 쉬는 시기·물 아끼기를 말하고, 겨울 문구가 간격(봄과 같음)과 어긋나지 않음 0ms
+   ❯ 보안 S10(하) — 출처 링크 https (2)
+     × 도감의 모든 출처 URL이 https 0ms
+     × 스키마가 http 출처를 거부 4ms
+   ❯ 보안 S3·S4 — 키 주입·워크플로 권한 (4)
+     × config.js에 키 문자열이 없고 빌드 환경 변수에서만 읽음 0ms
+     × .gitignore가 .env 파일을 뺌 0ms
+     × 빌드 단계에 GitHub secret PLANTNET_API_KEY를 환경 변수로 넣음 0ms
+     × 최상위 권한은 읽기만, pages·id-token 쓰기는 deploy 잡에만 0ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 32 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S2 — 백업 catalogId·프로토타입 키 > catalogId "__proto__" → null + 이름 모름(가져오기는 받아들임)
+AssertionError: expected { id: 'p1', nickname: '몬디', …(13) } to match object { catalogId: null, …(1) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "catalogId": null,
+-   "nameStatus": "unknown",
++   "catalogId": "__proto__",
++   "nameStatus": "confirmed",
+  }
+
+ ❯ tests/unit/r1-rework.test.js:28:32
+     26|       const r = parseBackup(backup([plantRow({ catalogId: bad })]), { …
+     27|       expect(r.ok).toBe(true);
+     28|       expect(r.data.plants[0]).toMatchObject({ catalogId: null, nameSt…
+       |                                ^
+     29|     });
+     30|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S2 — 백업 catalogId·프로토타입 키 > catalogId "constructor" → null + 이름 모름(가져오기는 받아들임)
+AssertionError: expected { id: 'p1', nickname: '몬디', …(13) } to match object { catalogId: null, …(1) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "catalogId": null,
+-   "nameStatus": "unknown",
++   "catalogId": "constructor",
++   "nameStatus": "confirmed",
+  }
+
+ ❯ tests/unit/r1-rework.test.js:28:32
+     26|       const r = parseBackup(backup([plantRow({ catalogId: bad })]), { …
+     27|       expect(r.ok).toBe(true);
+     28|       expect(r.data.plants[0]).toMatchObject({ catalogId: null, nameSt…
+       |                                ^
+     29|     });
+     30|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S2 — 백업 catalogId·프로토타입 키 > catalogId "toString" → null + 이름 모름(가져오기는 받아들임)
+AssertionError: expected { id: 'p1', nickname: '몬디', …(13) } to match object { catalogId: null, …(1) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "catalogId": null,
+-   "nameStatus": "unknown",
++   "catalogId": "toString",
++   "nameStatus": "confirmed",
+  }
+
+ ❯ tests/unit/r1-rework.test.js:28:32
+     26|       const r = parseBackup(backup([plantRow({ catalogId: bad })]), { …
+     27|       expect(r.ok).toBe(true);
+     28|       expect(r.data.plants[0]).toMatchObject({ catalogId: null, nameSt…
+       |                                ^
+     29|     });
+     30|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S2 — 백업 catalogId·프로토타입 키 > catalogId "hasOwnProperty" → null + 이름 모름(가져오기는 받아들임)
+AssertionError: expected { id: 'p1', nickname: '몬디', …(13) } to match object { catalogId: null, …(1) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "catalogId": null,
+-   "nameStatus": "unknown",
++   "catalogId": "hasOwnProperty",
++   "nameStatus": "confirmed",
+  }
+
+ ❯ tests/unit/r1-rework.test.js:28:32
+     26|       const r = parseBackup(backup([plantRow({ catalogId: bad })]), { …
+     27|       expect(r.ok).toBe(true);
+     28|       expect(r.data.plants[0]).toMatchObject({ catalogId: null, nameSt…
+       |                                ^
+     29|     });
+     30|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S2 — 백업 catalogId·프로토타입 키 > catalogId "not-a-real-plant" → null + 이름 모름(가져오기는 받아들임)
+AssertionError: expected { id: 'p1', nickname: '몬디', …(13) } to match object { catalogId: null, …(1) }
+(15 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "catalogId": null,
+-   "nameStatus": "unknown",
++   "catalogId": "not-a-real-plant",
++   "nameStatus": "confirmed",
+  }
+
+ ❯ tests/unit/r1-rework.test.js:28:32
+     26|       const r = parseBackup(backup([plantRow({ catalogId: bad })]), { …
+     27|       expect(r.ok).toBe(true);
+     28|       expect(r.data.plants[0]).toMatchObject({ catalogId: null, nameSt…
+       |                                ^
+     29|     });
+     30|   }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S2 — 백업 catalogId·프로토타입 키 > 도감 id 목록을 넘기지 않아도 Object.prototype 이름은 받지 않음
+AssertionError: expected '__proto__' to be null // Object.is equality
+
+- Expected:
+null
+
++ Received:
+"__proto__"
+
+ ❯ tests/unit/r1-rework.test.js:37:40
+     35|   it('도감 id 목록을 넘기지 않아도 Object.prototype 이름은 받지 않음', () => {
+     36|     const r = parseBackup(backup([plantRow({ catalogId: '__proto__' })…
+     37|     expect(r.data.plants[0].catalogId).toBe(null);
+       |                                        ^
+     38|   });
+     39|   it('물 주기 계산은 Map 도감 + 이상한 catalogId에서도 예외 없음(임시 주기)', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S2 — 백업 catalogId·프로토타입 키 > 물 주기 계산은 Map 도감 + 이상한 catalogId에서도 예외 없음(임시 주기)
+TypeError: Cannot read properties of undefined (reading 'winter')
+ ❯ intervalFor src/lib/water.js:23:40
+     21|   if (o?.mode === 'all' && Number.isInteger(o.days)) return { days: o.…
+     22|   if (o?.mode === 'season' && Number.isInteger(o[season])) return { da…
+     23|   if (entry) return { days: entry.water[season].intervalDays[0], sourc…
+       |                                        ^
+     24|   return { days: TEMP_INTERVAL, source: 'temp' };
+     25| }
+ ❯ computeWater src/lib/water.js:37:28
+ ❯ src/lib/water.js:53:37
+ ❯ todayList src/lib/water.js:53:6
+ ❯ tests/unit/r1-rework.test.js:42:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S1 — 백업 사진 재인코딩·형식 검사 > mime과 실제 바이트(매직 넘버)가 다르면 손상으로 거부
+AssertionError: expected { ok: true, data: { …(4) }, …(1) } to match object { ok: false, error: 'corrupt' }
+(9 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "error": "corrupt",
+-   "ok": false,
++   "ok": true,
+  }
+
+ ❯ tests/unit/r1-rework.test.js:52:15
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S1 — 백업 사진 재인코딩·형식 검사 > 가져온 사진은 모두 재인코딩 함수를 거쳐 JPEG로 바뀜, 실패한 사진은 빼고 식물의 photoId는 비움
+TypeError: reencodeBackupPhotos is not a function
+ ❯ tests/unit/r1-rework.test.js:68:23
+     66|       return { main: new Blob([clean], { type: 'image/jpeg' }), thumb:…
+     67|     });
+     68|     const out = await reencodeBackupPhotos(r.data, reencode);
+       |                       ^
+     69|     expect(reencode).toHaveBeenCalledTimes(2);
+     70|     expect(out.photos.map((p) => p.id)).toEqual(['ph1']);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 중5 — Pl@ntNet 요청에 referrerPolicy 지정하지 않음(브라우저 기본값) > fetch init에 referrerPolicy 없음, credentials omit 유지
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/r1-rework.test.js:83:38
+     81|     await identify({ images: [new Blob([JPEG], { type: 'image/jpeg' })…
+     82|     const init = fetch.mock.calls[0][1];
+     83|     expect('referrerPolicy' in init).toBe(false);
+       |                                      ^
+     84|     expect(init.credentials).toBe('omit');
+     85|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 중5 — Pl@ntNet 요청에 referrerPolicy 지정하지 않음(브라우저 기본값) > index.html에 no-referrer 메타가 없음(문서 정책이 요청 기본값을 덮지 않게)
+AssertionError: expected '<!DOCTYPE html>\n<html lang="ko">\n<h…' not to match /name="referrer"\s+content="no-referre…/
+
+- Expected:
+/name="referrer"\s+content="no-referrer"/
+
++ Received:
+"<!DOCTYPE html>
+<html lang=\"ko\">
+<head>
+<meta charset=\"utf-8\">
+<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">
+<meta name=\"theme-color\" content=\"#F1F3EE\" media=\"(prefers-color-scheme: light)\">
+<meta name=\"theme-color\" content=\"#0E1422\" media=\"(prefers-color-scheme: dark)\">
+<meta name=\"color-scheme\" content=\"light dark\">
+<meta name=\"description\" content=\"내 식물의 이름·관리법·물 준 기록을 이 기기 안에 저장하는 식물 노트\">
+<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">
+<meta name=\"mobile-web-app-capable\" content=\"yes\">
+<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">
+<meta name=\"apple-mobile-web-app-title\" content=\"식물 노트\">
+<meta name=\"referrer\" content=\"no-referrer\">
+<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'self' https://my-api.plantnet.org; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'\">
+<title>식물 노트</title>
+<link rel=\"manifest\" href=\"./manifest.webmanifest\">
+<link rel=\"icon\" href=\"./icons/icon.svg\" type=\"image/svg+xml\">
+<link rel=\"apple-touch-icon\" href=\"./icons/icon-180.png\">
+<link rel=\"apple-touch-startup-image\" href=\"./icons/splash-1170x2532.png\" media=\"(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3)\">
+</head>
+<body>
+<div id=\"app\"></div>
+<noscript>식물 노트는 자바스크립트를 켜야 쓸 수 있어요.</noscript>
+<script type=\"module\" src=\"./src/main.js\"></script>
+</body>
+</html>
+"
+
+ ❯ tests/unit/r1-rework.test.js:87:36
+     85|   });
+     86|   it('index.html에 no-referrer 메타가 없음(문서 정책이 요청 기본값을 덮지 않게)', () => {
+     87|     expect(read('index.html')).not.toMatch(/name="referrer"\s+content=…
+       |                                    ^
+     88|   });
+     89| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S8(하) — 점수 비정상 값 > 0~1 밖의 점수(1e308, 1.7, -0.1)는 버림
+AssertionError: expected [ 1, 1, +0, 1, +0 ] to deeply equal [ 1, +0 ]
+
+- Expected
++ Received
+
+  [
+    1,
++   1,
++   0,
++   1,
+    0,
+  ]
+
+ ❯ tests/unit/r1-rework.test.js:95:43
+     93|     const sp = { scientificNameWithoutAuthor: 'Dracaena trifasciata' };
+     94|     const r = sanitizeResponse({ results: [{ score: 1e308, species: sp…
+     95|     expect(r.results.map((x) => x.score)).toEqual([1, 0]);
+       |                                           ^
+     96|   });
+     97| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 이름 모를 식물 1 → 을
+AssertionError: expected '이름 모를 식물 1을(를)' to be '이름 모를 식물 1을' // Object.is equality
+
+Expected: "이름 모를 식물 1을"
+Received: "이름 모를 식물 1을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 몬디3 → 을
+AssertionError: expected '몬디3을(를)' to be '몬디3을' // Object.is equality
+
+Expected: "몬디3을"
+Received: "몬디3을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 0 → 을
+AssertionError: expected '식물 0을(를)' to be '식물 0을' // Object.is equality
+
+Expected: "식물 0을"
+Received: "식물 0을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 6 → 을
+AssertionError: expected '식물 6을(를)' to be '식물 6을' // Object.is equality
+
+Expected: "식물 6을"
+Received: "식물 6을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 7 → 을
+AssertionError: expected '식물 7을(를)' to be '식물 7을' // Object.is equality
+
+Expected: "식물 7을"
+Received: "식물 7을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 8 → 을
+AssertionError: expected '식물 8을(를)' to be '식물 8을' // Object.is equality
+
+Expected: "식물 8을"
+Received: "식물 8을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 2 → 를
+AssertionError: expected '식물 2을(를)' to be '식물 2를' // Object.is equality
+
+Expected: "식물 2를"
+Received: "식물 2을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 4 → 를
+AssertionError: expected '식물 4을(를)' to be '식물 4를' // Object.is equality
+
+Expected: "식물 4를"
+Received: "식물 4을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 5 → 를
+AssertionError: expected '식물 5을(를)' to be '식물 5를' // Object.is equality
+
+Expected: "식물 5를"
+Received: "식물 5을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 9 → 를
+AssertionError: expected '식물 9을(를)' to be '식물 9를' // Object.is equality
+
+Expected: "식물 9를"
+Received: "식물 9을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 하 — 숫자로 끝나는 애칭의 조사 > 식물 10 → 을
+AssertionError: expected '식물 10을(를)' to be '식물 10을' // Object.is equality
+
+Expected: "식물 10을"
+Received: "식물 10을(를)"
+
+ ❯ tests/unit/r1-rework.test.js:104:44
+    102|     ['식물 2', '를'], ['식물 4', '를'], ['식물 5', '를'], ['식물 9', '를'], ['식물 1…
+    103|     ['몬스테라', '를'], ['스투키', '를'], ['산세베리아', '를'], ['몬디', '를'], ['분홍이', …
+    104|   ])('%s → %s', (w, p) => { expect(eul(w)).toBe(w + p); });
+       |                                            ^
+    105|   it('라틴 문자로 끝나면 을(를)', () => { expect(eul('Alocasia macrorrhizos')).t…
+    106| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 새 문구 등록(copy.js) > 사람 독성(QA 중2), 같은 무리 안내·확인(QA 중4), 복구 화면(S2)
+TypeError: Cannot read properties of undefined (reading 'toxic')
+ ❯ tests/unit/r1-rework.test.js:110:19
+    108| describe('새 문구 등록(copy.js)', () => {
+    109|   it('사람 독성(QA 중2), 같은 무리 안내·확인(QA 중4), 복구 화면(S2)', () => {
+    110|     expect(T.TOXh.toxic).toMatch(/사람/);
+       |                   ^
+    111|     expect(T.TOXh.caution).toMatch(/사람/);
+    112|     expect(T.K02warn).toContain('같은 무리라도 물 주는 법이 크게 달라요');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 중3 — 에케베리아 여름 휴면 > 여름 확인 간격이 봄·가을보다 김
+AssertionError: expected 14 to be greater than 14
+ ❯ tests/unit/r1-rework.test.js:125:44
+    123|   const e = catalog.plants.find((p) => p.id === 'echeveria-elegans');
+    124|   it('여름 확인 간격이 봄·가을보다 김', () => {
+    125|     expect(e.water.summer.intervalDays[0]).toBeGreaterThan(e.water.spr…
+       |                                            ^
+    126|     expect(e.water.summer.intervalDays[0]).toBeGreaterThan(e.water.aut…
+    127|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > QA 중3 — 에케베리아 여름 휴면 > 여름 문구가 쉬는 시기·물 아끼기를 말하고, 겨울 문구가 간격(봄과 같음)과 어긋나지 않음
+AssertionError: expected '여름 무더위·장마철에는 물을 줄이고 통풍을 좋게 해요.' to match /쉬/
+
+- Expected:
+/쉬/
+
++ Received:
+"여름 무더위·장마철에는 물을 줄이고 통풍을 좋게 해요."
+
+ ❯ tests/unit/r1-rework.test.js:129:33
+    127|   });
+    128|   it('여름 문구가 쉬는 시기·물 아끼기를 말하고, 겨울 문구가 간격(봄과 같음)과 어긋나지 않음', () => {
+    129|     expect(e.water.summer.text).toMatch(/쉬/);
+       |                                 ^
+    130|     if (e.water.winter.intervalDays[0] === e.water.spring.intervalDays…
+    131|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S10(하) — 출처 링크 https > 도감의 모든 출처 URL이 https
+AssertionError: expected [ …(3) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "http://nongsaro.go.kr/portal/ps/psb/psbl/workScheduleDtl.ps?cntntsNo=30682&menuId=PS00087",
++   "http://www.nongsaro.go.kr/portal/ps/psb/psby/vodPlay.ps?menuId=PS65512&mvpNo=1445",
++   "http://www.plantsoftheworldonline.org/taxon/urn:lsid:ipni.org:names:315562-2",
++ ]
+
+ ❯ tests/unit/r1-rework.test.js:144:59
+    142|   it('도감의 모든 출처 URL이 https', () => {
+    143|     const urls = [...catalog.sourcesIndex.map((s) => s.url), ...catalo…
+    144|     expect(urls.filter((u) => !u.startsWith('https://'))).toEqual([]);
+       |                                                           ^
+    145|   });
+    146|   it('스키마가 http 출처를 거부', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S10(하) — 출처 링크 https > 스키마가 http 출처를 거부
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ tests/unit/r1-rework.test.js:149:32
+    147|     const d = JSON.parse(JSON.stringify(catalog));
+    148|     d.plants[0].sources[0].url = 'http://example.org/x';
+    149|     expect(checkCatalog(d).ok).toBe(false);
+       |                                ^
+    150|   });
+    151| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S3·S4 — 키 주입·워크플로 권한 > config.js에 키 문자열이 없고 빌드 환경 변수에서만 읽음
+AssertionError: expected '// 앱 설정. 비밀 정보 아님 — Pl@ntNet 키는 허용 도메…' to match /import\.meta\.env\.VITE_PLANTNET_API_…/
+
+- Expected:
+/import\.meta\.env\.VITE_PLANTNET_API_KEY/
+
++ Received:
+"// 앱 설정. 비밀 정보 아님 — Pl@ntNet 키는 허용 도메인으로 묶여 브라우저에 노출되는 공개 키(README 'Pl@ntNet 키' 참고).
+// 키를 넣기 전(빈 문자열)에는 이름 찾기 화면에 '설정이 아직 안 됐어요'와 휴대폰 렌즈 안내가 나와요.
+export const PLANTNET_API_KEY = '';
+
+// 공통 이름 언어. /v2/languages 에 'ko'가 있는지 키 발급 후 확인해서 바꿀 것(11_plan 2-1). 한국어 이름은 항상 도감에서 가져옴.
+export const PLANTNET_LANG = 'en';
+
+export const APP_VERSION = '0.1.0';
+"
+
+ ❯ tests/unit/r1-rework.test.js:157:15
+    155|     const c = read('src/config.js');
+    156|     expect(c).not.toMatch(/PLANTNET_API_KEY\s*=\s*['"][^'"]+['"]/);
+    157|     expect(c).toMatch(/import\.meta\.env\.VITE_PLANTNET_API_KEY/);
+       |               ^
+    158|   });
+    159|   it('.gitignore가 .env 파일을 뺌', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S3·S4 — 키 주입·워크플로 권한 > .gitignore가 .env 파일을 뺌
+AssertionError: expected 'node_modules/\ndist/\ntest-results/\n…' to match /^\.env\*?$/m
+
+- Expected:
+/^\.env\*?$/m
+
++ Received:
+"node_modules/
+dist/
+test-results/
+playwright-report/
+"
+
+ ❯ tests/unit/r1-rework.test.js:160:32
+    158|   });
+    159|   it('.gitignore가 .env 파일을 뺌', () => {
+    160|     expect(read('.gitignore')).toMatch(/^\.env\*?$/m);
+       |                                ^
+    161|   });
+    162|   const wf = read('.github/workflows/deploy.yml');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S3·S4 — 키 주입·워크플로 권한 > 빌드 단계에 GitHub secret PLANTNET_API_KEY를 환경 변수로 넣음
+AssertionError: expected '# GitHub Pages 배포(저장소 Settings → Page…' to match /VITE_PLANTNET_API_KEY:\s*\$\{\{\s*sec…/
+
+- Expected:
+/VITE_PLANTNET_API_KEY:\s*\$\{\{\s*secrets\.PLANTNET_API_KEY\s*\}\}/
+
++ Received:
+"# GitHub Pages 배포(저장소 Settings → Pages → Source: GitHub Actions 로 정해 둔 뒤 main 에 올리면 실행)
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+"
+
+ ❯ tests/unit/r1-rework.test.js:164:16
+    162|   const wf = read('.github/workflows/deploy.yml');
+    163|   it('빌드 단계에 GitHub secret PLANTNET_API_KEY를 환경 변수로 넣음', () => {
+    164|     expect(wf).toMatch(/VITE_PLANTNET_API_KEY:\s*\$\{\{\s*secrets\.PLA…
+       |                ^
+    165|   });
+    166|   it('최상위 권한은 읽기만, pages·id-token 쓰기는 deploy 잡에만', () => {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/32]⎯
+
+ FAIL  tests/unit/r1-rework.test.js > 보안 S3·S4 — 키 주입·워크플로 권한 > 최상위 권한은 읽기만, pages·id-token 쓰기는 deploy 잡에만
+AssertionError: expected '# GitHub Pages 배포(저장소 Settings → Page…' not to match /pages: write|id-token: write/
+
+- Expected:
+/pages: write|id-token: write/
+
++ Received:
+"# GitHub Pages 배포(저장소 Settings → Pages → Source: GitHub Actions 로 정해 둔 뒤 main 에 올리면 실행)
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+"
+
+ ❯ tests/unit/r1-rework.test.js:169:21
+    167|     const [top, jobs] = wf.split(/^jobs:/m);
+    168|     expect(top).toMatch(/permissions:\s*\n\s+contents: read/);
+    169|     expect(top).not.toMatch(/pages: write|id-token: write/);
+       |                     ^
+    170|     const [buildJob, deployJob] = jobs.split(/^\s{2}deploy:/m);
+    171|     expect(buildJob).not.toMatch(/pages: write|id-token: write/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/32]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  32 failed | 12 passed (44)
+   Start at  02:47:32
+   Duration  285ms (import 46%, transform 30%, tests 22%, worker 1%)
+

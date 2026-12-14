@@ -1,0 +1,19 @@
+
+> plant-note@0.1.0 build
+> node scripts/check-catalog.mjs && vite build && node scripts/make-preview.mjs
+
+도감 검사 통과: 30종, catalogVersion 2026-12-12, 오류 0
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 23 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/sw.js                                              1.39 kB
+dist/index.html                                         1.71 kB │ gzip:  0.85 kB
+dist/assets/Hahmlet-700-subset-0tn9oDvF.woff2         189.91 kB
+dist/assets/PretendardVariable-subset-DyMSshOF.woff2  325.82 kB
+dist/assets/index-CKlHrkq0.css                         30.61 kB │ gzip:  7.13 kB
+dist/assets/index-DOlwcfX7.js                         196.71 kB │ gzip: 53.05 kB
+
+✓ built in 74ms
+preview/index.html 902 KB
