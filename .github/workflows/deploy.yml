@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
@@ -21,31 +23,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            plant/package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
-      # 식물 노트(plant/): 별도 앱을 빌드해 dist/plant/ 에 넣음. 키는 secret에서 빌드 때만 주입(없으면 빈 값 → 앱이 '설정 안 됨' 안내)
-      - run: npm ci
-        working-directory: plant
-      - run: npm test
-        working-directory: plant
-      - run: npm run build
-        working-directory: plant
-        env:
-          VITE_PLANTNET_API_KEY: ${{ secrets.PLANTNET_API_KEY }}
-      - run: cp -r plant/dist dist/plant
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
   deploy:
     needs: build
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
