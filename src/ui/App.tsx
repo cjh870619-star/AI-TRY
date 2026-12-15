@@ -42,6 +42,8 @@ import { HistoryScreen } from './HistoryScreen.tsx';
 import { drillPartner, markAllKnown, normalizeKnown, toggleKnown, chordKey } from './known-chords.ts';
 import type { LearnModule } from './learn/contract.ts';
 import { OnboardingBar, OnboardingOffer, type BarMode } from './onboarding/OnboardingBar.tsx';
+import { FirstRunNotice } from './FirstRunNotice.tsx';
+import { deviceHint, FIRST_RUN_NOTICE_KEY, isNoticeDismissed } from './first-run-notice.ts';
 import {
   ONBOARDING_KEY, FIRST_SONG_ID, addInTune, extraPlayedFrom, guideMatches, nextGuide, normalizeOnboarding, onboardingRecord, startDecision,
   tuningChange, finishOnPlay, skipState, markStartedOnSettings,
@@ -142,6 +144,10 @@ export function App() {
   const [onbRec, setOnbRec] = useState<OnboardingRecord | null>(null);
   const [guide, setGuide] = useState<Guide | null>(null);
   const [guideOff, setGuideOff] = useState(false);
+
+  // 첫 화면 안내(마케팅 FIX 2건: 아이폰 전용 고지 + 내장곡 30초 체험). 닫으면 기기에 저장한다
+  const [noticeOff, setNoticeOff] = useState(() => isNoticeDismissed((k) => localStorage.getItem(k)));
+  const device = deviceHint(navigator.userAgent, navigator.maxTouchPoints ?? 0);
   const [offer, setOffer] = useState(false);
   const offerSaved = useRef(false);
   const [inTune, setInTune] = useState<ReadonlySet<number>>(() => new Set());
@@ -413,6 +419,11 @@ export function App() {
     setGuidePlayed(false);
     setGuideOff(true);
   }
+  /** 첫 화면 안내 닫기: 기기에 저장해 다시 띄우지 않는다 */
+  function dismissFirstRun() {
+    try { localStorage.setItem(FIRST_RUN_NOTICE_KEY, '1'); } catch { /* 저장 실패(생활 보호 모드 등)는 무시 */ }
+    setNoticeOff(true);
+  }
   // 6차 재작업(검토 중1, PM 결정 1): 4단계 곡 화면에서 반주가 처음 재생 상태가 되면 done 저장(목표 도달).
   // 곡 화면·반주 막대(SongScreen·accomp)는 고치지 않고, 반주 막대의 data-status 값을 지켜본다.
   const onFirstSong = guide?.step === 4 && screen.kind === 'song' && screen.id === FIRST_SONG_ID;
@@ -463,6 +474,8 @@ export function App() {
       ? <Banner kind="unsure" title={STORE_ERROR_TEXT.unavailable.title} testid="store-memory">{STORE_ERROR_TEXT.unavailable.body}</Banner>
       : null;
 
+  // 첫 화면 안내는 닫기 전까지 튜너(첫 화면) 위에 뜬다. 안내 막대(1~4)와 겹치지 않게 그 아래에 둔다
+  const showFirstRun = !noticeOff;
   let body;
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
@@ -540,8 +553,17 @@ export function App() {
   } else {
     body = (
       <>
-        {tab === 'tuner' ? <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb}
-          onInTune={guide?.step === 2 ? (n) => setInTune((cur) => addInTune(cur, n)) : undefined} /> : null}
+        {tab === 'tuner' ? (
+          <>
+            {showFirstRun ? (
+              <FirstRunNotice hint={device}
+                onTry={() => setScreen({ kind: 'song', id: FIRST_SONG_ID })}
+                onDismiss={dismissFirstRun} />
+            ) : null}
+            <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb}
+              onInTune={guide?.step === 2 ? (n) => setInTune((cur) => addInTune(cur, n)) : undefined} />
+          </>
+        ) : null}
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
             banner={<>{storeBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
