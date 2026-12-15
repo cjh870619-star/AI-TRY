@@ -100,7 +100,7 @@ export default defineConfig({
         start_url: './',
         scope: './',
         display: 'standalone',
-        // 7차: 앱 아이콘·시작 화면은 C(무대 조명) 기준 하나
+        // 앱 아이콘: 2026. 12. 16. 헤드+코드 점 안(C 무대 조명 색). 시작 화면 색은 C 기준
         background_color: '#0C0D1C',
         theme_color: '#0C0D1C',
         icons: [
