@@ -67,7 +67,7 @@ export const builtinSongs: BuiltinSong[] = [
   {
     id: 'original-morning-walk',
     title: '아침 산책',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: morningWalkCho,
     license: 'original',
     melody: parseMelody(MORNING_WALK_MELODY),
@@ -76,7 +76,7 @@ export const builtinSongs: BuiltinSong[] = [
   {
     id: 'original-evening-beach',
     title: '저녁 바닷가',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: eveningBeachCho,
     license: 'original',
     melody: parseMelody(EVENING_BEACH_MELODY),
@@ -141,7 +141,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-umbrella-three',
     title: '우산 셋',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: umbrellaThreeCho,
     license: 'original',
     category: 'original',
@@ -151,7 +151,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-cat-nap',
     title: '고양이 낮잠',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: catNapCho,
     license: 'original',
     category: 'original',
@@ -161,7 +161,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-hello-ukulele',
     title: 'Hello, Ukulele',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: helloUkuleleCho,
     license: 'original',
     category: 'original',
@@ -171,7 +171,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-swing-ride',
     title: '그네 타기',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: swingRideCho,
     license: 'original',
     category: 'original',
@@ -181,7 +181,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-spring-picnic',
     title: '봄 소풍',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: springPicnicCho,
     license: 'original',
     category: 'original',
@@ -191,7 +191,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-summer-watermelon',
     title: '여름 수박',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: summerWatermelonCho,
     license: 'original',
     category: 'original',
@@ -201,7 +201,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-autumn-letter',
     title: '가을 편지',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: autumnLetterCho,
     license: 'original',
     category: 'original',
@@ -211,7 +211,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-snowman-friend',
     title: '눈사람 친구',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: snowmanFriendCho,
     license: 'original',
     category: 'original',
@@ -221,7 +221,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-garden-grandma',
     title: '할머니 텃밭',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: gardenGrandmaCho,
     license: 'original',
     category: 'original',
@@ -231,7 +231,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-paper-boat',
     title: 'Little Paper Boat',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: paperBoatCho,
     license: 'original',
     category: 'original',
@@ -241,7 +241,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-train-trip',
     title: '기차 여행',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: trainTripCho,
     license: 'original',
     category: 'original',
@@ -251,7 +251,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-cheer-up',
     title: '힘내요 오늘도',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: cheerUpCho,
     license: 'original',
     category: 'original',
@@ -261,7 +261,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-moon-lullaby',
     title: '자장자장 달님',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: moonLullabyCho,
     license: 'original',
     category: 'original',
@@ -271,7 +271,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-bus-home',
     title: '퇴근길 버스',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: busHomeCho,
     license: 'original',
     category: 'original',
@@ -281,7 +281,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-sleepy-town',
     title: 'Wake Up, Sleepy Town',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: sleepyTownCho,
     license: 'original',
     category: 'original',
@@ -291,7 +291,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-seaside-vacation',
     title: '바닷마을 여름방학',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: seasideVacationCho,
     license: 'original',
     category: 'original',
@@ -301,7 +301,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'original-neighborhood-dog',
     title: '우리 동네 강아지',
-    artist: '우쿨렐레 연습 앱 창작곡',
+    artist: 'Wassup Ukulele 창작곡',
     chordpro: neighborhoodDogCho,
     license: 'original',
     category: 'original',
@@ -311,7 +311,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-four-chord-pop',
     title: '코드 진행 1: 4코드 팝 (I–V–vi–IV)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progFourChordPopCho,
     license: 'original',
     category: 'progression',
@@ -320,7 +320,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-fifties',
     title: '코드 진행 2: 50년대 진행 (I–vi–IV–V)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progFiftiesCho,
     license: 'original',
     category: 'progression',
@@ -329,7 +329,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-twelve-bar-blues',
     title: '코드 진행 3: 12마디 블루스 (A7)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progTwelveBarBluesCho,
     license: 'original',
     category: 'progression',
@@ -338,7 +338,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-waltz',
     title: '코드 진행 4: 왈츠 3/4 (C–F–G7)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progWaltzCho,
     license: 'original',
     category: 'progression',
@@ -347,7 +347,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-minor',
     title: '코드 진행 5: 단조 진행 (i–iv–V7)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progMinorCho,
     license: 'original',
     category: 'progression',
@@ -356,7 +356,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-reggae',
     title: '코드 진행 6: 레게 업스트럼 (C–F–G7)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progReggaeCho,
     license: 'original',
     category: 'progression',
@@ -365,7 +365,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-two-five-one',
     title: '코드 진행 7: 재즈 입문 ii–V–I (G조)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progTwoFiveOneCho,
     license: 'original',
     category: 'progression',
@@ -374,7 +374,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-canon',
     title: '코드 진행 8: 캐논 진행 (C–G–Am–Em–F–C–F–G)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progCanonCho,
     license: 'original',
     category: 'progression',
@@ -383,7 +383,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-arpeggio-68',
     title: '코드 진행 9: 6/8 아르페지오풍',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progArpeggio68Cho,
     license: 'original',
     category: 'progression',
@@ -392,7 +392,7 @@ const CONTENT_A_SONGS: (BuiltinSong & { category: ContentACategory })[] = [
   {
     id: 'progression-barre-bb',
     title: '코드 진행 10: 바레 연습 (Bb)',
-    artist: '우쿨렐레 연습 앱 코드 진행 연습곡',
+    artist: 'Wassup Ukulele 코드 진행 연습곡',
     chordpro: progBarreBbCho,
     license: 'original',
     category: 'progression',

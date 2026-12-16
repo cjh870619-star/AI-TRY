@@ -45,7 +45,7 @@ function thirdPartyLicenses(): Plugin {
       collectModules(bundle as never);
       for (const name of SW_RUNTIME) collected.set(name, join(root, 'node_modules', name));
       const out: string[] = [
-        '우쿨렐레 연습 앱 — 제3자 오픈소스 라이선스 고지',
+        'Wassup Ukulele — 제3자 오픈소스 라이선스 고지',
         '이 앱의 배포 파일(앱 번들, 워커 번들, 서비스 워커 런타임)에 들어 있는 오픈소스 패키지와 그 라이선스 전문입니다.',
         '',
       ];
@@ -94,8 +94,8 @@ export default defineConfig({
       injectRegister: false, // registered manually in src/main.tsx
       includeAssets: ['icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-1024.png'],
       manifest: {
-        name: '우쿨렐레 연습',
-        short_name: '우쿨렐레',
+        name: 'Wassup Ukulele',
+        short_name: 'Wassup Ukulele',
         lang: 'ko',
         start_url: './',
         scope: './',

@@ -82,7 +82,7 @@ export function songLevel(chords: readonly string[]): SongLevel {
 
 const BASIS = {
   'public-domain': '저작권 보호기간이 끝난 곡입니다(작사·작곡자 모두 사후 70년 경과, 또는 작자 미상 전래). 우쿨렐레 편곡·채보는 이 앱이 새로 했습니다.',
-  original: '이 앱을 위해 새로 만든 곡입니다(우쿨렐레 연습 앱, 2026).',
+  original: '이 앱을 위해 새로 만든 곡입니다(Wassup Ukulele, 2026).',
 } as const;
 
 export function creditOf(b: BookSource): SongCredit {
