@@ -92,7 +92,7 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered manually in src/main.tsx
-      includeAssets: ['icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'icon-1024.png'],
+      includeAssets: ['icon-v2.svg', 'apple-touch-icon-v2.png', 'icon-192-v2.png', 'icon-512-v2.png', 'icon-1024-v2.png'],
       manifest: {
         name: 'Wassup Ukulele',
         short_name: 'Wassup Ukulele',
@@ -105,10 +105,10 @@ export default defineConfig({
         theme_color: '#0C0D1C',
         icons: [
           // iOS는 PNG를 쓴다(WebKit 256429: SVG가 있으면 PNG를 안 고르는 경우가 있어 PNG를 앞에 둠, QA r2 신11)
-          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icon-1024.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
-          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-192-v2.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-1024-v2.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
+          { src: 'icon-v2.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
         ],
       },
       workbox: {
