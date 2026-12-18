@@ -12,7 +12,7 @@ export type PrivacyBlock =
   | { kind: 'table'; head: string[]; rows: string[][] };
 
 export function privacyText(): string {
-  return PRIVACY_TEXT_RAW.split('[문의메일]').join(CONTACT_EMAIL);
+  return PRIVACY_TEXT_RAW.split('{CONTACT_EMAIL}').join(CONTACT_EMAIL);
 }
 
 export function parsePrivacy(text: string): PrivacyBlock[] {
