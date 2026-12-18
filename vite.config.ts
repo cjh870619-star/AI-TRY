@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { fontNoticeTitle } from './src/ui/fonts/notice.ts';
 import { APP_MANIFEST } from './src/pwa-manifest.ts';
+import { privacyHtml } from './src/privacy/privacy.ts';
 
 /**
  * 번들 제3자 라이선스 고지(보안 검토 하8·r2 N4): 실제로 배포되는 코드에 든 node_modules 패키지를 모아
@@ -85,11 +86,23 @@ function thirdPartyLicenses(): Plugin {
   };
 }
 
+/** D11: 개인정보·이용 안내 웹 고정 주소(privacy.html). 앱 화면과 같은 본문(src/privacy)으로 빌드 때 만든다 */
+function privacyPage(): Plugin {
+  return {
+    name: 'privacy-page',
+    apply: 'build',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'privacy.html', source: privacyHtml() });
+    },
+  };
+}
+
 export default defineConfig({
   base: './',
   plugins: [
     preact(),
     thirdPartyLicenses(),
+    privacyPage(),
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: false, // registered manually in src/main.tsx

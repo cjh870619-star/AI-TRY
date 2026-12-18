@@ -6,6 +6,7 @@
  * 이 화면에는 소리 듣기 단추가 없다(재생음이 판정에 섞임). 결과·녹음은 저장하지 않는다(화면 안 최근 4개만).
  */
 import { currentPlatform, micDeniedText } from './device.ts';
+import { track } from '../analytics/index.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, Tuning } from '../store/types.ts';
 import type { ChordCheckResult } from '../dsp/eval/chordcheck.ts';
@@ -108,7 +109,7 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
       if (strum !== null) { onStrum(strum); return; }
       if (msg.type === 'level') onLevel(msg.db);
       else if (msg.type === 'chordcheckReady') { setCalibrated(msg.calibrated); setMic('ready'); }
-      else if (msg.type === 'chordcheck') { clearTimeout(safety.current); dispatch({ type: 'result', result: msg.result as Result, shape, now: performance.now() }); }
+      else if (msg.type === 'chordcheck') { clearTimeout(safety.current); track('chord-check-done'); dispatch({ type: 'result', result: msg.result as Result, shape, now: performance.now() }); }
       else if (msg.type === 'chordcheckError') setErr(msg.message);
     });
     try {

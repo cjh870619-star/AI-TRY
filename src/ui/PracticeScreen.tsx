@@ -3,6 +3,7 @@
  * 판정은 D 엔진(워커), 클릭은 E 재생기(같은 AudioContext). 박마다 다운 스트로크 1회를 기대한다.
  */
 import { currentPlatform, micDeniedText } from './device.ts';
+import { track } from '../analytics/index.ts';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, PracticeSession, Song } from '../store/types.ts';
@@ -104,6 +105,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const [repeats, setRepeats] = useState(REPEAT_DEFAULT);
   const [prep, setPrep] = useState<{ bar: number; tempo: number; left: number; back: Phase; plan: PracticePlan | RangePlan } | null>(null);
   const prepCtx = useRef<AudioContext | null>(null);
+  const evalTracked = useRef('');
   const prepBack = useRef<Phase | null>(null);
   const startBack = useRef<Phase>('setup');
 
@@ -303,6 +305,8 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   // 결과가 나오면 저장(같은 연습은 같은 id로 덮어씀)
   useEffect(() => {
     if (phase !== 'result' || !all.length) return;
+    // D9 E6: 연습 평가 1회 완료(이어서 하기로 같은 연습을 다시 저장해도 한 번만, 점수는 보내지 않음)
+    if (evalTracked.current !== sessionId.current) { evalTracked.current = sessionId.current; track('practice-eval-done'); }
     const s = toStoredSession({
       id: sessionId.current, songId: song.id, startedAt: startedAt.current, bpm, calibrationId: calUsed.current || 'default',
       tuning: settings.tuning, judgments: all,

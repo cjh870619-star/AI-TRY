@@ -13,6 +13,9 @@ import { StylePreview } from './StylePreview.tsx';
 import './songbook.css';
 import './onboarding/onboarding.css';
 import { FEEDBACK_URL } from './onboarding/onboarding-state.ts';
+import { CONTACT_EMAIL } from '../config/operator.ts';
+import type { AnalyticsChoice } from '../analytics/track.ts';
+import { AnalyticsRow } from './AnalyticsConsent.tsx';
 
 /** 7차: 화면 스타일 선택지(순서 = 화살표 키 순서) */
 export const STYLE_OPTIONS: { id: ThemeStyle; name: string; desc: string }[] = [
@@ -66,7 +69,7 @@ function StyleGroup({ settings, onSettings }: { settings: AppSettings; onSetting
   );
 }
 
-export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide }: {
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, analytics, onAnalytics }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
   storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
   /** 지금 튜닝의 최근 보정 */
@@ -78,6 +81,10 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
   onRetryImport?: () => void;
   /** 6차: 도움말 > 처음 안내 다시 보기 */
   onReplayGuide?: () => void;
+  /** D11: 개인정보·이용 안내 */
+  onPrivacy?: () => void;
+  /** D9: 이용 통계 지금 상태와 바꾸기 */
+  analytics?: AnalyticsChoice; onAnalytics?: (c: 'on' | 'off') => void;
 }) {
   const personalRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -153,13 +160,15 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
           <div class="set-row"><span class="lbl">도움말</span></div>
           {onReplayGuide ? <div class="set-row"><button type="button" class="btn block" data-testid="ob-replay" onClick={onReplayGuide}>처음 안내 다시 보기</button></div> : null}
           <div class="set-row">
-            <a class="btn block" href={FEEDBACK_URL} target="_blank" rel="noopener noreferrer" data-testid="feedback-link" aria-describedby="feedback-note">
-              의견 보내기
-              <svg class="ext-mark" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h7v7M13 3 4 12" /></svg>
-            </a>
+            <a class="btn block" href={FEEDBACK_URL} data-testid="feedback-link" aria-describedby="feedback-note">의견 보내기</a>
           </div>
-          <div class="set-pad"><p class="set-help-note" id="feedback-note">누르면 GitHub 공개 게시판(이슈)이 새 창으로 열립니다. 글을 쓰려면 GitHub 계정이 필요합니다. 이름·연락처 같은 개인 정보는 적지 마세요.</p></div>
+          <div class="set-pad">
+            <p class="set-help-note" id="feedback-note">누르면 메일 앱이 열립니다. 이름·연락처는 적지 않아도 됩니다.</p>
+            <p class="set-help-note">메일 주소: <span class="num" data-testid="feedback-mail">{CONTACT_EMAIL}</span></p>
+          </div>
         </section>
+
+        {analytics && onAnalytics ? <AnalyticsRow choice={analytics} onChoose={onAnalytics} onMore={() => onPrivacy?.()} /> : null}
 
         <section class="set-group">
           <div class="set-row"><span class="lbl">저장 위치<small data-testid="storage-note">
@@ -170,6 +179,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
                 : '곡과 연습 기록은 이 기기에만 저장됩니다.'}
           </small></span></div>
           <div class="set-row"><button type="button" class="btn danger block" data-testid="clear-all" onClick={() => setConfirm(true)}>저장 데이터 모두 지우기</button></div>
+          {onPrivacy ? <div class="set-row"><button type="button" class="btn block" data-testid="open-privacy" onClick={onPrivacy}>개인정보·이용 안내</button></div> : null}
           <div class="set-row"><button type="button" class="btn block" data-testid="open-licenses" onClick={onLicenses}>오픈소스 라이선스</button></div>
           <div class="set-row"><button type="button" class="btn ghost block num" data-testid="version" aria-label={`버전 ${APP_VERSION}`}
             onClick={() => { const now = Date.now(); taps.current = [...taps.current.filter((t) => now - t < 3000), now]; if (taps.current.length >= 7) { taps.current = []; onRecordMode(); } }}>버전 {APP_VERSION}</button></div>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { track } from '../analytics/index.ts';
 import { currentPlatform, micDeniedTunerText, unsupportedText } from './device.ts';
 import type { TunerResult } from '../dsp/tuner.ts';
 import { openStrings } from '../dsp/tuning.ts';
@@ -50,6 +51,7 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
     session.current = s;
     try {
       await s.start(settings.tuning, settings.a4, noiseFloorDb);
+      track('tuner-start'); // D9 E4
       s.setLockedString(lockedRef.current);
       setRate(s.info?.sampleRate ?? null);
     } catch {
