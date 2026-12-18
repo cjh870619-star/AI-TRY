@@ -15,6 +15,7 @@ import './onboarding/onboarding.css';
 import { FEEDBACK_URL } from './onboarding/onboarding-state.ts';
 import { CONTACT_EMAIL } from '../config/operator.ts';
 import type { AnalyticsChoice } from '../analytics/track.ts';
+import type { ComponentChildren } from 'preact';
 import { AnalyticsRow } from './AnalyticsConsent.tsx';
 
 /** 7차: 화면 스타일 선택지(순서 = 화살표 키 순서) */
@@ -69,7 +70,7 @@ function StyleGroup({ settings, onSettings }: { settings: AppSettings; onSetting
   );
 }
 
-export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, analytics, onAnalytics }: {
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, analytics, onAnalytics, extra }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
   storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
   /** 지금 튜닝의 최근 보정 */
@@ -85,6 +86,8 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
   onPrivacy?: () => void;
   /** D9: 이용 통계 지금 상태와 바꾸기 */
   analytics?: AnalyticsChoice; onAnalytics?: (c: 'on' | 'off') => void;
+  /** 추천안 1차: 연습 기록 옮기기 묶음 */
+  extra?: ComponentChildren;
 }) {
   const personalRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -168,6 +171,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
           </div>
         </section>
 
+        {extra}
         {analytics && onAnalytics ? <AnalyticsRow choice={analytics} onChoose={onAnalytics} onMore={() => onPrivacy?.()} /> : null}
 
         <section class="set-group">

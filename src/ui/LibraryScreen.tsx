@@ -42,7 +42,7 @@ function subOf(s: Song): string {
   return [s.artist, src].filter(Boolean).join(', ');
 }
 
-export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory }: {
+export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory, todayText, onLessons }: {
   builtin: Song[]; imported: Song[];
   onOpen: (s: Song) => void; onImport: () => void;
   onRename: (s: Song, title: string) => Promise<void>; onDelete: (s: Song) => Promise<void>;
@@ -50,6 +50,10 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   /** 할 줄 아는 코드(정규화 키). undefined면 필터 칩·안내를 그리지 않음 */
   known?: string[];
   onHistory?: () => void;
+  /** 추천안 1차: 오늘의 연습(예: '오늘 7/10분 · 연속 3일') — 연습 기록 단추 아래 작은 글씨 */
+  todayText?: string;
+  /** 추천안 1차: 강사용 수업 묶음 */
+  onLessons?: () => void;
   /** 무료판 D8: 곡 받기 화면 열기 */
   onCatalog?: () => void;
   /** '1개만 더 배우면'의 배울 코드 단추 → 코드 상세 */
@@ -136,9 +140,14 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
                 <Icon id="i-down" /><span>곡 받기</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
+            {onLessons ? (
+              <button type="button" class="lib-link" data-testid="open-lessons" onClick={onLessons}>
+                <Icon id="i-text" /><span>수업 묶음</span><Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
             {onHistory ? (
               <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
-                <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
+                <Icon id="i-wait" /><span>연습 기록{todayText ? <small class="lib-today" data-testid="lib-today">{todayText}</small> : null}</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
           </div>

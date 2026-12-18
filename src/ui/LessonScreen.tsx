@@ -1,0 +1,156 @@
+/**
+ * 강사용 수업 묶음(추천안 1차): 묶음 목록 / 묶음 보기(곡 열기·링크 보내기·지우기) / 새 묶음 만들기(이름 + 곡 고르기).
+ * 고를 수 있는 곡은 앱에 든 곡(기본곡·곡 받기 목록)뿐 — 링크에는 곡 ID만 담긴다.
+ */
+import { useMemo, useState } from 'preact/hooks';
+import { Banner, Dialog } from './Common.tsx';
+import { Icon } from './Icons.tsx';
+import { buildLessonLink, cleanTitle, LESSON_MAX_SONGS, LESSON_TITLE_MAX, lessonId, type LessonSet } from '../lesson/lesson.ts';
+import { sendSongLink, type LinkSendResult } from './song-link.ts';
+import './songbook.css';
+
+export interface LessonSong { id: string; title: string; sub: string }
+
+type Mode = { kind: 'list' } | { kind: 'view'; id: string } | { kind: 'edit' };
+
+export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSave, onDelete }: {
+  lessons: LessonSet[];
+  /** 고를 수 있는 곡(기본곡 + 곡 받기), 제목 찾기용 */
+  songs: LessonSong[];
+  /** 링크로 막 받은 묶음이면 그 묶음 보기로 시작 */
+  initial?: string;
+  onBack: () => void;
+  onOpenSong: (id: string, lessonId: string) => void;
+  onSave: (l: LessonSet) => void;
+  onDelete: (id: string) => void;
+}) {
+  const [mode, setMode] = useState<Mode>(initial ? { kind: 'view', id: initial } : { kind: 'list' });
+  const byId = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
+  const title = (id: string) => byId.get(id)?.title ?? id;
+
+  if (mode.kind === 'edit') return <LessonEditor songs={songs} onCancel={() => setMode({ kind: 'list' })} onDone={(l) => { onSave(l); setMode({ kind: 'view', id: l.id }); }} />;
+
+  if (mode.kind === 'view') {
+    const l = lessons.find((x) => x.id === mode.id);
+    if (l) return <LessonView lesson={l} title={title} onBack={() => setMode({ kind: 'list' })} onOpenSong={(id) => onOpenSong(id, l.id)} onDelete={() => { onDelete(l.id); setMode({ kind: 'list' }); }} />;
+  }
+
+  return (
+    <div class="screen" data-testid="lesson-screen">
+      <header class="appbar">
+        <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />라이브러리</button>
+        <h1 class="small">수업 묶음</h1>
+        <span class="appbar-gap" />
+      </header>
+      <div class="body">
+        <p class="known-hint">강사님은 여러 곡을 묶어 링크 하나로 보낼 수 있습니다. 수강생은 링크를 누르면 곡이 모두 들어옵니다.</p>
+        <button type="button" class="btn primary l block" data-testid="lesson-new" onClick={() => setMode({ kind: 'edit' })}>새 수업 묶음 만들기</button>
+        {lessons.length === 0 ? <p class="empty-search" data-testid="lesson-empty">아직 수업 묶음이 없습니다.</p> : (
+          <ul class="list" data-testid="lesson-list">
+            {lessons.map((l) => (
+              <li class="row" key={l.id} data-testid="lesson-row" data-id={l.id}>
+                <button type="button" class="row-main" onClick={() => setMode({ kind: 'view', id: l.id })}>
+                  <span class="grow"><span class="t">{l.title}</span><small class="sub">{l.mine ? '내가 만든 묶음' : '받은 묶음'} · {l.songIds.length}곡 · {l.songIds.slice(0, 3).map(title).join(', ')}{l.songIds.length > 3 ? ' …' : ''}</small></span>
+                  <Icon id="i-chev" class="chev" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function LessonView({ lesson, title, onBack, onOpenSong, onDelete }: { lesson: LessonSet; title: (id: string) => string; onBack: () => void; onOpenSong: (id: string) => void; onDelete: () => void }) {
+  const [st, setSt] = useState<LinkSendResult | null>(null);
+  const [confirm, setConfirm] = useState(false);
+  const send = async () => setSt(await sendSongLink(lesson.title, buildLessonLink(lesson.title, lesson.songIds)));
+  return (
+    <div class="screen" data-testid="lesson-view" data-id={lesson.id}>
+      <header class="appbar">
+        <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />수업 묶음</button>
+        <h1 class="small">{lesson.title}</h1>
+        <span class="appbar-gap" />
+      </header>
+      <div class="body">
+        <p class="known-hint">{lesson.mine ? '내가 만든 묶음입니다.' : '링크로 받은 묶음입니다. 곡을 순서대로 눌러 연습하세요.'} 곡 {lesson.songIds.length}개</p>
+        <ol class="list lesson-songs" data-testid="lesson-songs">
+          {lesson.songIds.map((id, i) => (
+            <li class="row" key={id}>
+              <button type="button" class="row-main" data-testid="lesson-song" data-id={id} onClick={() => onOpenSong(id)}>
+                <span class="key num">{i + 1}</span>
+                <span class="grow"><span class="t">{title(id)}</span></span>
+                <Icon id="i-chev" class="chev" />
+              </button>
+            </li>
+          ))}
+        </ol>
+        <button type="button" class="btn primary l block" data-testid="lesson-send" onClick={() => void send()}>이 묶음 링크 보내기</button>
+        {st === 'copied' ? <Banner kind="ok" title="링크를 복사했습니다" testid="lesson-sent">카카오톡 등에 붙여 넣어 보내세요.</Banner>
+          : st === 'shared' ? <Banner kind="ok" title="링크를 보냈습니다" testid="lesson-sent" />
+            : st === 'failed' ? <Banner kind="bad" title="링크를 보내지 못했습니다. 다시 해 보세요." testid="lesson-sent" /> : null}
+        <button type="button" class="btn danger block" data-testid="lesson-delete" onClick={() => setConfirm(true)}>이 묶음 지우기</button>
+        <p class="foot-note">묶음만 지워지고, 곡과 연습 기록은 그대로 남습니다.</p>
+      </div>
+      {confirm ? (
+        <Dialog title="수업 묶음 지우기" onClose={() => setConfirm(false)} testid="lesson-delete-dialog">
+          <Banner kind="unsure" title={`'${lesson.title}' 묶음을 지울까요?`}>곡과 연습 기록은 남습니다.</Banner>
+          <div class="btns2">
+            <button type="button" class="btn danger" data-testid="lesson-delete-ok" onClick={onDelete}>지우기</button>
+            <button type="button" class="btn" onClick={() => setConfirm(false)}>취소</button>
+          </div>
+        </Dialog>
+      ) : null}
+    </div>
+  );
+}
+
+function LessonEditor({ songs, onCancel, onDone }: { songs: LessonSong[]; onCancel: () => void; onDone: (l: LessonSet) => void }) {
+  const [name, setName] = useState('');
+  const [picked, setPicked] = useState<string[]>([]);
+  const [q, setQ] = useState('');
+  const shown = songs.filter((s) => !q.trim() || `${s.title} ${s.sub}`.toLowerCase().includes(q.trim().toLowerCase()));
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= LESSON_MAX_SONGS ? p : [...p, id]));
+  const title = cleanTitle(name) || '수업 곡';
+  return (
+    <div class="screen" data-testid="lesson-edit">
+      <header class="appbar">
+        <button type="button" class="btn ghost" onClick={onCancel}><Icon id="i-back" />취소</button>
+        <h1 class="small">새 수업 묶음</h1>
+        <span class="appbar-gap" />
+      </header>
+      <div class="body">
+        <label class="field">
+          <span class="lbl">묶음 이름</span>
+          <input type="text" maxLength={LESSON_TITLE_MAX} placeholder="예: 3월 1주 수업" value={name} data-testid="lesson-name"
+            onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+        </label>
+        <p class="known-hint">곡을 누른 순서대로 묶입니다(최대 {LESSON_MAX_SONGS}곡). 앱에 든 곡(저작권 확인곡·창작곡)만 고를 수 있습니다.</p>
+        <label class="search">
+          <Icon id="i-search" />
+          <input type="search" placeholder="제목으로 찾기" aria-label="제목으로 찾기" value={q} data-testid="lesson-search" onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+        </label>
+        <ul class="list" data-testid="lesson-pick-list">
+          {shown.map((s) => {
+            const n = picked.indexOf(s.id);
+            return (
+              <li class="row" key={s.id}>
+                <button type="button" class={`row-main pick${n >= 0 ? ' on' : ''}`} role="checkbox" aria-checked={n >= 0} data-testid="lesson-pick" data-id={s.id} onClick={() => toggle(s.id)}>
+                  <span class="key num pick-no">{n >= 0 ? n + 1 : ''}</span>
+                  <span class="grow"><span class="t">{s.title}</span><small class="sub">{s.sub}</small></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div class="lesson-foot">
+        <button type="button" class="btn primary l block" data-testid="lesson-save" disabled={!picked.length}
+          onClick={() => onDone({ id: lessonId(title, picked), title, songIds: picked, at: Date.now(), mine: true })}>
+          {picked.length ? `${picked.length}곡으로 묶음 만들기` : '곡을 골라 주세요'}
+        </button>
+      </div>
+    </div>
+  );
+}

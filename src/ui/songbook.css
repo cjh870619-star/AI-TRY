@@ -102,3 +102,20 @@
 .consent-btns { margin-top: 12px; }
 .consent-btns .btn { font-size: 18px; }
 .consent-later { float: right; margin: -6px 0 4px 8px; }
+
+/* 추천안 1차: 오늘의 연습 목표·기록 옮기기 */
+.lib-today { display: block; font-size: 13px; font-weight: 600; color: var(--c-ink-2); margin-top: 2px; }
+.goal-card .goal-text { margin: 4px 0 8px; font-size: 20px; font-weight: var(--fw-heavy); }
+.goal-card.reached .goal-text { color: var(--c-ok, inherit); }
+.goal-bar { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--c-ink-2) 15%, transparent); overflow: hidden; }
+.goal-bar span { display: block; height: 100%; border-radius: 6px; background: var(--c-accent, #b5176e); transition: width .4s ease; }
+.goal-card.reached .goal-bar span { background: var(--c-ok, #1a8f4a); }
+.goal-line { margin: 10px 0 0; font-size: 17px; font-weight: 700; }
+/* 추천안 1차: 수업 묶음 */
+.field { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 12px; }
+.field .lbl { font-weight: 700; }
+.field input { min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid color-mix(in srgb, var(--c-ink-2) 35%, transparent); background: var(--c-surface); color: var(--c-ink); font-size: 17px; }
+.row-main.pick .pick-no { border: 2px solid color-mix(in srgb, var(--c-ink-2) 40%, transparent); }
+.row-main.pick.on .pick-no { background: var(--c-accent, #b5176e); color: #fff; border-color: transparent; }
+.lesson-foot { position: sticky; bottom: 0; padding: 10px var(--screen-pad) calc(10px + env(safe-area-inset-bottom)); background: var(--c-bg); }
+.lesson-songs { margin-bottom: 14px; }
