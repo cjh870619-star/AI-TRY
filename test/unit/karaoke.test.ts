@@ -37,4 +37,9 @@ describe('karaokeView', () => {
     expect(v.now).not.toBeNull();
     expect(v.on).toBe(-1);
   });
+  it('다음 줄까지 남은 박: 첫 박 8, 7번째 박 1, 마지막 줄은 null(대표 요청: 다음 줄 미리 알림)', () => {
+    expect(karaokeView(lines, plan.lineOf, 0).toNext).toBe(8);
+    expect(karaokeView(lines, plan.lineOf, 7).toNext).toBe(1);
+    expect(karaokeView(lines, plan.lineOf, 15).toNext).toBeNull();
+  });
 });
