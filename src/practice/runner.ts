@@ -44,10 +44,14 @@ export class PracticeRunner {
     this.beatSec = 60 / o.bpm;
   }
 
-  /** 사용자 탭 안에서 부를 것(iOS 오디오 시작 조건) */
-  async start(): Promise<void> {
+  /**
+   * 사용자 탭 안에서 부를 것(iOS 오디오 시작 조건). 탭 뒤 3초 준비(대표 요청 12. 18.)를 거칠 때는
+   * 탭 안에서 만든 AudioContext를 넘긴다(만든 때가 탭 안이면 iOS에서도 소리가 난다).
+   */
+  async start(given?: AudioContext): Promise<void> {
     this.phase = 'starting';
-    const ctx = newAudioContext();
+    const ctx = given ?? newAudioContext();
+    if (ctx.state === 'suspended') void ctx.resume().catch(() => undefined);
     this.ctx = ctx;
     const mic = new EvalMic(ctx, (s, d) => this.ev.onMicState?.(s, d));
     this.mic = mic;
