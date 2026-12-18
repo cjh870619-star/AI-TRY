@@ -179,3 +179,6 @@
 .tap-pad { min-height: 160px; font-size: 26px; }
 .tap-listen { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 120px; font-size: 22px; border: 2px dashed var(--c-accent); border-radius: var(--r-m); margin: 8px 0; }
 @media (prefers-reduced-motion: reduce) { .meter i { transition: none; } }
+/* 디자인 개선(12. 18.): 계기판 바로 아래 시작 단추 */
+.tuner-start { margin-top: var(--sp-3); }
+.tuner-start p { margin: var(--sp-2) 0 0; font-size: var(--fs-small); color: var(--c-ink-2); }

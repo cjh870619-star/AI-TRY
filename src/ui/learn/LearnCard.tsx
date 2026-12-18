@@ -12,7 +12,7 @@ export function LearnCard(props: LearnCardProps) {
   const got = stage.newChords.filter((c) => st.knownSet.has(c)).length;
   return (
     <div class="lp-card" data-testid="learn-card">
-      <div class="lp-card-h"><span>배우기 길 · {stage.n}단계 {stage.name}</span><span class="num">익힌 코드 {got}/{stage.newChords.length}</span></div>
+      <div class="lp-card-h"><span>배우기 길 · {stage.n}단계 {stage.name}</span></div>
       {rec.songId ? (
         <button type="button" class="lp-next" data-testid="learn-next" data-song-id={rec.songId} data-reason={rec.reason}
           onClick={() => props.onOpenSong(rec.songId!)}>
@@ -22,9 +22,11 @@ export function LearnCard(props: LearnCardProps) {
       ) : (
         <p class="lp-none" data-testid="learn-next" data-reason="none">{reasonText(rec)}</p>
       )}
-      {/* 7차: 익힌 코드 진행 막대(글자 '익힌 코드 n/m'과 같은 정보, 장식) */}
-      <span class="lp-prog" aria-hidden="true"><i style={{ width: `${stage.newChords.length ? Math.round((got / stage.newChords.length) * 100) : 0}%` }} /></span>
-      <button type="button" class="lp-all" data-testid="learn-open" onClick={props.onOpenPath}>배우기 길 전체 보기<Icon id="i-chev" class="chev" /></button>
+      {/* 디자인 개선(12. 18.): 진행 막대·익힌 코드·전체 보기를 한 줄로 합쳐 카드 높이를 줄임 */}
+      <div class="lp-foot">
+        <span class="lp-got"><span class="lp-prog" aria-hidden="true"><i style={{ width: `${stage.newChords.length ? Math.round((got / stage.newChords.length) * 100) : 0}%` }} /></span><span class="num">익힌 코드 {got}/{stage.newChords.length}</span></span>
+        <button type="button" class="lp-all" data-testid="learn-open" aria-label="배우기 길 전체 보기" onClick={props.onOpenPath}>배우기 길 전체 보기<Icon id="i-chev" class="chev" /></button>
+      </div>
     </div>
   );
 }

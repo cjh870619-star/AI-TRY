@@ -2,6 +2,7 @@
    우쿨렐레 연습 앱 — 디자인 토큰 (7차 D2-0, 개발팀 N, 2026. 12. 9.)
    자동 생성: team/ukulele-app/42_tools/gen_tokens_css.mjs (색 원본 tokens_v7.mjs). 손으로 고치지 말고 생성기를 고친다.
    - 화면 스타일: <html data-style="A|B|C"> (없으면 C). A 모노 계측 · B 공방 노래책 · C 무대 조명
+   - 디자인 개선(12. 18.): 강조 색(--c-accent·focus·p-accent·tab-mark 등)은 세 스타일 모두 앱 아이콘·인트로와 같은 브랜드 분홍으로 통일. 바탕·글꼴만 스타일마다 다름(생성기 원본은 저장소 밖이라 이 파일을 직접 고침)
    - 밝기: <html data-scheme="system|light|dark"> (system = 기기 설정을 따름). 예전 data-theme="light|dark"도 같은 뜻으로 받음(시험 호환)
    - 값만 스타일마다 다르고 이름은 모두 같다. 화면 CSS는 var(--c-*) 등 이름만 쓴다(안내서 42_theme_guide.md)
    - 단위: CSS px = iOS pt (아이폰 390pt 폭 기준)
@@ -24,7 +25,7 @@
   color-scheme: light dark;
 
   /* ---- 글자 크기 (가까이: 손에 든 거리 30~50cm / 멀리: 보면대 1~1.5m) ---- */
-  --fs-caption: 13px;   /* 보조 설명만. 판정·조작 글자에 사용 금지 */
+  --fs-caption: 14px;   /* 보조 설명만(디자인 개선 12. 18.: 13→14). 판정·조작 글자에 사용 금지 */
   --fs-small: 15px;
   --fs-body: 17px;      /* 기본 본문 (iOS 기본과 같음) */
   --fs-lyric: 20px;     /* 악보 가사 */
@@ -121,10 +122,10 @@
   --c-ink: #18181B;
   --c-ink-2: #5C5C64;
   --c-ink-inv: #FFFFFF;
-  --c-accent: #4B2FD6;
+  --c-accent: #B8146F;
   --c-on-accent: #FFFFFF;
-  --c-accent-soft: #EEEBFF;
-  --c-focus: #4B2FD6;
+  --c-accent-soft: #FBE1EF;
+  --c-focus: #B8146F;
   --c-ok: #08774A;
   --c-ok-soft: #E2F3EA;
   --c-bad: #BE321B;
@@ -140,7 +141,7 @@
   --c-p-ok: #4FD394;
   --c-p-unsure: #F2B54A;
   --c-p-bad: #FF8B76;
-  --c-p-accent: #AA9CFF;
+  --c-p-accent: #FF5DBA;
   --c-p-na: #A0A0AA;
   --c-fret: #F4F4F2;
   --c-fret-line: #86868C;
@@ -156,7 +157,7 @@
   --c-tab-fg: #5C5C64;
   --c-tab-on: #18181B;
   --c-tab-line: #E2E2DE;
-  --c-tab-mark: #4B2FD6;
+  --c-tab-mark: #B8146F;
   --c-dg-line: var(--c-dg-fret);
   --c-needle: var(--c-ink);
   --c-zone: var(--c-ok-soft);
@@ -174,10 +175,10 @@
     --c-ink: #F3F3F1;
     --c-ink-2: #A9A9B2;
     --c-ink-inv: #131316;
-    --c-accent: #AA9CFF;
-    --c-on-accent: #131316;
-    --c-accent-soft: #2A2552;
-    --c-focus: #AA9CFF;
+    --c-accent: #FF5DBA;
+    --c-on-accent: #1A0613;
+    --c-accent-soft: #3E1736;
+    --c-focus: #FF5DBA;
     --c-ok: #4FD394;
     --c-ok-soft: #12352A;
     --c-bad: #FF8B76;
@@ -193,7 +194,7 @@
     --c-p-ok: #4FD394;
     --c-p-unsure: #F2B54A;
     --c-p-bad: #FF8B76;
-    --c-p-accent: #AA9CFF;
+    --c-p-accent: #FF5DBA;
     --c-p-na: #A0A0AA;
     --c-fret: #1C1C20;
     --c-fret-line: #7A7A84;
@@ -209,7 +210,7 @@
     --c-tab-fg: #A9A9B2;
     --c-tab-on: #F3F3F1;
     --c-tab-line: #2E2E34;
-    --c-tab-mark: #AA9CFF;
+    --c-tab-mark: #FF5DBA;
     --c-dg-line: var(--c-dg-fret);
     --c-needle: var(--c-ink);
     --c-zone: var(--c-ok-soft);
@@ -227,10 +228,10 @@
   --c-ink: #F3F3F1;
   --c-ink-2: #A9A9B2;
   --c-ink-inv: #131316;
-  --c-accent: #AA9CFF;
-  --c-on-accent: #131316;
-  --c-accent-soft: #2A2552;
-  --c-focus: #AA9CFF;
+  --c-accent: #FF5DBA;
+  --c-on-accent: #1A0613;
+  --c-accent-soft: #3E1736;
+  --c-focus: #FF5DBA;
   --c-ok: #4FD394;
   --c-ok-soft: #12352A;
   --c-bad: #FF8B76;
@@ -246,7 +247,7 @@
   --c-p-ok: #4FD394;
   --c-p-unsure: #F2B54A;
   --c-p-bad: #FF8B76;
-  --c-p-accent: #AA9CFF;
+  --c-p-accent: #FF5DBA;
   --c-p-na: #A0A0AA;
   --c-fret: #1C1C20;
   --c-fret-line: #7A7A84;
@@ -262,7 +263,7 @@
   --c-tab-fg: #A9A9B2;
   --c-tab-on: #F3F3F1;
   --c-tab-line: #2E2E34;
-  --c-tab-mark: #AA9CFF;
+  --c-tab-mark: #FF5DBA;
   --c-dg-line: var(--c-dg-fret);
   --c-needle: var(--c-ink);
   --c-zone: var(--c-ok-soft);
@@ -315,10 +316,10 @@
   --c-ink: #2A1C11;
   --c-ink-2: #664F3B;
   --c-ink-inv: #FBF7EF;
-  --c-accent: #8B3613;
-  --c-on-accent: #FFF8EE;
-  --c-accent-soft: #F2DCCB;
-  --c-focus: #8B3613;
+  --c-accent: #B8146F;
+  --c-on-accent: #FFFFFF;
+  --c-accent-soft: #FBE1EF;
+  --c-focus: #B8146F;
   --c-ok: #2B6A2E;
   --c-ok-soft: #DDEBD5;
   --c-bad: #A22D66;
@@ -336,7 +337,7 @@
   --c-p-ok: #85CF7F;
   --c-p-unsure: #E9B95E;
   --c-p-bad: #F081A5;
-  --c-p-accent: #EBA27A;
+  --c-p-accent: #FF5DBA;
   --c-p-na: #B5A894;
   --c-dg-board: #E8DBC2;
   --c-dg-fret: #8C6A3A;
@@ -368,10 +369,10 @@
     --c-ink: #F4EADB;
     --c-ink-2: #C7B59D;
     --c-ink-inv: #1B140F;
-    --c-accent: #EBA27A;
-    --c-on-accent: #1B140F;
-    --c-accent-soft: #4A2A18;
-    --c-focus: #EBA27A;
+    --c-accent: #FF5DBA;
+    --c-on-accent: #1A0613;
+    --c-accent-soft: #3E1736;
+    --c-focus: #FF5DBA;
     --c-ok: #85CF7F;
     --c-ok-soft: #1F3519;
     --c-bad: #F081A5;
@@ -389,7 +390,7 @@
     --c-p-ok: #85CF7F;
     --c-p-unsure: #E9B95E;
     --c-p-bad: #F081A5;
-    --c-p-accent: #EBA27A;
+    --c-p-accent: #FF5DBA;
     --c-p-na: #B5A894;
     --c-dg-board: #33261B;
     --c-dg-fret: #A88A5C;
@@ -421,10 +422,10 @@
   --c-ink: #F4EADB;
   --c-ink-2: #C7B59D;
   --c-ink-inv: #1B140F;
-  --c-accent: #EBA27A;
-  --c-on-accent: #1B140F;
-  --c-accent-soft: #4A2A18;
-  --c-focus: #EBA27A;
+  --c-accent: #FF5DBA;
+  --c-on-accent: #1A0613;
+  --c-accent-soft: #3E1736;
+  --c-focus: #FF5DBA;
   --c-ok: #85CF7F;
   --c-ok-soft: #1F3519;
   --c-bad: #F081A5;
@@ -442,7 +443,7 @@
   --c-p-ok: #85CF7F;
   --c-p-unsure: #E9B95E;
   --c-p-bad: #F081A5;
-  --c-p-accent: #EBA27A;
+  --c-p-accent: #FF5DBA;
   --c-p-na: #B5A894;
   --c-dg-board: #33261B;
   --c-dg-fret: #A88A5C;

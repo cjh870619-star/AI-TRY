@@ -14,7 +14,7 @@
 .intro-title { margin: 4px 0 0; font: 800 30px/1.1 var(--font-h, system-ui); letter-spacing: -.01em; }
 .intro-title { background: linear-gradient(90deg, #F6F4FF 0%, #FFB3E0 50%, #FF5DBA 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .intro-tag { margin: 0; font-size: 15px; font-weight: 600; color: rgba(246, 244, 255, .72); letter-spacing: .02em; }
-.intro-skip { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); font-size: 13px; color: rgba(246, 244, 255, .45); }
+.intro-skip { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); font-size: 15px; color: rgba(246, 244, 255, .7); }
 
 @media (prefers-reduced-motion: no-preference) {
   .intro-icon { animation: intro-icon .9s cubic-bezier(.2, .9, .25, 1.15) both; }

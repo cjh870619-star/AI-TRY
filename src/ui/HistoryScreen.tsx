@@ -8,11 +8,29 @@ import { STRING_LABELS } from '../music/howto.ts';
 import { Banner, ChordText, Dialog } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import { displayName } from './chords-model.ts';
+import { GOAL_CHOICES, goalView, type PracticeGoal } from '../practice/practice-goal.ts';
+import { Seg } from './Common.tsx';
 import {
   durationLabel, hasEstimate, last7Days, localClock, recentItems, streakDays, weakChords, weakStrings, weekSummary, type Clock, type RecentItem,
 } from './history-model.ts';
 
-export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill, onDelete, clock, now }: {
+/** 오늘의 연습 목표 카드: 진행 막대 + 목표 고르기(없음·5~30분) */
+function GoalCard({ sessions, goal, onGoal, now, clock }: { sessions: PracticeSession[]; goal: PracticeGoal | null; onGoal: (g: PracticeGoal | null) => void; now: number; clock: Clock }) {
+  const v = goalView(sessions, goal, now, clock);
+  const opts = [{ value: '0', label: '없음' }, ...GOAL_CHOICES.map((m) => ({ value: String(m), label: `${m}분` }))];
+  return (
+    <section class={`sec-card goal-card${v.reached ? ' reached' : ''}`} data-testid="goal-card" data-reached={v.reached ? '1' : '0'}>
+      <h2>오늘의 연습</h2>
+      <p class="goal-text" data-testid="goal-text">{v.text}</p>
+      {v.goal ? <div class="goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={v.goal} aria-valuenow={Math.min(v.doneMin, v.goal)} aria-label="오늘 목표 진행"><span style={{ width: `${Math.round(v.ratio * 100)}%` }} /></div> : null}
+      <p class="foot-note">하루 목표</p>
+      <Seg label="하루 목표" value={String(goal?.minutes ?? 0)} testid="goal-seg" options={opts}
+        onChange={(x) => onGoal(x === '0' ? null : { v: 1, minutes: Number(x) as PracticeGoal['minutes'] })} />
+    </section>
+  );
+}
+
+export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill, onDelete, clock, now, goal, onGoal }: {
   /** null = 불러오는 중 */
   sessions: PracticeSession[] | null;
   songs: { id: string; title: string }[];
@@ -23,6 +41,8 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
   onDelete: (id: string) => Promise<void>;
   clock?: Clock;
   now?: number;
+  /** 추천안 1차: 오늘의 연습 목표(없으면 목표 카드 안 보임) */
+  goal?: PracticeGoal | null; onGoal?: (g: PracticeGoal | null) => void;
 }) {
   const [deleting, setDeleting] = useState<RecentItem | null>(null);
   const ck = clock ?? localClock();
@@ -48,6 +68,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
     const items = recentItems(sessions, songs, ck);
     content = (
       <>
+        {onGoal ? <GoalCard sessions={sessions} goal={goal ?? null} onGoal={onGoal} now={t} clock={ck} /> : null}
         <div class="hist-stats">
           <div class="hist-stat" data-testid="history-streak">
             <span class="lbl">연속 연습</span>
