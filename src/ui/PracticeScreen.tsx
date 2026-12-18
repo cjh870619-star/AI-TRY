@@ -7,7 +7,9 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, PracticeSession, Song } from '../store/types.ts';
 import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
-import { lyricText, parseChordPro, bestShape } from '../music/index.ts';
+import { parseChordPro, bestShape } from '../music/index.ts';
+import { karaokeView, type KaraokeLine, type KaraokeView } from '../practice/karaoke.ts';
+import { practiceFeedback } from '../practice/feedback.ts';
 import type { TimeSig } from '../accomp/patterns.ts';
 import { PracticeRunner } from '../practice/runner.ts';
 import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict, type PracticePlan } from '../practice/model.ts';
@@ -57,11 +59,13 @@ const BAR_VIEW: Record<BarVerdict, { cls: string; icon: string; text: string }> 
   unsure: { cls: 'unsure', icon: 'i-unsure', text: '불확실' }, none: { cls: 'na', icon: 'i-na', text: '기록 없음' },
 };
 
-export function PracticeScreen({ song, settings, calibration, onBack, onCalibrate, onSave, onTuner, resultExtra }: {
+export function PracticeScreen({ song, settings, calibration, onBack, onCalibrate, onSave, onTuner, resultExtra, history }: {
   song: Song; settings: AppSettings; calibration: Calibration | undefined;
   onBack: () => void; onCalibrate: () => void; onSave: (s: PracticeSession) => Promise<void>; onTuner: () => void;
   /** 6차 연결 자리: 결과 화면 '저장했습니다' 줄 다음에 그릴 내용(배우기 길의 다음 곡 1줄). 기록 저장 뒤에만 그림 */
   resultExtra?: ComponentChildren;
+  /** 이 기기의 연습 기록(대표 요청 12. 18.: 결과 글에 '지난번보다' 비교). 없으면 비교하지 않음 */
+  history?: readonly PracticeSession[] | null;
 }) {
   // 연습 전 튜닝 점검: 'todo' → 점검 중 → 'ok'(통과) / 'skip'(건너뜀·그냥 시작)
   const [tuneGate, setTuneGate] = useState<'todo' | 'ok' | 'skip'>('todo');
@@ -99,7 +103,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
 
   const chordpro = useMemo(() => finalChordPro(song.chordpro, song.view), [song.chordpro, song.view.transpose, song.view.easy]);
   const full = useMemo(() => buildPracticeEvents(chordpro, song.meta.timeSig as TimeSig), [chordpro]);
-  const lines = useMemo(() => parseChordPro(chordpro).doc.lines.map((l) => lyricText(l)), [chordpro]);
+  const docLines = useMemo(() => parseChordPro(chordpro).doc.lines, [chordpro]);
   // 구간 반복(4차 U4): 악보 화면에서 고른 구간(곡별 보기 설정). 있으면 그 구간만 반복 횟수만큼 이어서 평가
   const rng = viewRange(song.view, full.barCount);
   const [plan, setPlan] = useState<PracticePlan | RangePlan>(full);
@@ -324,7 +328,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           <h1 class="song-title">연습 준비</h1>
           {needCal ? (
             <Banner kind="info" title="보정을 먼저 해 주세요" testid="need-calib">
-              30초면 됩니다. 이 기기 마이크에 맞춰 판정이 정확해집니다.
+              보정은 이 휴대폰 마이크가 소리를 얼마나 늦게 듣는지와 주변 소음을 재는 일입니다(약 30초). 하면 판정이 정확해집니다. 처음이라 그냥 해 보고 싶으면 '보정 없이 시작'을 누르세요.
               <span class="btns2" style={{ marginTop: '8px' }}>
                 <button type="button" class="btn primary" data-testid="go-calib" onClick={onCalibrate}>지금 보정</button>
                 <button type="button" class="btn" data-testid="skip-calib" onClick={() => setSkipCal(true)}>보정 없이 시작</button>
@@ -398,6 +402,18 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             </Banner>
           ) : null}
           <h1 class="song-title">연습 결과</h1>
+          {(() => {
+            const prev = previousOf(history, song.id, startedAt.current);
+            const fb = practiceFeedback(all, { display: displayChord, timingOnly: timingOnlyAt(runBpm), previous: prev?.summary });
+            return (
+              <section class={`res-feedback tone-${fb.tone}`} data-testid="res-feedback" data-tone={fb.tone}>
+                <p class="fb-head">{fb.headline}</p>
+                {fb.progress ? <p class="fb-progress" data-testid="res-progress">{fb.progress}</p> : null}
+                <div class="fb-sub">{fb.tone === 'great' && fb.points.length === 1 ? '다음 도전' : '이것만 더 해 보세요'}</div>
+                <ol class="fb-points">{fb.points.map((t, i) => <li key={i}>{t}</li>)}</ol>
+              </section>
+            );
+          })()}
           {rp ? (
             <p class="rg-info" data-testid="res-range"><span class="tag strong">구간 {rangeLabel(rp.range)}</span><span class="tag">{rp.repeats}회 반복</span></p>
           ) : null}
@@ -418,7 +434,9 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             </div>
           ) : <p class="foot-note" data-testid="res-weak-none">안 울린 줄이 없었습니다.</p>}
           {s.undetermined ? <p class="foot-note">F, Am처럼 4번 줄과 1번 줄이 같은 음인 코드는 어느 줄인지 구분할 수 없어 따로 셉니다({s.undetermined}번).</p> : null}
-          <div class="h3">마디별 (누르면 그 마디부터)</div>
+          <details class="res-more" data-testid="res-more">
+            <summary>마디별 자세히 보기<small>{(() => { const k = bars.filter((b, i) => b === 'bad' && !(rp && (i < rp.range[0] - 1 || i > rp.range[1] - 1))).length; return k ? `다시 볼 마디 ${k}개` : '모든 마디 통과'; })()}</small></summary>
+          <div class="h3">마디별 (누르면 그 마디부터 다시)</div>
           <div class="bar-cells num" data-testid="res-bars">
             {bars.map((b, i) => (rp && (i < rp.range[0] - 1 || i > rp.range[1] - 1) ? null : (
               // 구간 연습이면 구간 마디만, 누르면 첫 바퀴의 그 마디부터(펼친 마디 = i − 구간 시작)
@@ -435,6 +453,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
               </li>
             ))}
           </ol>
+          </details>
           {saved ? <p class="foot-note" data-testid="res-saved">연습 기록을 이 기기에 저장했습니다.</p> : null}
           {saved ? resultExtra : null}
         </div>
@@ -482,7 +501,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
         </div>
       ) : null}
       <div class="verdict" aria-live="polite" data-testid="verdict">
-        {countIn || !last ? <div class="head"><span class="ready">{countIn ? '준비' : '듣는 중'}</span></div> : (
+        {countIn || !last ? (
+          <div class="head">
+            <span class="ready">{countIn ? '준비' : '듣는 중'}</span>
+            {countIn ? <span class="ready-hint" data-testid="countin-hint">클릭 {-beat}번 뒤 ‘1’에서 {curName} 코드를 아래로 한 번 치세요</span> : null}
+          </div>
+        ) : (
           <>
             <div class="head">
               <span class={`jd ${chordVerdictView(last).cls}`} data-testid="verdict-chord"><Icon id={chordVerdictView(last).icon} />{chordVerdictView(last).text}</span>
@@ -494,10 +518,37 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           </>
         )}
       </div>
+      {!countIn && absBar <= 2 && !rp ? <p class="run-hint" data-testid="run-hint">박마다 아래로 한 번. 위 칸은 방금 친 코드(맞음·틀림)와 박자(빠름·느림), 줄마다 울렸는지를 보여 줍니다.</p> : null}
       <div class="recent" aria-label="지난 판정 4개">
         {recent.map((j) => { const v = chordVerdictView(j); return <div key={j.beat} class={v.cls}><Icon id={v.icon} /><span><span class="cnm">{j.expected ? displayChord(j.expected) : '–'}</span>{v.text}</span></div>; })}
       </div>
-      <div class="p-lyric">{lines[plan.lineOf[idx] ?? -1] ?? ''}</div>
+      <Karaoke view={karaokeView(docLines, plan.lineOf, idx, countIn)} />
+    </div>
+  );
+}
+
+/** 같은 곡의 직전 연습(이번 연습보다 먼저 시작한 것 중 가장 최근, 구간 연습·전환 연습 제외) */
+function previousOf(list: readonly PracticeSession[] | null | undefined, songId: string, before: number): PracticeSession | undefined {
+  let best: PracticeSession | undefined;
+  for (const x of list ?? []) {
+    if (x.songId !== songId || x.kind === 'drill' || x.range || x.startedAt >= before) continue;
+    if (!best || x.startedAt > best.startedAt) best = x;
+  }
+  return best;
+}
+
+/** 노래방식 가사: 지금 줄(지금 칠 코드 칸 강조) + 다음 줄(흐리게). 대표 요청 12. 18. */
+function Karaoke({ view }: { view: KaraokeView }) {
+  const row = (l: KaraokeLine, on: number) => l.parts.map((p, i) => (
+    <span key={i} class={`k-part${i === on ? ' on' : ''}${i < on ? ' past' : ''}`}>
+      <b class="k-chord">{p.chord ? <ChordText display={displayChord(p.chord)} /> : '\u00a0'}</b>
+      <span class="k-text">{p.text || '\u00a0'}</span>
+    </span>
+  ));
+  return (
+    <div class="p-karaoke" data-testid="karaoke">
+      {view.now ? <div class="k-line now" data-testid="karaoke-now" data-on={view.on}>{row(view.now, view.on)}</div> : null}
+      {view.next ? <div class="k-line next" data-testid="karaoke-next"><span class="k-lbl">다음 줄</span>{row(view.next, -1)}</div> : null}
     </div>
   );
 }

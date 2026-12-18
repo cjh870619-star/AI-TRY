@@ -492,6 +492,14 @@ export function App() {
 
   // 첫 화면 안내는 닫기 전까지 튜너(첫 화면) 위에 뜬다. 안내 막대(1~4)와 겹치지 않게 그 아래에 둔다
   const showFirstRun = !noticeOff;
+  // 첫 실행 안내 1·2단계(튜너 시작 단추를 누르게 하는 단계)에는 기기 안내를 튜너 아래로 내린다.
+  // 위에 두면 작은 화면에서 '튜너 시작' 단추가 탭 막대 아래로 밀려 보이지 않는다(onboarding-flow 지적 4)
+  const noticeBelow = guide?.step === 1 || guide?.step === 2;
+  const firstRunNotice = (
+    <FirstRunNotice hint={device}
+      onTry={() => setScreen({ kind: 'song', id: FIRST_SONG_ID })}
+      onDismiss={dismissFirstRun} />
+  );
   let body;
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
@@ -524,7 +532,7 @@ export function App() {
       // 튜닝 설정 의심 안내의 [설정 바꾸기]: 기존 설정 저장 경로 + 누름 안에서 새 AudioContext로 확인 화면을 다시 연다
       onTuning={(t) => { changeSettings({ ...settings, tuning: t }); setScreen({ ...cur, ctx: newAudioContext() }); }} />;
   } else if (screen.kind === 'practice' && openSong) {
-    body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
+    body = <PracticeScreen song={openSong} settings={settings} calibration={calibration} history={allSessions}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
       onSave={(ps) => guard(async (st) => { await st.putSession(ps); setAllSessions(await st.listSessions()); })}
@@ -583,13 +591,10 @@ export function App() {
       <>
         {tab === 'tuner' ? (
           <>
-            {showFirstRun ? (
-              <FirstRunNotice hint={device}
-                onTry={() => setScreen({ kind: 'song', id: FIRST_SONG_ID })}
-                onDismiss={dismissFirstRun} />
-            ) : null}
+            {showFirstRun && !noticeBelow ? firstRunNotice : null}
             <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb}
               onInTune={guide?.step === 2 ? (n) => setInTune((cur) => addInTune(cur, n)) : undefined} />
+            {showFirstRun && noticeBelow ? firstRunNotice : null}
           </>
         ) : null}
         {tab === 'library' ? (

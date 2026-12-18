@@ -149,3 +149,36 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 :root[data-style] .strs > .na, :root[data-style] .strs > .skip, :root[data-style] .bar-cell.na { box-shadow: none; }
 .strs > .weak { outline: 1.5px dotted currentColor; outline-offset: -2px; }
 .bar-cell:focus-visible { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+
+/* 대표 지적(12. 18.): 연습 화면 설명 — 카운트인 중 할 일, 첫 두 마디 판정 읽는 법 */
+.verdict .head:has(.ready-hint) { flex-wrap: wrap; }
+.verdict .ready-hint { flex-basis: 100%; font-size: 16px; font-weight: 600; line-height: 1.45; }
+.practice .run-hint { margin: 8px var(--screen-pad) 0; font-size: 14px; line-height: 1.5; opacity: .8; }
+
+/* 노래방식 가사(대표 요청 12. 18.): 지금 줄 + 다음 줄, 지금 칠 코드 칸 강조 */
+.p-karaoke { margin: 10px var(--screen-pad) 0; display: flex; flex-direction: column; gap: 10px; }
+.k-line { display: flex; flex-wrap: wrap; align-items: flex-end; column-gap: 2px; row-gap: 4px; }
+.k-part { display: inline-flex; flex-direction: column; padding: 2px 4px; border-radius: 8px; }
+.k-chord { font-size: 18px; font-weight: var(--fw-heavy); color: var(--c-accent, #b5176e); line-height: 1.2; min-height: 1.2em; }
+.k-text { font-size: 18px; line-height: 1.3; font-weight: var(--fw-medium); color: var(--c-ink-2); white-space: pre; }
+.k-line.now .k-part.on { background: var(--c-accent-soft, #fde4ef); outline: 2px solid var(--c-accent, #b5176e); }
+.k-line.now .k-part.on .k-text { color: var(--c-ink, inherit); font-weight: var(--fw-heavy); }
+.k-line.now .k-part.past .k-text { opacity: .55; }
+.k-line.next { opacity: .6; }
+.k-line.next .k-text { font-size: 16px; }
+.k-line.next .k-chord { font-size: 15px; }
+.k-lbl { flex-basis: 100%; font-size: 13px; font-weight: 600; }
+
+/* 연습 결과 글 요약·접는 마디별 상세(대표 요청 12. 18.) */
+.res-feedback { margin: 8px 0 14px; padding: 14px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--card-edge); }
+.res-feedback .fb-head { margin: 0; font-size: 19px; font-weight: var(--fw-heavy); line-height: 1.4; }
+.res-feedback.tone-great .fb-head { color: var(--c-ok, inherit); }
+.res-feedback .fb-sub { margin-top: 10px; font-size: 14px; font-weight: 700; opacity: .75; }
+.res-feedback .fb-points { margin: 6px 0 0; padding-left: 1.3em; line-height: 1.55; font-size: 15px; }
+.res-feedback .fb-points li { margin: 4px 0; }
+.res-more { margin-top: 14px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--card-edge); padding: 0 14px; }
+.res-more > summary { min-height: 48px; display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+.res-more > summary small { margin-left: auto; font-weight: 500; opacity: .75; }
+.res-more[open] { padding-bottom: 12px; }
+.res-feedback .fb-progress { margin: 6px 0 0; font-size: 15px; font-weight: 600; }
+.res-more .h3 { margin: 4px 0 10px; } .res-more .rec-list { margin-top: 12px; }

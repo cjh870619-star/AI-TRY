@@ -94,6 +94,8 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
           {canLinkSong(song) ? <SongLinkButton song={song} /> : null}
         </div>
 
+        <SongHowTo hasPlayback={!!PlaybackBar} />
+
         <div class="tools">
           <Stepper testid="transpose" value={view.transpose} unit="조옮김" min={TRANSPOSE_MIN} max={TRANSPOSE_MAX} format={signed}
             downLabel="반음 내리기" upLabel="반음 올리기" onChange={(t) => onView({ ...view, transpose: t })} />
@@ -232,6 +234,26 @@ function SongLinkButton({ song }: { song: Song }) {
         <Icon id="i-up" />곡 링크 보내기
       </button>
       {msg ? <p class="foot-note" role="status" data-testid="song-link-status" data-result={st}>{msg}</p> : null}
+    </div>
+  );
+}
+
+/** 대표 지적(12. 18.): 곡 화면에서 무엇을 눌러야 하는지 설명이 없음 → 처음 쓰는 사람용 3단계 안내. 닫으면 이 기기에서 다시 안 뜸 */
+export const SONG_HOWTO_KEY = 'wu-howto-song-v1';
+function SongHowTo({ hasPlayback }: { hasPlayback: boolean }) {
+  const [hidden, setHidden] = useState(() => { try { return localStorage.getItem(SONG_HOWTO_KEY) === '1'; } catch { return false; } });
+  if (hidden) return null;
+  const close = () => { setHidden(true); try { localStorage.setItem(SONG_HOWTO_KEY, '1'); } catch { /* 저장 못 해도 이번엔 닫힘 */ } };
+  return (
+    <div class="howto">
+      <Banner kind="info" title="이 곡으로 연습하는 순서" testid="song-howto">
+        <ol class="howto-steps">
+          <li><span class="hs">코드 잡기</span> 아래 운지 그림대로 손가락을 놓아 보세요. 그림을 누르면 자세히 나옵니다.</li>
+          {hasPlayback ? <li><span class="hs">들어 보기</span> 아래 ▶ 단추로 반주를 틀면 지금 칠 코드가 악보에 표시됩니다. 마이크는 쓰지 않습니다.</li> : null}
+          <li><span class="hs">연습 시작</span> 마이크로 내 연주를 듣습니다. 클릭 4번 뒤 박마다 아래로 한 번 치면, 코드가 맞았는지와 박자가 빠른지 느린지 알려 줍니다. 아래에 지금 줄과 다음 줄 가사가 코드와 함께 나옵니다.</li>
+        </ol>
+        <button type="button" class="btn small" data-testid="song-howto-close" onClick={close}>알겠습니다</button>
+      </Banner>
     </div>
   );
 }
