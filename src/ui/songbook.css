@@ -104,7 +104,7 @@
 .consent-later { float: right; margin: -6px 0 4px 8px; }
 
 /* 추천안 1차: 오늘의 연습 목표·기록 옮기기 */
-.lib-today { display: block; font-size: 13px; font-weight: 600; color: var(--c-ink-2); margin-top: 2px; }
+.lib-today { display: block; font-size: var(--fs-caption); font-weight: 600; color: var(--c-ink-2); margin-top: 2px; }
 .goal-card .goal-text { margin: 4px 0 8px; font-size: 20px; font-weight: var(--fw-heavy); }
 .goal-card.reached .goal-text { color: var(--c-ok, inherit); }
 .goal-bar { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--c-ink-2) 15%, transparent); overflow: hidden; }

@@ -5,7 +5,7 @@
  *   검색은 기본곡의 가수·작사·작곡까지. 분류·검색·내 코드 필터는 함께 걸린다(./songbook.ts filterBook).
  */
 import { currentPlatform, sendSheetHowTo } from './device.ts';
-import { useMemo, useState } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { Song } from '../store/types.ts';
 import { Banner, ChordText, Dialog, Seg } from './Common.tsx';
 import { Icon } from './Icons.tsx';
@@ -66,6 +66,8 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   const [cat, setCat] = useState<'all' | SongCategory>(initialCategory ?? 'all');
   const [q, setQ] = useState('');
   const [f, setF] = useState<Filter>('all');
+  // 가져온 곡을 모두 지우면 곡 구분이 숨으므로 '전체'로 되돌림
+  useEffect(() => { if (imported.length === 0 && f !== 'all') setF('all'); }, [imported.length, f]);
   const [kf, setKf] = useState<KnownFilter>(initialKnownFilter ?? 'all');
   const hasKnown = !!known && known.length > 0;
   const mode: KnownFilter = hasKnown ? kf : 'all';
@@ -157,11 +159,12 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
           <input type="search" placeholder={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} aria-label={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} value={q} data-testid="search"
             onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
         </label>
-        <Seg label="곡 구분" value={f} onChange={(v) => { setF(v); if (v === 'import') setCat('all'); }} testid="filter"
-          options={[{ value: 'all', label: '전체' }, { value: 'builtin', label: '기본곡' }, { value: 'import', label: '가져온 곡' }]} />
+        {/* 디자인 개선(12. 18.): 가져온 곡이 없으면 곡 구분은 고를 것이 없으므로 숨겨 첫 곡을 위로 올림 */}
+        {imported.length > 0 ? <Seg label="곡 구분" value={f} onChange={(v) => { setF(v); if (v === 'import') setCat('all'); }} testid="filter"
+          options={[{ value: 'all', label: '전체' }, { value: 'builtin', label: '기본곡' }, { value: 'import', label: '가져온 곡' }]} /> : null}
         {book && f !== 'import' ? (
           <div class="known-filter-box">
-            <div class="known-filter-label" id="category-filter-label">기본 곡집 분류</div>
+            <div class="known-filter-label sr-only" id="category-filter-label">기본 곡집 분류</div>
             <div class="known-chips sb-cats sb-scroll" role="radiogroup" aria-labelledby="category-filter-label" data-testid="category-filter">
               {(['all', ...CATEGORIES] as const).map((v) => (
                 <button type="button" role="radio" key={v} aria-checked={category === v} class="known-chip" data-category={v} onClick={() => setCat(v)}>

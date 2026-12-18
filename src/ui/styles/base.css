@@ -59,10 +59,10 @@ button { font: inherit; color: inherit; }
 .row { display: flex; align-items: center; gap: 4px; padding-right: 4px; background: var(--c-surface); border-radius: var(--r-s); } /* C: 서로 떨어진 낱장. A·B 변형은 파일 끝 */
 .row-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 10px 4px 10px 12px; background: none; border: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
 .row .t { display: block; font-family: var(--font-h); font-size: 18px; font-weight: var(--fw-title); line-height: 1.25; overflow-wrap: anywhere; }
-.row .s { display: block; font-size: 14px; color: var(--c-ink-2); margin-top: 2px; line-height: 1.35; }
+.row .s { display: block; font-size: var(--fs-small); color: var(--c-ink-2); margin-top: 2px; line-height: 1.35; }
 .row .grow { flex: 1; min-width: 0; }
 .row .key { width: 44px; height: 44px; flex: none; border-radius: 10px; background: var(--c-accent-soft); color: var(--c-accent); display: flex; align-items: center; justify-content: center; font-family: var(--font-num); font-weight: var(--fw-num); font-size: 20px; }
-.group-label { font-size: 14px; font-weight: var(--fw-semibold); color: var(--c-ink-2); margin: calc(var(--gap-group) - var(--gap)) 2px -4px; } /* 묶음 사이는 넓게, 묶음 제목과 내용은 붙게 */
+.group-label { font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--c-ink-2); margin: calc(var(--gap-group) - var(--gap)) 2px -4px; } /* 묶음 사이는 넓게, 묶음 제목과 내용은 붙게 */
 .empty-search { margin: 0; color: var(--c-ink-2); font-weight: var(--fw-bold); }
 .state { background: var(--c-surface); box-shadow: var(--card-edge); border-radius: var(--r-card); padding: 16px; display: flex; flex-direction: column; gap: 10px; }
 .state .st-h { display: flex; align-items: center; gap: 10px; font-family: var(--font-h); font-size: var(--fs-title); font-weight: var(--fw-h); letter-spacing: var(--ls-h); line-height: 1.2; }
@@ -111,7 +111,7 @@ button { font: inherit; color: inherit; }
 .stepper .v { min-width: 64px; text-align: center; font-weight: var(--fw-num); font-size: 18px; line-height: 1.1; }
 .stepper .v small { display: block; font-size: 11px; font-weight: var(--fw-medium); color: var(--c-ink-2); }
 .toggle-row { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: var(--hit); padding: 0 12px; border-radius: var(--r-m); background: var(--c-surface); font: inherit; font-weight: var(--fw-semibold); font-size: var(--fs-small); border: 0; color: inherit; text-align: left; cursor: pointer; }
-.toggle-row small { display: block; font-weight: 500; font-size: 12px; color: var(--c-ink-2); }
+.toggle-row small { display: block; font-weight: 500; font-size: var(--fs-caption); color: var(--c-ink-2); }
 .switch { width: 52px; height: 32px; border-radius: 16px; background: var(--c-line-strong); position: relative; flex: none; }
 .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: left var(--dur-fast) var(--ease); }
 .switch.on { background: var(--c-accent); }
@@ -180,7 +180,7 @@ button { font: inherit; color: inherit; }
 .style-card .sc-text { grid-row: 2; display: flex; align-items: center; gap: 8px; }
 .style-card b { font-size: var(--fs-body); font-weight: var(--fw-semibold); line-height: 1.25; }
 .style-card[aria-checked="true"] b { font-weight: 700; }
-.style-card small { grid-row: 3; font-size: 13px; line-height: 1.35; color: var(--c-ink-2); }
+.style-card small { grid-row: 3; font-size: var(--fs-caption); line-height: 1.35; color: var(--c-ink-2); }
 /* 선택 표시: 라디오 동그라미(모양) — 색만으로 구분하지 않음 */
 .sc-radio { flex: none; width: 18px; height: 18px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-line-strong); }
 .style-card[aria-checked="true"] .sc-radio { box-shadow: inset 0 0 0 1.5px var(--c-accent), inset 0 0 0 4px var(--c-surface); background: var(--c-accent); }
@@ -211,3 +211,6 @@ button { font: inherit; color: inherit; }
 
 /* 7차 PM 통합: 코드 이름 ♭·♯ 조판(근음 칩과 같은 값) */
 .cn .acc { display: inline-block; font-family: inherit; font-weight: inherit; font-size: .66em; line-height: 1; vertical-align: .36em; margin-left: .05em; letter-spacing: 0; } /* 7차 재작업: ♭·♯은 UkeAcc(글꼴 목록 맨 앞, 폭 = 글자 + 0.04em 양옆) — 이름과 같은 굵기, 윗선을 대문자 높이에 맞춤 */
+
+/* 화면에는 숨기고 읽기 프로그램에는 읽히게 */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

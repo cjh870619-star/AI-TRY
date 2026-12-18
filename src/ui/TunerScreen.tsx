@@ -17,12 +17,14 @@ const STATUS_ICON: Record<string, string> = {
 };
 
 // 설정은 저장소(App)가 관리하고 props로 받는다(1단계 localStorage 임시 저장은 src/store/settings.ts가 옮김)
-export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, onInTune }: {
+export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, onInTune, startFirst }: {
   makeSource: () => AudioSource; settings: AppSettings; onSettings: (s: AppSettings) => void;
   /** 기기 보정의 잡음 RMS(dBFS). 있으면 튜너 잡음 게이트에 씀 */
   noiseFloorDb?: number;
   /** 6차 첫 실행 안내 2단계: 줄이 '맞음'이 된 프레임에서 그 줄 번호(1~4)로 호출(같은 줄 반복은 받는 쪽이 무시) */
   onInTune?: (stringNumber: 1 | 2 | 3 | 4) => void;
+  /** 첫 실행 안내 중(위에 안내 막대가 큼): 시작 단추를 계기판 위에 두어 탭 막대 위에 보이게 */
+  startFirst?: boolean;
 }) {
   const [state, setState] = useState<SourceState>('idle');
   const [detail, setDetail] = useState<string>('');
@@ -78,6 +80,14 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
   const inTuneString = v.status === 'intune' && v.stringNumber ? v.stringNumber : null;
   useEffect(() => { if (inTuneString) onInTune?.(inTuneString as 1 | 2 | 3 | 4); }, [inTuneString]);
 
+  const startBlock = state === 'idle' || state === 'stopped' || state === 'starting' ? (
+    <div class="tuner-start">
+      <button class="primary" data-testid="start" disabled={state === 'starting'} onClick={start}>
+        {state === 'starting' ? '준비 중…' : '튜너 시작'}
+      </button>
+      <p>처음 한 번 마이크 ‘허용’을 누르세요.</p>
+    </div>
+  ) : null;
   return (
     <main class="tuner screen" data-testid="tuner-screen" data-wake={wake} data-locked={locked ?? ''}>
       <header class="appbar tuner-head">
@@ -113,13 +123,6 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
           <h2>탭하여 다시 시작</h2>
           <p>{state === 'interrupted' ? '전화나 다른 앱 때문에 소리 입력이 멈췄습니다.' : '소리 입력이 멈췄습니다.'}</p>
         </button>
-      ) : state === 'idle' || state === 'stopped' || state === 'starting' ? (
-        <section class="card">
-          <p>줄을 맞추려면 마이크가 필요합니다. 처음 한 번 ‘허용’을 누르세요.</p>
-          <button class="primary" data-testid="start" disabled={state === 'starting'} onClick={start}>
-            {state === 'starting' ? '준비 중…' : '튜너 시작'}
-          </button>
-        </section>
       ) : state === 'busy' || state === 'nodevice' || state === 'unsupported' || state === 'error' ? (
         <section class="card" role="alert" data-testid="card-error">
           <h2>{state === 'busy' ? '마이크를 다른 앱이 쓰고 있습니다' : state === 'nodevice' ? '마이크를 찾지 못했습니다' : state === 'unsupported' ? '이 브라우저는 마이크 입력을 지원하지 않습니다' : '소리 입력을 시작하지 못했습니다'}</h2>
@@ -128,6 +131,7 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
         </section>
       ) : null}
 
+      {startFirst ? startBlock : null}
       {/* 7차 D2-1: 대기(시작 전·멈춤) = 흐림 대신 「대기」 글자 + 시계 모양, 계기는 위치 표시 없이. data-status는 그대로(none) */}
       <section class={`readout st-${v.status}${standby ? ' standby' : ''}`} aria-live="polite">
         <div class="gauge-panel">
@@ -142,6 +146,8 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
             <span class="freq" data-testid="tuner-freq">{v.freq}</span>
           </div>
         </div>
+        {/* 디자인 개선(12. 18.): 시작 전에도 계기판이 위에 보이게, 시작 단추는 계기판 바로 아래(첫 실행 안내 중에는 계기판 위) */}
+        {startFirst ? null : startBlock}
         <p class="ref">
           <span class="ref-l">기준 A4</span>
           <button class="step" aria-label="기준음 내리기" onClick={() => update({ ...settings, a4: Math.max(A4_MIN, settings.a4 - 1) })}>−</button>
