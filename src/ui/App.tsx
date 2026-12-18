@@ -12,6 +12,8 @@ import { TunerScreen } from './TunerScreen.tsx';
 import { WebMicSource } from '../audio/web-mic-source.ts';
 import { TabBar, type Tab } from './TabBar.tsx';
 import { LibraryScreen } from './LibraryScreen.tsx';
+import { CatalogScreen } from './CatalogScreen.tsx';
+import { catalogSongId, catalogToSong, loadCatalogBody } from '../catalog/index.ts';
 import { SettingsScreen } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
@@ -97,7 +99,9 @@ type Screen =
   | { kind: 'history' }
   | { kind: 'drill'; initial?: [string, string]; back: Screen }
   /** 6차: 배우기 길(개발팀 M의 LearnPathScreen) */
-  | { kind: 'learn' };
+  | { kind: 'learn' }
+  /** 무료판 D8: 곡 받기 */
+  | { kind: 'catalog' };
 
 const SOURCES = loadBuiltinSources();
 /** 기본 곡집 정보(분류·난이도·사용 코드·출처) — 시작 때 한 번 */
@@ -548,6 +552,22 @@ export function App() {
     body = <DrillScreen key={cur.initial ? cur.initial.join('|') : 'drill'} store={storeObj} settings={settings} initial={cur.initial}
       onBack={() => { if (cur.back.kind === 'history') openHistory(); else setScreen(cur.back); }}
       onOpenCalibration={() => setScreen({ kind: 'calib', back: cur })} />;
+  } else if (screen.kind === 'catalog') {
+    body = <CatalogScreen songs={imported}
+      onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
+      onReceive={async (e) => {
+        const body = await loadCatalogBody(e.id);
+        try {
+          const store = await getStore();
+          // 이미 받은 곡이면 덮어쓰지 않는다(조옮김 등 내 보기 설정 유지)
+          if (!(await store.getSong(catalogSongId(e.id)))) await store.putSong(catalogToSong(e, body, Date.now()));
+          await reloadSongs(store);
+        } catch (err) {
+          const t = STORE_ERROR_TEXT[toStoreError(err).code];
+          throw Object.assign(new Error('store'), { userText: `${t.title}. ${t.body}` });
+        }
+      }}
+      onOpen={(e) => setScreen({ kind: 'song', id: catalogSongId(e.id) })} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {
@@ -579,7 +599,7 @@ export function App() {
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
             banner={<>{storeBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
-            known={known} onHistory={openHistory}
+            known={known} onHistory={openHistory} onCatalog={() => setScreen({ kind: 'catalog' })}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
             onImport={() => setSheet(true)}

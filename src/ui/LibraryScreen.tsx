@@ -38,11 +38,11 @@ function keyOf(s: Song): string {
 
 function subOf(s: Song): string {
   if (s.origin.kind === 'builtin') return `${s.origin.license === 'public-domain' ? '저작권 만료곡' : s.origin.license === 'original' ? '창작곡' : '기본곡'}, ${s.meta.timeSig}박자, ${s.meta.bpm} BPM`;
-  const src = s.origin.site === 'chordtool' ? '코드툴에서 가져옴' : s.origin.url ? '다른 사이트에서 가져옴' : '직접 붙여넣음';
+  const src = s.origin.site === 'catalog' ? '곡 받기에서 받음' : s.origin.site === 'chordtool' ? '코드툴에서 가져옴' : s.origin.url ? '다른 사이트에서 가져옴' : '직접 붙여넣음';
   return [s.artist, src].filter(Boolean).join(', ');
 }
 
-export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onChord, initialKnownFilter, book, initialCategory }: {
+export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory }: {
   builtin: Song[]; imported: Song[];
   onOpen: (s: Song) => void; onImport: () => void;
   onRename: (s: Song, title: string) => Promise<void>; onDelete: (s: Song) => Promise<void>;
@@ -50,6 +50,8 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   /** 할 줄 아는 코드(정규화 키). undefined면 필터 칩·안내를 그리지 않음 */
   known?: string[];
   onHistory?: () => void;
+  /** 무료판 D8: 곡 받기 화면 열기 */
+  onCatalog?: () => void;
   /** '1개만 더 배우면'의 배울 코드 단추 → 코드 상세 */
   onChord?: (name: string) => void;
   initialKnownFilter?: KnownFilter;
@@ -127,11 +129,18 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
       </header>
       <div class="body">
         {banner}
-        {onHistory ? (
+        {onHistory || onCatalog ? (
           <div class="lib-links">
-            <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
-              <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
-            </button>
+            {onCatalog ? (
+              <button type="button" class="lib-link" data-testid="open-catalog" onClick={onCatalog}>
+                <Icon id="i-down" /><span>곡 받기</span><Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
+            {onHistory ? (
+              <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
+                <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
           </div>
         ) : null}
         <label class="search">
@@ -197,6 +206,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
               <p>{sendSheetHowTo(currentPlatform())}</p>
               <div class="btns">
                 <button type="button" class="btn primary" onClick={onImport}><Icon id="i-import" />가져오기</button>
+                {onCatalog ? <button type="button" class="btn" data-testid="empty-catalog" onClick={onCatalog}><Icon id="i-down" />곡 받기</button> : null}
                 {f === 'import' ? <button type="button" class="btn" onClick={() => setF('builtin')}>기본곡 보기</button> : null}
               </div>
             </div>

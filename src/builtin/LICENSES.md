@@ -104,3 +104,25 @@
 | 두껍아 두껍아 | 콘텐츠팀 B 보류 | 공개 저작물 악보 미확인. 열람한 자료는 가사뿐이고 1988 국악동요판과 구별할 선율 자료를 확보 못 함 |
 | Beautiful Dreamer | 콘텐츠팀 B 보류 | 원곡 9/8 — 3/4로 옮기면 셋잇단 박이 필요(현재 멜로디 표기는 소수 박만 지원)하고, 이번에 PD 원판 선율을 텍스트로 대조하지 못함 |
 | Shenandoah | 콘텐츠팀 B 보류 | 널리 아는 선율·가사(현대판)의 첫 공표본을 확인 못 했고, 1910 Whall판·1921 Terry판 가사와 선율이 현대판과 달라 박자(불규칙 마디)를 확정 못 함 |
+
+## 6. 무료판 D7·D8: 곡 받기 목록(src/catalog, 확인일 2026. 12. 18.)
+
+곡 받기 화면에서 내려받는 곡이다(앱 첫 설치 번들에는 들어 있지 않고, 같은 사이트의 정적 파일로 둔다). 판정 근거는 신사업기획팀 12_리서치-곡후보.md와 품질검수(90_review_품질검수-곡후보.md)를 따랐고, 선율은 아래 '선율 대조' 자료와 음을 하나씩 맞춰 적었다. 코드 배치·조옮김·박자 묶기는 Wassup Ukulele가 새로 했다(특정 출판 악보의 코드를 옮기지 않음).
+
+| 곡 | 작사 | 작곡 | 사망 연도 | 근거 출처 | 확인일 | 판정 |
+|---|---|---|---|---|---|---|
+| An die Freude (Ode to Joy)(독일어 1절) | Friedrich Schiller | Ludwig van Beethoven | Schiller 1805, Beethoven 1827 | https://en.wikipedia.org/wiki/Ode_to_Joy / 선율 대조: https://www.mit.edu/~jcb/Red_Herring/dances/ode-to-joy-tune.shtml (ABC), https://pianumero.com/song/ode-to-joy (음이름) | 2026. 12. 18. | **만료 → 수록**. D조 원곡을 C조로 |
+| Guten Abend, gut' Nacht (Wiegenlied)(1868 초판 1절) | 『Des Knaben Wunderhorn』 민요시(1808) | Johannes Brahms | Brahms 1897 | https://en.wikipedia.org/wiki/Wiegenlied_(Brahms) / 선율 대조: https://dulcimertab.com/wp-content/uploads/tab/brahms_lullaby.pdf / 코드·가사 대조: https://www.liederprojekt.org/medien/Lieddokumente/33167_Guten_abend.pdf | 2026. 12. 18. | **만료 → 수록**. 2절(Georg Scherer 시)은 사망 연도 미확인이라 제외 |
+| Joy to the World(1연) | Isaac Watts(1719) | 선율 ANTIOCH, Lowell Mason 편곡(1848) | Watts 1748, Mason 1872 | https://en.wikipedia.org/wiki/Joy_to_the_World , https://en.wikipedia.org/wiki/Isaac_Watts / 선율 대조: https://openhymnal.org/Abc/Joy_To_The_World-Antioch.abc , https://thewordalone.org/worship/joy-to-the-world-antioch (PD 표시 ABC) | 2026. 12. 18. | **만료 → 수록**. D조 2/4를 C조 4/4로(두 마디씩 묶음), 끝음을 마디 끝까지 늘림 |
+| Die Lore-Ley(Heine 1연) | Heinrich Heine | Friedrich Silcher | Heine 1856, Silcher 1860 | https://de.wikipedia.org/wiki/Die_Lore-Ley , https://en.wikipedia.org/wiki/Heinrich_Heine , https://en.wikipedia.org/wiki/Friedrich_Silcher / 선율 대조: https://www.folk-lyrics.co.uk/Songs/DieLorelei (ABC) | 2026. 12. 18. | **만료 → 수록**. 독일어 원문만 |
+| Aura Lea(1861 원가사 1절 + 후렴) | W. W. Fosdick | George R. Poulton | Fosdick 1862, Poulton 1867 | https://en.wikipedia.org/wiki/Aura_Lea , https://en.wikipedia.org/wiki/William_Whiteman_Fosdick , https://en.wikipedia.org/wiki/George_R._Poulton , https://levysheetmusic.library.jhu.edu (1861 악보) / 가사 대조: https://dirkncl.github.io/pdmusic_org/civilwar2/61al.txt / 선율 대조: https://www.piano.org/songs/aura-lee/ (1909 인쇄본) | 2026. 12. 18. | **만료 → 수록**. 같은 선율의 'Love Me Tender'(1956) 가사는 보호 중이라 쓰지 않음 |
+| Santa Lucia(1849 Cottrau판 1절) | Teodoro Cottrau(이탈리아어 위키백과는 Enrico Cossovich로 적음) | 나폴리 전래(Cottrau 출판 1849) | Cottrau 1879, Cossovich 1911 | https://en.wikipedia.org/wiki/Santa_Lucia_(song) , https://it.wikipedia.org/wiki/Santa_Lucia_(brano_musicale) / 선율 대조: https://www.folkwiki.se/pub/cache/Santa_Lucia_av_Teodoro_Cottrau_fa0724.abc | 2026. 12. 18. | **만료 → 수록**. 작사자 표기가 자료마다 다르나 두 사람 모두 1956년 이전 사망이라 판정에 영향 없음. 국내 배포 기준 판정 |
+| When You and I Were Young, Maggie(1연) | George W. Johnson(1864) | James Austin Butterfield(1866) | Johnson 1917, Butterfield 1891 | https://en.wikipedia.org/wiki/When_You_and_I_Were_Young,_Maggie , https://thecanadianencyclopedia.ca/en/article/when-you-and-i-were-young-maggie-emc / 선율 대조: https://tunearch.org/wiki/When_You_and_I_were_Young_Maggie (Nottingham ABC) | 2026. 12. 18. | **만료 → 수록**. G조 2/4를 C조 4/4로. 원곡 D7 자리 1곳은 초보용으로 G로 바꿈 |
+
+### 6-1. 이번에 넣지 않은 추천곡
+
+| 곡 | 사유 |
+|---|---|
+| 홍하의 골짜기(Red River Valley) | 품질검수 보류(원곡 작자·첫 공표본 확인 부족) |
+| Home Sweet Home, Heidenröslein | 권리는 만료이나 노래 선율 음을 하나씩 대조할 텍스트 자료를 이번에 찾지 못함 |
+| Swing Low, Sweet Chariot | 품질검수 보류 |

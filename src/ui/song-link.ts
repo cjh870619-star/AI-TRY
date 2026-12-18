@@ -1,5 +1,5 @@
 /**
- * 무료판 D4: 곡 링크 만들기. 라이브러리의 기본곡 중 저작권 만료곡·창작곡만 '#import=' 링크로 보낸다
+ * 무료판 D4: 곡 링크 만들기. 라이브러리의 기본곡과 곡 받기로 받은 곡 중 저작권 만료곡·창작곡만 '#import=' 링크로 보낸다
  * (강사가 수강생에게 카카오톡 등으로 곡을 보내는 용도). 개인 가져오기로 받은 곡(private-use)은 만들지 않는다.
  * 받는 쪽은 기존 링크 가져오기(receiveFromHash → 미리보기 → 저장)를 그대로 쓴다.
  */
@@ -7,7 +7,10 @@ import { encodeImportHash } from '../import/index.ts';
 import type { Song } from '../store/types.ts';
 
 export function canLinkSong(song: Pick<Song, 'origin'>): boolean {
-  return song.origin.kind === 'builtin' && (song.origin.license === 'public-domain' || song.origin.license === 'original');
+  const o = song.origin;
+  const cleared = o.license === 'public-domain' || o.license === 'original';
+  // 무료판 D8: 곡 받기 목록에서 받은 곡(site 'catalog')도 권리 확인곡이라 링크로 보낼 수 있다
+  return cleared && (o.kind === 'builtin' || (o.kind === 'import' && o.site === 'catalog'));
 }
 
 /** 앱 주소(쿼리·해시 제외) + '#import=…'. url은 비워 보낸다(받는 쪽 중복 판정·출처 표시가 앱 주소로 묶이지 않게) */

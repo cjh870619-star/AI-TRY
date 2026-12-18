@@ -7,6 +7,7 @@ import { parseMelody, noteToMidi } from '../../src/builtin/melody';
 import { parseChordPro, getMeta, chordsOf, type ChordProDoc } from '../../src/music/chordpro';
 import { parseChord, chordTones } from '../../src/music/chordname';
 import { getShapes, bestShape } from '../../src/music/shapes';
+import { CATALOG, type CatalogBody } from '../../src/catalog/index';
 
 const EPS = 1e-9;
 const NON_OVERLAP = ['G7', 'C7', 'E7', 'A7']; // 표준 튜닝에서 줄 겹침 없는 코드(14_dev_B 2.2)
@@ -95,7 +96,14 @@ describe('기본곡 목록', () => {
   });
 });
 
-describe.each(builtinSongs.map((s) => [s.title, s] as const))('%s', (_title, song) => {
+// 무료판 D8: 곡 받기 목록의 곡도 기본곡과 같은 기준(박 합계·멜로디·강박 어울림·난이도·LICENSES.md)으로 점검한다
+const catalogBodies = import.meta.glob<{ default: CatalogBody }>('../../src/catalog/songs/*.ts', { eager: true });
+const catalogSongs: BuiltinSong[] = CATALOG.map((e) => {
+  const body = catalogBodies[`../../src/catalog/songs/${e.id}.ts`]!.default;
+  return { id: e.id, title: e.title, chordpro: body.chordpro, license: e.license, category: 'traditional', melody: body.melody ? parseMelody(body.melody) : undefined, meta: { timeSig: e.timeSig, bpm: e.bpm, strumPatternId: e.strumPatternId } };
+});
+
+describe.each([...builtinSongs, ...catalogSongs].map((s) => [s.title, s] as const))('%s', (_title, song) => {
   const { doc, issues } = parseChordPro(song.chordpro);
   const meta = getMeta(doc);
   const tl = timeline(doc);
