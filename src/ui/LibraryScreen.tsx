@@ -37,7 +37,7 @@ function keyOf(s: Song): string {
 }
 
 function subOf(s: Song): string {
-  if (s.origin.kind === 'builtin') return `${s.origin.license === 'public-domain' ? '저작권 만료곡' : '창작곡'}, ${s.meta.timeSig}박자, ${s.meta.bpm} BPM`;
+  if (s.origin.kind === 'builtin') return `${s.origin.license === 'public-domain' ? '저작권 만료곡' : s.origin.license === 'original' ? '창작곡' : '기본곡'}, ${s.meta.timeSig}박자, ${s.meta.bpm} BPM`;
   const src = s.origin.site === 'chordtool' ? '코드툴에서 가져옴' : s.origin.url ? '다른 사이트에서 가져옴' : '직접 붙여넣음';
   return [s.artist, src].filter(Boolean).join(', ');
 }

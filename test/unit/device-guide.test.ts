@@ -51,6 +51,11 @@ describe('기기별 문구(D2)', () => {
     expect(micDeniedText(CHROME)).toContain('Chrome');
     expect(micDeniedText(SAMSUNG)).toContain('삼성 인터넷');
   });
+  it('갤럭시 홈 화면 앱(주소창 없음)은 브라우저에서 주소를 열어 권한을 바꾸게 한다', () => {
+    expect(micDeniedText(CHROME, true)).toContain('크롬에서 이 앱 주소를 열고');
+    expect(micDeniedText(SAMSUNG, true)).toContain('삼성 인터넷에서 이 앱 주소를 열고');
+    expect(micDeniedText(CHROME, false)).not.toContain('이 앱 주소를 열고');
+  });
   it('튜너 마이크 안내도 기기 경로', () => {
     expect(micDeniedTunerText(IOS)).toContain('Safari');
     expect(micDeniedTunerText(CHROME)).not.toContain('Safari');

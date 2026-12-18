@@ -2,6 +2,9 @@
  * 저장소 계층(11_plan 2.3·2.4). 화면은 이 인터페이스만 쓴다.
  * 1단계는 IndexedDB 구현(idb-store.ts), 2단계 앱 포장 때는 같은 인터페이스로 네이티브 저장소 구현을 추가하면 된다.
  */
+// 무료판 D2: 저장 안내 문구는 기기(아이폰·갤럭시)에 맞춘다(순수 문구 모듈)
+import { currentPlatform, storageFullText, storageUnavailableText } from '../ui/device.ts';
+
 export type Tuning = 'standard' | 'lowG';
 export type Hand = 'right' | 'left';
 export type TimeSig = '4/4' | '3/4' | '6/8';
@@ -90,9 +93,6 @@ export interface AppSettings {
 
 /** 무료판 D5: 악보(가사·코드) 글자 크기 */
 export type SheetSize = 'normal' | 'large' | 'xlarge';
-
-// 무료판 D2: 저장 안내 문구는 기기(아이폰·갤럭시)에 맞춘다(순수 문구 모듈)
-import { currentPlatform, storageFullText, storageUnavailableText } from '../ui/device.ts';
 
 export type StoreErrorCode = 'quota' | 'unavailable' | 'unknown';
 

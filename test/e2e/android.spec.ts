@@ -26,7 +26,7 @@ test.describe('갤럭시 크롬', () => {
     await page.goto('./');
     const n = page.getByTestId('first-run-notice');
     await expect(n).toBeVisible();
-    await expect(n).toContainText('갤럭시는 크롬이나 삼성 인터넷에서 쓰세요');
+    await expect(n).toContainText('갤럭시 등 안드로이드는 크롬이나 삼성 인터넷에서 쓰세요');
     await expect(n).toContainText('홈 화면에 추가');
     await expect(n).not.toContainText('아이폰');
     await shot(page, 'android-first-run-chrome');
@@ -115,7 +115,7 @@ test.describe('갤럭시 삼성 인터넷', () => {
   test('D1 첫 화면: 삼성 인터넷 메뉴로 홈 화면 추가 안내', async ({ page }) => {
     await page.goto('./');
     const n = page.getByTestId('first-run-notice');
-    await expect(n).toContainText('갤럭시는');
+    await expect(n).toContainText('갤럭시 등 안드로이드는');
     await expect(n).toContainText('현재 페이지 추가');
     await shot(page, 'android-first-run-samsung');
   });

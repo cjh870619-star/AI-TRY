@@ -33,14 +33,14 @@ export function noticeText(hint: DeviceHint, browser: DeviceBrowser = 'chrome'):
   }
   if (hint === 'android') {
     return {
-      title: '갤럭시는 크롬이나 삼성 인터넷에서 쓰세요',
+      title: '갤럭시 등 안드로이드는 크롬이나 삼성 인터넷에서 쓰세요',
       body: `${addToHomeText({ os: 'android', browser })} ${TRY}`,
       tryLabel: '내장곡으로 30초 체험',
     };
   }
   return {
     title: '휴대폰에서 열어 주세요',
-    body: '이 앱은 마이크로 소리를 듣습니다. 아이폰은 사파리, 갤럭시는 크롬이나 삼성 인터넷에서 여세요. 다른 기기에서는 조율·채점이 동작하지 않을 수 있습니다.',
+    body: '이 앱은 마이크로 소리를 듣습니다. 아이폰은 사파리, 갤럭시는 크롬이나 삼성 인터넷에서 여세요.',
     tryLabel: '내장곡으로 30초 체험',
   };
 }

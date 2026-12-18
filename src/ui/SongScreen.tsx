@@ -1,6 +1,6 @@
 /** 악보 보기(P2-5, 시안 6): 조옮김 ±, 쉬운 코드, 쉬운 조 추천, 운지 그림 띠, 스트로크·BPM, 가사 위 코드. 반주 바는 slot */
 import type { ComponentType } from 'preact';
-import { useCallback, useMemo, useState } from 'preact/hooks';
+import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { AppSettings, Song } from '../store/types.ts';
 import { sheetSizeOf, sheetSizeStyle } from '../store/settings.ts';
 import {
@@ -210,21 +210,25 @@ function CreditBox({ credit }: { credit: SongCredit }) {
  * 받는 사람은 링크를 눌러 미리보기 → 저장. 가져온 곡(개인 연습용)에는 이 단추가 없다.
  */
 function SongLinkButton({ song }: { song: Song }) {
-  const [st, setSt] = useState<LinkSendResult | 'busy' | null>(null);
-  const send = async () => {
-    setSt('busy');
-    try {
-      setSt(await sendSongLink(song.title, await buildSongLink(song)));
-    } catch {
-      setSt('failed');
-    }
+  const [st, setSt] = useState<LinkSendResult | null>(null);
+  // 아이폰 사파리는 누른 직후(사용자 동작 안)에만 공유 창·복사를 허용하므로 링크를 미리 만들어 두고, 누를 때는 기다리지 않고 바로 보낸다
+  const [link, setLink] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setLink(null);
+    buildSongLink(song).then((l) => { if (alive) setLink(l); }, () => { if (alive) setSt('failed'); });
+    return () => { alive = false; };
+  }, [song.id, song.title, song.chordpro]);
+  const send = () => {
+    if (!link) return;
+    void sendSongLink(song.title, link).then(setSt);
   };
   const msg = st === 'copied' ? '링크를 복사했습니다. 카카오톡 등에 붙여 넣어 보내세요.'
     : st === 'shared' ? '링크를 보냈습니다.'
       : st === 'failed' ? '링크를 보내지 못했습니다. 다시 시도하세요.' : null;
   return (
     <div class="song-link">
-      <button type="button" class="btn small" data-testid="song-link" disabled={st === 'busy'} onClick={() => void send()}>
+      <button type="button" class="btn small" data-testid="song-link" disabled={!link} onClick={send}>
         <Icon id="i-up" />곡 링크 보내기
       </button>
       {msg ? <p class="foot-note" role="status" data-testid="song-link-status" data-result={st}>{msg}</p> : null}

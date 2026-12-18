@@ -30,6 +30,11 @@ export function detectPlatform(ua: string, maxTouchPoints = 0): Platform {
   return { os: 'other', browser: 'other' };
 }
 
+/** 홈 화면 앱(standalone)으로 열렸는가. 브라우저가 아니면 false */
+export function isStandaloneNow(): boolean {
+  try { return globalThis.matchMedia?.('(display-mode: standalone)').matches ?? false; } catch { return false; }
+}
+
 let cached: Platform | null = null;
 /** 지금 기기(화면에서 씀). 브라우저가 아니면 other */
 export function currentPlatform(): Platform {
@@ -48,11 +53,15 @@ export function browserName(p: Platform): string {
 }
 
 /** 마이크가 거부됐을 때: 허용으로 바꾸는 경로 */
-export function micDeniedText(p: Platform): string {
+export function micDeniedText(p: Platform, standalone: boolean = isStandaloneNow()): string {
   if (p.os === 'ios') return '마이크를 쓸 수 없습니다. 설정 앱 > 앱 > Safari > 마이크에서 허용한 뒤 다시 시도하세요.';
   if (p.os === 'android') {
     const app = p.browser === 'samsung' ? '삼성 인터넷' : p.browser === 'chrome' ? 'Chrome' : '쓰는 브라우저';
-    return `마이크를 쓸 수 없습니다. 주소창 왼쪽 아이콘(자물쇠) > 권한 > 마이크를 허용으로 바꾼 뒤 다시 시도하세요. 그래도 안 되면 휴대폰 설정 > 애플리케이션 > ${app} > 권한 > 마이크를 허용하세요.`;
+    // 홈 화면 앱에는 주소창이 없으므로 브라우저 탭에서 사이트 권한을 바꾸게 한다(권한은 브라우저의 사이트 설정에 묶임)
+    const site = standalone
+      ? `${p.browser === 'samsung' ? '삼성 인터넷' : '크롬'}에서 이 앱 주소를 열고 주소창 왼쪽 아이콘 > 권한 > 마이크를 허용한 뒤 홈 화면 앱을 다시 여세요.`
+      : '주소창 왼쪽 아이콘 > 권한 > 마이크를 허용으로 바꾼 뒤 다시 시도하세요.';
+    return `마이크를 쓸 수 없습니다. ${site} 그래도 안 되면 휴대폰 설정 > 애플리케이션 > ${app} > 권한 > 마이크를 허용하세요.`;
   }
   return '마이크를 쓸 수 없습니다. 브라우저 주소창의 사이트 설정에서 마이크를 허용한 뒤 다시 시도하세요.';
 }

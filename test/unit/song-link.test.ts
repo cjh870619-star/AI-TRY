@@ -36,6 +36,11 @@ describe('canLinkSong', () => {
     for (const s of BUILTIN) expect(canLinkSong(s)).toBe(s.origin.license === 'public-domain' || s.origin.license === 'original');
     expect(BUILTIN.every((s) => canLinkSong(s))).toBe(true);
   });
+  it('기본곡이라도 라이선스가 만료·창작이 아니면 링크를 만들지 않는다', () => {
+    const odd = builtinToSong({ id: 'x', title: 'x', chordpro: '[C]가', license: 'licensed' });
+    expect(odd.origin.license).toBe('private-use');
+    expect(canLinkSong(odd)).toBe(false);
+  });
   it('가져온 곡(개인 연습용)은 링크를 만들지 않는다', async () => {
     expect(canLinkSong(IMPORTED)).toBe(false);
     expect(canLinkSong({ ...IMPORTED, origin: { kind: 'builtin' } })).toBe(false);

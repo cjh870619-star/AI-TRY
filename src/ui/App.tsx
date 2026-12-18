@@ -233,8 +233,8 @@ export function App() {
       setSettingsReady(true);
       setReady(true);
     })();
-    void checkHash();
-    void checkShare();
+    // 공유 쿼리가 있으면 그것만 처리(해시와 동시에 해석해 미리보기가 덮이지 않게)
+    if (isShareQuery(location.search)) void checkShare(); else void checkHash();
     const onHash = () => void checkHash();
     const onVis = () => { if (document.visibilityState === 'visible') offerClipboard(); };
     window.addEventListener('hashchange', onHash);
