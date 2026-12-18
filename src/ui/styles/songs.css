@@ -181,7 +181,7 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .p-prep .prep-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px var(--screen-pad); text-align: center; }
 .p-prep .prep-title { margin: 0; font-size: 20px; font-weight: var(--fw-heavy); color: var(--c-ink-2); }
 .p-prep .prep-count { font-size: 96px; line-height: 1; font-weight: var(--fw-heavy); color: var(--c-accent, #b5176e); }
-@media (prefers-reduced-motion: no-preference) { .p-prep .prep-count { animation: prep-pop .9s ease-out both; } }
+@media (prefers-reduced-motion: no-preference) { .p-prep .prep-count span { animation: prep-pop .9s ease-out both; } }
 @keyframes prep-pop { from { transform: scale(1.35); opacity: 0; } 30% { transform: scale(1); opacity: 1; } to { transform: scale(.94); opacity: .85; } }
 .p-prep .prep-chord { display: flex; align-items: center; gap: 14px; }
 .p-prep .prep-chord .cn { font-size: 56px; }
@@ -205,8 +205,11 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .res-more .h3 { margin: 4px 0 10px; } .res-more .rec-list { margin-top: 12px; }
 
 /* 연습 중 코드 줄(대표 지적 12. 18. 이후): 지금 코드 · 운지 · 다음 코드를 한 줄에 — 가사 칸을 위로 올린 만큼 세로 공간을 줄임 */
-.p-chord-row { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 12px; }
-.p-chord-row .cn { font-size: clamp(72px, 24vw, 112px); line-height: 1; }
+.p-chord-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 12px; }
+.p-chord-row .cn { font-size: clamp(72px, 24vw, 112px); line-height: 1; overflow-wrap: anywhere; }
+.p-chord-row .cn.long { font-size: clamp(48px, 15vw, 80px); }
+.p-prep .prep-btns.one { grid-template-columns: 1fr; }
+.p-prep .prep-count span { display: inline-block; }
 .p-chord-row .p-next { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; min-width: 64px; }
 .p-chord-row .p-next .cn { font-size: var(--fs-far-s); }
 .p-chord-row .p-next .lbl { font-size: 14px; }

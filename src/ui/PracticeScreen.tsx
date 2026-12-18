@@ -104,6 +104,8 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const [repeats, setRepeats] = useState(REPEAT_DEFAULT);
   const [prep, setPrep] = useState<{ bar: number; tempo: number; left: number; back: Phase; plan: PracticePlan | RangePlan } | null>(null);
   const prepCtx = useRef<AudioContext | null>(null);
+  const prepBack = useRef<Phase | null>(null);
+  const startBack = useRef<Phase>('setup');
 
   const chordpro = useMemo(() => finalChordPro(song.chordpro, song.view), [song.chordpro, song.view.transpose, song.view.easy]);
   const full = useMemo(() => buildPracticeEvents(chordpro, song.meta.timeSig as TimeSig), [chordpro]);
@@ -197,6 +199,9 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     const back: Phase = phase === 'paused' || phase === 'result' ? phase : 'setup';
     prepCtx.current?.close().catch(() => undefined);
     prepCtx.current = newAudioContext();
+    // 탭 안에서 깨워 둔다(iOS에서 suspended로 생기면 탭 밖 resume이 거부될 수 있음)
+    void prepCtx.current.resume?.().catch(() => undefined);
+    prepBack.current = back;
     setPrep({ bar, tempo, left: PREP_SECONDS, back, plan: makePlan(bar, tempo) });
     setPhase('prep');
   }
@@ -212,16 +217,29 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   // 준비 숫자 세기: 1초마다 줄이고 0이 되면 시작
   useEffect(() => {
     if (phase !== 'prep' || !prep) return;
-    if (prep.left <= 0) { const ctx = prepCtx.current; prepCtx.current = null; setPrep(null); void launch(prep.bar, prep.tempo, ctx ?? undefined); return; }
+    if (prep.left <= 0) { const ctx = prepCtx.current; prepCtx.current = null; setPrep(null); void launch(prep.bar, prep.tempo, ctx ?? undefined, prep.plan); return; }
+    // 준비 중 다른 앱으로 가면 시작하지 않고 되돌린다(숨은 채로 마이크를 켜지 않게)
+    if (document.visibilityState === 'hidden') { cancelPrep(); return; }
+    const onVis = () => { if (document.visibilityState === 'hidden') cancelPrep(); };
+    document.addEventListener('visibilitychange', onVis);
     const t = setTimeout(() => setPrep((x) => (x ? { ...x, left: x.left - 1 } : x)), 1000);
-    return () => clearTimeout(t);
+    return () => { clearTimeout(t); document.removeEventListener('visibilitychange', onVis); };
   }, [phase, prep]);
 
-  async function launch(bar: number, tempo: number, ctx?: AudioContext) {
+  /** 마이크 켜는 중 '취소': 실행기를 닫고 준비 화면으로(launch의 await 뒤에서 runner가 바뀐 것을 보고 멈춤) */
+  function cancelStart() {
+    const r = runner.current;
+    runner.current = null;
+    void r?.finish().catch(() => undefined);
+    setPhase(startBack.current);
+  }
+
+  async function launch(bar: number, tempo: number, ctx?: AudioContext, planned?: PracticePlan | RangePlan) {
+    startBack.current = prepBack.current ?? 'setup';
     setErr('');
     setNoisy(false);
     setLast(null);
-    const p = makePlan(bar, tempo);
+    const p = planned ?? makePlan(bar, tempo);
     setRunBpm(tempo);
     setPlan(p);
     if (bar === 0) {
@@ -249,12 +267,16 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     setPhase('starting');
     try {
       await r.start(ctx);
+      if (runner.current !== r) { void r.finish().catch(() => undefined); return; }
     } catch (e) {
+      if (runner.current !== r) return;
       setErr((prev) => prev || `시작하지 못했습니다. ${(e as Error)?.message ?? ''}`);
       setPhase('error');
       return;
     }
     setPhase('running');
+    // 마이크를 켜는 사이 화면이 숨겨졌으면 바로 멈추고 결과 저장(숨김 이벤트는 이미 지나감)
+    if (document.visibilityState === 'hidden') { void stop('hidden'); return; }
     const loop = () => {
       const rr = runner.current;
       if (!rr || rr.phase !== 'running') return;
@@ -363,7 +385,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       <div class="screen practice p-prep" data-testid="practice-prep" data-left={prep.left}>
         <div class="prep-body">
           <p class="prep-title">곧 시작합니다</p>
-          <div class="prep-count num" aria-live="assertive" data-testid="prep-count" key={prep.left}>{Math.max(prep.left, 1)}</div>
+          <div class="prep-count num" aria-live="assertive" aria-atomic="true"><span data-testid="prep-count" key={prep.left}>{Math.max(prep.left, 1)}</span></div>
           <div class="prep-chord">
             <span class="prep-lbl">첫 코드</span>
             <ChordText display={firstName} />
@@ -386,6 +408,9 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
         <div class="prep-body">
           <p class="prep-title">시작!</p>
           <p class="prep-hint">마이크를 켜는 중입니다. 곧 클릭이 4번 울립니다.</p>
+        </div>
+        <div class="prep-btns one">
+          <button type="button" class="btn l" data-testid="start-cancel" onClick={cancelStart}>취소</button>
         </div>
       </div>
     );
@@ -569,7 +594,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       {/* 대표 지적(12. 18.): 다음 줄이 맨 아래에 있어 눈을 크게 옮겨야 함 → 박 표시 바로 아래, 코드 그림 위로 */}
       <Karaoke view={kview} beatsPerBar={plan.beatsPerBar} />
       <div class="p-chord p-chord-row">
-        <ChordText display={curName} />
+        <ChordText display={curName} class={curName.length > 3 ? 'long' : undefined} />
         <ChordDiagram name={curName} shape={cur?.chord ? bestShape(cur.chord) : undefined} size={104} lefty={lefty} />
         <div class="p-next" data-testid="p-next"><span class="lbl">다음</span>{next?.chord ? <ChordText display={displayChord(next.chord)} /> : <span>–</span>}
           {next ? <span class="lbl num">{nextIdx - Math.max(idx, 0)}박 뒤</span> : null}</div>

@@ -23,6 +23,12 @@ test('인트로: 새로 열면 보이고 저절로 사라짐, 같은 세션 새�
   await expect(p2.getByTestId('intro')).toBeVisible();
   await p2.getByTestId('intro').click();
   await expect(p2.getByTestId('intro')).toHaveCount(0, { timeout: 1500 });
+  // 곡 링크(#import=)로 열면 인트로 없이 바로
+  const p3 = await page.context().newPage();
+  await p3.addInitScript((k) => localStorage.setItem(k, '1'), INTRO_TEST_KEY);
+  await p3.goto('./#import=x');
+  await p3.waitForTimeout(300);
+  await expect(p3.getByTestId('intro')).toHaveCount(0);
 });
 
 test('연습 시작 전 3초 준비: 숫자·첫 코드·안내, 취소하면 준비 화면으로, 바로 시작 가능', async ({ page }) => {
