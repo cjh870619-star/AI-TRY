@@ -5,6 +5,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { Plugin } from 'vite';
 import { fontNoticeTitle } from './src/ui/fonts/notice.ts';
+import { APP_MANIFEST } from './src/pwa-manifest.ts';
 
 /**
  * 번들 제3자 라이선스 고지(보안 검토 하8·r2 N4): 실제로 배포되는 코드에 든 node_modules 패키지를 모아
@@ -93,24 +94,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectRegister: false, // registered manually in src/main.tsx
       includeAssets: ['icon-v2.svg', 'apple-touch-icon-v2.png', 'icon-192-v2.png', 'icon-512-v2.png', 'icon-1024-v2.png'],
-      manifest: {
-        name: 'Wassup Ukulele',
-        short_name: 'Wassup Ukulele',
-        lang: 'ko',
-        start_url: './',
-        scope: './',
-        display: 'standalone',
-        // 앱 아이콘: 2026. 12. 16. 헤드+코드 점 안(C 무대 조명 색). 시작 화면 색은 C 기준
-        background_color: '#0C0D1C',
-        theme_color: '#0C0D1C',
-        icons: [
-          // iOS는 PNG를 쓴다(WebKit 256429: SVG가 있으면 PNG를 안 고르는 경우가 있어 PNG를 앞에 둠, QA r2 신11)
-          { src: 'icon-192-v2.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-          { src: 'icon-512-v2.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-          { src: 'icon-1024-v2.png', sizes: '1024x1024', type: 'image/png', purpose: 'any' },
-          { src: 'icon-v2.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
-        ],
-      },
+      // 무료판 D3: manifest 값은 src/pwa-manifest.ts(share_target 포함, 단위 시험으로 확인)
+      manifest: APP_MANIFEST,
       workbox: {
         // 7차: 글꼴은 기본 스타일 C 글꼴만 미리 캐시. A·B 글꼴은 처음 쓸 때 아래 runtimeCaching(CacheFirst)으로 캐시
         // 7차 재작업: ♭·♯ 전용 UkeAcc(U-acc-*, 3개 합계 약 3KB)는 세 스타일 공통이라 함께 미리 캐시

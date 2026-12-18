@@ -5,6 +5,7 @@
  * 마이크 거부, 보정 없음 안내(기본 보정으로 진행), 튜닝 설정 의심 안내(중4), 1분 무음 시 마이크 끔, 그만 듣기.
  * 이 화면에는 소리 듣기 단추가 없다(재생음이 판정에 섞임). 결과·녹음은 저장하지 않는다(화면 안 최근 4개만).
  */
+import { currentPlatform, micDeniedText } from './device.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, Tuning } from '../store/types.ts';
 import type { ChordCheckResult } from '../dsp/eval/chordcheck.ts';
@@ -163,7 +164,7 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
         {mic === 'denied' ? (
           <div class="state" role="alert" data-testid="mic-denied">
             <div class="st-h"><Icon id="i-mic-off" class="bad-ic" />마이크를 쓸 수 없습니다</div>
-            <p>코드 확인은 마이크로 소리를 들어야 합니다. 설정 앱 &gt; 앱 &gt; Safari &gt; 마이크에서 허용한 뒤 다시 시도하세요.</p>
+            <p>코드 확인은 마이크로 소리를 들어야 합니다. {micDeniedText(currentPlatform()).replace('마이크를 쓸 수 없습니다. ', '')}</p>
             <p>운지 그림·잡는 순서·소리 듣기는 마이크 없이 쓸 수 있습니다.</p>
             <div class="btns2">
               <button type="button" class="btn primary" data-testid="mic-retry" onClick={restart}>다시 시도</button>

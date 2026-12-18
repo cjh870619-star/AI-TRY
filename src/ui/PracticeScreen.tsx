@@ -2,6 +2,7 @@
  * 연습 평가(11_plan 1.6, 시안 9·10): 준비(보정 확인·BPM 50~100%·스피커/이어폰) → 카운트인 4박 → 실시간 판정 → 결과 → 기록 저장.
  * 판정은 D 엔진(워커), 클릭은 E 재생기(같은 AudioContext). 박마다 다운 스트로크 1회를 기대한다.
  */
+import { currentPlatform, micDeniedText } from './device.ts';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, PracticeSession, Song } from '../store/types.ts';
@@ -122,7 +123,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     setPhase('tune');
     const c = newAudioContext();
     tuneCtx.current = c;
-    const m = new EvalMic(c, (st) => { if (st === 'denied') setErr('마이크를 쓸 수 없습니다. 설정 앱 > 앱 > Safari > 마이크에서 허용한 뒤 다시 시도하세요.'); });
+    const m = new EvalMic(c, (st) => { if (st === 'denied') setErr(micDeniedText(currentPlatform())); });
     tuneMic.current = m;
     tuneIdle.current = Date.now();
     lastMeasured.current = 0;
@@ -200,7 +201,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       {
         onJudgments: (l) => merge(l, p.offsetBeats),
         onNoisy: setNoisy,
-        onMicState: (s) => { if (s === 'denied') { setErr('마이크를 쓸 수 없습니다. 설정 앱 > 앱 > Safari > 마이크에서 허용한 뒤 다시 시도하세요.'); } },
+        onMicState: (s) => { if (s === 'denied') { setErr(micDeniedText(currentPlatform())); } },
       },
     );
     runner.current = r;

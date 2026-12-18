@@ -5,6 +5,7 @@
  * 3번 연속 다시면 '루프백 다시 시도' 또는 '보정 없이 진행'을 고른다.
  * 분석은 eval.worker(CalibRecorder + D 엔진). 화면은 상태만 그린다.
  */
+import { currentPlatform, micDeniedText } from './device.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration } from '../store/types.ts';
 import type { EvalCalibration, TapCalibrationResult } from '../dsp/eval/index.ts';
@@ -64,7 +65,7 @@ export function CalibrationScreen({ settings, onSave, onClose, onTuner }: {
     const c = newAudioContext();
     ctx.current = c;
     const m = new EvalMic(c, (s) => {
-      if (s === 'denied') { setErr('마이크를 쓸 수 없습니다. 설정 앱에서 Safari 마이크를 허용한 뒤 다시 시도하세요.'); setPhase('error'); }
+      if (s === 'denied') { setErr(micDeniedText(currentPlatform())); setPhase('error'); }
     });
     mic.current = m;
     m.on((msg) => {

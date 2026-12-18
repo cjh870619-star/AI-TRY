@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { currentPlatform, micDeniedTunerText, unsupportedText } from './device.ts';
 import type { TunerResult } from '../dsp/tuner.ts';
 import { openStrings } from '../dsp/tuning.ts';
 import type { AudioSource, SourceState } from '../audio/source.ts';
@@ -102,7 +103,7 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
       {state === 'denied' ? (
         <section class="card" data-testid="card-denied" role="alert">
           <h2>마이크를 쓸 수 없습니다</h2>
-          <p>튜너는 마이크로 줄 소리를 듣습니다. 설정 앱 → Safari → 마이크(또는 주소창 왼쪽 ‘가가’ → 웹 사이트 설정 → 마이크)에서 ‘허용’으로 바꾼 뒤 다시 시도하세요.</p>
+          <p>{micDeniedTunerText(currentPlatform())}</p>
           <button class="primary" onClick={start}>다시 시도</button>
         </section>
       ) : state === 'suspended' || state === 'interrupted' ? (
@@ -120,7 +121,7 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
       ) : state === 'busy' || state === 'nodevice' || state === 'unsupported' || state === 'error' ? (
         <section class="card" role="alert" data-testid="card-error">
           <h2>{state === 'busy' ? '마이크를 다른 앱이 쓰고 있습니다' : state === 'nodevice' ? '마이크를 찾지 못했습니다' : state === 'unsupported' ? '이 브라우저는 마이크 입력을 지원하지 않습니다' : '소리 입력을 시작하지 못했습니다'}</h2>
-          <p>{state === 'busy' ? '그 앱을 닫고 다시 시도하세요.' : state === 'unsupported' ? '아이폰 사파리 최신 버전에서 여세요.' : detail}</p>
+          <p>{state === 'busy' ? '그 앱을 닫고 다시 시도하세요.' : state === 'unsupported' ? unsupportedText(currentPlatform()) : detail}</p>
           <button class="primary" onClick={start}>다시 시도</button>
         </section>
       ) : null}

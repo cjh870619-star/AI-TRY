@@ -64,7 +64,8 @@ export function builtinToSong(b: BuiltinSong, view?: Song['view']): Song {
   const s: Song = {
     id: b.id,
     title: b.title,
-    origin: { kind: 'builtin', license: b.license === 'public-domain' ? 'public-domain' : 'original' },
+    // 무료판 D4: 모르는 라이선스 문자열은 'private-use'(링크 보내기 불가)로 둔다. 만료곡·창작곡만 링크 대상
+    origin: { kind: 'builtin', license: b.license === 'public-domain' ? 'public-domain' : b.license === 'original' ? 'original' : 'private-use' },
     chordpro: b.chordpro,
     meta: { timeSig, bpm: bpm >= 40 && bpm <= 200 ? bpm : 90, strumPatternId: resolveStrumId(b.meta?.strumPatternId, timeSig) },
     view: view ?? { transpose: 0, easy: false },

@@ -4,6 +4,7 @@
  * 테스트에서는 같은 모양의 가짜 객체를 넣는다.
  */
 import { requestSessionType } from '../audio/audio-session.ts';
+import { currentPlatform, screenLockPath, silentModeText, type Platform } from '../ui/device.ts';
 
 export interface WakeLockSentinelLike { release(): Promise<void>; released?: boolean }
 export interface PlatformLike {
@@ -56,9 +57,10 @@ export function browserPlatform(): PlatformLike {
 }
 
 /** 미지원 기능 안내 문구(화면 표시용). 지원하면 빈 배열 */
-export function capabilityNotices(p: Pick<PlatformLike, 'hasWakeLock' | 'hasAudioSession'>): string[] {
+export function capabilityNotices(p: Pick<PlatformLike, 'hasWakeLock' | 'hasAudioSession'>, device: Platform = currentPlatform()): string[] {
   const out: string[] = [];
-  if (!p.hasWakeLock) out.push('이 기기에서는 화면 꺼짐 방지를 쓸 수 없습니다. 반주 중에는 화면 자동 잠금을 끄거나 화면을 가끔 눌러 주세요.');
-  if (!p.hasAudioSession) out.push('무음 모드에서는 반주가 들리지 않을 수 있습니다. 소리가 안 나면 아이폰 옆의 무음 스위치를 끄세요.');
+  // 무료판 D2: 안내 경로를 기기(아이폰·갤럭시)에 맞춘다
+  if (!p.hasWakeLock) out.push(`이 기기에서는 화면 꺼짐 방지를 쓸 수 없습니다. 반주 중에는 ${screenLockPath(device)}을 길게 바꾸거나 화면을 가끔 눌러 주세요.`);
+  if (!p.hasAudioSession) out.push(silentModeText(device));
   return out;
 }

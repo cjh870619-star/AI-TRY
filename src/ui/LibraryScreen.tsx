@@ -4,6 +4,7 @@
  * 5차(개발팀 K): 기본 곡집 — 분류 칩(민요·옛 노래 / 창작곡 / 코드 진행 연습), 행마다 난이도·코드 수·사용 코드,
  *   검색은 기본곡의 가수·작사·작곡까지. 분류·검색·내 코드 필터는 함께 걸린다(./songbook.ts filterBook).
  */
+import { currentPlatform, sendSheetHowTo } from './device.ts';
 import { useMemo, useState } from 'preact/hooks';
 import type { Song } from '../store/types.ts';
 import { Banner, ChordText, Dialog, Seg } from './Common.tsx';
@@ -36,12 +37,12 @@ function keyOf(s: Song): string {
 }
 
 function subOf(s: Song): string {
-  if (s.origin.kind === 'builtin') return `${s.origin.license === 'public-domain' ? '저작권 만료곡' : '창작곡'}, ${s.meta.timeSig}박자, ${s.meta.bpm} BPM`;
-  const src = s.origin.site === 'chordtool' ? '코드툴에서 가져옴' : s.origin.url ? '다른 사이트에서 가져옴' : '직접 붙여넣음';
+  if (s.origin.kind === 'builtin') return `${s.origin.license === 'public-domain' ? '저작권 만료곡' : s.origin.license === 'original' ? '창작곡' : '기본곡'}, ${s.meta.timeSig}박자, ${s.meta.bpm} BPM`;
+  const src = s.origin.site === 'catalog' ? '곡 받기에서 받음' : s.origin.site === 'chordtool' ? '코드툴에서 가져옴' : s.origin.url ? '다른 사이트에서 가져옴' : '직접 붙여넣음';
   return [s.artist, src].filter(Boolean).join(', ');
 }
 
-export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onChord, initialKnownFilter, book, initialCategory }: {
+export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory }: {
   builtin: Song[]; imported: Song[];
   onOpen: (s: Song) => void; onImport: () => void;
   onRename: (s: Song, title: string) => Promise<void>; onDelete: (s: Song) => Promise<void>;
@@ -49,6 +50,8 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   /** 할 줄 아는 코드(정규화 키). undefined면 필터 칩·안내를 그리지 않음 */
   known?: string[];
   onHistory?: () => void;
+  /** 무료판 D8: 곡 받기 화면 열기 */
+  onCatalog?: () => void;
   /** '1개만 더 배우면'의 배울 코드 단추 → 코드 상세 */
   onChord?: (name: string) => void;
   initialKnownFilter?: KnownFilter;
@@ -126,11 +129,18 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
       </header>
       <div class="body">
         {banner}
-        {onHistory ? (
+        {onHistory || onCatalog ? (
           <div class="lib-links">
-            <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
-              <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
-            </button>
+            {onCatalog ? (
+              <button type="button" class="lib-link" data-testid="open-catalog" onClick={onCatalog}>
+                <Icon id="i-down" /><span>곡 받기</span><Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
+            {onHistory ? (
+              <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
+                <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
           </div>
         ) : null}
         <label class="search">
@@ -193,9 +203,10 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
             <div class="group-label">가져온 곡</div>
             <div class="state" data-testid="empty-imported">
               <div class="st-h"><Icon id="i-library" />아직 가져온 곡이 없습니다</div>
-              <p>사파리에서 곡 페이지를 열고 공유 버튼에서 '우쿨렐레로 보내기'를 고르세요.</p>
+              <p>{sendSheetHowTo(currentPlatform())}</p>
               <div class="btns">
                 <button type="button" class="btn primary" onClick={onImport}><Icon id="i-import" />가져오기</button>
+                {onCatalog ? <button type="button" class="btn" data-testid="empty-catalog" onClick={onCatalog}><Icon id="i-down" />곡 받기</button> : null}
                 {f === 'import' ? <button type="button" class="btn" onClick={() => setF('builtin')}>기본곡 보기</button> : null}
               </div>
             </div>

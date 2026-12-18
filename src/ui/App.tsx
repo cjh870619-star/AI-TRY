@@ -12,6 +12,8 @@ import { TunerScreen } from './TunerScreen.tsx';
 import { WebMicSource } from '../audio/web-mic-source.ts';
 import { TabBar, type Tab } from './TabBar.tsx';
 import { LibraryScreen } from './LibraryScreen.tsx';
+import { CatalogScreen } from './CatalogScreen.tsx';
+import { catalogSongId, receiveCatalogSong } from '../catalog/index.ts';
 import { SettingsScreen } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
@@ -28,6 +30,7 @@ import {
   takeImportHash, type Received, type ReceiveChannel,
 } from './import-receive.ts';
 import { buildBook } from './songbook.ts';
+import { isShareQuery, receiveFromShare, takeShareQuery } from './share-target.ts';
 import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts';
 import { CalibrationScreen } from './CalibrationScreen.tsx';
 import { PracticeScreen } from './PracticeScreen.tsx';
@@ -79,13 +82,13 @@ const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck', 'dril
 type Screen =
   | { kind: 'tab' }
   /** from = 'history'면 뒤로 → 연습 기록(재작업 하8), 'learn'이면 뒤로 → 배우기 길(6차) */
-  | { kind: 'song'; id: string; from?: 'history' | 'learn' }
+  | { kind: 'song'; id: string; from?: 'history' | 'learn' | 'catalog' }
   | { kind: 'paste' }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
   | { kind: 'calib'; back: Screen }
-  | { kind: 'practice'; id: string; from?: 'history' | 'learn' }
+  | { kind: 'practice'; id: string; from?: 'history' | 'learn' | 'catalog' }
   | { kind: 'record' }
   | { kind: 'licenses' }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -96,7 +99,9 @@ type Screen =
   | { kind: 'history' }
   | { kind: 'drill'; initial?: [string, string]; back: Screen }
   /** 6차: 배우기 길(개발팀 M의 LearnPathScreen) */
-  | { kind: 'learn' };
+  | { kind: 'learn' }
+  /** 무료판 D8: 곡 받기 */
+  | { kind: 'catalog' };
 
 const SOURCES = loadBuiltinSources();
 /** 기본 곡집 정보(분류·난이도·사용 코드·출처) — 시작 때 한 번 */
@@ -145,7 +150,7 @@ export function App() {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [guideOff, setGuideOff] = useState(false);
 
-  // 첫 화면 안내(마케팅 FIX 2건: 아이폰 전용 고지 + 내장곡 30초 체험). 닫으면 기기에 저장한다
+  // 첫 화면 안내(마케팅 FIX 2건: 아이폰 전용 고지 + 내장곡으로 바로 해 보기). 닫으면 기기에 저장한다
   const [noticeOff, setNoticeOff] = useState(() => isNoticeDismissed((k) => localStorage.getItem(k)));
   const device = deviceHint(navigator.userAgent, navigator.maxTouchPoints ?? 0);
   const [offer, setOffer] = useState(false);
@@ -154,7 +159,7 @@ export function App() {
   // 4단계에서 반주가 한 번 재생됨(done 저장, 막대를 한 줄 완료 안내로 줄임 — 검토 중1)
   const [guidePlayed, setGuidePlayed] = useState(false);
   // 링크 가져오기(#import)로 시작했으면 안내를 자동 시작하지 않는다(해시는 곧 지워지므로 처음 값을 기억)
-  const startedWithImport = useRef(isImportHash(location.hash));
+  const startedWithImport = useRef(isImportHash(location.hash) || isShareQuery(location.search));
   // 5차: 개인 가져오기(설정을 읽기 전에는 꺼짐으로 보고, 해시 가져오기는 설정을 읽은 뒤 해석)
   const personalRef = useRef(false);
   const settingsLoaded = useRef<{ done: Promise<void>; resolve: () => void } | null>(null);
@@ -232,7 +237,8 @@ export function App() {
       setSettingsReady(true);
       setReady(true);
     })();
-    void checkHash();
+    // 공유 쿼리가 있으면 그것만 처리(해시와 동시에 해석해 미리보기가 덮이지 않게)
+    if (isShareQuery(location.search)) void checkShare(); else void checkHash();
     const onHash = () => void checkHash();
     const onVis = () => { if (document.visibilityState === 'visible') offerClipboard(); };
     window.addEventListener('hashchange', onHash);
@@ -263,6 +269,16 @@ export function App() {
     await runReceive(async () => {
       await settingsLoaded.current!.done;
       return receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} }, personalImport: personalRef.current });
+    });
+  }
+
+  /** 무료판 D3: 갤럭시 공유 메뉴로 열린 경우(쿼리는 해석 전에 지움). 설정(개인 가져오기)을 읽은 뒤 해석 */
+  async function checkShare() {
+    const shared = takeShareQuery();
+    if (!shared) return;
+    await runReceive(async () => {
+      await settingsLoaded.current!.done;
+      return receiveFromShare(shared, { personalImport: personalRef.current });
     });
   }
 
@@ -297,7 +313,7 @@ export function App() {
     try {
       text = await navigator.clipboard.readText();
     } catch {
-      receive(fail('empty', "클립보드를 읽지 못했습니다. iOS가 묻는 '붙여넣기'를 눌러 주세요"));
+      receive(fail('empty', device === 'android' ? '클립보드를 읽지 못했습니다. 붙여넣기 허용을 물으면 허용을 눌러 주세요' : "클립보드를 읽지 못했습니다. iOS가 묻는 '붙여넣기'를 눌러 주세요"));
       return;
     }
     await runReceive(() => receiveFromClipboard(text, { personalImport: personalRef.current }));
@@ -480,8 +496,8 @@ export function App() {
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
     body = <SongScreen song={openSong} settings={settings} credit={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.credit : undefined}
-      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : '라이브러리'}
-      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
+      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : from === 'catalog' ? '곡 받기' : '라이브러리'}
+      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : from === 'catalog' ? setScreen({ kind: 'catalog' }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
   } else if (screen.kind === 'chordRoot') {
@@ -536,6 +552,18 @@ export function App() {
     body = <DrillScreen key={cur.initial ? cur.initial.join('|') : 'drill'} store={storeObj} settings={settings} initial={cur.initial}
       onBack={() => { if (cur.back.kind === 'history') openHistory(); else setScreen(cur.back); }}
       onOpenCalibration={() => setScreen({ kind: 'calib', back: cur })} />;
+  } else if (screen.kind === 'catalog') {
+    body = <CatalogScreen songs={imported}
+      onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
+      onReceive={async (e) => {
+        const store = await getStore();
+        await receiveCatalogSong(store, e, Date.now(), undefined, (err) => {
+          const t = STORE_ERROR_TEXT[toStoreError(err).code];
+          return Object.assign(new Error('store'), { userText: `${t.title}. ${t.body}` });
+        });
+        await reloadSongs(store);
+      }}
+      onOpen={(e) => setScreen({ kind: 'song', id: catalogSongId(e.id), from: 'catalog' })} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {
@@ -567,7 +595,7 @@ export function App() {
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
             banner={<>{storeBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
-            known={known} onHistory={openHistory}
+            known={known} onHistory={openHistory} onCatalog={() => setScreen({ kind: 'catalog' })}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}
             onImport={() => setSheet(true)}
@@ -614,7 +642,7 @@ export function App() {
         {clipOffer ? (
           <div class="clip-offer" data-testid="clip-banner">
             <button type="button" class="clip-main" onClick={() => void fromClipboard()}>
-              <Icon id="i-clip" /><span><b>클립보드에 곡이 있습니다 — 가져오기</b><small>단축어로 복사했다면 누르세요. iOS가 붙여넣기 허용을 묻습니다.</small></span>
+              <Icon id="i-clip" /><span><b>클립보드에 곡이 있습니다 — 가져오기</b><small>{device === 'android' ? '곡 페이지에서 악보를 복사했다면 누르세요. 붙여넣기 허용을 물으면 허용을 누르세요.' : '단축어로 복사했다면 누르세요. iOS가 붙여넣기 허용을 묻습니다.'}</small></span>
             </button>
             <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}><Icon id="i-close" /></button>
           </div>

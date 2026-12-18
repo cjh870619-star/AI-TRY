@@ -1,4 +1,5 @@
 /** 가져오기 화면들(시안 4·5·13): 방법 고르기 시트, 텍스트 붙여넣기, 미리보기, 실패, 단축어 안내 */
+import { currentPlatform, sendSheetHowTo } from './device.ts';
 import { useMemo, useState } from 'preact/hooks';
 import type { ImportFailure, ImportPayload, ImportSuccess } from '../import/index.ts';
 import type { Song } from '../store/types.ts';
@@ -15,16 +16,19 @@ import personalShortcutTemplate from '../../docs/shortcut-personal.js?raw';
 export function ImportSheet({ onClose, onClipboard, onPaste, onGuide, clipboardAvailable }: {
   onClose: () => void; onClipboard: () => void; onPaste: () => void; onGuide: () => void; clipboardAvailable: boolean;
 }) {
+  const platform = currentPlatform();
+  const android = platform.os === 'android';
   return (
     <Dialog title="악보 가져오기" onClose={onClose} testid="import-sheet">
       <button type="button" class="opt" onClick={onClipboard} disabled={!clipboardAvailable} data-testid="opt-clipboard">
-        <Icon id="i-clip" /><span><b>클립보드에서 가져오기</b><span>홈 화면 앱에서 단축어를 쓴 뒤 누르세요. iOS가 붙여넣기 허용을 한 번 묻습니다.</span></span>
+        <Icon id="i-clip" /><span><b>클립보드에서 가져오기</b><span>{android ? '곡 페이지에서 코드와 가사를 복사한 뒤 누르세요. 처음 한 번 붙여넣기 허용을 묻습니다.' : '홈 화면 앱에서 단축어를 쓴 뒤 누르세요. iOS가 붙여넣기 허용을 한 번 묻습니다.'}</span></span>
       </button>
       <button type="button" class="opt" onClick={onPaste} data-testid="opt-paste">
         <Icon id="i-text" /><span><b>텍스트 붙여넣기</b><span>코드가 가사 위에 있거나 [C]처럼 적힌 글이면 됩니다.</span></span>
       </button>
-      <Banner kind="info" title="가장 빠른 방법">사파리에서 곡 페이지를 열고 공유 버튼에서 '우쿨렐레로 보내기'를 고르면 바로 미리보기가 열립니다.</Banner>
-      <button type="button" class="btn ghost block" onClick={onGuide} data-testid="opt-guide">단축어 설정 방법 보기</button>
+      <Banner kind="info" title="가장 빠른 방법" testid="import-fastest">{android ? sendSheetHowTo(platform) : "사파리에서 곡 페이지를 열고 공유 버튼에서 '우쿨렐레로 보내기'를 고르면 바로 미리보기가 열립니다."}</Banner>
+      {/* 단축어는 아이폰 전용(갤럭시는 공유 메뉴로 바로 받음, D3) */}
+      {android ? null : <button type="button" class="btn ghost block" onClick={onGuide} data-testid="opt-guide">단축어 설정 방법 보기</button>}
     </Dialog>
   );
 }
