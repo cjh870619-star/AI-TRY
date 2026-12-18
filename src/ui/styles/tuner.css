@@ -182,3 +182,8 @@
 /* 디자인 개선(12. 18.): 계기판 바로 아래 시작 단추 */
 .tuner-start { margin-top: var(--sp-3); }
 .tuner-start p { margin: var(--sp-2) 0 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+.gauge-panel .tuner-start { margin: var(--sp-2) 0 var(--sp-3); }
+.gauge-panel .tuner-start p { color: var(--c-on-panel-2, var(--c-ink-2)); }
+:root[data-style="A"] .gauge-panel .tuner-start p, :root[data-style="B"] .gauge-panel .tuner-start p { color: var(--c-ink-2); }
+/* 시작 전에는 큰 음 이름 자리('–')를 감춰 시작 단추를 위로(첫 실행 안내 막대가 클 때도 탭 막대 위에 보이게) */
+.readout.standby .note { display: none; }

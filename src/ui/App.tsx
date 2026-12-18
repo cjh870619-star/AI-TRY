@@ -748,7 +748,7 @@ export function App() {
           <>
             {showFirstRun && !noticeBelow ? firstRunNotice : null}
             <TunerScreen makeSource={() => new WebMicSource()} settings={settings} onSettings={changeSettings} noiseFloorDb={calibration?.noiseRmsDb}
-              onInTune={guide?.step === 2 ? (n) => setInTune((cur) => addInTune(cur, n)) : undefined} startFirst={!!guide} />
+              onInTune={guide?.step === 2 ? (n) => setInTune((cur) => addInTune(cur, n)) : undefined} />
             {showFirstRun && noticeBelow ? firstRunNotice : null}
           </>
         ) : null}

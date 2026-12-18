@@ -4,7 +4,7 @@
 // 판정: 온셋 검출 → 판정 창(이웃 간격 절반, 최대 반 박)에 든 가장 이른 온셋을 그 박에 배정 →
 //       온셋 후 30~200ms(다음 박 25ms 전까지)가 모이면 즉시 코드·줄 판정 → 이벤트 발행. 창이 닫히도록 온셋이 없으면 누락.
 import { createOnsetDetector, type Onset } from './onset.ts';
-import { eventWindows, classifyOffset } from './timing.ts';
+import { eventWindows, classifyOffset, TIMING_TOL_MS } from './timing.ts';
 import { createChordMatcher, type ChordCandidate, type ChordParams } from './chordmatch.ts';
 import { observedChroma, DEFAULT_CHROMA, type ChromaOptions } from './chroma.ts';
 import { analyzeStrings, DEFAULT_STRING_PARAMS, type StringParams } from './strings.ts';
@@ -148,7 +148,7 @@ export function createPracticeSession(o: PracticeSessionOptions): PracticeSessio
   const beatSec = 60 / o.bpm;
   const times = o.events.map((e) => o.startTime + e.beat * beatSec);
   const win = eventWindows(times, beatSec);
-  const tol = o.timingTolMs ?? 50;
+  const tol = o.timingTolMs ?? TIMING_TOL_MS;
   // 클릭 구간(입력 샘플) 목록: [시작, 끝, 카운트인 여부]
   const clickWins: [number, number, boolean][] = [];
   let clickWinsReady = false;

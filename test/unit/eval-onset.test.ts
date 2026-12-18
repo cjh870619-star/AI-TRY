@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { detectOnsets, createOnsetDetector } from '../../src/dsp/eval/onset.ts';
-import { eventWindows, classifyOffset, assignOnsets } from '../../src/dsp/eval/timing.ts';
+import { eventWindows, classifyOffset, assignOnsets, TIMING_TOL_MS } from '../../src/dsp/eval/timing.ts';
 import { strumNotes, renderNotes, augment, type NoteEvent } from '../gen/strum.ts';
 import { pinkNoise, mulberry32 } from '../gen/index.ts';
 
@@ -45,18 +45,20 @@ describe('P3-2 박자 판정', () => {
     expect(w[1]).toEqual({ lo: 1.25, hi: 1.75 });
     expect(w[2]).toEqual({ lo: 2.25, hi: 2.75 });
   });
-  it('±50ms 규칙', () => {
+  it('±80ms 규칙(12. 18. 50 → 80)', () => {
+    expect(TIMING_TOL_MS).toBe(80);
     expect(classifyOffset(0)).toBe('ok');
-    expect(classifyOffset(50)).toBe('ok');
-    expect(classifyOffset(-50)).toBe('ok');
-    expect(classifyOffset(50.5)).toBe('late');
-    expect(classifyOffset(-61)).toBe('early');
+    expect(classifyOffset(80)).toBe('ok');
+    expect(classifyOffset(-80)).toBe('ok');
+    expect(classifyOffset(-60)).toBe('ok');
+    expect(classifyOffset(80.5)).toBe('late');
+    expect(classifyOffset(-91)).toBe('early');
   });
   it('탐욕 배정: 창 안 가장 이른 온셋, 없으면 누락, 지연 보정', () => {
-    const r = assignOnsets([1, 2, 3], [1.13, 1.2, 2.04, 3.7], 1, 0.1);
+    const r = assignOnsets([1, 2, 3], [1.13, 1.2, 2.01, 3.7], 1, 0.1);
     expect(r.map((e) => e.verdict)).toEqual(['ok', 'early', 'missed']);
     expect(r[0].deltaMs).toBeCloseTo(30, 6);
-    expect(r[1].deltaMs).toBeCloseTo(-60, 6);
+    expect(r[1].deltaMs).toBeCloseTo(-90, 6);
     expect(r[2].deltaMs).toBeNull();
   });
 });

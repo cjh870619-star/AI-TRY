@@ -8,6 +8,7 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, PracticeSession, Song } from '../store/types.ts';
 import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
+import { TIMING_TOL_MS } from '../dsp/eval/timing.ts';
 import { parseChordPro, bestShape } from '../music/index.ts';
 import { karaokeView, type KaraokeLine, type KaraokeView } from '../practice/karaoke.ts';
 import { practiceFeedback } from '../practice/feedback.ts';
@@ -524,7 +525,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           <div class="metrics">
             <div class="metric"><div class="k">코드 일치<small>{timingOnlyAt(runBpm) ? `${CHORD_JUDGE_MAX_BPM} BPM보다 빨라 박자만 판정했습니다` : `${s.chord.match + s.chord.mismatch}번 중 ${s.chord.match}번${s.chord.uncertain ? `, 불확실 ${s.chord.uncertain}번은 제외` : ''}`}</small></div>
               <div class="v num" data-testid="res-chord">{s.chord.rate === null ? '–' : `${Math.round(s.chord.rate * 100)}%`}</div></div>
-            <div class="metric"><div class="k">박자 정확<small>±50ms 안, {all.length}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
+            <div class="metric"><div class="k">박자 정확<small>±{TIMING_TOL_MS}ms 안, {all.length}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
               <div class="v num" data-testid="res-timing">{s.timing.rate === null ? '–' : `${Math.round(s.timing.rate * 100)}%`}</div></div>
           </div>
           <div class="h3">자주 안 울린 줄</div>

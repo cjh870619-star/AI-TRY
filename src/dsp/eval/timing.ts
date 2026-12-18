@@ -1,8 +1,9 @@
 // P3-2 박자 판정(11_plan 3.4): 기대 박 = 시작 시각 + n·60/BPM, 측정 = 온셋 − 지연,
-// |Δ| ≤ 50ms 정확, < −50 빠름, > +50 느림, 판정 창(이웃 간격의 절반, 최대 반 박) 안에 없으면 누락. 탐욕 배정.
+// |Δ| ≤ TIMING_TOL_MS(80ms) 정확, 그보다 이르면 빠름, 늦으면 느림, 판정 창(이웃 간격의 절반, 최대 반 박) 안에 없으면 누락. 탐욕 배정.
 import type { TimingVerdict } from './types.ts';
 
-export const TIMING_TOL_MS = 50;
+/** 12. 18. 대표 요청으로 50 → 80ms(입문자에게 너무 엄격). 박자 판정 화면 글자도 이 값을 쓴다 */
+export const TIMING_TOL_MS = 80;
 
 export interface Window { lo: number; hi: number }
 

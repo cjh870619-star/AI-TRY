@@ -133,7 +133,7 @@ export interface DrillStats {
     rate: number | null;
     list: Transition[];
   };
-  /** 기존 연습 결과와 같은 박자 집계(±50ms 안 = ok, 모든 판정 박 기준) */
+  /** 기존 연습 결과와 같은 박자 집계(±TIMING_TOL_MS 안 = ok, 모든 판정 박 기준) */
   timing: { ok: number; early: number; late: number; missed: number; rate: number | null };
   chords: DrillChordStat[];
   /** 자주 안 울린 줄(기존 summarizeJudgments 규칙: 신뢰도 high 횟수 순, 다른 코드를 친 박 제외) */

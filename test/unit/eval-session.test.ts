@@ -132,8 +132,8 @@ describe('지연 자동 미세 보정(2차 재작업)', () => {
     for (const j of out.filter((j) => j.index >= 24)) expect(Math.abs(j.onsetOffsetMs! - offs[j.index])).toBeLessThan(10);
   });
 
-  it('고정 뒤(25박~) 사용자가 실제로 70ms 늦게 치면 늦음으로 판정(보정이 따라가지 않음)', () => {
-    const offs = Array.from({ length: N }, (_, i) => (i >= 26 ? 70 : jitter(i)));
+  it('고정 뒤(25박~) 사용자가 실제로 100ms 늦게 치면 늦음으로 판정(보정이 따라가지 않음)', () => {
+    const offs = Array.from({ length: N }, (_, i) => (i >= 26 ? 100 : jitter(i)));
     const { out, sum } = go(perf(offs), LAT * 1000);
     expect(Math.abs(sum.latencyAdjustMs)).toBeLessThan(8);
     expect(out.filter((j) => j.index >= 26).every((j) => j.timing === 'late')).toBe(true);
