@@ -19,7 +19,7 @@ import { ANALYTICS_KEY, UNSET, normalizeAnalytics, songTag, type AnalyticsRecord
 import { AnalyticsConsent, consentAllowed } from './AnalyticsConsent.tsx';
 import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
-import { backupFileName, makeBackup, restoreBackup, type Backup } from '../store/backup.ts';
+import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, type RestoreContext } from '../store/backup.ts';
 import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practice/practice-goal.ts';
 import { localClock } from './history-model.ts';
 import { LessonScreen, type LessonSong } from './LessonScreen.tsx';
@@ -123,6 +123,13 @@ const SOURCES = loadBuiltinSources();
 const BOOK = buildBook(SOURCES);
 /** D9: 이용 통계에 곡 ID를 그대로 싣는 곡(기본곡·곡 받기). 나머지는 personal */
 const KNOWN_SONG_IDS: ReadonlySet<string> = new Set([...SOURCES.map((b) => b.id), ...CATALOG.map((e) => catalogSongId(e.id))]);
+/** 추천안 1차: 기록 파일 되살리기 기준(기본곡·곡 받기 ID, 기본곡 보기 키) */
+const RESTORE_CTX: RestoreContext = {
+  builtinIds: new Set(SOURCES.map((b) => b.id)),
+  catalogIds: new Set(CATALOG.map((e) => catalogSongId(e.id))),
+  viewKeys: new Set(SOURCES.map((b) => `view:${b.id}`)),
+  knownSongIds: KNOWN_SONG_IDS,
+};
 
 function clearImportHash() {
   if (isImportHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
@@ -196,12 +203,19 @@ export function App() {
   const tabRef = useRef(tab);
   tabRef.current = tab;
   const pendingLink = useRef<string | null>(null);
+  const pendingLesson = useRef<string | null>(null);
+  const [lessonFail, setLessonFail] = useState(false);
   // 연습 등이 끝나 다른 화면으로 가면 미뤄 둔 링크를 연다
   useEffect(() => {
     if (pendingLink.current && !BUSY_SCREENS.has(screen.kind)) {
       const h = pendingLink.current;
       pendingLink.current = null;
       void runReceive(() => receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} }, personalImport: personalRef.current }));
+    }
+    if (pendingLesson.current && !BUSY_SCREENS.has(screen.kind)) {
+      const h = pendingLesson.current;
+      pendingLesson.current = null;
+      void openLesson(h);
     }
   }, [screen.kind]);
 
@@ -312,8 +326,15 @@ export function App() {
   async function openLessonHash() {
     const h = location.hash;
     try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* 무시 */ }
+    // 연습 중이면 끝난 뒤 연다
+    if (BUSY_SCREENS.has(screenRef.current.kind)) { pendingLesson.current = h; return; }
+    await openLesson(h);
+  }
+  async function openLesson(h: string) {
     const d = decodeLesson(h, KNOWN_SONG_IDS);
-    if (!d) return;
+    if (!d) { setLessonFail(true); setTab('library'); setScreen({ kind: 'tab' }); return; }
+    setLessonFail(false);
+    try {
     await settingsLoaded.current!.done;
     const st = await getStore();
     for (const id of d.songIds) {
@@ -328,7 +349,8 @@ export function App() {
     await st.setSetting(LESSONS_KEY, next);
     setLessons(next);
     track('lesson-open');
-    if (!BUSY_SCREENS.has(screenRef.current.kind)) { setTab('library'); setScreen({ kind: 'lesson', initial: l.id }); }
+    setTab('library'); setScreen({ kind: 'lesson', initial: l.id });
+    } catch (e) { setStoreError(toStoreError(e).code); }
   }
   function saveLessons(next: LessonSet[]) {
     setLessons(next);
@@ -536,18 +558,19 @@ export function App() {
     setGoal(g);
     void guard((st) => st.setSetting(GOAL_KEY, g ?? undefined));
   }
-  /** 추천안 1차: 기록 파일로 저장 */
-  async function exportBackup() {
-    try {
-      const st = await getStore();
-      const b = await makeBackup(st, SOURCES.map((x) => builtinViewKey(x.id)));
-      return await saveFile(backupFileName(new Date()), JSON.stringify(b));
-    } catch { return 'failed' as const; }
+  /** 추천안 1차: 기록 파일 미리 만들기(설정 화면을 열 때) */
+  async function prepareBackup() {
+    const st = await getStore();
+    const b = await makeBackup(st, SOURCES.map((x) => builtinViewKey(x.id)));
+    return { name: backupFileName(new Date()), text: JSON.stringify(b), count: b.sessions.length };
   }
   /** 추천안 1차: 기록 파일 합치기 → 화면 상태 다시 읽기 */
   async function importBackup(b: Backup) {
     const st = await getStore();
-    const r = await restoreBackup(st, b);
+    const r = await restoreBackup(st, b, RESTORE_CTX);
+    // 곡 받기 곡은 앱 안 파일에서 다시 받는다
+    for (const id of r.catalogIds) { const e = CATALOG.find((c) => catalogSongId(c.id) === id); if (e) await receiveCatalogSong(st, e, Date.now()).catch(() => undefined); }
+    setLessons(normalizeLessons(await st.getSetting(LESSONS_KEY), KNOWN_SONG_IDS));
     await reloadSongs(st);
     const list = await st.listSessions();
     setAllSessions(list);
@@ -594,6 +617,9 @@ export function App() {
     : storeKind === 'memory' && ready
       ? <Banner kind="unsure" title={STORE_ERROR_TEXT.unavailable.title} testid="store-memory">{STORE_ERROR_TEXT.unavailable.body}</Banner>
       : null;
+  const lessonBanner = lessonFail
+    ? <Banner kind="unsure" title="수업 묶음 링크를 열지 못했습니다" testid="lesson-fail">링크가 잘렸거나, 이 앱에 없는 곡만 들어 있습니다. 보낸 분께 링크를 다시 받아 주세요. <button class="btn ghost small" type="button" data-testid="lesson-fail-close" onClick={() => setLessonFail(false)}>닫기</button></Banner>
+    : null;
 
   // 첫 화면 안내는 닫기 전까지 튜너(첫 화면) 위에 뜬다. 안내 막대(1~4)와 겹치지 않게 그 아래에 둔다
   const showFirstRun = !noticeOff;
@@ -609,7 +635,7 @@ export function App() {
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
     body = <SongScreen song={openSong} settings={settings} credit={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.credit : undefined}
-      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : from === 'catalog' ? '곡 받기' : '라이브러리'}
+      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : from === 'catalog' ? '곡 받기' : from === 'lesson' ? '수업 묶음' : '라이브러리'}
       onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : from === 'catalog' ? setScreen({ kind: 'catalog' }) : from === 'lesson' ? setScreen({ kind: 'lesson', initial: lastLesson.current }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
@@ -728,7 +754,7 @@ export function App() {
         ) : null}
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
-            banner={<>{storeBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
+            banner={<>{storeBanner}{lessonBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
             known={known} onHistory={openHistory} onCatalog={() => setScreen({ kind: 'catalog' })}
             onLessons={() => setScreen({ kind: 'lesson' })}
             todayText={goal || allSessions?.length ? goalView(allSessions ?? [], goal, Date.now(), localClock()).text : undefined}
@@ -754,7 +780,7 @@ export function App() {
             onLicenses={() => setScreen({ kind: 'licenses' })}
             onPrivacy={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '설정', backTab: 'settings' })}
             analytics={ready ? anRec.choice : undefined} onAnalytics={chooseStats}
-            extra={ready ? <BackupSection sessionCount={allSessions?.length ?? 0} onExport={exportBackup} onRestore={importBackup} /> : undefined}
+            extra={ready ? <BackupSection prepare={prepareBackup} parse={(t) => parseBackup(t, RESTORE_CTX)} onRestore={importBackup} /> : undefined}
             onReplayGuide={startGuide}
             focusPersonal={focusPersonal}
             onRetryImport={blocked ? () => {

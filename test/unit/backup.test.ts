@@ -37,7 +37,7 @@ describe('기록 파일', () => {
     expect(p.ok).toBe(true);
     if (!p.ok) return;
     const r = await restoreBackup(fresh, p.backup);
-    expect(r).toEqual({ songs: 1, sessions: 2, newSessions: 2 });
+    expect(r).toEqual({ songs: 1, sessions: 2, newSessions: 2, catalogIds: [] });
     expect((await fresh.listSessions()).map((s) => s.id).sort()).toEqual(['s0', 's1', 's2']); // 기존 기록 유지
     expect(await fresh.getSetting('knownChords')).toEqual(['Am', 'C', 'G7']);
     expect(await fresh.getSetting('app')).toEqual({ tuning: 'lowG', a4: 440, hand: 'left' });
@@ -66,6 +66,38 @@ describe('기록 파일', () => {
     expect(p.backup.sessions.map((s) => s.id)).toEqual(['s']);
     expect(Object.keys(p.backup.settings).sort()).toEqual(['app', 'view:x']);
     expect(p.skipped).toBe(2);
+  });
+  it('파일을 고친 곡: 권리 표시·멜로디 버림, 곡 받기 곡은 ID만, 기본곡 ID는 건너뜀', () => {
+    const forged = { ...song('imp-x'), origin: { kind: 'import', site: 'paste', license: 'public-domain' }, melody: [{ beat: 0, midi: 60, dur: 1 }] };
+    const fakeCat = { ...song('catalog-maggie'), origin: { kind: 'import', site: 'catalog', license: 'public-domain' }, chordpro: '가짜' };
+    const p = parseBackup(JSON.stringify({ format: BACKUP_FORMAT, v: 1, songs: [forged, fakeCat, song('arirang')], sessions: [], settings: {} }),
+      { builtinIds: new Set(['arirang']), catalogIds: new Set(['catalog-maggie']) });
+    if (!p.ok) throw new Error('parse');
+    expect(p.backup.songs.map((x) => x.id)).toEqual(['imp-x']);
+    expect(p.backup.songs[0]!.origin.license).toBeUndefined();
+    expect(p.backup.songs[0]!.melody).toBeUndefined();
+    expect(p.backup.catalogIds).toEqual(['catalog-maggie']);
+  });
+  it('기록 속 판정 항목이 깨졌으면 그 기록은 건너뜀', () => {
+    const p = parseBackup(JSON.stringify({ format: BACKUP_FORMAT, v: 1, songs: [], sessions: [{ ...sess('bad'), events: [null] }, sess('ok')], settings: {} }));
+    if (!p.ok) throw new Error('parse');
+    expect(p.backup.sessions.map((x) => x.id)).toEqual(['ok']);
+  });
+  it('설정: 개인 가져오기 켜기는 옮기지 않음, 보기 설정은 형식 확인, 수업 묶음은 합침', async () => {
+    const st = createMemoryStore();
+    await st.setSetting('lessonSets', [{ id: 'L1', title: '내 묶음', songIds: ['arirang'], at: 1, mine: true }]);
+    const ctx = { builtinIds: new Set(['arirang']), catalogIds: new Set<string>(), viewKeys: new Set(['view:arirang']), knownSongIds: new Set(['arirang']) };
+    const p = parseBackup(JSON.stringify({ format: BACKUP_FORMAT, v: 1, songs: [], sessions: [], settings: {
+      app: { tuning: 'lowG', a4: 440, hand: 'right', personalImport: true },
+      'view:arirang': { transpose: 99, easy: false }, 'view:other': { transpose: 1, easy: false },
+      lessonSets: [{ id: 'L2', title: '받은 묶음', songIds: ['arirang'], at: 2 }],
+    } }));
+    if (!p.ok) throw new Error('parse');
+    await restoreBackup(st, p.backup, ctx);
+    expect(await st.getSetting('app')).toEqual({ tuning: 'lowG', a4: 440, hand: 'right' });
+    expect(await st.getSetting('view:arirang')).toBeUndefined();
+    expect(await st.getSetting('view:other')).toBeUndefined();
+    expect(((await st.getSetting('lessonSets')) as { id: string }[]).map((l) => l.id).sort()).toEqual(['L1', 'L2']);
   });
   it('파일 이름', () => {
     expect(backupFileName(new Date(2026, 11, 18))).toBe('wassup-ukulele-기록-2026-12-18.json');

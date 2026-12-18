@@ -30,7 +30,8 @@ function unb64url(s: string): string {
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)));
 }
 
-export const cleanTitle = (t: string): string => t.replace(/[\u0000-\u001f]/g, '').trim().slice(0, LESSON_TITLE_MAX);
+/** 제어 문자·글자 방향 바꾸기 문자(U+202A~202E, 2066~2069)를 지운다 */
+export const cleanTitle = (t: string): string => t.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, LESSON_TITLE_MAX);
 
 export function isLessonHash(hash: string): boolean {
   return typeof hash === 'string' && hash.startsWith(LESSON_HASH);

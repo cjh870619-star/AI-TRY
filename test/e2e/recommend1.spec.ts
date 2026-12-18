@@ -1,6 +1,6 @@
 // 추천안 1차(대표 지시 12. 18.): 기록 파일 내보내기·불러오기, 오늘의 연습 목표, 수업 묶음 링크
 import { test, expect } from './fixtures.ts';
-import { ready, skipOnboarding, writeSetting } from './onboarding-helpers.ts';
+import { readSetting, ready, skipOnboarding, writeSetting } from './onboarding-helpers.ts';
 import { readFileSync } from 'node:fs';
 
 test.use({ viewport: { width: 390, height: 844 } });
@@ -26,6 +26,8 @@ test('오늘의 연습 목표: 기록 화면에서 10분 → 라이브러리·�
   await expect(page.getByTestId('goal-text')).toHaveText(/오늘 7\/10분/);
   await page.getByTestId('goal-seg').getByRole('radio', { name: '5분', exact: true }).click();
   await expect(page.getByTestId('goal-card')).toHaveAttribute('data-reached', '1');
+  // 저장이 끝난 뒤 새로고침(저장 전에 새로고침하면 앞 값이 남는다)
+  await expect.poll(async () => ((await readSetting(page, 'practiceGoal')) as { minutes?: number } | undefined)?.minutes).toBe(5);
   await page.reload();
   await ready(page);
   await page.getByTestId('tab-library').click();
@@ -106,4 +108,14 @@ test('수업 묶음: 만들기 → 링크 복사 → 새 기기(새 저장소)�
   await p2.locator('.appbar .btn.ghost').first().click();
   await expect(p2.getByTestId('lesson-list')).toContainText('받은 묶음');
   await ctx2.close();
+});
+
+test('수업 묶음: 앱에 없는 곡만 든 링크는 라이브러리에 안내를 띄우고 닫을 수 있음', async ({ page }) => {
+  await skipOnboarding(page);
+  const bad = Buffer.from(JSON.stringify({ v: 1, t: '없는 곡', s: ['no-such-song'] })).toString('base64url');
+  await page.goto(`./#lesson=${bad}`);
+  await ready(page);
+  await expect(page.getByTestId('lesson-fail')).toBeVisible();
+  await page.getByTestId('lesson-fail-close').click();
+  await expect(page.getByTestId('lesson-fail')).toHaveCount(0);
 });
