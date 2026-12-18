@@ -1,5 +1,5 @@
 /**
- * 첫 화면 안내(마케팅 GATE 1 FIX 2건): ① 기기별 사용 안내(무료판: 아이폰·갤럭시) ② 악보 없이 내장곡으로 30초 체험 진입.
+ * 첫 화면 안내(마케팅 GATE 1 FIX 2건): ① 기기별 사용 안내(무료판: 아이폰·갤럭시) ② 악보 없이 내장곡으로 바로 해 보기 진입.
  * 문구만 다루는 순수 모듈이라 기기 판별·문구를 단위 시험에서 직접 확인한다.
  */
 
@@ -28,20 +28,20 @@ export function noticeText(hint: DeviceHint, browser: DeviceBrowser = 'chrome'):
     return {
       title: '아이폰은 사파리에서 쓰세요',
       body: `${addToHomeText({ os: 'ios', browser: 'safari' })} ${TRY}`,
-      tryLabel: '내장곡으로 30초 체험',
+      tryLabel: '내장곡으로 바로 해 보기',
     };
   }
   if (hint === 'android') {
     return {
       title: '갤럭시 등 안드로이드는 크롬이나 삼성 인터넷에서 쓰세요',
       body: `${addToHomeText({ os: 'android', browser })} ${TRY}`,
-      tryLabel: '내장곡으로 30초 체험',
+      tryLabel: '내장곡으로 바로 해 보기',
     };
   }
   return {
     title: '휴대폰에서 열어 주세요',
     body: '이 앱은 마이크로 소리를 듣습니다. 아이폰은 사파리, 갤럭시는 크롬이나 삼성 인터넷에서 여세요.',
-    tryLabel: '내장곡으로 30초 체험',
+    tryLabel: '내장곡으로 바로 해 보기',
   };
 }
 

@@ -146,7 +146,7 @@ export function App() {
   const [guide, setGuide] = useState<Guide | null>(null);
   const [guideOff, setGuideOff] = useState(false);
 
-  // 첫 화면 안내(마케팅 FIX 2건: 아이폰 전용 고지 + 내장곡 30초 체험). 닫으면 기기에 저장한다
+  // 첫 화면 안내(마케팅 FIX 2건: 아이폰 전용 고지 + 내장곡으로 바로 해 보기). 닫으면 기기에 저장한다
   const [noticeOff, setNoticeOff] = useState(() => isNoticeDismissed((k) => localStorage.getItem(k)));
   const device = deviceHint(navigator.userAgent, navigator.maxTouchPoints ?? 0);
   const [offer, setOffer] = useState(false);

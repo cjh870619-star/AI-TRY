@@ -1,4 +1,4 @@
-/** 첫 화면 안내 배너: 아이폰 전용 고지 + 내장곡 30초 체험. 기존 Banner 모양을 그대로 쓴다 */
+/** 첫 화면 안내 배너: 아이폰 전용 고지 + 내장곡으로 바로 해 보기. 기존 Banner 모양을 그대로 쓴다 */
 import { Banner } from './Common.tsx';
 import { noticeText, type DeviceHint } from './first-run-notice.ts';
 import { currentPlatform } from './device.ts';
