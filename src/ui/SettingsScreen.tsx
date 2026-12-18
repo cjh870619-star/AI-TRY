@@ -1,4 +1,5 @@
 /** 설정(시안 11): 튜닝, 기준 A4, 손잡이, 화면 스타일·밝기(7차), 기기 보정(자리만), 개인 가져오기(5차), 저장 위치, 저장 데이터 삭제 */
+import { currentPlatform } from './device.ts';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, ThemeScheme, ThemeStyle } from '../store/types.ts';
 import { calibState, fmtDateTime } from '../practice/calibration-pick.ts';
@@ -7,7 +8,7 @@ import { A4_MAX, A4_MIN } from '../store/settings.ts';
 import type { PersistState } from '../store/index.ts';
 import { Banner, Dialog, Seg, Stepper } from './Common.tsx';
 import { Icon } from './Icons.tsx';
-import { personalImportOn, schemeOf, styleOf } from '../store/settings.ts';
+import { personalImportOn, schemeOf, sheetSizeOf, SHEET_SIZES, styleOf } from '../store/settings.ts';
 import { StylePreview } from './StylePreview.tsx';
 import './songbook.css';
 import './onboarding/onboarding.css';
@@ -114,6 +115,14 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
 
         <StyleGroup settings={settings} onSettings={onSettings} />
 
+        {/* 무료판 D5: 악보 글자 크기(시니어용). 링크·공유로 받은 곡을 포함해 모든 곡 화면에 적용 */}
+        <section class="set-group" data-testid="sheet-size-group">
+          <div class="set-row"><span class="lbl">악보 글자 크기<small>곡 화면의 가사와 코드 글자를 키웁니다</small></span></div>
+          <div class="set-pad">
+            <Seg label="악보 글자 크기" value={sheetSizeOf(settings)} testid="set-sheet-size" onChange={(v) => onSettings({ ...settings, sheetSize: v })} options={SHEET_SIZES} />
+          </div>
+        </section>
+
         <section class="set-group" data-testid="calib-group" data-state={cs}>
           <div class="set-row"><span class="lbl">기기 보정<small class="num">{calibration ? `${fmtDateTime(calibration.createdAt)}, 소리 지연 ${Math.round(calibration.latencyMs)}ms` : calibrationCount ? '이 튜닝의 보정 기록이 없습니다' : '연습 평가 전에 한 번 해 주세요(약 30초)'}</small></span>
             {cs === 'ok' ? <span class="jd ok"><Icon id="i-ok" />보정됨</span> : cs === 'stale' ? <span class="jd unsure"><Icon id="i-unsure" />다시 보정 권장</span> : <span class="jd na"><Icon id="i-na" />보정 전</span>}</div>
@@ -126,7 +135,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
             <button type="button" class="toggle-row" role="switch" aria-checked={personal} data-testid="set-personal-import" ref={personalRef}
               aria-describedby="personal-import-note"
               onClick={() => { const { personalImport: _p, ...rest } = settings; onSettings(personal ? rest : { ...rest, personalImport: true }); }}>
-              <span>개인 가져오기(코드 사이트 악보 읽기)<small>{personal ? '켜짐 — 공유 버튼의 단축어로 코드 사이트 악보를 가져옵니다' : '꺼짐 — 직접 붙여 넣은 글·선택한 글만 가져옵니다'}</small></span>
+              <span>개인 가져오기(코드 사이트 악보 읽기)<small>{personal ? (currentPlatform().os === 'android' ? '켜짐 — 공유 메뉴로 보낸 코드 사이트 악보를 가져옵니다' : '켜짐 — 공유 버튼의 단축어로 코드 사이트 악보를 가져옵니다') : '꺼짐 — 직접 붙여 넣은 글·선택한 글만 가져옵니다'}</small></span>
               <span class={`switch${personal ? ' on' : ''}`} aria-hidden="true" />
             </button>
           </div>
@@ -157,7 +166,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
             {storeKind === 'memory'
               ? '이 브라우저에서는 저장되지 않습니다. 앱을 닫으면 가져온 곡이 사라집니다.'
               : persist === 'denied'
-                ? '곡과 연습 기록은 이 기기에만 저장됩니다. 아이폰 공간이 부족하면 지울 수 있습니다.'
+                ? `곡과 연습 기록은 이 기기에만 저장됩니다. ${currentPlatform().os === 'ios' ? '아이폰' : '휴대폰'} 공간이 부족하면 지울 수 있습니다.`
                 : '곡과 연습 기록은 이 기기에만 저장됩니다.'}
           </small></span></div>
           <div class="set-row"><button type="button" class="btn danger block" data-testid="clear-all" onClick={() => setConfirm(true)}>저장 데이터 모두 지우기</button></div>

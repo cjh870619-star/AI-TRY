@@ -2,6 +2,7 @@
 import type { ComponentType } from 'preact';
 import { useCallback, useMemo, useState } from 'preact/hooks';
 import type { AppSettings, Song } from '../store/types.ts';
+import { sheetSizeOf, sheetSizeStyle } from '../store/settings.ts';
 import {
   buildSheet, clampTranspose, finalChordPro, sheetBars, tapBar, viewRange, withRange, TRANSPOSE_MAX, TRANSPOSE_MIN, type ViewRange,
 } from './song-view.ts';
@@ -14,6 +15,7 @@ import './accomp/range.css';
 import { rangeLabel } from '../practice/range.ts';
 import type { SongCategory, SongCredit } from './songbook.ts';
 import './songbook.css';
+import { buildSongLink, canLinkSong, sendSongLink, type LinkSendResult } from './song-link.ts';
 
 /**
  * 반주 바 연결 자리: 개발팀 E가 src/ui/accomp/PlaybackBar.tsx 에서 `export function PlaybackBar(props: PlaybackBarProps)`를
@@ -89,6 +91,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
             {song.origin.kind === 'builtin' ? <span class="tag">기본곡</span> : null}
           </div>
           {credit ? <CreditBox credit={credit} /> : null}
+          {canLinkSong(song) ? <SongLinkButton song={song} /> : null}
         </div>
 
         <div class="tools">
@@ -160,7 +163,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
           </ol>
         </div>
 
-        <div class="sheetmusic" data-testid="sheet">
+        <div class="sheetmusic" data-testid="sheet" data-size={sheetSizeOf(settings)} style={sheetSizeStyle(sheetSizeOf(settings))}>
           <SheetLines lines={sheet.lines} current={nowLine} bars={bars.parts} range={range} showBars={picking} />
         </div>
       </div>
@@ -199,5 +202,32 @@ function CreditBox({ credit }: { credit: SongCredit }) {
         <p>곡별 확인 근거(출처 주소·확인일): <a href={LICENSES_URL} target="_blank" rel="noopener noreferrer" data-testid="licenses-link">곡별 저작권 확인표(LICENSES.md) 보기</a></p>
       </div>
     </details>
+  );
+}
+
+/**
+ * 무료판 D4: 곡 링크 보내기(저작권 만료곡·창작곡만, canLinkSong). 휴대폰 공유 창이 있으면 열고, 없으면 링크를 복사한다.
+ * 받는 사람은 링크를 눌러 미리보기 → 저장. 가져온 곡(개인 연습용)에는 이 단추가 없다.
+ */
+function SongLinkButton({ song }: { song: Song }) {
+  const [st, setSt] = useState<LinkSendResult | 'busy' | null>(null);
+  const send = async () => {
+    setSt('busy');
+    try {
+      setSt(await sendSongLink(song.title, await buildSongLink(song)));
+    } catch {
+      setSt('failed');
+    }
+  };
+  const msg = st === 'copied' ? '링크를 복사했습니다. 카카오톡 등에 붙여 넣어 보내세요.'
+    : st === 'shared' ? '링크를 보냈습니다.'
+      : st === 'failed' ? '링크를 보내지 못했습니다. 다시 시도하세요.' : null;
+  return (
+    <div class="song-link">
+      <button type="button" class="btn small" data-testid="song-link" disabled={st === 'busy'} onClick={() => void send()}>
+        <Icon id="i-up" />곡 링크 보내기
+      </button>
+      {msg ? <p class="foot-note" role="status" data-testid="song-link-status" data-result={st}>{msg}</p> : null}
+    </div>
   );
 }

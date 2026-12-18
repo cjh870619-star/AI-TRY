@@ -13,6 +13,7 @@ import {
 } from '../import/index.ts';
 import { runImport, type RunImportOptions } from '../import/worker-client.ts';
 import type { Song, TimeSig } from '../store/types.ts';
+import { currentPlatform, sendSheetHowTo, type Platform } from './device.ts';
 
 export const RAW_HASH_PREFIX = '#importraw=';
 type Decoded = { ok: true; payload: ImportPayload } | ImportFailure;
@@ -111,7 +112,8 @@ export function takeImportHash(
   return hash;
 }
 
-export type ReceiveChannel = 'link' | 'clipboard' | 'paste';
+/** share = 갤럭시 공유 메뉴(무료판 D3, ./share-target.ts) */
+export type ReceiveChannel = 'link' | 'clipboard' | 'paste' | 'share';
 /**
  * 실패 중 'personal-off'(개인 가져오기 꺼짐)만 retry에 받은 페이로드를 담는다:
  * 설정에서 켠 뒤 같은 내용을 다시 보내지 않고 [다시 가져오기]로 이어 가기 위함(메모리에만, 저장하지 않음).
@@ -169,7 +171,9 @@ export function previewSource(payload: Pick<ImportPayload, 'url'>, channel: Rece
   const label = host || (channel === 'paste' ? '직접 붙여넣음' : '주소 없음');
   const caution = channel === 'link'
     ? '링크로 받은 내용입니다. 내가 보낸 것이 아니면 저장하지 마세요.'
-    : null;
+    : channel === 'share'
+      ? '공유로 받은 내용입니다. 내가 공유한 것이 아니면 저장하지 마세요.'
+      : null;
   return { host, label, caution };
 }
 
@@ -234,7 +238,15 @@ const FAIL_TEXT: Partial<Record<FailureCode, { title: string; body: string }>> =
   'unsupported-version': { title: '단축어가 오래되었습니다', body: '단축어 설정 방법을 보고 다시 만들어 주세요.' },
 };
 
-export function failureView(f: ImportFailure): { title: string; body: string; detail: string } {
-  const t = FAIL_TEXT[f.code] ?? { title: '가져오지 못했습니다', body: '받은 내용을 읽을 수 없습니다. 다시 보내 주세요.' };
+/** 무료판 D2·D3: 갤럭시는 단축어 대신 공유 메뉴로 보내므로 단축어·사파리 안내를 공유 메뉴 안내로 바꾼다 */
+const ANDROID_FAIL_TEXT: Partial<Record<FailureCode, { title: string; body: string }>> = {
+  'bad-encoding': { title: '받은 내용이 잘렸습니다', body: '곡 페이지에서 다시 공유해 주세요.' },
+  'no-sheet': { title: '악보 부분을 찾지 못했습니다', body: sendSheetHowTo({ os: 'android', browser: 'chrome' }) },
+  'no-chords': { title: '코드를 찾지 못해 저장하지 않았습니다', body: "받은 글에 [C]나 가사 위 코드 줄이 없습니다. 페이지 주소만 공유하면 악보가 오지 않습니다. 코드와 가사 부분을 길게 눌러 선택한 뒤 '공유'를 누르세요." },
+  'unsupported-version': { title: '받은 내용의 형식이 오래되었습니다', body: '곡 페이지에서 다시 공유해 주세요.' },
+};
+
+export function failureView(f: ImportFailure, platform: Platform = currentPlatform()): { title: string; body: string; detail: string } {
+  const t = (platform.os === 'android' ? ANDROID_FAIL_TEXT[f.code] : undefined) ?? FAIL_TEXT[f.code] ?? { title: '가져오지 못했습니다', body: '받은 내용을 읽을 수 없습니다. 다시 보내 주세요.' };
   return { ...t, detail: f.message };
 }

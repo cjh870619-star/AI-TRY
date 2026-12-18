@@ -16,25 +16,40 @@ describe('deviceHint', () => {
   it('같은 UA라도 터치가 없으면 다른 기기(맥)로 본다', () => {
     expect(deviceHint(IPAD_OS, 0)).toBe('other');
   });
-  it('안드로이드는 other', () => {
-    expect(deviceHint(ANDROID)).toBe('other');
+  it('안드로이드는 android(무료판 D1)', () => {
+    expect(deviceHint(ANDROID)).toBe('android');
+  });
+  it('데스크톱 크롬은 other', () => {
+    expect(deviceHint('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36')).toBe('other');
   });
 });
 
 describe('noticeText', () => {
-  it('아이폰에는 전용 고지와 30초 체험을 안내한다', () => {
+  it('아이폰에는 사파리 사용과 홈 화면 추가, 30초 체험을 안내한다', () => {
     const t = noticeText('ios');
-    expect(t.title).toContain('아이폰 사파리');
+    expect(t.title).toContain('아이폰은 사파리');
     expect(t.tryLabel).toContain('30초');
-    expect(t.body).toContain('홈 화면');
+    expect(t.body).toContain('홈 화면에 추가');
+    expect(t.body).toContain('공유 버튼');
   });
-  it('다른 기기에는 아이폰 사파리에서 열라고 안내한다', () => {
+  it('갤럭시에는 크롬·삼성 인터넷 사용과 그 브라우저의 홈 화면 추가 경로를 안내한다(D1)', () => {
+    const t = noticeText('android');
+    expect(t.title).toContain('크롬이나 삼성 인터넷');
+    expect(t.title).not.toContain('아이폰');
+    expect(t.body).toContain('홈 화면에 추가');
+    expect(t.body).not.toContain('사파리');
+    expect(noticeText('android', 'samsung').body).toContain('현재 페이지 추가');
+    expect(t.tryLabel).toContain('30초');
+  });
+  it('그 밖의 기기에는 아이폰·갤럭시 둘 다 안내한다', () => {
     const t = noticeText('other');
-    expect(t.title).toContain('아이폰 사파리에서 열어');
+    expect(t.title).toContain('휴대폰에서 열어');
+    expect(t.body).toContain('사파리');
+    expect(t.body).toContain('삼성 인터넷');
     expect(t.tryLabel).toContain('30초');
   });
   it('과장 표현을 쓰지 않는다(금지어 검사)', () => {
-    for (const hint of ['ios', 'other'] as const) {
+    for (const hint of ['ios', 'android', 'other'] as const) {
       const text = Object.values(noticeText(hint)).join(' ');
       for (const banned of ['혁신적', '압도적', '최고', '완벽', '게임 체인저']) expect(text).not.toContain(banned);
     }

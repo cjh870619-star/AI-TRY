@@ -28,6 +28,7 @@ import {
   takeImportHash, type Received, type ReceiveChannel,
 } from './import-receive.ts';
 import { buildBook } from './songbook.ts';
+import { isShareQuery, receiveFromShare, takeShareQuery } from './share-target.ts';
 import { builtinToSong, builtinViewKey, loadBuiltinSources } from './builtin.ts';
 import { CalibrationScreen } from './CalibrationScreen.tsx';
 import { PracticeScreen } from './PracticeScreen.tsx';
@@ -154,7 +155,7 @@ export function App() {
   // 4단계에서 반주가 한 번 재생됨(done 저장, 막대를 한 줄 완료 안내로 줄임 — 검토 중1)
   const [guidePlayed, setGuidePlayed] = useState(false);
   // 링크 가져오기(#import)로 시작했으면 안내를 자동 시작하지 않는다(해시는 곧 지워지므로 처음 값을 기억)
-  const startedWithImport = useRef(isImportHash(location.hash));
+  const startedWithImport = useRef(isImportHash(location.hash) || isShareQuery(location.search));
   // 5차: 개인 가져오기(설정을 읽기 전에는 꺼짐으로 보고, 해시 가져오기는 설정을 읽은 뒤 해석)
   const personalRef = useRef(false);
   const settingsLoaded = useRef<{ done: Promise<void>; resolve: () => void } | null>(null);
@@ -233,6 +234,7 @@ export function App() {
       setReady(true);
     })();
     void checkHash();
+    void checkShare();
     const onHash = () => void checkHash();
     const onVis = () => { if (document.visibilityState === 'visible') offerClipboard(); };
     window.addEventListener('hashchange', onHash);
@@ -263,6 +265,16 @@ export function App() {
     await runReceive(async () => {
       await settingsLoaded.current!.done;
       return receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} }, personalImport: personalRef.current });
+    });
+  }
+
+  /** 무료판 D3: 갤럭시 공유 메뉴로 열린 경우(쿼리는 해석 전에 지움). 설정(개인 가져오기)을 읽은 뒤 해석 */
+  async function checkShare() {
+    const shared = takeShareQuery();
+    if (!shared) return;
+    await runReceive(async () => {
+      await settingsLoaded.current!.done;
+      return receiveFromShare(shared, { personalImport: personalRef.current });
     });
   }
 
@@ -297,7 +309,7 @@ export function App() {
     try {
       text = await navigator.clipboard.readText();
     } catch {
-      receive(fail('empty', "클립보드를 읽지 못했습니다. iOS가 묻는 '붙여넣기'를 눌러 주세요"));
+      receive(fail('empty', device === 'android' ? '클립보드를 읽지 못했습니다. 붙여넣기 허용을 물으면 허용을 눌러 주세요' : "클립보드를 읽지 못했습니다. iOS가 묻는 '붙여넣기'를 눌러 주세요"));
       return;
     }
     await runReceive(() => receiveFromClipboard(text, { personalImport: personalRef.current }));
@@ -614,7 +626,7 @@ export function App() {
         {clipOffer ? (
           <div class="clip-offer" data-testid="clip-banner">
             <button type="button" class="clip-main" onClick={() => void fromClipboard()}>
-              <Icon id="i-clip" /><span><b>클립보드에 곡이 있습니다 — 가져오기</b><small>단축어로 복사했다면 누르세요. iOS가 붙여넣기 허용을 묻습니다.</small></span>
+              <Icon id="i-clip" /><span><b>클립보드에 곡이 있습니다 — 가져오기</b><small>{device === 'android' ? '곡 페이지에서 악보를 복사했다면 누르세요. 붙여넣기 허용을 물으면 허용을 누르세요.' : '단축어로 복사했다면 누르세요. iOS가 붙여넣기 허용을 묻습니다.'}</small></span>
             </button>
             <button type="button" class="btn icon ghost" aria-label="배너 닫기" onClick={() => setClipOffer(false)}><Icon id="i-close" /></button>
           </div>

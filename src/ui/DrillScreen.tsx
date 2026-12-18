@@ -3,6 +3,7 @@
  * → 진행(지금/다음 코드, 남은 시간) → 결과(성공한 전환·전환 정확도·박자·코드별·안 울린 줄) → 기록 저장(kind 'drill').
  * 판정은 곡 연습과 같은 경로: PracticeRunner(마이크 eval.worker + 클릭, 같은 AudioContext) → 기존 엔진. 새 판정 규칙 없음.
  */
+import { currentPlatform, micDeniedText } from './device.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, Store } from '../store/types.ts';
 import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
@@ -34,7 +35,7 @@ export interface DrillScreenProps {
 
 type Phase = 'setup' | 'starting' | 'running' | 'result' | 'error';
 const NAMES = ['G', 'C', 'E', 'A'];
-const MIC_DENIED = '마이크를 쓸 수 없습니다. 설정 앱 > 앱 > Safari > 마이크에서 허용한 뒤 다시 시도하세요.';
+const MIC_DENIED = micDeniedText(currentPlatform());
 const TR_VIEW: Record<TransitionVerdict, { cls: string; icon: string; text: string }> = {
   ok: { cls: 'ok', icon: 'i-ok', text: '맞음' }, bad: { cls: 'bad', icon: 'i-bad', text: '틀림' },
   missed: { cls: 'bad', icon: 'i-bad', text: '놓침' }, unsure: { cls: 'unsure', icon: 'i-unsure', text: '불확실' },

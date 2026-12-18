@@ -84,7 +84,15 @@ export interface AppSettings {
   style?: ThemeStyle;
   /** 7차: 밝기. 없으면 'system' — 읽을 때는 schemeOf() */
   scheme?: ThemeScheme;
+  /** 무료판 D5: 악보 글자 크기. 없으면 'normal' — 읽을 때는 sheetSizeOf() */
+  sheetSize?: SheetSize;
 }
+
+/** 무료판 D5: 악보(가사·코드) 글자 크기 */
+export type SheetSize = 'normal' | 'large' | 'xlarge';
+
+// 무료판 D2: 저장 안내 문구는 기기(아이폰·갤럭시)에 맞춘다(순수 문구 모듈)
+import { currentPlatform, storageFullText, storageUnavailableText } from '../ui/device.ts';
 
 export type StoreErrorCode = 'quota' | 'unavailable' | 'unknown';
 
@@ -96,8 +104,8 @@ export class StoreError extends Error {
 }
 
 export const STORE_ERROR_TEXT: Record<StoreErrorCode, { title: string; body: string }> = {
-  quota: { title: '저장 공간이 부족해 저장하지 못했습니다', body: '아이폰 저장 공간을 비우거나 쓰지 않는 곡을 지운 뒤 다시 저장하세요.' },
-  unavailable: { title: '이 브라우저에서는 저장할 수 없습니다', body: '개인 정보 보호 브라우징을 끄거나 사파리에서 다시 여세요. 지금 연 곡은 앱을 닫으면 사라집니다.' },
+  quota: { title: '저장 공간이 부족해 저장하지 못했습니다', body: storageFullText(currentPlatform()) },
+  unavailable: { title: '이 브라우저에서는 저장할 수 없습니다', body: storageUnavailableText(currentPlatform()) },
   unknown: { title: '저장하지 못했습니다', body: '잠시 뒤 다시 시도하세요.' },
 };
 

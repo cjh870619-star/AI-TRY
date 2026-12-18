@@ -1,5 +1,5 @@
 /** 앱 설정(튜닝·기준음·손잡이·개인 가져오기) 읽기/쓰기, 1단계 localStorage 임시 저장값 옮기기 */
-import type { AppSettings, Store, ThemeScheme, ThemeStyle } from './types.ts';
+import type { AppSettings, SheetSize, Store, ThemeScheme, ThemeStyle } from './types.ts';
 
 export const SETTINGS_KEY = 'app';
 /** 개발팀 A가 쓰던 임시 저장 키(src/ui/settings.ts) */
@@ -23,6 +23,22 @@ export function schemeOf(s: Pick<AppSettings, 'scheme'> | undefined | null): The
   return isThemeScheme(v) ? v : DEFAULT_SCHEME;
 }
 
+/** 무료판 D5: 악보 글자 크기(필드 없음·손상값 = 보통) */
+export const SHEET_SIZES: { value: SheetSize; label: string }[] = [
+  { value: 'normal', label: '보통' }, { value: 'large', label: '크게' }, { value: 'xlarge', label: '아주 크게' },
+];
+export const isSheetSize = (v: unknown): v is SheetSize => v === 'normal' || v === 'large' || v === 'xlarge';
+export function sheetSizeOf(s: Pick<AppSettings, 'sheetSize'> | undefined | null): SheetSize {
+  const v = s?.sheetSize;
+  return isSheetSize(v) ? v : 'normal';
+}
+/** 곡 화면 악보 영역에 거는 CSS 변수(보통은 tokens.css 기본값 그대로 → undefined). 가사 20px·코드 18px 기준 */
+export function sheetSizeStyle(size: SheetSize): Record<string, string> | undefined {
+  if (size === 'large') return { '--fs-lyric': '26px', '--fs-chord': '23px' };
+  if (size === 'xlarge') return { '--fs-lyric': '32px', '--fs-chord': '28px' };
+  return undefined;
+}
+
 /** 개인 가져오기가 켜져 있는가(true일 때만). 기본·기존 사용자·손상값은 꺼짐 */
 export function personalImportOn(s: Pick<AppSettings, 'personalImport'> | undefined | null): boolean {
   return s?.personalImport === true;
@@ -44,6 +60,7 @@ export function normalizeSettings(x: unknown): AppSettings {
   // 7차: 고른 적이 있을 때만 담는다(필드 없음 = 기본값, 6차 이전 저장값과 같은 모양)
   if (isThemeStyle(o.style)) s.style = o.style;
   if (isThemeScheme(o.scheme)) s.scheme = o.scheme;
+  if (isSheetSize(o.sheetSize)) s.sheetSize = o.sheetSize;
   return s;
 }
 

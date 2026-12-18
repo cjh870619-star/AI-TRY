@@ -72,3 +72,8 @@
   [data-testid="library-screen"] .body { gap: 10px; }
   [data-testid="library-screen"] .lp-next { min-height: 0; }
 }
+
+/* 무료판 D4: 곡 링크 보내기 */
+.song-link { margin-top: 8px; }
+.song-link .btn.small { margin-top: 0; }
+.song-link .foot-note { margin-top: 4px; }
