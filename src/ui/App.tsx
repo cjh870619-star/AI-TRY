@@ -16,7 +16,7 @@ import { CatalogScreen } from './CatalogScreen.tsx';
 import { CATALOG, catalogSongId, receiveCatalogSong } from '../catalog/index.ts';
 import { captureUtm, chooseAnalytics, setAnalytics, track, trackOpen } from '../analytics/index.ts';
 import { ANALYTICS_KEY, UNSET, normalizeAnalytics, songTag, type AnalyticsRecord } from '../analytics/track.ts';
-import { AnalyticsConsent } from './AnalyticsConsent.tsx';
+import { AnalyticsConsent, consentAllowed } from './AnalyticsConsent.tsx';
 import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { sheetSizeOf } from '../store/settings.ts';
 import { SettingsScreen } from './SettingsScreen.tsx';
@@ -97,7 +97,7 @@ type Screen =
   | { kind: 'record' }
   | { kind: 'licenses' }
   /** D11 개인정보·이용 안내(back = 돌아갈 화면) */
-  | { kind: 'privacy'; back: Screen; backLabel: string }
+  | { kind: 'privacy'; back: Screen; backLabel: string; backTab: Tab }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
   | { kind: 'chordRoot'; root: string }
   | { kind: 'chord'; name: string; shapeIndex: number; back: Screen; backLabel: string }
@@ -501,7 +501,7 @@ export function App() {
   const openSongId = screen.kind === 'song' ? screen.id : null;
   useEffect(() => { if (openSongId) track(`song-open-${songTag(openSongId, KNOWN_SONG_IDS)}`); }, [openSongId]);
   // D9 선택 화면: 처음 안내를 마치거나 건너뛴(또는 기존 사용자 제안을 본) 뒤, 아직 고르지 않았으면 탭 화면에서 1회
-  const showConsent = ready && anRec.choice === 'unset' && !consentClosed && !guide && screen.kind === 'tab'
+  const showConsent = ready && consentAllowed() && anRec.choice === 'unset' && !consentClosed && !guide && !offer && screen.kind === 'tab'
     && (onbRec?.state === 'done' || onbRec?.state === 'skipped' || onbRec?.state === 'offered');
   const openLearn = Learn?.LearnPathScreen ? () => setScreen({ kind: 'learn' }) : undefined;
 
@@ -610,7 +610,7 @@ export function App() {
       onOpen={(e) => setScreen({ kind: 'song', id: catalogSongId(e.id), from: 'catalog' })} />;
   } else if (screen.kind === 'privacy') {
     const cur = screen;
-    body = <PrivacyScreen backLabel={cur.backLabel} onClose={() => { if (cur.back.kind === 'tab') setTab('settings'); setScreen(cur.back); }} />;
+    body = <PrivacyScreen backLabel={cur.backLabel} onClose={() => { setTab(cur.backTab); setScreen(cur.back); }} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {
@@ -660,8 +660,8 @@ export function App() {
             onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
             onRecordMode={() => setScreen({ kind: 'record' })}
             onLicenses={() => setScreen({ kind: 'licenses' })}
-            onPrivacy={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '설정' })}
-            analytics={anRec.choice} onAnalytics={chooseStats}
+            onPrivacy={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '설정', backTab: 'settings' })}
+            analytics={ready ? anRec.choice : undefined} onAnalytics={chooseStats}
             onReplayGuide={startGuide}
             focusPersonal={focusPersonal}
             onRetryImport={blocked ? () => {
@@ -691,7 +691,7 @@ export function App() {
         ) : null}
         {showConsent ? (
           <AnalyticsConsent onChoose={chooseStats} onClose={() => setConsentClosed(true)}
-            onMore={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '돌아가기' })} />
+            onMore={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '돌아가기', backTab: tab })} />
         ) : null}
         {clipOffer ? (
           <div class="clip-offer" data-testid="clip-banner">

@@ -43,7 +43,7 @@ export function privacyBlocks(): PrivacyBlock[] {
 }
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const link = (s: string) => esc(s).replace(/https:\/\/[^\s)]+/g, (u) => `<a href="${u}">${u}</a>`);
+const link = (s: string) => esc(s).replace(/https:\/\/[A-Za-z0-9._~:/?#=&%-]+/g, (u) => `<a href="${u}">${u}</a>`);
 
 /** 웹 고정 주소용 HTML 문서(스크립트 없음) */
 export function privacyHtml(blocks: PrivacyBlock[] = privacyBlocks()): string {

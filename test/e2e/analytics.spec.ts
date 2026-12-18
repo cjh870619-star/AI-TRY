@@ -1,11 +1,12 @@
 // D9 이용 통계(첫 실행 선택 화면·설정 줄)·D11 개인정보·이용 안내. 실제 전송 대신 window.__ukeE2E.beacons에 모은다
 import { test, expect } from './fixtures.ts';
-import { ready } from './onboarding-helpers.ts';
+import { readSetting, ready } from './onboarding-helpers.ts';
 import type { Page } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const hook = (page: Page) => page.addInitScript(() => { (window as unknown as { __ukeE2E: unknown }).__ukeE2E = { beacons: [] }; });
+import { CONSENT_TEST_KEY } from '../../src/ui/AnalyticsConsent.tsx';
+const hook = (page: Page) => page.addInitScript((k) => { localStorage.setItem(k, '1'); (window as unknown as { __ukeE2E: unknown }).__ukeE2E = { beacons: [] }; }, CONSENT_TEST_KEY);
 const beacons = (page: Page) => page.evaluate(() => ((window as unknown as { __ukeE2E: { beacons: string[] } }).__ukeE2E.beacons).map((u) => new URL(u).searchParams.get('p')));
 
 test('처음 안내를 건너뛰면 선택 화면(미리 고른 쪽 없음) → 보내지 않기면 0건, 다시 안 뜸, 설정에 상태', async ({ page }) => {
@@ -22,6 +23,7 @@ test('처음 안내를 건너뛰면 선택 화면(미리 고른 쪽 없음) → 
   await expect(page.getByTestId('consent-on')).not.toBeFocused();
   await page.getByTestId('consent-off').click();
   await expect(dlg).toHaveCount(0);
+  await expect.poll(async () => ((await readSetting(page, 'analytics')) as { choice?: string } | undefined)?.choice).toBe('off');
   await page.reload();
   await ready(page);
   await page.waitForTimeout(300);
@@ -75,6 +77,7 @@ test('보내기 → E1·E2 각 1건, 설정에서 보내지 않기로 바꾸면 
 });
 
 test('개인정보·이용 안내: 설정 단추·선택 화면 자세히 보기·웹 주소 privacy.html이 같은 제목', async ({ page }) => {
+  await hook(page);
   await page.goto('./');
   await ready(page);
   await page.getByTestId('ob-skip').click();

@@ -42,8 +42,6 @@ export async function skipOnboarding(page: Page, url = './'): Promise<void> {
   await page.goto('./');
   await ready(page);
   await writeSetting(page, 'onboarding', { v: 1, state: 'done', at: Date.now() });
-  // D9: 이용 통계 선택 화면은 analytics.spec.ts에서 따로 시험. 기존 시험은 이미 고른 상태(보내지 않기)로 시작
-  await writeSetting(page, 'analytics', { v: 1, choice: 'off' });
   await page.goto(url);
 }
 

@@ -1,6 +1,7 @@
 /** 악보 보기(P2-5, 시안 6): 조옮김 ±, 쉬운 코드, 쉬운 조 추천, 운지 그림 띠, 스트로크·BPM, 가사 위 코드. 반주 바는 slot */
 import type { ComponentType } from 'preact';
 import { track } from '../analytics/index.ts';
+import { songTagOf } from '../analytics/track.ts';
 import { useCallback, useEffect, useMemo, useState } from 'preact/hooks';
 import type { AppSettings, Song } from '../store/types.ts';
 import { sheetSizeOf, sheetSizeStyle } from '../store/settings.ts';
@@ -227,7 +228,7 @@ function SongLinkButton({ song }: { song: Song }) {
     void sendSongLink(song.title, link).then((r) => {
       setSt(r);
       // D9 E9: 곡 링크 만들기(보내기·복사 성공). 링크를 만들 수 있는 곡은 기본곡·곡 받기 곡뿐이라 곡 ID를 그대로 싣는다
-      if (r === 'copied' || r === 'shared') track(`link-make-${song.id.replace(/[^a-z0-9-]/gi, '').slice(0, 60)}`);
+      if (r === 'copied' || r === 'shared') track(`link-make-${songTagOf(song)}`);
     });
   };
   const msg = st === 'copied' ? '링크를 복사했습니다. 카카오톡 등에 붙여 넣어 보내세요.'

@@ -5,7 +5,7 @@ import { PRIVACY_URL } from '../config/operator.ts';
 import { privacyBlocks, type PrivacyBlock } from '../privacy/privacy.ts';
 
 function Linked({ text }: { text: string }) {
-  const parts = text.split(/(https:\/\/[^\s)]+)/g);
+  const parts = text.split(/(https:\/\/[A-Za-z0-9._~:/?#=&%-]+)/g);
   return <>{parts.map((p, i) => (i % 2 ? <a key={i} href={p} target="_blank" rel="noopener noreferrer">{p}</a> : p))}</>;
 }
 

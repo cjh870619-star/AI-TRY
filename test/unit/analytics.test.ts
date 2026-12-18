@@ -1,7 +1,7 @@
 // D9 이용 통계(개발요청 16번 'D9 완료 확인' 1~5)
 import { describe, it, expect, beforeEach } from 'vitest';
 import { analyticsRecord, captureUtm, chooseAnalytics, setAnalytics, track, trackOpen } from '../../src/analytics/index.ts';
-import { UNSET, normalizeAnalytics, readUtm, songTag, validEndpoint, weekBucket, weekKey, dayKey } from '../../src/analytics/track.ts';
+import { UNSET, songTagOf, normalizeAnalytics, readUtm, songTag, validEndpoint, weekBucket, weekKey, dayKey } from '../../src/analytics/track.ts';
 
 const g = globalThis as unknown as { __ukeE2E?: { beacons?: string[] } };
 let beacons: string[];
@@ -66,6 +66,8 @@ describe('보내는 값', () => {
     track(`song-open-${songTag('imp-123', known)}`);
     expect(params(beacons.at(-1)!).get('p')).toBe('song-open-personal');
     expect(beacons.join(' ')).not.toContain('imp-123');
+    expect(songTagOf({ id: 'catalog-maggie', origin: { kind: 'import', site: 'catalog' } })).toBe('catalog-maggie');
+    expect(songTagOf({ id: 'imp-9', origin: { kind: 'import', site: 'ultimate-guitar' } })).toBe('personal');
   });
   it('E1은 처음 한 번만, 끈 뒤 다시 켜도 다시 안 보냄', () => {
     chooseAnalytics('on', D('2026-12-18'), false);
@@ -89,6 +91,7 @@ describe('도우미', () => {
   });
   it('엔드포인트: 자리표시·다른 주소는 거부', () => {
     expect(validEndpoint('https://[계정명].goatcounter.com/count')).toBe(false);
+    expect(validEndpoint('https://REPLACE-ACCOUNT.goatcounter.com/count')).toBe(false);
     expect(validEndpoint('https://evil.example.com/count')).toBe(false);
     expect(validEndpoint('https://wassup.goatcounter.com/count')).toBe(true);
   });

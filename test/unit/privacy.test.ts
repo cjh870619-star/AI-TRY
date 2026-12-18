@@ -28,6 +28,9 @@ describe('개인정보·이용 안내', () => {
     expect(html).not.toMatch(/<script/i);
     expect(html).toContain("default-src 'none'");
     expect(html).toContain('<table>');
+    // 주소 바로 뒤 한글('…html에서')은 링크에 들어가지 않음
+    expect(html).toContain('<a href="https://cjh870619-star.github.io/WassupUkulele/privacy.html">');
+    expect(html).not.toMatch(/href="[^"]*[가-힣]/);
   });
   it('표·목록 해석', () => {
     expect(parsePrivacy('**T**\n\n- a\n- b\n\n| x | y |\n|---|---|\n| 1 | 2 |\n')).toEqual([

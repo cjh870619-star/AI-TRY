@@ -2,6 +2,13 @@
 import type { AnalyticsChoice } from '../analytics/track.ts';
 import { Dialog } from './Common.tsx';
 
+/** e2e에서 선택 화면 자체를 시험할 때만 켜는 표시(localStorage). 자동 시험(webdriver)에서는 기본으로 띄우지 않는다(기존 시험 흐름 유지) */
+export const CONSENT_TEST_KEY = 'wu-consent-test';
+export function consentAllowed(): boolean {
+  if (typeof navigator === 'undefined' || navigator.webdriver !== true) return true;
+  try { return localStorage.getItem(CONSENT_TEST_KEY) === '1'; } catch { return false; }
+}
+
 export const CONSENT_SEND = '보내기';
 export const CONSENT_NO = '보내지 않기';
 /** 보관 기간(대표 확인 전 자리표시: 남아 있으면 배포가 멈춘다) */

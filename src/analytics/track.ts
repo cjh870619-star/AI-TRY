@@ -100,6 +100,12 @@ export function randomTag(): string {
   return Math.random().toString(36).slice(2, 7).padEnd(5, '0');
 }
 
+/** 곡 하나의 통계 표시: 기본곡·곡 받기 곡은 곡 ID, 그 밖(개인 가져오기)은 personal */
+export function songTagOf(song: { id: string; origin: { kind: string; site?: string } }): string {
+  const ours = song.origin.kind === 'builtin' || (song.origin.kind === 'import' && song.origin.site === 'catalog');
+  return ours ? song.id.replace(/[^a-z0-9-]/gi, '').slice(0, 60) : 'personal';
+}
+
 /** 곡 ID: 앱에 든 곡(기본곡·곡 받기)만 그대로, 나머지(개인 가져오기)는 personal */
 export function songTag(id: string, known: ReadonlySet<string>): string {
   return known.has(id) ? id.replace(/[^a-z0-9-]/gi, '').slice(0, 60) : 'personal';
