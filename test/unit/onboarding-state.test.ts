@@ -123,9 +123,13 @@ describe('안내 단계 이동', () => {
     s = addInTune(s, 1);
     expect([...s].sort()).toEqual([1, 4]);
   });
-  it('단계 이름 4개, 의견 보내기 주소에 쿼리 없음', () => {
+  it('단계 이름 4개, 의견 보내기는 메일(제목만, 본문 없음)', () => {
     expect(STEP_NAMES).toEqual(['악기 줄', '줄 맞추기', '첫 코드', '첫 곡']);
-    expect(FEEDBACK_URL).toBe('https://github.com/cjh870619-star/AI-TRY/issues/new');
+    expect(FEEDBACK_URL.startsWith('mailto:')).toBe(true);
+    const q = new URLSearchParams(FEEDBACK_URL.split('?')[1]);
+    expect([...q.keys()]).toEqual(['subject']);
+    expect(q.get('subject')).toBe('[의견] Wassup Ukulele');
+    expect(FEEDBACK_URL).not.toContain('body=');
   });
 });
 

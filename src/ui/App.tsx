@@ -13,7 +13,12 @@ import { WebMicSource } from '../audio/web-mic-source.ts';
 import { TabBar, type Tab } from './TabBar.tsx';
 import { LibraryScreen } from './LibraryScreen.tsx';
 import { CatalogScreen } from './CatalogScreen.tsx';
-import { catalogSongId, receiveCatalogSong } from '../catalog/index.ts';
+import { CATALOG, catalogSongId, receiveCatalogSong } from '../catalog/index.ts';
+import { captureUtm, chooseAnalytics, setAnalytics, track, trackOpen } from '../analytics/index.ts';
+import { ANALYTICS_KEY, UNSET, normalizeAnalytics, songTag, type AnalyticsRecord } from '../analytics/track.ts';
+import { AnalyticsConsent } from './AnalyticsConsent.tsx';
+import { PrivacyScreen } from './PrivacyScreen.tsx';
+import { sheetSizeOf } from '../store/settings.ts';
 import { SettingsScreen } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
@@ -91,6 +96,8 @@ type Screen =
   | { kind: 'practice'; id: string; from?: 'history' | 'learn' | 'catalog' }
   | { kind: 'record' }
   | { kind: 'licenses' }
+  /** D11 개인정보·이용 안내(back = 돌아갈 화면) */
+  | { kind: 'privacy'; back: Screen; backLabel: string }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
   | { kind: 'chordRoot'; root: string }
   | { kind: 'chord'; name: string; shapeIndex: number; back: Screen; backLabel: string }
@@ -106,6 +113,8 @@ type Screen =
 const SOURCES = loadBuiltinSources();
 /** 기본 곡집 정보(분류·난이도·사용 코드·출처) — 시작 때 한 번 */
 const BOOK = buildBook(SOURCES);
+/** D9: 이용 통계에 곡 ID를 그대로 싣는 곡(기본곡·곡 받기). 나머지는 personal */
+const KNOWN_SONG_IDS: ReadonlySet<string> = new Set([...SOURCES.map((b) => b.id), ...CATALOG.map((e) => catalogSongId(e.id))]);
 
 function clearImportHash() {
   if (isImportHash(location.hash)) history.replaceState(null, '', location.pathname + location.search);
@@ -117,6 +126,9 @@ const bootTheme: Theme = readMirror();
 export function App() {
   const [tab, setTab] = useState<Tab>('tuner');
   const [screen, setScreen] = useState<Screen>({ kind: 'tab' });
+  // D9 이용 통계: 동의 기록, 이번 실행에서 선택 화면을 닫았는가
+  const [anRec, setAnRec] = useState<AnalyticsRecord>(UNSET);
+  const [consentClosed, setConsentClosed] = useState(false);
   const [sheet, setSheet] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   // 7차: 저장소 설정을 읽기 전에는 theme-boot.js가 적용한 사본을 그대로 둔다(기본값으로 덮어 깜빡이지 않게)
@@ -214,6 +226,12 @@ export function App() {
         // 6차: 첫 실행 안내 자동 시작·제안 판단(저장값은 여기서 쓰지 않음)
         const rec = normalizeOnboarding(await store.getSetting(ONBOARDING_KEY));
         setOnbRec(rec);
+        // D9: 동의 기록 읽기 → 그날·그 주 첫 실행(보내기를 고른 경우만 전송)
+        const an0 = normalizeAnalytics(await store.getSetting(ANALYTICS_KEY));
+        setAnalytics(an0);
+        const an1 = trackOpen(new Date(), isStandalone());
+        setAnRec(an1);
+        if (JSON.stringify(an1) !== JSON.stringify(an0)) await store.setSetting(ANALYTICS_KEY, an1);
         const decision = startDecision({
           record: rec,
           importedCount: (await store.listSongs()).length,
@@ -237,6 +255,8 @@ export function App() {
       setSettingsReady(true);
       setReady(true);
     })();
+    // D9: utm 두 값만 메모리에 두고 주소창 쿼리를 지움(공유 쿼리는 그 처리가 먼저라 건드리지 않음, 해시는 그대로)
+    captureUtm(location, history, isShareQuery(location.search));
     // 공유 쿼리가 있으면 그것만 처리(해시와 동시에 해석해 미리보기가 덮이지 않게)
     if (isShareQuery(location.search)) void checkShare(); else void checkHash();
     const onHash = () => void checkHash();
@@ -339,6 +359,7 @@ export function App() {
       if (mode === 'overwrite' && cur.dup) { song.id = cur.dup.id; song.view = cur.dup.view; }
       await store.putSong(song);
       await reloadSongs(store);
+      if (cur.source === 'link') track('link-open'); else if (cur.source === 'share') track('share-import');
       clearImportHash();
       setTab('library');
       setScreen({ kind: 'song', id: song.id });
@@ -361,6 +382,7 @@ export function App() {
   }
 
   function changeSettings(next: AppSettings) {
+    if (sheetSizeOf(settings) === 'normal' && sheetSizeOf(next) !== 'normal') track('text-large-on');
     // 6차 재작업(검토 하3): 새 사용자 자동 안내 중 설정을 저장하면 started를 남겨 다음 실행에도 1단계부터 다시 시작
     if (markStartedOnSettings(guide, onbRec)) saveOnboarding('started');
     personalRef.current = personalImportOn(next);
@@ -468,6 +490,19 @@ export function App() {
       saveOnboarding('offered');
     }
   }, [offer, guide, tab, screen.kind]);
+  /** D9: 선택 화면·설정에서 보내기/보내지 않기 */
+  function chooseStats(c: 'on' | 'off') {
+    const r = chooseAnalytics(c, new Date(), isStandalone());
+    setAnRec(r);
+    setConsentClosed(true);
+    void guard((st) => st.setSetting(ANALYTICS_KEY, r));
+  }
+  // D9 E5: 곡 화면을 열 때(기본곡·곡 받기 곡은 곡 ID, 개인 가져오기 곡은 personal)
+  const openSongId = screen.kind === 'song' ? screen.id : null;
+  useEffect(() => { if (openSongId) track(`song-open-${songTag(openSongId, KNOWN_SONG_IDS)}`); }, [openSongId]);
+  // D9 선택 화면: 처음 안내를 마치거나 건너뛴(또는 기존 사용자 제안을 본) 뒤, 아직 고르지 않았으면 탭 화면에서 1회
+  const showConsent = ready && anRec.choice === 'unset' && !consentClosed && !guide && screen.kind === 'tab'
+    && (onbRec?.state === 'done' || onbRec?.state === 'skipped' || onbRec?.state === 'offered');
   const openLearn = Learn?.LearnPathScreen ? () => setScreen({ kind: 'learn' }) : undefined;
 
   function changeView(song: Song, view: Song['view']) {
@@ -565,13 +600,17 @@ export function App() {
       onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
       onReceive={async (e) => {
         const store = await getStore();
-        await receiveCatalogSong(store, e, Date.now(), undefined, (err) => {
+        const got = await receiveCatalogSong(store, e, Date.now(), undefined, (err) => {
           const t = STORE_ERROR_TEXT[toStoreError(err).code];
           return Object.assign(new Error('store'), { userText: `${t.title}. ${t.body}` });
         });
+        if (got === 'saved') track(`song-get-${catalogSongId(e.id)}`);
         await reloadSongs(store);
       }}
       onOpen={(e) => setScreen({ kind: 'song', id: catalogSongId(e.id), from: 'catalog' })} />;
+  } else if (screen.kind === 'privacy') {
+    const cur = screen;
+    body = <PrivacyScreen backLabel={cur.backLabel} onClose={() => { if (cur.back.kind === 'tab') setTab('settings'); setScreen(cur.back); }} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {
@@ -621,6 +660,8 @@ export function App() {
             onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
             onRecordMode={() => setScreen({ kind: 'record' })}
             onLicenses={() => setScreen({ kind: 'licenses' })}
+            onPrivacy={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '설정' })}
+            analytics={anRec.choice} onAnalytics={chooseStats}
             onReplayGuide={startGuide}
             focusPersonal={focusPersonal}
             onRetryImport={blocked ? () => {
@@ -642,7 +683,15 @@ export function App() {
               // 6차: onboarding 저장값도 지워짐. 같은 실행 중에는 자동 시작하지 않음
               setOnbRec(null);
               setOffer(false);
+              // D9: 동의 기록도 지워짐 → 다시 고르기 전에는 보내지 않음(이번 실행에는 선택 화면을 다시 띄우지 않음)
+              setAnalytics({ ...UNSET });
+              setAnRec({ ...UNSET });
+              setConsentClosed(true);
             })} />
+        ) : null}
+        {showConsent ? (
+          <AnalyticsConsent onChoose={chooseStats} onClose={() => setConsentClosed(true)}
+            onMore={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '돌아가기' })} />
         ) : null}
         {clipOffer ? (
           <div class="clip-offer" data-testid="clip-banner">

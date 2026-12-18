@@ -26,6 +26,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # D11: 대표가 채울 자리표시([문의메일]·[시행일] 등)가 남아 있으면 배포하지 않는다
+      - run: npm run check:release
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

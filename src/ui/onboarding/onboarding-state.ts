@@ -3,6 +3,7 @@
  * 설계: 30_design_v6.md 1.3·1.4. 진행 중 단계는 저장하지 않는다(App 메모리 상태).
  */
 import type { AppSettings, Tuning } from '../../store/types.ts';
+import { CONTACT_EMAIL } from '../../config/operator.ts';
 
 export const ONBOARDING_KEY = 'onboarding';
 /** 4단계 첫 곡(C·G7) */
@@ -10,8 +11,9 @@ export const FIRST_SONG_ID = 'original-hello-ukulele';
 /** 3단계 첫 코드 순서 */
 export const FIRST_CHORDS = ['C', 'G7'] as const;
 export const STEP_NAMES = ['악기 줄', '줄 맞추기', '첫 코드', '첫 곡'] as const;
-/** 설정 > 도움말 > 의견 보내기(누를 때만 이동, 쿼리 없음) */
-export const FEEDBACK_URL = 'https://github.com/cjh870619-star/AI-TRY/issues/new';
+/** 설정 > 도움말 > 의견 보내기(D10): 전용 메일. 제목만 채우고 본문(body=)은 채우지 않는다 */
+export const FEEDBACK_SUBJECT = '[의견] Wassup Ukulele';
+export const FEEDBACK_URL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(FEEDBACK_SUBJECT)}`;
 
 /**
  * started(6차 재작업, 검토 하3) = 새 사용자에게 자동 시작한 안내를 아직 마치지 않음. 안내 도중 새로 고침·앱 종료 뒤에도

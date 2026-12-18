@@ -239,7 +239,11 @@ describe('정적 점검 — 소스에 외부 요청·동적 실행 코드 없음
     const files = walk(join(__dirname, '../../src')).filter((f) => f.endsWith('.ts'));
     for (const f of files) {
       const src = readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
-      expect(src, f).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|\beval\s*\(|new\s+Function|innerHTML|outerHTML|document\.write|importScripts|sendBeacon/);
+      expect(src, f).not.toMatch(/\bfetch\s*\(|XMLHttpRequest|WebSocket|\beval\s*\(|new\s+Function|innerHTML|outerHTML|document\.write|importScripts/);
+      // D9: 외부 전송은 이용 통계 한 곳(동의한 경우만, src/analytics/index.ts)뿐
+      if (!f.replace(/\\/g, '/').endsWith('src/analytics/index.ts')) expect(src, f).not.toMatch(/sendBeacon/);
     }
+    const sends = files.filter((f) => /sendBeacon/.test(readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')));
+    expect(sends.map((f) => f.replace(/\\/g, '/').split('/src/')[1])).toEqual(['analytics/index.ts']);
   });
 });

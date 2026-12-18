@@ -83,3 +83,22 @@
 .howto .howto-steps { margin: 6px 0 10px; padding-left: 1.3em; line-height: 1.5; }
 .howto .howto-steps li { margin: 4px 0; display: list-item; }
 .howto .howto-steps .hs { font-weight: 700; margin-right: 6px; }
+
+/* D11 개인정보·이용 안내 */
+.privacy { line-height: 1.6; }
+.privacy .pv-title { font-size: 22px; line-height: 1.35; margin: 4px 0 12px; }
+.privacy .pv-h { font-size: 18px; margin: 26px 0 8px; }
+.privacy .pv-p { margin: 8px 0; }
+.privacy .pv-ul { margin: 6px 0; padding-left: 1.2em; }
+.privacy .pv-ul li { margin: 3px 0; }
+.privacy .pv-tw { overflow-x: auto; }
+.privacy .pv-table { border-collapse: collapse; font-size: 15px; }
+.privacy .pv-table th, .privacy .pv-table td { border: 1px solid color-mix(in srgb, var(--c-ink-2) 35%, transparent); padding: 6px 8px; text-align: left; vertical-align: top; }
+.privacy a { word-break: break-all; }
+.consent { font-size: 17px; line-height: 1.55; }
+.consent p { margin: 8px 0; }
+.consent ul { margin: 8px 0; padding-left: 1.2em; font-size: 16px; }
+.consent li { margin: 4px 0; }
+.consent-btns { margin-top: 12px; }
+.consent-btns .btn { font-size: 18px; }
+.consent-later { float: right; margin: -6px 0 4px 8px; }

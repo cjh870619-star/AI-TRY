@@ -10,6 +10,7 @@
     "build": "tsc --noEmit -p tsconfig.build.json && vite build",
     "preview": "vite preview --port 4173 --strictPort",
     "test": "vitest run",
+    "check:release": "tsx scripts/check-release.ts dist",
     "bench:tuner": "tsx test/bench/tuner.bench.ts",
     "fixtures": "tsx test/gen/make-fixtures.ts",
     "e2e": "npm run fixtures && playwright test",
