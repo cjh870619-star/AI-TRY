@@ -33,6 +33,18 @@ test.describe('갤럭시 크롬', () => {
     expect(ext).toEqual([]);
   });
 
+  test('첫 화면: 안내 1·2단계에는 기기 안내가 튜너 아래, 안내를 끝내면 튜너 위로', async ({ page }) => {
+    await page.goto('./');
+    await ready(page);
+    const notice = page.getByTestId('first-run-notice');
+    const tuner = page.getByTestId('tuner-screen');
+    await expect(page.getByTestId('ob-bar')).toHaveAttribute('data-step', '1');
+    expect((await notice.boundingBox())!.y).toBeGreaterThan((await tuner.boundingBox())!.y);
+    await page.getByTestId('ob-skip').click();
+    await expect(page.getByTestId('ob-bar')).toHaveAttribute('data-step', 'off');
+    expect((await notice.boundingBox())!.y).toBeLessThan((await tuner.boundingBox())!.y);
+  });
+
   test('D2 가져오기 시트: 단축어 대신 공유 메뉴 안내, 단축어 설정 단추 없음', async ({ page }) => {
     await skipOnboarding(page);
     await ready(page);
