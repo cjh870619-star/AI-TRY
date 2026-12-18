@@ -46,6 +46,14 @@ export function tunerView(r: TunerResult | null, a4 = 440): TunerView {
       cents: '–', centsValue: null, freq: '', stringNumber: null,
     };
   }
+  // 줄 고정 중 다른 줄 소리(대표 요청 12. 18.): 고정된 줄 소리가 없고 다른 줄이 분명히 울리면 알려 준다
+  if (r && r.status === 'none' && r.locked !== null && r.otherString) {
+    return {
+      note: '–', octave: '', status: 'none', statusText: '다른 줄 소리',
+      guide: `지금은 ${r.otherString}번 줄 소리입니다. ${r.locked}번 줄을 튕기거나, ${r.locked}번 줄 단추를 다시 눌러 고정을 푸세요`,
+      cents: '–', centsValue: null, freq: '', stringNumber: null,
+    };
+  }
   if (!r || r.status === 'none' || r.frequency === null || r.string === null || r.cents === null) {
     return {
       note: '–', octave: '', status: 'none', statusText: '신호 없음', guide: '소리가 들리지 않습니다',

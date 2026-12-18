@@ -46,6 +46,12 @@ export interface TunerResult {
   cents: number | null; // deviation from the string target
   semitones: number | null; // rounded semitone offset when status === 'far'
   inTune: boolean; // within ±OK_CENTS for >= IN_TUNE_SEC
+  /**
+   * Locked mode only: nothing near the locked string, but another open string is clearly ringing
+   * (periodic, within ±OTHER_STRING_CENTS of it, for OTHER_STRING_FRAMES analyses in a row).
+   * The UI tells the player which string it heard and how to unlock. null/undefined otherwise.
+   */
+  otherString?: number | null;
   raw: { frequency: number | null; aperiodicity: number; rmsDb: number; voiced: boolean; guarded: boolean };
 }
 
@@ -131,6 +137,8 @@ const PREFILTER_LP_HZ = 1500;
 const LOCK_ZERO_PAD = 4;
 const LOCK_STRONG_DB = 20; // candidates within this of the strongest peak in range
 const LOCK_MIN_PEAK_DB = 15; // peak above the median spectrum level around the range
+export const OTHER_STRING_CENTS = 50; // locked mode: YIN pitch this close to another open string = 'other string'
+export const OTHER_STRING_FRAMES = 4; // consecutive analyses (~85 ms at hop 1024 / 48 kHz) before reporting it
 
 export function lowLimitHz(t: Tuning, a4 = 440): number {
   const lowest = Math.min(...openStrings(t).map((s) => stringHz(s, a4)));
@@ -182,6 +190,7 @@ export function createTuner(opts: TunerOptions): Tuner {
   let shownFreq: number | null = null; // last value actually shown (not a 'settling' candidate)
   let known: { f: number; since: number; level: number; preLevel: number }[] = [];
   const residHist: number[] = [];
+  let otherCand: number | null = null, otherCount = 0; // locked mode: other-string candidate
 
   function reset() {
     pre.reset(); ring.fill(0); writePos = 0; filled = 0; sinceHop = 0; total = 0;
@@ -189,6 +198,7 @@ export function createTuner(opts: TunerOptions): Tuner {
     lastDisplay = null; lastValidTime = -Infinity; okSince = null; noHold = false; farRef = null;
     lastOnset = -Infinity; chunkSq = 0; chunkN = 0; chunkDb.length = 0; lastGate = ABS_MIN_DB;
     pendingOnset = null; pendingOnsetD = null; shownFreq = null; known = []; residHist.length = 0; acquireFrom = 0;
+    otherCand = null; otherCount = 0;
   }
   function clearDisplay() {
     curString = null; pendingString = null; pendingCount = 0; lastDisplay = null; okSince = null;
@@ -259,6 +269,24 @@ export function createTuner(opts: TunerOptions): Tuner {
     for (const k of known) k.preLevel = k.level;
   }
 
+  /** Locked mode: the other open string that YIN clearly hears (periodic, ±OTHER_STRING_CENTS), or null. */
+  function otherCandidate(y: YinResult, gate: number, lk: OpenString): number | null {
+    if (y.frequency === null || y.rmsDb < gate || y.aperiodicity > MAX_APERIODICITY) return null;
+    const s = nearest(y.frequency);
+    return s.number !== lk.number && centsApart(y.frequency, stringHz(s, a4)) <= OTHER_STRING_CENTS ? s.number : null;
+  }
+  /** f is (within 30 cents) one of the first 8 harmonics of f0 → a real partial of the ringing note */
+  function isPartialOf(f: number, f0: number): boolean {
+    const k = Math.round(f / f0);
+    return k >= 1 && k <= 8 && centsApart(f, k * f0) <= 30;
+  }
+  /** Count the other-string candidate; report it once stable for OTHER_STRING_FRAMES analyses. */
+  function countOther(cand: number | null): number | null {
+    if (cand === null) { otherCand = null; otherCount = 0; return null; }
+    if (cand === otherCand) otherCount++; else { otherCand = cand; otherCount = 1; }
+    return otherCount >= OTHER_STRING_FRAMES ? cand : null;
+  }
+
   /** Locked mode: strongest-near-target spectral peak within ±LOCK_RANGE_CENTS. */
   function lockedEstimate(target: number, gate: number, rmsDb: number): { f: number | null; snrDb: number } {
     fre.fill(0); fim.fill(0);
@@ -307,11 +335,17 @@ export function createTuner(opts: TunerOptions): Tuner {
     if (lk) {
       const target = stringHz(lk, a4);
       const e = lockedEstimate(target, gate, y.rmsDb);
+      // Another open string clearly ringing and the peak near the locked target is not one of its partials
+      // (window leakage / noise) → treat as 'nothing at the locked string' and tell the player.
+      // If the peak IS a partial (e.g. the locked string itself detuned toward a neighbour) keep the locked reading.
+      const oc = otherCandidate(y, gate, lk);
+      if (oc !== null && e.f !== null && !isPartialOf(e.f, y.frequency!)) e.f = null;
       const raw = { frequency: e.f, aperiodicity: y.aperiodicity, rmsDb: y.rmsDb, voiced: e.f !== null, guarded: false };
       hist.push(e.f !== null ? 1200 * Math.log2(e.f / a4) : null);
       if (hist.length > MEDIAN_LEN) hist.shift();
       const f = median();
       curString = lk;
+      const other = e.f !== null ? countOther(null) : countOther(oc);
       if (f !== null) {
         const c = centsBetween(f, target);
         lastDisplay = { cents: c, freq: f, s: lk };
@@ -320,7 +354,9 @@ export function createTuner(opts: TunerOptions): Tuner {
       }
       if (lastDisplay && time - lastValidTime <= HOLD_SEC) return build(time, lastDisplay.freq, lk, lastDisplay.cents, true, raw);
       lastDisplay = null; okSince = null;
-      return empty(time, 'none', null, raw);
+      const r = empty(time, 'none', null, raw);
+      r.otherString = other;
+      return r;
     }
 
     // ---------------- auto mode ----------------
@@ -495,6 +531,7 @@ export function createTuner(opts: TunerOptions): Tuner {
     if (n !== null && !(Number.isInteger(n) && n >= 1 && n <= 4)) throw new RangeError(`string number must be 1..4 or null: ${n}`);
     if (n === locked) return;
     locked = n;
+    otherCand = null; otherCount = 0;
     hist = []; clearDisplay(); lastValidTime = -Infinity; pendingOnset = null; noHold = false; acquireFrom = total / sr;
   }
   if (opts.lockedString !== undefined) setLockedString(opts.lockedString);
