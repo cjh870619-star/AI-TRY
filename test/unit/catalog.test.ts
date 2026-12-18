@@ -1,6 +1,6 @@
 // 무료판 D8: 곡 받기 목록 → 받기 → 라이브러리에 같은 곡, 오프라인(메모리 저장소)에서 받은 곡 열림
 import { describe, it, expect } from 'vitest';
-import { CATALOG, catalogSongId, catalogToSong, filterCatalog, loadCatalogBody, receivedIds, type CatalogBody } from '../../src/catalog/index.ts';
+import { CATALOG, catalogSongId, catalogToSong, filterCatalog, loadCatalogBody, receiveCatalogSong, receivedIds, type CatalogBody } from '../../src/catalog/index.ts';
 import { songChordNames } from '../../src/ui/songbook.ts';
 import { getMeta, parseChordPro } from '../../src/music/index.ts';
 import { createMemoryStore } from '../../src/store/index.ts';
@@ -79,5 +79,27 @@ describe('받기 → 라이브러리', () => {
   it('다른 사이트에서 가져온 곡은 site가 catalog여도 라이선스가 private-use면 링크 불가', () => {
     expect(canLinkSong({ origin: { kind: 'import', site: 'catalog', license: 'private-use' } })).toBe(false);
     expect(canLinkSong({ origin: { kind: 'import', site: 'chordtool', license: 'public-domain' } })).toBe(false);
+  });
+});
+
+describe('receiveCatalogSong', () => {
+  const e = CATALOG.find((x) => x.id === 'santa-lucia')!;
+  it('처음 받으면 저장, 다시 받으면 내 보기 설정(조옮김)을 덮어쓰지 않음', async () => {
+    const store = createMemoryStore();
+    expect(await receiveCatalogSong(store, e, 1)).toBe('saved');
+    const s = (await store.getSong(catalogSongId(e.id)))!;
+    await store.putSong({ ...s, view: { transpose: 2, easy: true } });
+    expect(await receiveCatalogSong(store, e, 2)).toBe('kept');
+    expect((await store.getSong(catalogSongId(e.id)))!.view).toEqual({ transpose: 2, easy: true });
+  });
+  it('저장 실패는 화면 문구가 든 오류로 바꿔 알림', async () => {
+    const store = { getSong: async () => undefined, putSong: async () => { throw new DOMException('full', 'QuotaExceededError'); } };
+    await expect(receiveCatalogSong(store, e, 1, undefined, () => Object.assign(new Error('store'), { userText: '저장 공간 부족' })))
+      .rejects.toMatchObject({ userText: '저장 공간 부족' });
+  });
+  it('곡 파일 실패는 저장하지 않음', async () => {
+    const store = createMemoryStore();
+    await expect(receiveCatalogSong(store, e, 1, () => Promise.reject(new Error('offline')))).rejects.toThrow('offline');
+    expect(await store.listSongs()).toEqual([]);
   });
 });

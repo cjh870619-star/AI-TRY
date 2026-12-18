@@ -43,6 +43,8 @@ test('곡 받기: 목록 → 받기 → 라이브러리에 들어감 → 오프�
   expect(ext).toEqual([]);
 });
 
+test.describe('서비스 워커 없이', () => {
+test.use({ serviceWorkers: 'block' });
 test('곡 받기: 검색, 받는 데 실패하면 안내', async ({ page }) => {
   await skipOnboarding(page);
   await ready(page);
@@ -59,4 +61,29 @@ test('곡 받기: 검색, 받는 데 실패하면 안내', async ({ page }) => {
   await row.getByTestId('catalog-get').click();
   await expect(page.getByTestId('catalog-fail')).toContainText('받지 못했습니다');
   await expect(row).toHaveAttribute('data-received', 'no');
+});
+});
+
+test('곡 받기: 서비스 워커가 미리 받아 둔 곡 파일로 오프라인에서도 받기·열기', async ({ page, context }) => {
+  await skipOnboarding(page);
+  await ready(page);
+  await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  await ready(page);
+
+  await context.setOffline(true);
+  await page.reload();
+  await ready(page);
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('open-catalog').click();
+  const row = page.locator('[data-testid="catalog-row"][data-id="die-lore-ley"]');
+  await row.getByTestId('catalog-get').click();
+  await expect(row).toHaveAttribute('data-received', 'yes');
+  await row.getByTestId('catalog-open').click();
+  await expect(page.getByTestId('song-title')).toHaveText('Die Lore-Ley');
+  // 받기 화면에서 연 곡의 뒤로 = 곡 받기
+  await page.getByTestId('back').click();
+  await expect(page.getByTestId('catalog-screen')).toBeVisible();
+  await context.setOffline(false);
 });

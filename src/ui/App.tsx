@@ -13,7 +13,7 @@ import { WebMicSource } from '../audio/web-mic-source.ts';
 import { TabBar, type Tab } from './TabBar.tsx';
 import { LibraryScreen } from './LibraryScreen.tsx';
 import { CatalogScreen } from './CatalogScreen.tsx';
-import { catalogSongId, catalogToSong, loadCatalogBody } from '../catalog/index.ts';
+import { catalogSongId, receiveCatalogSong } from '../catalog/index.ts';
 import { SettingsScreen } from './SettingsScreen.tsx';
 import { SongScreen } from './SongScreen.tsx';
 import { ImportFailScreen, ImportPreview, ImportSheet, PasteScreen, ShortcutGuide } from './ImportScreens.tsx';
@@ -82,13 +82,13 @@ const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck', 'dril
 type Screen =
   | { kind: 'tab' }
   /** from = 'history'면 뒤로 → 연습 기록(재작업 하8), 'learn'이면 뒤로 → 배우기 길(6차) */
-  | { kind: 'song'; id: string; from?: 'history' | 'learn' }
+  | { kind: 'song'; id: string; from?: 'history' | 'learn' | 'catalog' }
   | { kind: 'paste' }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
   | { kind: 'calib'; back: Screen }
-  | { kind: 'practice'; id: string; from?: 'history' | 'learn' }
+  | { kind: 'practice'; id: string; from?: 'history' | 'learn' | 'catalog' }
   | { kind: 'record' }
   | { kind: 'licenses' }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -496,8 +496,8 @@ export function App() {
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
     body = <SongScreen song={openSong} settings={settings} credit={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.credit : undefined}
-      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : '라이브러리'}
-      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
+      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : from === 'catalog' ? '곡 받기' : '라이브러리'}
+      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : from === 'catalog' ? setScreen({ kind: 'catalog' }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
   } else if (screen.kind === 'chordRoot') {
@@ -556,18 +556,14 @@ export function App() {
     body = <CatalogScreen songs={imported}
       onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
       onReceive={async (e) => {
-        const body = await loadCatalogBody(e.id);
-        try {
-          const store = await getStore();
-          // 이미 받은 곡이면 덮어쓰지 않는다(조옮김 등 내 보기 설정 유지)
-          if (!(await store.getSong(catalogSongId(e.id)))) await store.putSong(catalogToSong(e, body, Date.now()));
-          await reloadSongs(store);
-        } catch (err) {
+        const store = await getStore();
+        await receiveCatalogSong(store, e, Date.now(), undefined, (err) => {
           const t = STORE_ERROR_TEXT[toStoreError(err).code];
-          throw Object.assign(new Error('store'), { userText: `${t.title}. ${t.body}` });
-        }
+          return Object.assign(new Error('store'), { userText: `${t.title}. ${t.body}` });
+        });
+        await reloadSongs(store);
       }}
-      onOpen={(e) => setScreen({ kind: 'song', id: catalogSongId(e.id) })} />;
+      onOpen={(e) => setScreen({ kind: 'song', id: catalogSongId(e.id), from: 'catalog' })} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {

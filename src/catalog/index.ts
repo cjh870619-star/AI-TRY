@@ -91,3 +91,24 @@ export function filterCatalog(list: readonly CatalogEntry[], q: string): Catalog
   if (!n) return [...list];
   return list.filter((e) => [e.title, e.koTitle ?? '', e.artist].some((t) => t.toLowerCase().includes(n)));
 }
+
+/**
+ * 받기: 곡 파일을 내려받아 저장소에 넣는다. 이미 받은 곡이면 덮어쓰지 않는다(조옮김 등 내 보기 설정 유지).
+ * 곡 파일 실패는 그대로 throw, 저장 실패는 onStoreError가 바꾼 오류를 throw.
+ */
+export async function receiveCatalogSong(
+  store: { getSong(id: string): Promise<Song | undefined>; putSong(s: Song): Promise<void> },
+  e: CatalogEntry,
+  now: number,
+  load: (id: string) => Promise<CatalogBody> = loadCatalogBody,
+  onStoreError: (err: unknown) => Error = (err) => (err instanceof Error ? err : new Error(String(err))),
+): Promise<'saved' | 'kept'> {
+  const body = await load(e.id);
+  try {
+    if (await store.getSong(catalogSongId(e.id))) return 'kept';
+    await store.putSong(catalogToSong(e, body, now));
+    return 'saved';
+  } catch (err) {
+    throw onStoreError(err);
+  }
+}
