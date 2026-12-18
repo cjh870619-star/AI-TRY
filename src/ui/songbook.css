@@ -77,3 +77,9 @@
 .song-link { margin-top: 8px; }
 .song-link .btn.small { margin-top: 0; }
 .song-link .foot-note { margin-top: 4px; }
+
+/* 곡 화면 처음 안내(대표 지적 12. 18.) */
+.howto { margin-top: 12px; }
+.howto .howto-steps { margin: 6px 0 10px; padding-left: 1.3em; line-height: 1.5; }
+.howto .howto-steps li { margin: 4px 0; display: list-item; }
+.howto .howto-steps .hs { font-weight: 700; margin-right: 6px; }

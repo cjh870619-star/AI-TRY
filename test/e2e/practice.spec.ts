@@ -79,6 +79,13 @@ test('연습 평가: 카운트인 → 실시간 판정 → 결과가 라벨과 �
   await expect(page.getByTestId('wake-notice')).toHaveCount(0);
   await expect(page.getByTestId('noisy')).toHaveCount(0); // 조용한 방(보정과 같은 잡음)에서 소음 경고 없음
   await expect(page.getByTestId('practice-result')).toBeVisible({ timeout: 30_000 });
+  // 대표 요청(12. 18.): 맨 위 글 요약, 마디별 상세는 접혀 있다가 펼치면 보임
+  await expect(page.getByTestId('res-feedback').locator('.fb-head')).not.toBeEmpty();
+  await expect(page.getByTestId('res-feedback').locator('.fb-points li').first()).toBeVisible();
+  await expect(page.getByTestId('res-bars')).toBeHidden();
+  await page.getByTestId('res-more').locator('summary').click();
+  await expect(page.getByTestId('res-bars')).toBeVisible();
+  if (process.env.SHOTS_DIR) await page.screenshot({ path: `${process.env.SHOTS_DIR}/practice-result.png`, fullPage: true });
 
   const got = await page.getByTestId('res-detail').locator('li').evaluateAll((els) => els.map((e) => ({
     beat: Number(e.getAttribute('data-beat')), off: e.getAttribute('data-offset'), chord: e.getAttribute('data-chord'), timing: e.getAttribute('data-timing'), muted: e.getAttribute('data-muted'), text: e.textContent,

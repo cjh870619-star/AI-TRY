@@ -532,7 +532,7 @@ export function App() {
       // 튜닝 설정 의심 안내의 [설정 바꾸기]: 기존 설정 저장 경로 + 누름 안에서 새 AudioContext로 확인 화면을 다시 연다
       onTuning={(t) => { changeSettings({ ...settings, tuning: t }); setScreen({ ...cur, ctx: newAudioContext() }); }} />;
   } else if (screen.kind === 'practice' && openSong) {
-    body = <PracticeScreen song={openSong} settings={settings} calibration={calibration}
+    body = <PracticeScreen song={openSong} settings={settings} calibration={calibration} history={allSessions}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
       onSave={(ps) => guard(async (st) => { await st.putSession(ps); setAllSessions(await st.listSessions()); })}
