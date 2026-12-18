@@ -12,7 +12,7 @@ export function consentAllowed(): boolean {
 export const CONSENT_SEND = '보내기';
 export const CONSENT_NO = '보내지 않기';
 /** 보관 기간(대표 확인 전 자리표시: 남아 있으면 배포가 멈춘다) */
-export const CONSENT_RETENTION = '[대표 확인 — 예: 앱 운영을 마칠 때까지]';
+export const CONSENT_RETENTION = '앱 운영을 마칠 때까지';
 
 export function AnalyticsConsent({ onChoose, onClose, onMore }: { onChoose: (c: 'on' | 'off') => void; onClose: () => void; onMore: () => void }) {
   return (
