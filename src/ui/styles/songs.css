@@ -232,3 +232,4 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .res-share-text { white-space: pre-wrap; font: inherit; line-height: 1.5; margin: 8px 0 10px; padding: 12px; border-radius: 10px; background: var(--c-bg); box-shadow: var(--card-edge); }
 .res-share-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--fs-body, 17px); }
 .res-share-chk input { width: 22px; height: 22px; accent-color: var(--c-accent, currentColor); }
+.hist-finished summary { min-height: 44px; }

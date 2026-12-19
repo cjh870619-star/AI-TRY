@@ -94,6 +94,12 @@ test('⑦ 공연 일정: 넣기(이름·날짜·준비곡) → 라이브러리 �
   await expect(page.getByTestId('stage-card')).toContainText('무대 잘 마치셨어요');
   await page.getByTestId('stage-card-close').click();
   await expect(page.getByTestId('stage-card')).toHaveCount(0);
+  // 한 번만: 다시 열어도 안 보임(닫지 않았어도 본 것으로 저장됨)
+  await page.reload();
+  await ready(page);
+  await page.getByTestId('tab-library').click();
+  await expect(page.getByTestId('library-screen')).toBeVisible();
+  await expect(page.getByTestId('stage-card')).toHaveCount(0);
 });
 
 test('⑦ 수업 묶음에 공연 날짜를 넣어 보내면, 받은 기기에 공연 일정이 생김', async ({ page, browser }) => {

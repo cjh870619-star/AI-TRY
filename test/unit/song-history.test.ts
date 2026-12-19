@@ -1,11 +1,12 @@
 // 리텐션 1차 ③⑤: 같은 곡 지난 기록 기준(전환·구간·따라 치기 제외)
 import { describe, it, expect } from 'vitest';
-import { finishedSongs, isFirstFinish, previousOf, songRecordOf } from '../../src/practice/song-history.ts';
+import { comparableSummary, finishedSongs, isFirstFinish, previousOf, songRecordOf } from '../../src/practice/song-history.ts';
 import { songRecord } from '../../src/practice/range.ts';
 import type { PracticeSession } from '../../src/store/types.ts';
 
 const s = (id: string, at: number, extra: Partial<PracticeSession> = {}, cr = 0.5): PracticeSession => ({
-  id, songId: 'a', startedAt: at, bpm: 80, calibrationId: 'c', tuning: 'standard', events: [],
+  id, songId: 'a', startedAt: at, bpm: 80, calibrationId: 'c', tuning: 'standard',
+  events: [{ bar: 0, beat: 0, expected: 'C', chord: 'match', chordScore: 1, strings: [], stringConf: [], onsetOffsetMs: 0, timing: 'ok' }],
   summary: { chordMatchRate: cr, timingOkRate: 0.7, mutedByString: [0, 0, 0, 0] }, ...extra,
 });
 const list = [
@@ -40,5 +41,19 @@ describe('끝까지 쳐 본 곡(⑥)', () => {
     expect(songRecord(s('a', 1), 30, null, true).completed).toBe(true);
     expect(songRecord(s('a', 1), 30, [1, 2], true).completed).toBeUndefined();
     expect(songRecord(s('a', 1), 30, null, false).completed).toBeUndefined();
+  });
+});
+
+describe('검토 중1: 박자만 판정한 기록과 코드 비교 안 함', () => {
+  const ev = (chord: 'match' | 'mismatch' | 'uncertain') => ({ bar: 0, beat: 0, expected: 'C', chord, chordScore: 1, strings: [], stringConf: [], onsetOffsetMs: 0, timing: 'ok' as const });
+  const fast = s('fast', 100, { events: [ev('uncertain')] }, 0);
+  const slow = s('slow', 50, { events: [ev('match')] }, 0.6);
+  it('직전이 박자만 판정이면 코드 비교값은 NaN(비교 안 함)', () => {
+    expect(Number.isNaN(comparableSummary(fast)!.chordMatchRate)).toBe(true);
+    expect(comparableSummary(slow)!.chordMatchRate).toBe(0.6);
+  });
+  it('가장 좋았던 코드 기록 후보에서도 뺌(코드 0% 방지)', () => {
+    expect(songRecordOf([fast, slow], 'a', 300)).toEqual({ nth: 3, best: { label: '코드', pct: 60, at: 50 } });
+    expect(songRecordOf([fast], 'a', 300).best).toBeNull();
   });
 });

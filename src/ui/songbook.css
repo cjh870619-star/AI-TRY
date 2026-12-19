@@ -128,3 +128,4 @@
 .lesson-event summary { cursor: pointer; font-weight: var(--fw-semibold); display: flex; justify-content: space-between; align-items: baseline; }
 .lesson-event summary small { font-weight: normal; color: var(--c-ink-2); font-size: var(--fs-small); }
 .lesson-event-line { margin: 0 0 10px; font-weight: var(--fw-semibold); }
+.lesson-event summary { min-height: 44px; align-items: center; }

@@ -95,7 +95,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
             <small>총 {durationLabel(week.sec)}</small>
           </div>
         </div>
-        {total.days ? <p class="hist-total" data-testid="history-total">우쿨렐레와 함께한 날 총 <b class="num">{total.days}일</b> · {total.since}부터</p> : null}
+        {total.days > 0 && streak > 0 ? <p class="hist-total" data-testid="history-total">우쿨렐레와 함께한 날 총 <b class="num">{total.days}일</b> · {total.since}부터</p> : null}
 
         <details class="sec-card hist-finished" data-testid="history-finished">
           <summary>끝까지 쳐 본 곡 <b class="num">{finished.length}곡</b></summary>

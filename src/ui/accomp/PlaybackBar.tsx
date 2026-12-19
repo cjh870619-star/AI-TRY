@@ -105,14 +105,17 @@ export function PlaybackBar(props: PlaybackBarProps) {
   const minSec = (globalThis as unknown as { __ukeE2E?: { playAlongMinSec?: number } }).__ukeE2E?.playAlongMinSec ?? PLAY_ALONG_MIN_SEC;
   const offer = !!props.onPlayAlong && snap.status !== 'playing' && played >= minSec && played > recorded;
   useEffect(() => { if (offer && !offered.current) { offered.current = true; track('play-along-offer'); } }, [offer]);
+  const busy = useRef(false);
   const recordPlay = async () => {
+    if (busy.current) return; // 두 번 눌러도 한 번만 저장·집계
+    busy.current = true;
     const t = playT.current;
     const sec = Math.floor(t.acc);
     try {
       await props.onPlayAlong!({ id: t.id, startedAt: t.firstAt ?? Date.now(), sec, bpm: snap.bpm });
       if (!recorded) track('play-along-done');
       setRecorded(sec); setRecErr(false);
-    } catch { setRecErr(true); }
+    } catch { setRecErr(true); } finally { busy.current = false; }
   };
 
   const playing = snap.status === 'playing';

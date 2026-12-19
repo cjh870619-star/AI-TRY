@@ -21,9 +21,9 @@ import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
 import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, type RestoreContext } from '../store/backup.ts';
 import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practice/practice-goal.ts';
-import { normalizeStages, STAGE_KEY, stageIdForLesson, upsertStage, type StageEvent } from '../stage/stage.ts';
+import { dateDay, normalizeStages, STAGE_KEY, stageIdForLesson, upsertStage, type StageEvent } from '../stage/stage.ts';
 import { StageCard, StageScreen } from './StageScreen.tsx';
-import { isReturnAfter7d, localClock } from './history-model.ts';
+import { isReturnAfter7d, localClock, mondayOf, weekStreak } from './history-model.ts';
 import type { PlayAlongRecord } from './accomp/PlaybackBar.tsx';
 import { LessonScreen, type LessonSong } from './LessonScreen.tsx';
 import { TipsScreen } from './TipsScreen.tsx';
@@ -487,6 +487,24 @@ export function App() {
     void guard((s) => s.setSetting(KNOWN_CHORDS_KEY, next));
   }
 
+  /** 리텐션 1차 측정: 새 기록 저장 때 — 7일 이상 쉬었다 돌아옴, 다가오는 공연 준비곡 연습(⑦) */
+  function noteNewSession(ps: PracticeSession) {
+    const list = allSessions ?? [];
+    if (list.some((x) => x.id === ps.id)) return;
+    if (isReturnAfter7d(list, ps)) track('return-after-7d');
+    const today = localClock().day(Date.now());
+    if (stages.some((e) => dateDay(e.date) >= today && e.songIds.includes(ps.songId))) track('stage-practice');
+  }
+
+  // 리텐션 1차 ①: 주 연속 2주 이상인 사람이 그 주 처음 열 때 한 번
+  useEffect(() => {
+    if (!allSessions?.length) return;
+    if (weekStreak(allSessions, Date.now(), localClock()) < 2) return;
+    const wk = String(mondayOf(localClock().day(Date.now())));
+    try { if (localStorage.getItem('uke.streakWeekSent') === wk) return; localStorage.setItem('uke.streakWeekSent', wk); } catch { return; }
+    track('streak-week-2p');
+  }, [allSessions]);
+
   /** 리텐션 1차 ⑤: 반주 따라 치기 기록(사용자가 [기록하기]를 누를 때만). 실패하면 던져서 반주 바가 다시 누르게 안내 */
   const savePlayAlong = (song: Song) => async (r: PlayAlongRecord) => {
     const ps: PracticeSession = {
@@ -495,7 +513,7 @@ export function App() {
     };
     try {
       const st = await getStore();
-      if (isReturnAfter7d(allSessions ?? [], ps)) track('return-after-7d');
+      noteNewSession(ps);
       await st.putSession(ps);
       setAllSessions(await st.listSessions());
       setStoreError(null);
@@ -716,7 +734,7 @@ export function App() {
       lessonTitle={lessons.find((l) => !l.mine && l.songIds.includes(openSong.id))?.title ?? null}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
-      onSave={(ps) => guard(async (st) => { if (isReturnAfter7d(allSessions ?? [], ps)) track('return-after-7d'); await st.putSession(ps); setAllSessions(await st.listSessions()); })}
+      onSave={(ps) => guard(async (st) => { noteNewSession(ps); await st.putSession(ps); setAllSessions(await st.listSessions()); })}
       onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }}
       resultExtra={<>
         {goal ? <p class="goal-line" data-testid="result-goal">{goalView(allSessions ?? [], goal, Date.now(), localClock()).text}</p> : null}
@@ -812,7 +830,7 @@ export function App() {
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
             banner={<>{storeBanner}{lessonBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}<StageCard stages={stages} sessions={allSessions ?? []} songs={stageSongs} onOpen={() => setScreen({ kind: 'stage' })}
-              onCloseDone={(id) => saveStages(stages.map((x) => (x.id === id ? { ...x, doneSeen: true } : x)))} />{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
+              onSeenDone={(id) => saveStages(stages.map((x) => (x.id === id ? { ...x, doneSeen: true } : x)))} />{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
             known={known} onHistory={openHistory} onCatalog={() => setScreen({ kind: 'catalog' })}
             onLessons={() => setScreen({ kind: 'lesson' })}
             onTips={() => { setScreen({ kind: 'tips' }); track('tips-open'); }}

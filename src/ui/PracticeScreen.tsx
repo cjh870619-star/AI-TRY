@@ -12,7 +12,7 @@ import { TIMING_TOL_MS } from '../dsp/eval/timing.ts';
 import { parseChordPro, bestShape } from '../music/index.ts';
 import { karaokeView, type KaraokeLine, type KaraokeView } from '../practice/karaoke.ts';
 import { practiceFeedback } from '../practice/feedback.ts';
-import { isFirstFinish, previousOf, songRecordOf } from '../practice/song-history.ts';
+import { comparableSummary, isFirstFinish, previousOf, songRecordOf } from '../practice/song-history.ts';
 import { normalizeShareOpts, RESULT_SHARE_OPTS_KEY, resultShareText, shareText, type ResultShareInput, type ResultShareOpts } from '../practice/result-share.ts';
 import type { TimeSig } from '../accomp/patterns.ts';
 import { PracticeRunner } from '../practice/runner.ts';
@@ -507,11 +507,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   if (phase === 'result' || phase === 'paused') {
     const s = summarizeJudgments(all);
     const bars = barVerdicts(all, plan.barCount);
-    const prev = previousOf(history, song.id, startedAt.current);
+    // 검토 중2: 구간 연습 결과는 곡 전체 기록과 비교하지 않는다(몇 번째·좋아진 점도 넘기지 않음)
+    const prev = rp ? undefined : previousOf(history, song.id, startedAt.current);
     const tOnly = timingOnlyAt(runBpm);
     const rec = songRecordOf(history, song.id, startedAt.current, tOnly);
-    const fb = practiceFeedback(all, { display: displayChord, timingOnly: tOnly, previous: prev?.summary,
-      record: { nth: rec.nth, best: rec.best ? { label: rec.best.label, pct: rec.best.pct, date: shortDate(rec.best.at) } : null } });
+    const fb = practiceFeedback(all, { display: displayChord, timingOnly: tOnly, previous: comparableSummary(prev),
+      record: rp ? undefined : { nth: rec.nth, best: rec.best ? { label: rec.best.label, pct: rec.best.pct, date: shortDate(rec.best.at) } : null } });
     return (
       <div class="screen" data-testid="practice-result" data-saved={saved ? '1' : '0'} data-cal={calUsed.current}>
         <header class="appbar">
@@ -526,7 +527,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             </Banner>
           ) : null}
           <h1 class="song-title">연습 결과</h1>
-          {firstFinish ? <p class="res-finish" data-testid="res-first-finish">🌺 '{song.title}' 처음으로 끝까지 쳤습니다. '끝까지 쳐 본 곡'에 넣었습니다.</p> : null}
+          {firstFinish ? <p class="res-finish" data-testid="res-first-finish">🌺 '{song.title}'{eulReul(song.title)} 처음으로 끝까지 쳤습니다. '끝까지 쳐 본 곡'에 넣었습니다.</p> : null}
           {(() => {
             return (
               <section class={`res-feedback tone-${fb.tone}`} data-testid="res-feedback" data-tone={fb.tone}>
@@ -722,6 +723,12 @@ function ResultShare({ input }: { input: ResultShareInput }) {
       <p class="foot-note">받는 사람은 휴대폰 공유 창에서 고릅니다. 녹음과 이름은 보내지 않습니다.</p>
     </section>
   );
+}
+
+/** 제목 뒤 조사: 받침 있는 한글로 끝나면 '을', 그 밖(받침 없음·영문 등)은 '를' */
+function eulReul(t: string): string {
+  const c = t.trim().charCodeAt(t.trim().length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를';
 }
 
 /** '12. 3.' (기기 현지 날짜) */

@@ -83,7 +83,7 @@ test('연습 평가: 카운트인 → 실시간 판정 → 결과가 라벨과 �
   await expect(page.getByTestId('res-feedback').locator('.fb-head')).not.toBeEmpty();
   await expect(page.getByTestId('res-feedback').locator('.fb-points li').first()).toBeVisible();
   // 리텐션 1차 ⑥: 코드 93%로 끝까지 → 첫 완주 한 줄
-  await expect(page.getByTestId('res-first-finish')).toContainText("'가짜 연습곡' 처음으로 끝까지 쳤습니다");
+  await expect(page.getByTestId('res-first-finish')).toContainText("'가짜 연습곡'을 처음으로 끝까지 쳤습니다");
   await expect(page.getByTestId('res-bars')).toBeHidden();
   await page.getByTestId('res-more').locator('summary').click();
   await expect(page.getByTestId('res-bars')).toBeVisible();

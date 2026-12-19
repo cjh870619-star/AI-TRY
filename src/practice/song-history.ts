@@ -15,6 +15,17 @@ export function previousOf(list: readonly PracticeSession[] | null | undefined, 
   return best;
 }
 
+/** 코드 판정(맞음·틀림)이 한 번이라도 있었던 기록인지. 빠르기가 빨라 박자만 판정한 기록은 코드 0%로 저장되므로 코드 비교에서 뺀다 */
+export function chordJudged(x: PracticeSession): boolean {
+  return Array.isArray(x.events) && x.events.some((e) => e.chord === 'match' || e.chord === 'mismatch');
+}
+
+/** 결과 비교에 넘길 직전 기록 값: 코드 판정이 없던 기록이면 코드는 비교하지 않음(NaN) */
+export function comparableSummary(prev: PracticeSession | undefined): { chordMatchRate: number; timingOkRate: number } | undefined {
+  if (!prev?.summary) return undefined;
+  return { chordMatchRate: chordJudged(prev) ? prev.summary.chordMatchRate : NaN, timingOkRate: prev.summary.timingOkRate };
+}
+
 export interface SongRecord {
   /** 이번 연습이 이 곡 몇 번째인지(이번 포함) */
   nth: number;
@@ -28,6 +39,7 @@ export function songRecordOf(list: readonly PracticeSession[] | null | undefined
   for (const x of list ?? []) {
     if (!comparable(x, songId, before)) continue;
     n++;
+    if (!timingOnly && !chordJudged(x)) continue;
     const r = timingOnly ? x.summary?.timingOkRate : x.summary?.chordMatchRate;
     if (typeof r !== 'number' || !Number.isFinite(r)) continue;
     const pct = Math.round(r * 100);

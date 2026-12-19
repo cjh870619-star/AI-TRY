@@ -9,12 +9,15 @@ import { Icon } from './Icons.tsx';
 import { localClock, type Clock } from './history-model.ts';
 import { track } from '../analytics/index.ts';
 import {
-  cleanStageTitle, dateDay, dateLabel, isDate, leftText, newStageId, practicedThisWeek, stageCard, upsertStage,
+  cleanStageTitle, dateDay, dateLabel, isDate, leftText, newStageId, practicedThisWeek, stageCard, upsertStage, type StageCardView,
   STAGE_SONGS_MAX, STAGE_TITLE_MAX, type StageEvent,
 } from '../stage/stage.ts';
 import './styles/stage.css';
 
 export interface StageSong { id: string; title: string }
+
+/** 오늘 'YYYY-MM-DD'(기기 현지 날짜) */
+function todayStr(): string { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 
 type Mode = { kind: 'list' } | { kind: 'edit'; id?: string };
 
@@ -124,12 +127,13 @@ function StageEditor({ ev, songs, onCancel, onDone }: { ev?: StageEvent; songs: 
       <div class="body">
         <label class="field">
           <span class="lbl">공연 이름</span>
-          <input type="text" maxLength={STAGE_TITLE_MAX} placeholder="예: 복지관 발표회" value={name} data-testid="stage-name" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+          <input type="text" maxLength={STAGE_TITLE_MAX} placeholder="예: 송년 발표회" value={name} data-testid="stage-name" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
         </label>
         <label class="field">
           <span class="lbl">날짜</span>
-          <input type="date" value={date} data-testid="stage-date" onInput={(e) => setDate((e.target as HTMLInputElement).value)} />
+          <input type="date" value={date} min={ev ? undefined : todayStr()} data-testid="stage-date" onInput={(e) => setDate((e.target as HTMLInputElement).value)} />
         </label>
+        <p class="foot-note">장소나 사람 이름은 넣지 않아도 됩니다.</p>
         <p class="known-hint">준비곡을 고르세요(최대 {STAGE_SONGS_MAX}곡, 고르지 않아도 됩니다).</p>
         <label class="search">
           <Icon id="i-search" />
@@ -160,26 +164,31 @@ function StageEditor({ ev, songs, onCancel, onDone }: { ev?: StageEvent; songs: 
   );
 }
 
-const doneTracked = new Set<string>();
-
 /** 라이브러리 맨 위 카드: 가장 가까운 공연(날짜·준비곡·이번 주 연습 횟수) 또는 공연 뒤 '잘 마치셨어요' 한 번 */
-export function StageCard({ stages, sessions, songs, onOpen, onCloseDone, clock, now }: {
+export function StageCard({ stages, sessions, songs, onOpen, onSeenDone, clock, now }: {
   stages: StageEvent[]; sessions: readonly PracticeSession[]; songs: StageSong[];
-  onOpen: () => void; onCloseDone: (id: string) => void; clock?: Clock; now?: number;
+  onOpen: () => void;
+  /** 검토 중4: '잘 마치셨어요'는 한 번만. 보인 순간 본 것으로 저장(이번 화면에서는 [닫기] 전까지 남김) */
+  onSeenDone: (id: string) => void;
+  clock?: Clock; now?: number;
 }) {
   const ck = clock ?? localClock();
   const v = stageCard(stages, sessions, now ?? Date.now(), ck);
-  useEffect(() => { if (v?.kind === 'done' && !doneTracked.has(v.ev.id)) { doneTracked.add(v.ev.id); track('stage-done'); } }, [v?.kind, v?.ev.id]);
-  if (!v) return null;
-  if (v.kind === 'done') {
+  const [shownDone, setShownDone] = useState<Extract<StageCardView, { kind: 'done' }> | null>(null);
+  const [closed, setClosed] = useState(false);
+  useEffect(() => {
+    if (v?.kind === 'done' && shownDone?.ev.id !== v.ev.id) { setShownDone(v); setClosed(false); track('stage-done'); onSeenDone(v.ev.id); }
+  }, [v?.kind, v?.ev.id]);
+  if (shownDone && !closed) {
     return (
       <section class="stage-card done" data-testid="stage-card" data-kind="done">
-        <p class="stage-card-main">🌺 무대 잘 마치셨어요.{v.prepDays ? ` 준비하며 연습한 날 ${v.prepDays}일.` : ''}</p>
-        <p class="stage-card-sub">{dateLabel(v.ev.date)} {v.ev.title}</p>
-        <button type="button" class="btn small" data-testid="stage-card-close" onClick={() => onCloseDone(v.ev.id)}>닫기</button>
+        <p class="stage-card-main">🌺 무대 잘 마치셨어요.{shownDone.prepDays ? ` 준비하며 연습한 날 ${shownDone.prepDays}일.` : ''}</p>
+        <p class="stage-card-sub">{dateLabel(shownDone.ev.date)} {shownDone.ev.title}</p>
+        <button type="button" class="btn small" data-testid="stage-card-close" onClick={() => setClosed(true)}>닫기</button>
       </section>
     );
   }
+  if (!v || v.kind === 'done') return null;
   const titles = v.ev.songIds.map((id) => songs.find((s) => s.id === id)?.title).filter(Boolean) as string[];
   return (
     <button type="button" class="stage-card" data-testid="stage-card" data-kind="next" onClick={onOpen}>

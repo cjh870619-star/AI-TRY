@@ -139,7 +139,7 @@ function LessonEditor({ songs, onCancel, onDone }: { songs: LessonSong[]; onCanc
           </label>
           <label class="field">
             <span class="lbl">공연 이름</span>
-            <input type="text" maxLength={STAGE_TITLE_MAX} placeholder="예: 복지관 발표회" value={evName} data-testid="lesson-event-name" onInput={(e) => setEvName((e.target as HTMLInputElement).value)} />
+            <input type="text" maxLength={STAGE_TITLE_MAX} placeholder="예: 송년 발표회" value={evName} data-testid="lesson-event-name" onInput={(e) => setEvName((e.target as HTMLInputElement).value)} />
           </label>
           <p class="foot-note">날짜를 넣으면 링크를 받은 분의 앱에 공연 일정이 함께 생깁니다. 장소나 사람 이름은 넣지 마세요.</p>
         </details>
