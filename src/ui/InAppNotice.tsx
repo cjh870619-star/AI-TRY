@@ -2,13 +2,20 @@
 import { useState } from 'preact/hooks';
 import { currentPlatform, inAppBrowser, inAppText, openOutsideUrl } from './device.ts';
 
+/** 앱이 처음 열린 주소(가져오기 링크는 해석 전에 해시가 지워지므로 미리 잡아 둔다, R12) */
+const START_HREF = typeof location === 'undefined' ? '' : location.href;
+/** 바깥 브라우저로 넘길 주소: 처음 주소에 #lesson=·#import= 링크가 있었으면 그 주소 */
+export function outsideHref(start: string, now: string): string {
+  return /#(lesson|import|importraw)=/.test(start) ? start : now;
+}
+
 export function InAppNotice() {
   const [closed, setClosed] = useState(false);
   const app = typeof navigator === 'undefined' ? null : inAppBrowser(navigator.userAgent);
   if (!app || closed) return null;
   const os = currentPlatform().os;
   const t = inAppText(app, os);
-  const out = t.button ? openOutsideUrl(app, location.href, os) : null;
+  const out = t.button ? openOutsideUrl(app, outsideHref(START_HREF, location.href), os) : null;
   return (
     <div class="inapp-wrap">
       <section class="inapp" role="note" data-testid="inapp-notice">

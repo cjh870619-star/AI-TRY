@@ -115,3 +115,32 @@ test('R11 받은 링크 붙여 넣기: 수업 묶음 링크를 붙여 넣으면 
   await expect(p2.getByText('목요반').first()).toBeVisible();
   await ctx2.close();
 });
+
+test('R12 카카오톡 안에서 수업 묶음 링크를 열면 묶음이 보이고, "사파리/크롬에서 열기"가 같은 묶음 주소를 넘긴다', async ({ page, browser }) => {
+  await page.goto('./');
+  await skipOnboarding(page);
+  await ready(page);
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('open-lessons').click();
+  await page.getByTestId('lesson-new').click();
+  await page.getByTestId('lesson-name').fill('금요반');
+  await page.getByTestId('lesson-pick').first().click();
+  await page.getByTestId('lesson-save').click();
+  await page.evaluate(() => {
+    const w = window as unknown as { __links: string[] };
+    w.__links = [];
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { url: string }) => { w.__links.push(d.url); } });
+  });
+  await page.getByTestId('lesson-send').click();
+  const link = await page.evaluate(() => (window as unknown as { __links: string[] }).__links[0]!);
+  const ctx2 = await browser.newContext({ viewport: { width: 375, height: 812 },
+    userAgent: 'Mozilla/5.0 (Linux; Android 14; SM-S921N Build/UP1A; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0.0.0 Mobile Safari/537.36 KAKAOTALK/10.4.5' });
+  const p2 = await ctx2.newPage();
+  await p2.goto(link);
+  await expect(p2.getByText('금요반').first()).toBeVisible();
+  const hash = '#' + link.split('#')[1];
+  expect(await p2.evaluate(() => location.hash)).toBe(hash);
+  const href = await p2.getByTestId('inapp-open').getAttribute('href');
+  expect(decodeURIComponent(href!.replace('kakaotalk://web/openExternal?url=', ''))).toBe(link);
+  await ctx2.close();
+});

@@ -56,3 +56,12 @@ describe('이 앱에 대해(R7)', () => {
     expect(html).not.toMatch(/장재훈|cjh870619-star\/AI-TRY/);
   });
 });
+
+describe('R12 바깥 브라우저로 넘길 주소', () => {
+  it('처음 주소에 수업 묶음·곡 링크가 있었으면 그 주소를 넘긴다', async () => {
+    const { outsideHref } = await import('../../src/ui/InAppNotice.tsx');
+    expect(outsideHref('https://a.example/W/#lesson=abc', 'https://a.example/W/')).toBe('https://a.example/W/#lesson=abc');
+    expect(outsideHref('https://a.example/W/#import=xyz', 'https://a.example/W/')).toBe('https://a.example/W/#import=xyz');
+    expect(outsideHref('https://a.example/W/', 'https://a.example/W/?x')).toBe('https://a.example/W/?x');
+  });
+});

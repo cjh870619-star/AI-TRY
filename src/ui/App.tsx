@@ -66,6 +66,7 @@ import { OnboardingBar, OnboardingOffer, type BarMode } from './onboarding/Onboa
 import { FirstRunNotice } from './FirstRunNotice.tsx';
 import { InAppNotice } from './InAppNotice.tsx';
 import { deviceHint, FIRST_RUN_NOTICE_KEY, isNoticeDismissed } from './first-run-notice.ts';
+import { inAppBrowser } from './device.ts';
 import {
   ONBOARDING_KEY, FIRST_SONG_ID, addInTune, extraPlayedFrom, guideMatches, nextGuide, normalizeOnboarding, onboardingRecord, startDecision,
   tuningChange, finishOnPlay, skipState, markStartedOnSettings,
@@ -379,7 +380,9 @@ export function App() {
   /** 추천안 1차: 수업 묶음 링크(#lesson=). 해시를 지우고, 없는 곡 받기 곡은 앱 안 파일에서 받아 넣고, 묶음을 저장해 보여 준다 */
   async function openLessonHash() {
     const h = location.hash;
-    try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* 무시 */ }
+    // R12(12. 19. 홍보 검수): 카카오톡 등 앱 안 브라우저에서는 주소의 #lesson=을 남긴다.
+    // 지우면 '사파리/크롬에서 열기'나 카톡 메뉴의 '다른 브라우저로 열기'가 묶음 없는 주소를 넘긴다(같은 묶음은 다시 열어도 하나로 합쳐짐)
+    if (!inAppBrowser(navigator.userAgent)) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* 무시 */ } }
     // 연습 중이면 끝난 뒤 연다
     if (BUSY_SCREENS.has(screenRef.current.kind)) { pendingLesson.current = h; return; }
     await openLesson(h);
