@@ -31,8 +31,14 @@ export interface PracticeSession {
   id: string;
   /** 곡 연습: 곡 id / 코드 전환 연습: 'drill:<코드1>|<코드2>' */
   songId: string;
-  /** 없으면 'song'(이전 기록). 'drill' = 코드 전환 연습(4차) */
-  kind?: 'song' | 'drill';
+  /**
+   * 없으면 'song'(이전 기록). 'drill' = 코드 전환 연습(4차).
+   * 'play' = 반주 따라 치기(리텐션 1차 ⑤): 사용자가 [기록하기]를 누른 것만. 판정 없음(events 빈 배열, summary 0 값).
+   * 시간·연속·함께한 날에는 들어가고, 지난번 비교·배우기 길·끝까지 쳐 본 곡에서는 뺀다.
+   */
+  kind?: 'song' | 'drill' | 'play';
+  /** 리텐션 1차 ⑥: 곡 연습이 끝까지 가서 멈춘 경우만 true([그만]·화면 꺼짐은 없음). 이 기능 이전 기록은 없음 */
+  completed?: boolean;
   /** 실제 연습 시간(초). 4차 이전 기록은 없음 → 박 수·BPM으로 추정 */
   durationSec?: number;
   /** 구간 반복 연습이면 [시작 마디, 끝 마디](포함) */

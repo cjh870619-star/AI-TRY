@@ -12,6 +12,7 @@ import { TIMING_TOL_MS } from '../dsp/eval/timing.ts';
 import { parseChordPro, bestShape } from '../music/index.ts';
 import { karaokeView, type KaraokeLine, type KaraokeView } from '../practice/karaoke.ts';
 import { practiceFeedback } from '../practice/feedback.ts';
+import { previousOf, songRecordOf } from '../practice/song-history.ts';
 import type { TimeSig } from '../accomp/patterns.ts';
 import { PracticeRunner } from '../practice/runner.ts';
 import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict, type PracticePlan } from '../practice/model.ts';
@@ -509,7 +510,10 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           <h1 class="song-title">연습 결과</h1>
           {(() => {
             const prev = previousOf(history, song.id, startedAt.current);
-            const fb = practiceFeedback(all, { display: displayChord, timingOnly: timingOnlyAt(runBpm), previous: prev?.summary });
+            const tOnly = timingOnlyAt(runBpm);
+            const rec = songRecordOf(history, song.id, startedAt.current, tOnly);
+            const fb = practiceFeedback(all, { display: displayChord, timingOnly: tOnly, previous: prev?.summary,
+              record: { nth: rec.nth, best: rec.best ? { label: rec.best.label, pct: rec.best.pct, date: shortDate(rec.best.at) } : null } });
             return (
               <section class={`res-feedback tone-${fb.tone}`} data-testid="res-feedback" data-tone={fb.tone}>
                 <p class="fb-head">{fb.headline}</p>
@@ -637,16 +641,6 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   );
 }
 
-/** 같은 곡의 직전 연습(이번 연습보다 먼저 시작한 것 중 가장 최근, 구간 연습·전환 연습 제외) */
-function previousOf(list: readonly PracticeSession[] | null | undefined, songId: string, before: number): PracticeSession | undefined {
-  let best: PracticeSession | undefined;
-  for (const x of list ?? []) {
-    if (x.songId !== songId || x.kind === 'drill' || x.range || x.startedAt >= before) continue;
-    if (!best || x.startedAt > best.startedAt) best = x;
-  }
-  return best;
-}
-
 /**
  * 노래방식 가사: 지금 줄(지금 칠 코드 칸 강조) + 다음 줄. 대표 요청 12. 18.
  * 다음 줄이 한 마디 안으로 다가오면 다음 줄을 진하게 하고 '곧 다음 줄' 표시(노래방의 다음 소절 예고처럼).
@@ -670,6 +664,9 @@ function Karaoke({ view, beatsPerBar = 4 }: { view: KaraokeView; beatsPerBar?: n
     </div>
   );
 }
+
+/** '12. 3.' (기기 현지 날짜) */
+function shortDate(ts: number): string { const d = new Date(ts); return `${d.getMonth() + 1}. ${d.getDate()}.`; }
 
 function errTxt(ms: number | undefined): string {
   return ms != null && Number.isFinite(ms) ? ` (예상 오차 ±${Math.round(ms)}ms)` : '';

@@ -30,14 +30,15 @@ describe('연습 기록 화면', () => {
     const d = doc(h(HistoryScreen, { sessions: null, songs: [], clock: SEOUL, now: 0, onBack: noop, onOpenSong: noop, onDelete: anoop }));
     expect(d.querySelector('[data-testid="history-loading"]')).not.toBeNull();
   });
-  it('연속일·이번 주·7일 막대·목록·추정 안내', () => {
+  it('주 연속·함께한 날·이번 주·7일 막대·목록·추정 안내', () => {
     const ev = (c: 'match' | 'mismatch') => ({ bar: 0, beat: 0, expected: 'F', chord: c, chordScore: 1, strings: ['ok', 'ok', 'ok', 'ok'] as ('ok')[], stringConf: [1, 1, 1, 1], onsetOffsetMs: 0, timing: 'ok' as const });
     const sessions: PracticeSession[] = [
       { id: 'a', songId: 's1', startedAt: kst(2026, 12, 7, 9), bpm: 60, calibrationId: 'c', tuning: 'standard', events: [ev('match'), ev('mismatch'), ev('mismatch'), ev('mismatch'), ev('match')], summary: { chordMatchRate: 0.4, timingOkRate: 1, mutedByString: [0, 2, 0, 0] } },
       { id: 'b', songId: 'drill:C|Am', kind: 'drill', durationSec: 120, startedAt: kst(2026, 12, 6, 9), bpm: 60, calibrationId: 'c', tuning: 'standard', events: [], summary: { chordMatchRate: 0, timingOkRate: 0, mutedByString: [0, 0, 0, 0] } },
     ];
     const d = doc(h(HistoryScreen, { sessions, songs: [song('s1', '아리랑', '[C]a')], clock: SEOUL, now: kst(2026, 12, 7, 20), onBack: noop, onOpenSong: noop, onOpenDrill: noop, onDelete: anoop }));
-    expect(d.querySelector('[data-testid="history-streak"]')!.textContent).toContain('2일');
+    expect(d.querySelector('[data-testid="history-streak"]')!.textContent).toContain('2주째'); // 12. 6.(일) 지난주, 12. 7.(월) 이번 주
+    expect(d.querySelector('[data-testid="history-total"]')!.textContent).toBe('우쿨렐레와 함께한 날 총 2일 · 2026. 12. 6.부터');
     expect(d.querySelector('[data-testid="history-week"]')!.textContent).toContain('1일');
     expect(d.querySelectorAll('[data-testid="history-bars"] li')).toHaveLength(7);
     const titles = [...d.querySelectorAll('[data-testid="history-item"] .t')].map((e) => e.textContent);

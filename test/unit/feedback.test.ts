@@ -62,7 +62,24 @@ describe('지난번과 비교', () => {
   it('같은 곡 직전 기록보다 오르면 %p로 알림', () => {
     const list = Array.from({ length: 16 }, (_, i) => j(i, 'C', 'match', i < 12 ? 'ok' : 'late'));
     const fb = practiceFeedback(list, { previous: { chordMatchRate: 0.8, timingOkRate: 0.5 } });
-    expect(fb.progress).toBe('지난번보다 코드 20%p 올랐습니다, 박자 25%p 올랐습니다.');
+    expect(fb.progress).toBe('지난번보다 코드가 20%p, 박자가 25%p 좋아졌습니다.');
+  });
+  // 리텐션 1차 ③: 좋아진 것 먼저, 내려간 숫자는 말하지 않음
+  const half = Array.from({ length: 16 }, (_, i) => j(i, 'C', i < 8 ? 'match' : 'mismatch', 'ok'));
+  const rec = { nth: 5, best: { label: '코드', pct: 88, date: '12. 3.' } };
+  it('하나만 오르면 오른 것만', () => {
+    expect(practiceFeedback(half, { previous: { chordMatchRate: 0.9, timingOkRate: 0.5 }, record: rec }).progress).toBe('지난번보다 박자가 50%p 좋아졌습니다.');
+  });
+  it('내려가기만 하면 숫자 없이 몇 번째와 가장 좋았던 기록', () => {
+    const fb = practiceFeedback(half, { previous: { chordMatchRate: 0.9, timingOkRate: 1 }, record: rec });
+    expect(fb.progress).toBe('이 곡 5번째 연습입니다. 이 곡 가장 좋았던 기록: 코드 88%(12. 3.).');
+    expect(fb.progress).not.toMatch(/내려|떨어/);
+  });
+  it('같으면 안정됐다', () => {
+    expect(practiceFeedback(half, { previous: { chordMatchRate: 0.5, timingOkRate: 1 } }).progress).toBe('지난번과 같은 수준으로 안정됐습니다.');
+  });
+  it('내려갔는데 기록 정보가 없으면 비교 문구 없음', () => {
+    expect(practiceFeedback(half, { previous: { chordMatchRate: 0.9, timingOkRate: 1 } }).progress).toBeUndefined();
   });
   it('기록이 없으면 비교 문구 없음', () => {
     expect(practiceFeedback([j(0, 'C', 'match', 'ok')]).progress).toBeUndefined();
