@@ -129,3 +129,5 @@
 .lesson-event summary small { font-weight: normal; color: var(--c-ink-2); font-size: var(--fs-small); }
 .lesson-event-line { margin: 0 0 10px; font-weight: var(--fw-semibold); }
 .lesson-event summary { min-height: 44px; align-items: center; }
+/* 다섯 칸에서 글자가 낱자로 끊기지 않게(띄어쓰기에서만 줄바꿈) */
+.lib-link > span { word-break: keep-all; }
