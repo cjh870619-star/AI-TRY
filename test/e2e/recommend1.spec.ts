@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs';
 
 test.use({ viewport: { width: 390, height: 844 } });
 
-const SESSION = { id: 'e2e-s1', songId: 'original-hello-ukulele', startedAt: Date.now() - 60_000, durationSec: 420, bpm: 80, calibrationId: 'default', tuning: 'standard', events: [], summary: { chordMatchRate: 0.9, timingOkRate: 0.8, mutedByString: [0, 0, 0, 0] }, kind: 'song' };
+// 시작 시각은 시험 때마다 '방금'(파일을 읽은 시각으로 두면 자정 직후 실행에서 어제 기록이 됨)
+const SESSION = { id: 'e2e-s1', songId: 'original-hello-ukulele', get startedAt() { return Date.now() - 1_000; }, durationSec: 420, bpm: 80, calibrationId: 'default', tuning: 'standard', events: [], summary: { chordMatchRate: 0.9, timingOkRate: 0.8, mutedByString: [0, 0, 0, 0] }, kind: 'song' };
 
 async function putSession(page: import('@playwright/test').Page, s: unknown) {
   await page.evaluate((x) => new Promise<void>((res, rej) => {

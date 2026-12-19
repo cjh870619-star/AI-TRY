@@ -23,6 +23,8 @@ import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, ty
 import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practice/practice-goal.ts';
 import { localClock } from './history-model.ts';
 import { LessonScreen, type LessonSong } from './LessonScreen.tsx';
+import { TipsScreen } from './TipsScreen.tsx';
+import { tipForPattern } from '../tips/tips-content.ts';
 import { LESSONS_KEY, decodeLesson, isLessonHash, lessonId, normalizeLessons, upsertLesson, type LessonSet } from '../lesson/lesson.ts';
 import { sheetSizeOf } from '../store/settings.ts';
 import { SettingsScreen } from './SettingsScreen.tsx';
@@ -96,6 +98,8 @@ type Screen =
   | { kind: 'song'; id: string; from?: 'history' | 'learn' | 'catalog' | 'lesson' }
   /** 추천안 1차: 수업 묶음(initial = 바로 볼 묶음) */
   | { kind: 'lesson'; initial?: string }
+  /** 12. 19. 알아두기(initial = 바로 열 글, back = 돌아갈 화면) */
+  | { kind: 'tips'; initial?: string; back?: Screen; backLabel?: string }
   | { kind: 'paste' }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
@@ -638,7 +642,8 @@ export function App() {
       category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : from === 'catalog' ? '곡 받기' : from === 'lesson' ? '수업 묶음' : '라이브러리'}
       onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : from === 'catalog' ? setScreen({ kind: 'catalog' }) : from === 'lesson' ? setScreen({ kind: 'lesson', initial: lastLesson.current }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
-      onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })} />;
+      onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })}
+      onStrumHelp={() => { setScreen({ kind: 'tips', initial: tipForPattern(openSong.meta.strumPatternId, openSong.meta.timeSig), back: screen, backLabel: openSong.title }); track('tips-open'); }} />;
   } else if (screen.kind === 'chordRoot') {
     body = <ChordRootScreen root={screen.root} settings={settings} known={known} onBack={() => setScreen({ kind: 'tab' })}
       onRoot={(root) => setScreen({ kind: 'chordRoot', root })}
@@ -724,6 +729,10 @@ export function App() {
       }}
       onSave={(l) => { saveLessons(upsertLesson(lessons, l)); track('lesson-make'); }}
       onDelete={(id) => saveLessons(lessons.filter((x) => x.id !== id))} />;
+  } else if (screen.kind === 'tips') {
+    const cur = screen;
+    body = <TipsScreen key={cur.initial ?? 'list'} initial={cur.initial} tuning={settings.tuning} backLabel={cur.backLabel}
+      onBack={() => { if (cur.back) setScreen(cur.back); else { setTab('library'); setScreen({ kind: 'tab' }); } }} />;
   } else if (screen.kind === 'privacy') {
     const cur = screen;
     body = <PrivacyScreen backLabel={cur.backLabel} onClose={() => { setTab(cur.backTab); setScreen(cur.back); }} />;
@@ -757,6 +766,7 @@ export function App() {
             banner={<>{storeBanner}{lessonBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
             known={known} onHistory={openHistory} onCatalog={() => setScreen({ kind: 'catalog' })}
             onLessons={() => setScreen({ kind: 'lesson' })}
+            onTips={() => { setScreen({ kind: 'tips' }); track('tips-open'); }}
             todayText={goal || allSessions?.length ? goalView(allSessions ?? [], goal, Date.now(), localClock()).text : undefined}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}

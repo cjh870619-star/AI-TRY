@@ -53,10 +53,13 @@
 
 /* ================= 7차 D2-3: 라이브러리(진단 11 첫 화면에 곡, 진단 4 칸막이 줄이기) ================= */
 /* 연습 기록: 카드 대신 한 줄 링크(시안 .lib-links) */
-.lib-links { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: calc(var(--sp-1) * -1) 0; }
-.lib-link { display: inline-flex; align-items: center; gap: 6px; min-height: var(--hit-min); padding: 0 4px 0 2px; border: 0; background: none; color: var(--c-ink); font: inherit; font-size: 15px; font-weight: var(--fw-semibold); cursor: pointer; }
-.lib-link .icon { width: 20px; height: 20px; }
-.lib-link .icon.chev { width: 16px; height: 16px; color: var(--c-ink-2); }
+.lib-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+/* 12. 19.: '알아두기'가 더해져 네 칸 바로가기(아이콘 위, 글자 아래) */
+.lib-link { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-height: 64px; padding: 10px 2px 8px; border: 0; border-radius: var(--r-m); background: var(--c-surface); box-shadow: var(--card-edge, none);
+  color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: 1.2; text-align: center; cursor: pointer; }
+.lib-link > span { display: block; }
+.lib-link .icon { width: 22px; height: 22px; color: var(--c-accent); }
+.lib-link .icon.chev { display: none; }
 /* 분류 칩: 한 줄 가로 넘기기(화면 끝까지), 스크롤 막대 숨김 */
 .known-chips.sb-scroll { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(var(--screen-pad) * -1); padding: 2px var(--screen-pad); scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .known-chips.sb-scroll::-webkit-scrollbar { display: none; }
@@ -104,7 +107,7 @@
 .consent-later { float: right; margin: -6px 0 4px 8px; }
 
 /* 추천안 1차: 오늘의 연습 목표·기록 옮기기 */
-.lib-today { display: block; font-size: var(--fs-caption); font-weight: 600; color: var(--c-ink-2); margin-top: 2px; }
+.lib-today { display: block; margin: 0; font-size: var(--fs-caption); line-height: 1.3; font-weight: 600; color: var(--c-ink-2); margin-top: 2px; }
 .goal-card .goal-text { margin: 4px 0 8px; font-size: 20px; font-weight: var(--fw-heavy); }
 .goal-card.reached .goal-text { color: var(--c-ok, inherit); }
 .goal-bar { height: 12px; border-radius: 6px; background: color-mix(in srgb, var(--c-ink-2) 15%, transparent); overflow: hidden; }

@@ -42,7 +42,7 @@ function subOf(s: Song): string {
   return [s.artist, src].filter(Boolean).join(', ');
 }
 
-export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory, todayText, onLessons }: {
+export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory, todayText, onLessons, onTips }: {
   builtin: Song[]; imported: Song[];
   onOpen: (s: Song) => void; onImport: () => void;
   onRename: (s: Song, title: string) => Promise<void>; onDelete: (s: Song) => Promise<void>;
@@ -54,6 +54,8 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   todayText?: string;
   /** 추천안 1차: 강사용 수업 묶음 */
   onLessons?: () => void;
+  /** 12. 19. 알아두기(스트로크 연주법·우쿨렐레 기초) */
+  onTips?: () => void;
   /** 무료판 D8: 곡 받기 화면 열기 */
   onCatalog?: () => void;
   /** '1개만 더 배우면'의 배울 코드 단추 → 코드 상세 */
@@ -135,7 +137,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
       </header>
       <div class="body">
         {banner}
-        {onHistory || onCatalog ? (
+        {onHistory || onCatalog || onTips ? (
           <div class="lib-links">
             {onCatalog ? (
               <button type="button" class="lib-link" data-testid="open-catalog" onClick={onCatalog}>
@@ -147,13 +149,19 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
                 <Icon id="i-text" /><span>수업 묶음</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
+            {onTips ? (
+              <button type="button" class="lib-link" data-testid="open-tips" onClick={onTips}>
+                <Icon id="i-help" /><span>알아두기</span><Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
             {onHistory ? (
               <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
-                <Icon id="i-wait" /><span>연습 기록{todayText ? <small class="lib-today" data-testid="lib-today">{todayText}</small> : null}</span><Icon id="i-chev" class="chev" />
+                <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
           </div>
         ) : null}
+        {todayText ? <p class="lib-today" data-testid="lib-today">{todayText}</p> : null}
         <label class="search">
           <Icon id="i-search" />
           <input type="search" placeholder={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} aria-label={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} value={q} data-testid="search"

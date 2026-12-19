@@ -1,0 +1,26 @@
+/* 12. 19. 알아두기(스트로크 연주법·우쿨렐레 기초) */
+.strum-help { flex: none; min-height: var(--hit-min); padding: 0 10px; border: 0; border-radius: var(--r-s); background: var(--c-accent-soft); color: var(--c-accent); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-semibold); white-space: nowrap; }
+.tips .tip-sec { display: flex; flex-direction: column; gap: var(--gap); }
+.tips .tip-group { margin: 0; font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--c-accent); }
+.tips .tip-title { margin: 2px 0 var(--sp-2); font-family: var(--font-h); font-size: 26px; font-weight: var(--fw-h); letter-spacing: var(--ls-h); line-height: 1.25; }
+.tips .tip-p { margin: 0; font-size: var(--fs-body); line-height: 1.65; }
+.tips .tip-steps { margin: 0; padding: 0 0 0 1.2em; list-style: disc; display: flex; flex-direction: column; gap: 8px; font-size: var(--fs-body); line-height: 1.6; }
+.tips .tip-steps li::marker { color: var(--c-accent); }
+.tips .tip-note { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 12px 14px; border-radius: var(--r-m); background: var(--c-surface); box-shadow: var(--card-edge, none); font-size: var(--fs-small); line-height: 1.55; color: var(--c-ink-2); }
+.tips .tip-note .icon { flex: none; width: 20px; height: 20px; margin-top: 1px; color: var(--c-accent); }
+.tips .tip-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--c-line); }
+.tips .tip-nav .btn { max-width: 48%; font-size: var(--fs-small); text-align: left; }
+.tips .tip-nav .tip-next { text-align: right; margin-left: auto; }
+.tip-demo { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--card-edge, none); }
+.tip-cells { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.tip-cells li { height: 64px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: var(--r-s); background: var(--c-bg); box-shadow: inset 0 0 0 1px var(--c-line); transition: background .06s, color .06s; }
+.tip-cells li b { font-size: 26px; line-height: 1; }
+.tip-cells li small { margin-top: 4px; font-family: var(--font-num); font-size: 12px; font-weight: var(--fw-semibold); color: var(--c-ink-2); }
+.tip-cells li.rest b { color: var(--c-ink-2); }
+.tip-cells li.now { background: var(--c-accent); color: var(--c-on-accent); box-shadow: none; }
+.tip-cells li.now small, .tip-cells li.now.rest b { color: var(--c-on-accent); }
+.tip-demo-ctl { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tip-demo-ctl .btn .icon { width: 18px; height: 18px; margin-right: 4px; }
+.tip-bpm { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--c-ink-2); white-space: nowrap; }
+.tip-bpm b { font-family: var(--font-num); font-size: var(--fs-body); color: var(--c-ink); min-width: 2.2em; text-align: center; }
+.tip-demo-hint { margin: 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--c-ink-2); }
