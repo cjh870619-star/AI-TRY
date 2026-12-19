@@ -1,0 +1,203 @@
+/*
+ * 12. 19. 전 화면 시각 전수 점검(70_design-audit/90_review_시각검수_전.md) 반영. 다른 CSS보다 뒤에 읽혀 덮어쓴다.
+ * C1 머리말 고정 · C2 낱자 줄바꿈 · C3 글자 크기 · C5 여백 · C7 줄간격 · C8 안내문 · C9 고르기 표현 · C10 꺼진 단추
+ */
+
+/* C2: 한글은 낱말 단위로만 줄바꿈(넘칠 때만 아무 데서나) */
+body { word-break: keep-all; overflow-wrap: break-word; }
+
+/* C1: 머리말 고정 — 내려도 돌아가기·제목이 보인다. 아이폰 홈 화면 앱의 노치 영역까지 바탕을 채운다 */
+.appbar {
+  position: sticky; top: 0; z-index: 12;
+  margin-top: calc(-1 * env(safe-area-inset-top)); padding-top: calc(8px + env(safe-area-inset-top));
+  background: var(--c-bg);
+  box-shadow: 0 1px 0 var(--c-line);
+}
+/* C4: 하위 화면 머리말(돌아가기 · 제목 · 빈칸)은 제목이 화면 가운데에 오도록 세 칸 격자 */
+.appbar:has(> .appbar-gap) { display: grid; grid-template-columns: 1fr auto 1fr; }
+.appbar:has(> .appbar-gap) > :first-child { justify-self: start; max-width: 100%; }
+.appbar:has(> .appbar-gap) > h1 { text-align: center; max-width: 52vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appbar:has(> .appbar-gap) > .appbar-gap { width: auto; }
+
+/* C7: 한글 줄간격 */
+:root { --lh-ui: 1.45; }
+.row .t { line-height: 1.3; }
+.row .s { line-height: 1.45; }
+
+/* C8: 안내문은 카드가 아니라 본문 한 단락(굵기 400, 16px) */
+.known-hint { padding: 0 2px; background: none; font-size: 16px; font-weight: 400; line-height: 1.55; color: var(--c-ink-2); }
+.empty-search { font-weight: 400; }
+.foot-note { line-height: 1.5; }
+
+/* C10: 꺼진 주 단추는 흐리게(투명도) 대신 회색 바탕 + 진한 글자(대비 4.5:1 이상) */
+.primary:disabled, .btn.primary:disabled { opacity: 1; background: var(--c-surface-2); color: var(--c-ink-2); box-shadow: none; }
+
+/* C9: 여러 개 고르기 — 고르지 않은 칸은 흰 바탕 + 회색 테두리, 고른 칸만 분홍 채움 + 번호 */
+.row-main.pick .pick-no { background: var(--c-surface); color: var(--c-ink-2); border: 2px solid var(--c-line-strong); }
+.row-main.pick.on .pick-no { background: var(--c-accent); color: var(--c-on-accent, #fff); border-color: var(--c-accent); }
+
+/* C3: 탭 이름 */
+.tab { font-size: 14px; font-weight: var(--fw-semibold); }
+
+/* C5: 반주 막대 좌우 여백을 본문과 같게 */
+.accomp-slot { padding: 0 var(--screen-pad); }
+
+/* 07: 최근 7일 막대 — 모든 칸에 같은 높이의 셋째 줄을 두어 기준선을 맞춘다('오늘' 칸만 올라가던 문제) */
+.hist-bars .d::after { content: "\00a0"; font-size: var(--fs-caption); line-height: 1.3; }
+.hist-bars li.today .d::after { content: "오늘"; }
+/* 07: 하루 목표 칸 글자가 쪼개지지 않게 */
+.seg button { white-space: nowrap; }
+
+/* 02 라이브러리 바로가기: 연습 기록(오늘 글 포함)은 첫 줄 전체 폭, 나머지 네 칸은 2열 가로 칸(아이콘·한 줄 글자·꺾쇠) */
+.lib-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lib-link { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; min-height: 52px; padding: 8px 10px 8px 12px;
+  font-size: var(--fs-body); line-height: 1.3; text-align: left; }
+.lib-link .icon { width: 22px; height: 22px; flex: none; color: var(--c-ink-2); }
+.lib-link .icon.chev { display: block; width: 16px; height: 16px; margin-left: auto; color: var(--c-line-strong); }
+.lib-link-t { white-space: nowrap; }
+.lib-link.wide { grid-column: 1 / -1; min-height: 60px; }
+.lib-link-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lib-link .lib-today { margin: 0; font-size: var(--fs-small); font-weight: 400; line-height: 1.35; color: var(--c-ink-2); }
+/* 공연 카드: 이모지 대신 왼쪽 분홍 선 하나로 표시 */
+.stage-card[data-kind="next"] { position: relative; padding-left: 28px; }
+.stage-card[data-kind="next"]::before { content: ""; position: absolute; left: 12px; top: 14px; bottom: 14px; width: 4px; border-radius: 2px; background: var(--c-accent); }
+.stage-card-main { font-size: var(--fs-body); }
+.stage-card { background: var(--c-surface); }
+.stage-card.done { padding-left: 14px; }
+/* 08 공연 일정: 준비곡 행 꺾쇠를 오른쪽 끝에 고정, 지우기는 회색(위험 확인은 대화 상자에서) */
+.stage-song .grow { flex: 1; min-width: 0; }
+.stage-song .chev { flex: none; width: 16px; height: 16px; color: var(--c-line-strong); }
+.stage-actions .btn.ghost { color: var(--c-ink-2); }
+.stage-head .grow { gap: 4px; }
+.stage-when { display: flex; flex-wrap: wrap; gap: 0 8px; align-items: baseline; }
+.stage-date { font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--c-ink); }
+.stage-when .stage-left::before { content: '·'; margin-right: 8px; color: var(--c-ink-2); }
+.stage-title { font-family: var(--font-h); font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1.3; }
+.stage-item.past { opacity: 1; }
+.stage-item.past .stage-date, .stage-item.past .stage-title { color: var(--c-ink-2); }
+
+/* 공통 행: 키 칸은 분홍 대신 중립(강조 한 곳 원칙), 'Am'·'C#m' 같은 두세 글자도 칸 안에 */
+.row .key { width: 48px; height: 48px; background: var(--c-bg); color: var(--c-ink); box-shadow: inset 0 0 0 1px var(--c-line); font-size: 18px; letter-spacing: -0.02em; overflow: hidden; }
+/* 난이도는 제목 줄 오른쪽 끝에 고정(제목 길이에 따라 흔들리지 않게) */
+.row .t-line { justify-content: space-between; align-items: flex-start; }
+.row .t-line .lv { margin-top: 3px; }
+
+/* 10 곡 받기: 행 안쪽 여백(행 단추가 없는 구조라 여백이 0이던 문제), 받기는 보조 단추 */
+.row.cat-row { gap: 12px; min-height: 76px; padding: 12px 12px 12px 12px; }
+.cat-btn { flex: none; min-width: 64px; }
+
+/* 09 수업 묶음: 빈 화면 두 갈래 */
+.lesson-ways { display: grid; gap: 12px; }
+.lesson-way { padding: 16px; border-radius: var(--r-card); background: var(--c-surface); }
+.lesson-way h2 { margin: 0 0 6px; font-family: var(--font-h); font-size: var(--fs-title); line-height: 1.3; }
+.lesson-way p { margin: 0 0 12px; font-size: var(--fs-body); line-height: 1.55; color: var(--c-ink-2); }
+.lesson-way p:last-child { margin-bottom: 0; }
+.row .sub { display: block; margin-top: 2px; font-size: var(--fs-small); line-height: 1.45; color: var(--c-ink-2); }
+.row-main .chev { flex: none; width: 16px; height: 16px; color: var(--c-line-strong); }
+.cat-row .grow { overflow: hidden; }
+.cat-row .cat-by { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cat-row .cat-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.cat-row .cat-meta .lv { background: none; padding: 0; font-size: var(--fs-small); }
+.cat-row .cat-meta .sb-chords { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 07 연습 기록: 첫 카드 위계(작은 제목 '오늘' → 큰 숫자), 펼침 카드 빈 공간, 지우기 ✕는 회색 */
+.goal-card .goal-h { font-family: var(--font-ui); font-size: var(--fs-small); font-weight: var(--fw-semibold); color: var(--c-ink-2); }
+.goal-card .goal-text { margin: 0; font-size: 28px; line-height: 1.2; }
+.hist-stat .lbl, .hist-stat small { line-height: 1.4; }
+.hist-stat small { overflow-wrap: break-word; }
+.hist-finished { display: block; padding: 0 16px; }
+.hist-finished summary { min-height: 56px; align-items: center; }
+.hist-finished summary::after { content: '펼치기 ⌄'; font-size: var(--fs-small); }
+.hist-finished[open] summary::after { content: '접기 ⌃'; }
+.hist-finished[open] { padding-bottom: 14px; }
+.hist-finished .muted { margin: 0 0 8px; }
+.btn[data-testid="history-delete"], .btn[data-testid="history-delete"] .icon { color: var(--c-ink-2); }
+[data-testid="history-delete"] .icon { width: 18px; height: 18px; }
+
+/* 05 코드 탭: 전환 연습 카드 끝은 '들어가기' 꺾쇠(재생 모양 ▶ 대신), 단계 일괄 표시는 회색 보조 단추 */
+.drill-card > .icon.chev { width: 18px; height: 18px; color: var(--c-on-panel-2); }
+:root[data-style="A"] .drill-card > .icon.chev { color: var(--c-ink-2); }
+.btn.known-stage-btn { color: var(--c-ink); box-shadow: var(--btn-edge); background: var(--btn-bg); padding: 0 12px; }
+/* 12 배우기 길: 곡 행 끝 꺾쇠, 코드 칩은 두 상태 모두 글자 */
+.lp-song .icon.chev { flex: none; width: 16px; height: 16px; color: var(--c-line-strong); }
+.lp-chord small { margin-left: 4px; font-size: var(--fs-caption); font-weight: 400; color: var(--c-ink-2); }
+
+/* 06 설정: 묶음 안 구분선과 조작 사이 여백, 단위 글자, 보조 링크 단추 */
+.set-row:has(+ .set-pad) { border-bottom: 0; min-height: 44px; padding-bottom: 0; }
+.set-pad { padding: 8px 0 14px; }
+.set-pad + .set-row { border-top: 1px solid var(--c-line); }
+.set-row:has(> .btn.block) { border-bottom: 0; min-height: 0; padding: 6px 0; }
+.set-row:has(> .btn.block):last-child { padding-bottom: 14px; }
+.set-pad .btn.block + .btn.block { margin-top: 8px; }
+.set-help-note { font-size: var(--fs-small); line-height: 1.5; }
+[data-testid="analytics-more"] { justify-content: space-between; color: var(--c-ink); }
+[data-testid="analytics-more"] .chev { width: 16px; height: 16px; color: var(--c-line-strong); }
+.stepper .v small { font-size: 14px; }
+
+/* 고정 머리말 아래 첫 요소가 선에 붙지 않게 */
+.screen > .appbar + .body { padding-top: 12px; }
+
+/* 01 튜너: 제목 여백 33px → 16px(화면 여백과 머리말 여백이 겹치던 것), 고정 머리말 바탕은 화면 끝까지 */
+.tuner > .appbar.tuner-head { margin-left: calc(-1 * var(--screen-pad)); margin-right: calc(-1 * var(--screen-pad)); padding-left: var(--screen-pad); padding-right: var(--screen-pad); }
+/* 01 '휴대폰에서 열어 주세요' 알림: 화면 끝에 붙은 띠 → 좌우 16px 띄운 카드 */
+[data-testid="first-run-notice"] { margin: 12px var(--screen-pad) 0; border-radius: var(--r-card); }
+/* 00 첫 실행 1단계(줄 고르기): 뒤의 튜너를 흐리게 해 지금 할 일 하나만 보이게 */
+.app.with-guide:has(.ob-bar[data-step="1"]) > .screen { opacity: .3; filter: saturate(.4); }
+/* 04 연습 준비: 곡 이름은 제목 아래 부제, 보정 단추는 화면 아래 고정 */
+.prep-song { margin: 0; font-family: var(--font-h); font-size: var(--fs-title); font-weight: var(--fw-title); line-height: 1.3; }
+
+/* 03 곡 화면: 운지 그림이 왼쪽으로 몰리지 않게 가운데 모음(넘치면 그대로 가로 넘기기) */
+.strip { gap: 12px; }
+.strip > :first-child { margin-left: auto; }
+.strip > :last-child { margin-right: auto; }
+.strip-hint { margin: -4px 4px 0; }
+[data-testid="first-run-notice"] .ob-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+[data-testid="first-run-notice"] .ob-acts .btn { flex: 1 1 auto; min-width: 0; }
+
+/* 재검수 반영(12. 19.) ---------------------------------------------------- */
+/* 02 라이브러리: 첫 화면에 곡이 보이게 — 공연 카드 두 줄, 연습 기록 칸 한 줄(오늘 글은 오른쪽), 간격은 묶음 사이 16·묶음 안 8 두 값만 */
+[data-testid="library-screen"] > .body { gap: 12px; }
+.lib-links { gap: 8px; }
+.lib-link.wide { min-height: 52px; }
+.lib-link.wide .lib-today { margin-left: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.lib-link.wide .lib-link-t { flex: none; }
+.lib-link.wide .icon.chev { margin-left: 0; }
+.stage-card { margin: 0; padding-top: 10px; padding-bottom: 10px; gap: 2px; }
+.stage-card-left { font-size: inherit; font-weight: inherit; }
+/* 배우기 길 카드 아래 줄: 좁은 폭에서도 겹치지 않게 */
+.lp-got { flex: 1 1 auto; overflow: hidden; }
+.lp-got .num { overflow: hidden; text-overflow: ellipsis; }
+.lp-all { flex: none; white-space: nowrap; margin-left: auto; }
+.lp-next { min-height: 64px; }
+.nowrap { white-space: nowrap; }
+/* 08b·09b 날짜 칸: 겉은 한글, 누르면 기기 달력 */
+.date-field { position: relative; display: block; }
+.date-face { display: flex; align-items: center; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1.5px solid var(--c-line-strong); background: var(--c-surface); color: var(--c-ink-2); font-size: 17px; }
+.date-field.has .date-face { color: var(--c-ink); font-weight: var(--fw-semibold); }
+.date-face .chev { margin-left: auto; width: 16px; height: 16px; transform: rotate(90deg); color: var(--c-line-strong); }
+.date-field input[type="date"] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; opacity: 0; cursor: pointer; font-size: 17px; }
+.date-field:focus-within .date-face { outline: 3px solid var(--c-focus); outline-offset: 2px; }
+/* 03 반주 막대 보조 줄: 좁은 폭에서도 한 줄 */
+.pb-sub { font-size: 15px; }
+.pb-sub > span:first-child { flex: 1 1 auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* 00 첫 실행 1단계: 탭 막대도 흐리게, 질문은 본문보다 크게 */
+.app.with-guide:has(.ob-bar[data-step="1"]) .tabbar > * { opacity: .35; }
+.ob-bar[data-step="1"] .ob-say { font-size: 21px; line-height: 1.35; font-weight: var(--fw-title); }
+/* 07 통계 두 칸 높이 같게 */
+.hist-stats { align-items: stretch; }
+/* 09b 접힌 칸 표시 */
+.lesson-event summary > span { display: flex; flex-direction: column; }
+.lesson-event summary small { display: block; }
+.lesson-event .sum-chev { flex: none; width: 16px; height: 16px; transform: rotate(90deg); color: var(--c-line-strong); transition: transform .15s; }
+.lesson-event[open] .sum-chev { transform: rotate(-90deg); }
+/* 10 곡 받기 제목 최대 두 줄 */
+.cat-row .t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* 03·05 작은 운지 그림: 읽을 수 없는 6px 손가락 번호는 숨김(누르면 큰 그림에서 번호를 봄) */
+.dg-sm .fn { display: none; }
+.lp-next { padding-top: 12px; }
+.lp-card .lp-none { padding: 12px 16px; margin: 0; }
+.lp-card .lp-none .k { display: block; font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--c-p-accent); }
+:root[data-style="A"] .lp-card .lp-none .k { color: var(--c-accent); }
+.lib-link, .lib-link.wide { min-height: 48px; }
+[data-testid="library-screen"] .search input, [data-testid="library-screen"] .search { min-height: 48px; }
+.stage-card { padding-top: 8px; padding-bottom: 8px; }

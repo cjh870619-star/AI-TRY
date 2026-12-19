@@ -49,7 +49,7 @@ describe('LearnCard(라이브러리 맨 위 요약)', () => {
     expect(next.getAttribute('data-reason')).toBe('learn1');
     expect(next.textContent).toContain('Frère Jacques');
     expect(next.textContent).toContain('새 코드 C 하나만 배우면 칠 수 있습니다');
-    expect(d.querySelector('[data-testid="learn-open"]')!.textContent).toContain('배우기 길 전체 보기');
+    expect(d.querySelector('[data-testid="learn-open"]')!.textContent).toContain('전체 보기');
     expect(EMOJI.test(card.textContent!)).toBe(false);
   });
   it('안내를 마친 직후(extraPlayed Hello, Ukulele): C·G7 익힘으로 보고 2단계, \'C 하나만 배우면\' 문구 없음', () => {

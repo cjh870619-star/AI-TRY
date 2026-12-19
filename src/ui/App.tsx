@@ -6,7 +6,7 @@
  *   가져오기는 설정을 읽은 뒤 해석하고, 꺼짐으로 막히면 안내 → [설정 열기] → 켜기 → [다시 가져오기](받은 내용은 메모리에만).
  */
 import type { ComponentType } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { IconDefs, Icon } from './Icons.tsx';
 import { TunerScreen } from './TunerScreen.tsx';
 import { WebMicSource } from '../audio/web-mic-source.ts';
@@ -24,6 +24,7 @@ import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practic
 import { dateDay, normalizeStages, STAGE_KEY, stageIdForLesson, upsertStage, type StageEvent } from '../stage/stage.ts';
 import { StageCard, StageScreen } from './StageScreen.tsx';
 import { isReturnAfter7d, localClock, mondayOf, weekStreak } from './history-model.ts';
+import { useBackNavigation } from './nav-back.ts';
 import type { PlayAlongRecord } from './accomp/PlaybackBar.tsx';
 import { LessonScreen, type LessonSong } from './LessonScreen.tsx';
 import { TipsScreen } from './TipsScreen.tsx';
@@ -210,7 +211,46 @@ export function App() {
   const [focusPersonal, setFocusPersonal] = useState(false);
   const screenRef = useRef(screen);
   screenRef.current = screen;
+  // 12. 19.: 휴대폰 뒤로 동작·가장자리 밀기로 돌아가기(nav-back.ts)
+  useBackNavigation(screen.kind !== 'tab', screen);
   const tabRef = useRef(tab);
+  // 12. 19.: 하위 화면은 맨 위에서 시작하고, 탭 화면(라이브러리 등)으로 돌아오면 보던 자리로
+  const tabScroll = useRef<Record<string, number>>({});
+  const prevKind = useRef(screen.kind);
+  // 되돌리는 중(목록이 다 그려지기 전)에는 짧아진 높이로 잘린 위치를 기록하지 않는다
+  const restoring = useRef<{ y: number; until: number } | null>(null);
+  useEffect(() => {
+    const onScroll = () => {
+      const r = restoring.current;
+      if (r && Date.now() < r.until && window.scrollY < r.y) return;
+      restoring.current = null;
+      if (screenRef.current.kind === 'tab') tabScroll.current[tabRef.current] = window.scrollY;
+    };
+    const stop = () => { restoring.current = null; };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('touchstart', stop, { passive: true });
+    window.addEventListener('wheel', stop, { passive: true });
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('touchstart', stop); window.removeEventListener('wheel', stop); };
+  }, []);
+  useLayoutEffect(() => {
+    const prev = prevKind.current;
+    prevKind.current = screen.kind;
+    if (screen.kind !== 'tab') { restoring.current = null; if (prev !== screen.kind) window.scrollTo(0, 0); return; }
+    if (prev === 'tab') return;
+    const y = tabScroll.current[tabRef.current] ?? 0;
+    window.scrollTo(0, y);
+    if (y <= 0) return;
+    // 목록·카드가 뒤늦게 그려져 높이가 늘면 다시 맞춘다(최대 1.5초, 사용자가 손대면 멈춤)
+    restoring.current = { y, until: Date.now() + 1500 };
+    let n = 0;
+    const tick = () => {
+      const r = restoring.current;
+      if (!r || Date.now() > r.until) { restoring.current = null; return; }
+      if (window.scrollY < r.y - 2) window.scrollTo(0, r.y);
+      if (++n < 90) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }, [screen]);
   tabRef.current = tab;
   const pendingLink = useRef<string | null>(null);
   const pendingLesson = useRef<string | null>(null);

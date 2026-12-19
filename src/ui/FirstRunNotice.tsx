@@ -9,7 +9,7 @@ export function FirstRunNotice({ hint, onTry, onDismiss }: { hint: DeviceHint; o
     <Banner kind="info" icon="i-help" title={t.title} testid="first-run-notice">
       <p class="first-run-body">{t.body}</p>
       <div class="ob-acts">
-        <button type="button" class="btn primary" data-testid="first-run-try" onClick={onTry}>{t.tryLabel}</button>
+        <button type="button" class="btn" data-testid="first-run-try" onClick={onTry}>{t.tryLabel}</button>
         <button type="button" class="btn" data-testid="first-run-dismiss" onClick={onDismiss}>닫기</button>
       </div>
     </Banner>

@@ -30,7 +30,7 @@ export function TipsScreen({ initial, tuning, onBack, backLabel = '라이브러�
     const prev = TIPS[i - 1], next = TIPS[i + 1];
     const back = () => { if (fromOutside.current) onBack(); else { setShown((cur) => new Set(cur).add(tip.group)); setOpen(null); } };
     return (
-      <div class="screen tips" data-testid="tip-screen" data-id={tip.id}>
+      <div class="screen tips-screen tips" data-testid="tip-screen" data-id={tip.id}>
         <header class="appbar">
           <button type="button" class="btn ghost" data-testid="tip-back" onClick={back}><Icon id="i-back" />{fromOutside.current ? backLabel : '알아두기'}</button>
           <span class="appbar-gap" />
@@ -50,7 +50,7 @@ export function TipsScreen({ initial, tuning, onBack, backLabel = '라이브러�
   }
 
   return (
-    <div class="screen tips" data-testid="tips-screen">
+    <div class="screen tips-screen tips" data-testid="tips-screen">
       <header class="appbar">
         <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />{backLabel}</button>
         <h1 class="small">알아두기</h1>

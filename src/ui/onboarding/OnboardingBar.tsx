@@ -82,7 +82,7 @@ export function OnboardingBar({ mode, tuning, strings, inTune, played = false, o
       </div>
       {g.step === 1 ? (
         <>
-          <p class="ob-say">내 우쿨렐레의 4번 줄(맨 위 줄)은 어느 쪽입니까?</p>
+          <p class="ob-say">내 우쿨렐레의 <span class="nowrap">4번 줄(맨 위 줄)은</span> 어느 쪽입니까?</p>
           <div class="ob-choice" role="radiogroup" aria-label="악기 줄">
             <button type="button" class="ob-opt" role="radio" aria-checked={tuning === 'standard'} tabIndex={tuning === 'standard' ? 0 : -1} onKeyDown={radioKey} data-testid="ob-tuning-standard" onClick={() => onTuning('standard')}>
               <span class="dot" aria-hidden="true" /><span><b>표준 (높은 G)</b><small class="ob-long">4번 줄이 가늘고 3번 줄보다 높은 소리입니다. 대부분의 악기입니다.</small><small class="ob-short">가늘고 높은 4번 줄</small></span>

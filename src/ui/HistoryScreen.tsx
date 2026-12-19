@@ -22,10 +22,9 @@ function GoalCard({ sessions, goal, onGoal, now, clock }: { sessions: PracticeSe
   const opts = [{ value: '0', label: '없음' }, ...GOAL_CHOICES.map((m) => ({ value: String(m), label: `${m}분` }))];
   return (
     <section class={`sec-card goal-card${v.reached ? ' reached' : ''}`} data-testid="goal-card" data-reached={v.reached ? '1' : '0'}>
-      <h2>오늘의 연습</h2>
-      <p class="goal-text" data-testid="goal-text">{v.text}</p>
+      <h2 class="goal-h">하루 목표</h2>
+      <p class="goal-text" data-testid="goal-text">{v.text.split(' · ')[0]}</p>
       {v.goal ? <div class="goal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={v.goal} aria-valuenow={Math.min(v.doneMin, v.goal)} aria-label="오늘 목표 진행"><span style={{ width: `${Math.round(v.ratio * 100)}%` }} /></div> : null}
-      <p class="foot-note">하루 목표</p>
       <Seg label="하루 목표" value={String(goal?.minutes ?? 0)} testid="goal-seg" options={opts}
         onChange={(x) => onGoal(x === '0' ? null : { v: 1, minutes: Number(x) as PracticeGoal['minutes'] })} />
     </section>
@@ -79,7 +78,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
               <>
                 <span class="lbl">매주 연습</span>
                 <b class="num">{streak}주째</b>
-                <small>한 주에 하루만 쳐도 이어집니다</small>
+                <small>하루만 쳐도 이어짐</small>
               </>
             ) : (
               <>
@@ -90,7 +89,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
             )}
           </div>
           <div class="hist-stat" data-testid="history-week">
-            <span class="lbl">이번 주(월~일)</span>
+            <span class="lbl">이번 주</span>
             <b class="num">{week.days}일</b>
             <small>총 {durationLabel(week.sec)}</small>
           </div>

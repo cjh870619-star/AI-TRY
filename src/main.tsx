@@ -8,6 +8,8 @@ import './ui/styles/base.css';
 import './ui/styles/tuner.css';
 import './ui/styles/songs.css';
 import './ui/styles/chords.css';
+// 12. 19. 전 화면 시각 전수 점검 반영(맨 뒤에 읽어 덮어씀)
+import './ui/styles/polish.css';
 
 // 대표 요청(12. 18.): 앱 위에 첫 화면 인트로를 잠깐 덮는다(앱은 그 아래에서 미리 준비)
 render(<><App /><Intro /></>, document.getElementById('app')!);

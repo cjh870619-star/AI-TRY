@@ -66,7 +66,7 @@ describe('코드 탭: 할 줄 앎·전환 연습', () => {
     expect(d.querySelector('[data-testid="chord-card-G"] .known-mark')).toBeNull();
     expect(d.querySelector('[data-testid="stage-known-0"]')!.tagName).toBe('SPAN');
     expect(d.querySelector('[data-testid="stage-known-1"]')!.tagName).toBe('BUTTON');
-    expect(d.querySelector('[data-testid="stage-known-1"]')!.textContent).toBe('이 단계 모두 할 줄 앎');
+    expect(d.querySelector('[data-testid="stage-known-1"]')!.textContent).toBe('모두 할 줄 앎');
   });
   it('재작업 하6: 근음별 전체 목록에도 표시', () => {
     const d = doc(h(ChordRootScreen, { root: 'A', settings: STD, onRoot: noop, onChord: noop, onBack: noop, known: ['Am', 'A7'] }));
