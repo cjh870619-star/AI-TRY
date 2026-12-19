@@ -52,3 +52,89 @@ test('⑤ 반주를 들은 뒤 멈추면 [기록하기] → 누를 때만 따라
   await expect(page.getByTestId('history-streak')).toContainText('1주째');
   await expect(page.getByTestId('history-total')).toContainText('총 1일');
 });
+
+test('⑦ 공연 일정: 넣기(이름·날짜·준비곡) → 라이브러리 카드 → 남은 날 보기 → 지난 공연은 잘 마치셨어요 한 번', async ({ page }) => {
+  await page.clock.setFixedTime(new Date('2026-12-19T10:00:00+09:00'));
+  await skipOnboarding(page);
+  await ready(page);
+  await page.getByTestId('tab-library').click();
+  await expect(page.getByTestId('stage-card')).toHaveCount(0);
+  await page.getByTestId('open-stages').click();
+  await expect(page.getByTestId('stage-empty')).toBeVisible();
+  await page.getByTestId('stage-new').click();
+  await expect(page.getByTestId('stage-save')).toBeDisabled();
+  await page.getByTestId('stage-name').fill('복지관 발표회');
+  await page.getByTestId('stage-date').fill('2026-12-31');
+  await page.getByTestId('stage-pick').filter({ hasText: 'Hello, Ukulele' }).click();
+  await page.getByTestId('stage-save').click();
+  const item = page.getByTestId('stage-item');
+  await expect(item).toHaveCount(1);
+  await expect(item).toContainText('12. 31.(목)');
+  await expect(item.getByTestId('stage-song')).toHaveAttribute('data-done', '0');
+  await expect(item.getByTestId('stage-left')).toHaveCount(0); // 남은 날은 기본 끔
+  await item.getByTestId('stage-showleft').check();
+  await expect(item.getByTestId('stage-left')).toHaveText('공연까지 12일');
+  await page.getByTestId('back').click();
+  const card = page.getByTestId('stage-card');
+  await expect(card).toHaveAttribute('data-kind', 'next');
+  await expect(card).toContainText('🎤 12. 31.(목) 복지관 발표회');
+  await expect(card).toContainText('준비곡: Hello, Ukulele');
+  await expect(page.getByTestId('stage-card-left')).toHaveText('공연까지 12일');
+  // 저장 확인(새로고침 뒤에도)
+  await page.reload();
+  await ready(page);
+  await page.getByTestId('tab-library').click();
+  await expect(page.getByTestId('stage-card')).toContainText('복지관 발표회');
+  // 공연 다음 날: 잘 마치셨어요 → 닫으면 사라짐
+  await page.clock.setFixedTime(new Date('2027-01-01T10:00:00+09:00'));
+  await page.reload();
+  await ready(page);
+  await page.getByTestId('tab-library').click();
+  await expect(page.getByTestId('stage-card')).toHaveAttribute('data-kind', 'done');
+  await expect(page.getByTestId('stage-card')).toContainText('무대 잘 마치셨어요');
+  await page.getByTestId('stage-card-close').click();
+  await expect(page.getByTestId('stage-card')).toHaveCount(0);
+});
+
+test('⑦ 수업 묶음에 공연 날짜를 넣어 보내면, 받은 기기에 공연 일정이 생김', async ({ page, browser }) => {
+  await page.clock.setFixedTime(new Date('2026-12-19T10:00:00+09:00'));
+  await skipOnboarding(page);
+  await ready(page);
+  await page.getByTestId('tab-library').click();
+  await page.getByTestId('open-lessons').click();
+  await page.getByTestId('lesson-new').click();
+  await page.getByTestId('lesson-name').fill('화요반');
+  await page.getByTestId('lesson-event').locator('summary').click();
+  await page.getByTestId('lesson-event-date').fill('2027-01-20');
+  await page.getByTestId('lesson-event-name').fill('송년 공연');
+  await page.getByTestId('lesson-pick').first().click();
+  await page.getByTestId('lesson-save').click();
+  await expect(page.getByTestId('lesson-event-line')).toContainText('1. 20.(수) 송년 공연');
+  // 링크 만들기(공유 창 대신 기록)
+  await page.evaluate(() => {
+    const w = window as unknown as { __links: string[] };
+    w.__links = [];
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: { url: string }) => { w.__links.push(d.url); } });
+  });
+  await page.getByTestId('lesson-send').click();
+  const link = await page.evaluate(() => (window as unknown as { __links: string[] }).__links[0]!);
+  expect(link).toContain('#lesson=');
+  // 보낸 기기에도 공연 일정이 생김
+  await page.getByRole('button', { name: '수업 묶음' }).first().click();
+  await page.getByRole('button', { name: '라이브러리' }).first().click();
+  await expect(page.getByTestId('stage-card')).toContainText('송년 공연');
+  // 다른 기기(새 브라우저 저장소)에서 링크 열기
+  const ctx2 = await browser.newContext({ baseURL: link.split('#')[0], viewport: { width: 390, height: 844 } });
+  const p2 = await ctx2.newPage();
+  await p2.clock.setFixedTime(new Date('2026-12-19T10:00:00+09:00'));
+  await skipOnboarding(p2);
+  await p2.goto(link);
+  await expect(p2.getByTestId('lesson-view')).toBeVisible();
+  await expect(p2.getByTestId('lesson-event-line')).toContainText('송년 공연');
+  await p2.getByRole('button', { name: '수업 묶음' }).first().click();
+  await p2.getByRole('button', { name: '라이브러리' }).first().click();
+  await expect(p2.getByTestId('stage-card')).toContainText('🎤 1. 20.(수) 송년 공연');
+  await p2.getByTestId('open-stages').click();
+  await expect(p2.getByTestId('stage-item')).toContainText('수업 묶음으로 받은 일정');
+  await ctx2.close();
+});

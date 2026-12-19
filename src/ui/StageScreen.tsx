@@ -1,0 +1,192 @@
+/**
+ * 공연 일정(리텐션 1차 ⑦, 대표 의견 12. 19.): 목록 / 새로 넣기·고치기(이름·날짜·준비곡) / 지우기(확인 1회).
+ * 준비곡마다 이번 주 연습했는지 표시(기록에서 자동). '남은 날 보기'는 켤 때만. 라이브러리 맨 위 카드(StageCard)도 여기.
+ */
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import type { PracticeSession } from '../store/types.ts';
+import { Banner, Dialog } from './Common.tsx';
+import { Icon } from './Icons.tsx';
+import { localClock, type Clock } from './history-model.ts';
+import { track } from '../analytics/index.ts';
+import {
+  cleanStageTitle, dateDay, dateLabel, isDate, leftText, newStageId, practicedThisWeek, stageCard, upsertStage,
+  STAGE_SONGS_MAX, STAGE_TITLE_MAX, type StageEvent,
+} from '../stage/stage.ts';
+import './styles/stage.css';
+
+export interface StageSong { id: string; title: string }
+
+type Mode = { kind: 'list' } | { kind: 'edit'; id?: string };
+
+export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSong, initialEdit, clock, now }: {
+  stages: StageEvent[];
+  songs: StageSong[];
+  sessions: readonly PracticeSession[];
+  onSave: (next: StageEvent[]) => void;
+  onBack: () => void;
+  onOpenSong: (id: string) => void;
+  /** 처음부터 새 일정 넣기로 */
+  initialEdit?: boolean;
+  clock?: Clock; now?: number;
+}) {
+  const ck = clock ?? localClock();
+  const t = now ?? Date.now();
+  const [mode, setMode] = useState<Mode>(initialEdit ? { kind: 'edit' } : { kind: 'list' });
+  const [deleting, setDeleting] = useState<StageEvent | null>(null);
+  const byId = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
+
+  if (mode.kind === 'edit') {
+    const cur = mode.id ? stages.find((x) => x.id === mode.id) : undefined;
+    return <StageEditor ev={cur} songs={songs} onCancel={() => setMode({ kind: 'list' })}
+      onDone={(ev) => { onSave(upsertStage(stages, ev)); if (!cur) track('stage-set'); setMode({ kind: 'list' }); }} />;
+  }
+
+  const today = ck.day(t);
+  const upcoming = stages.filter((e) => dateDay(e.date) >= today);
+  const past = stages.filter((e) => dateDay(e.date) < today).reverse();
+  const card = (e: StageEvent, isPast: boolean) => {
+    const done = practicedThisWeek(sessions, e.songIds, t, ck);
+    const left = dateDay(e.date) - today;
+    const list = e.songIds.filter((id) => byId.has(id));
+    return (
+      <li key={e.id} class={`sec-card stage-item${isPast ? ' past' : ''}`} data-testid="stage-item" data-id={e.id}>
+        <div class="stage-head">
+          <span class="stage-ico" aria-hidden="true">🎤</span>
+          <span class="grow"><b class="stage-date">{dateLabel(e.date)}</b> <span class="stage-title">{e.title}</span>
+            {!isPast && e.showLeft ? <small class="stage-left" data-testid="stage-left">{leftText(left)}</small> : null}
+            {e.lessonId ? <small class="stage-from">수업 묶음으로 받은 일정</small> : null}</span>
+        </div>
+        {list.length ? (
+          <ul class="stage-songs" aria-label="준비곡">
+            {list.map((id) => (
+              <li key={id}><button type="button" class="stage-song" data-testid="stage-song" data-id={id} data-done={done.has(id) ? '1' : '0'} onClick={() => onOpenSong(id)}>
+                <span class="grow">{byId.get(id)!.title}</span>
+                {done.has(id) ? <span class="stage-check"><Icon id="i-ok" />이번 주 연습함</span> : null}
+                <Icon id="i-chev" class="chev" />
+              </button></li>
+            ))}
+          </ul>
+        ) : <p class="muted">준비곡이 없습니다.</p>}
+        <div class="stage-actions">
+          {!isPast ? (
+            <label class="stage-toggle"><input type="checkbox" data-testid="stage-showleft" checked={!!e.showLeft}
+              onChange={(x) => onSave(upsertStage(stages, { ...e, showLeft: (x.target as HTMLInputElement).checked || undefined }))} />남은 날 보기</label>
+          ) : <span />}
+          <button type="button" class="btn small" data-testid="stage-edit" onClick={() => setMode({ kind: 'edit', id: e.id })}>고치기</button>
+          <button type="button" class="btn small ghost" data-testid="stage-delete" onClick={() => setDeleting(e)}>지우기</button>
+        </div>
+      </li>
+    );
+  };
+
+  return (
+    <div class="screen" data-testid="stage-screen">
+      <header class="appbar">
+        <button type="button" class="btn ghost" data-testid="back" onClick={onBack}><Icon id="i-back" />라이브러리</button>
+        <h1 class="small">공연 일정</h1>
+        <span class="appbar-gap" />
+      </header>
+      <div class="body">
+        <p class="known-hint">발표회·봉사 공연·동호회 공연 날짜와 준비곡을 넣어 두면, 라이브러리 맨 위에 보이고 준비곡을 이번 주에 연습했는지 표시됩니다.</p>
+        <button type="button" class="btn primary l block" data-testid="stage-new" onClick={() => setMode({ kind: 'edit' })}>공연 일정 넣기</button>
+        {stages.length === 0 ? <p class="empty-search" data-testid="stage-empty">아직 공연 일정이 없습니다.</p> : null}
+        {upcoming.length ? <ul class="stage-list" data-testid="stage-upcoming">{upcoming.map((e) => card(e, false))}</ul> : null}
+        {past.length ? (<><div class="group-label">지난 공연</div><ul class="stage-list" data-testid="stage-past">{past.map((e) => card(e, true))}</ul></>) : null}
+      </div>
+      {deleting ? (
+        <Dialog title="공연 일정 지우기" onClose={() => setDeleting(null)} testid="stage-delete-dialog">
+          <Banner kind="unsure" title={`${dateLabel(deleting.date)} ${deleting.title}`}>이 일정만 지웁니다. 곡과 연습 기록은 그대로 남습니다.</Banner>
+          <div class="btns2">
+            <button type="button" class="btn danger" data-testid="stage-delete-ok" onClick={() => { const id = deleting.id; setDeleting(null); onSave(stages.filter((x) => x.id !== id)); }}>지우기</button>
+            <button type="button" class="btn" onClick={() => setDeleting(null)}>취소</button>
+          </div>
+        </Dialog>
+      ) : null}
+    </div>
+  );
+}
+
+function StageEditor({ ev, songs, onCancel, onDone }: { ev?: StageEvent; songs: StageSong[]; onCancel: () => void; onDone: (ev: StageEvent) => void }) {
+  const [name, setName] = useState(ev?.title ?? '');
+  const [date, setDate] = useState(ev?.date ?? '');
+  const [picked, setPicked] = useState<string[]>(ev?.songIds ?? []);
+  const [q, setQ] = useState('');
+  const shown = songs.filter((s) => !q.trim() || s.title.toLowerCase().includes(q.trim().toLowerCase()));
+  const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= STAGE_SONGS_MAX ? p : [...p, id]));
+  const ok = isDate(date);
+  return (
+    <div class="screen" data-testid="stage-edit">
+      <header class="appbar">
+        <button type="button" class="btn ghost" onClick={onCancel}><Icon id="i-back" />취소</button>
+        <h1 class="small">{ev ? '공연 일정 고치기' : '공연 일정 넣기'}</h1>
+        <span class="appbar-gap" />
+      </header>
+      <div class="body">
+        <label class="field">
+          <span class="lbl">공연 이름</span>
+          <input type="text" maxLength={STAGE_TITLE_MAX} placeholder="예: 복지관 발표회" value={name} data-testid="stage-name" onInput={(e) => setName((e.target as HTMLInputElement).value)} />
+        </label>
+        <label class="field">
+          <span class="lbl">날짜</span>
+          <input type="date" value={date} data-testid="stage-date" onInput={(e) => setDate((e.target as HTMLInputElement).value)} />
+        </label>
+        <p class="known-hint">준비곡을 고르세요(최대 {STAGE_SONGS_MAX}곡, 고르지 않아도 됩니다).</p>
+        <label class="search">
+          <Icon id="i-search" />
+          <input type="search" placeholder="제목으로 찾기" aria-label="제목으로 찾기" value={q} data-testid="stage-search" onInput={(e) => setQ((e.target as HTMLInputElement).value)} />
+        </label>
+        <ul class="list" data-testid="stage-pick-list">
+          {shown.map((s) => {
+            const n = picked.indexOf(s.id);
+            return (
+              <li class="row" key={s.id}>
+                <button type="button" class={`row-main pick${n >= 0 ? ' on' : ''}`} role="checkbox" aria-checked={n >= 0} data-testid="stage-pick" data-id={s.id} onClick={() => toggle(s.id)}>
+                  <span class="key num pick-no">{n >= 0 ? n + 1 : ''}</span>
+                  <span class="grow"><span class="t">{s.title}</span></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div class="lesson-foot">
+        <button type="button" class="btn primary l block" data-testid="stage-save" disabled={!ok}
+          onClick={() => onDone({ ...(ev ?? {}), id: ev?.id ?? newStageId(), title: cleanStageTitle(name) || '공연', date, songIds: picked, at: ev?.at ?? Date.now(),
+            ...(ev && ev.date !== date ? { doneSeen: undefined } : {}) })}>
+          {ok ? '저장' : '날짜를 넣어 주세요'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+const doneTracked = new Set<string>();
+
+/** 라이브러리 맨 위 카드: 가장 가까운 공연(날짜·준비곡·이번 주 연습 횟수) 또는 공연 뒤 '잘 마치셨어요' 한 번 */
+export function StageCard({ stages, sessions, songs, onOpen, onCloseDone, clock, now }: {
+  stages: StageEvent[]; sessions: readonly PracticeSession[]; songs: StageSong[];
+  onOpen: () => void; onCloseDone: (id: string) => void; clock?: Clock; now?: number;
+}) {
+  const ck = clock ?? localClock();
+  const v = stageCard(stages, sessions, now ?? Date.now(), ck);
+  useEffect(() => { if (v?.kind === 'done' && !doneTracked.has(v.ev.id)) { doneTracked.add(v.ev.id); track('stage-done'); } }, [v?.kind, v?.ev.id]);
+  if (!v) return null;
+  if (v.kind === 'done') {
+    return (
+      <section class="stage-card done" data-testid="stage-card" data-kind="done">
+        <p class="stage-card-main">🌺 무대 잘 마치셨어요.{v.prepDays ? ` 준비하며 연습한 날 ${v.prepDays}일.` : ''}</p>
+        <p class="stage-card-sub">{dateLabel(v.ev.date)} {v.ev.title}</p>
+        <button type="button" class="btn small" data-testid="stage-card-close" onClick={() => onCloseDone(v.ev.id)}>닫기</button>
+      </section>
+    );
+  }
+  const titles = v.ev.songIds.map((id) => songs.find((s) => s.id === id)?.title).filter(Boolean) as string[];
+  return (
+    <button type="button" class="stage-card" data-testid="stage-card" data-kind="next" onClick={onOpen}>
+      <span class="stage-card-main">🎤 {v.dateText} {v.ev.title}</span>
+      {v.ev.showLeft ? <span class="stage-card-left" data-testid="stage-card-left">{leftText(v.daysLeft)}</span> : null}
+      {titles.length ? <span class="stage-card-sub">준비곡: {titles.slice(0, 3).join(' · ')}{titles.length > 3 ? ` 외 ${titles.length - 3}곡` : ''}</span> : null}
+      {v.weekCount ? <span class="stage-card-sub" data-testid="stage-card-week">이번 주 {v.weekCount}번 연습했습니다</span> : null}
+    </button>
+  );
+}

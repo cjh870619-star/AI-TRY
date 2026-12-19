@@ -53,7 +53,8 @@
 
 /* ================= 7차 D2-3: 라이브러리(진단 11 첫 화면에 곡, 진단 4 칸막이 줄이기) ================= */
 /* 연습 기록: 카드 대신 한 줄 링크(시안 .lib-links) */
-.lib-links { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.lib-links { display: grid; grid-template-columns: repeat(auto-fit, minmax(62px, 1fr)); gap: 6px; }
+/* 리텐션 1차 ⑦: 공연 일정이 더해져 다섯 칸(좁으면 줄바꿈) */
 /* 12. 19.: '알아두기'가 더해져 네 칸 바로가기(아이콘 위, 글자 아래) */
 .lib-link { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 4px; min-height: 64px; padding: 10px 2px 8px; border: 0; border-radius: var(--r-m); background: var(--c-surface); box-shadow: var(--card-edge, none);
   color: var(--c-ink); font: inherit; font-size: var(--fs-small); font-weight: var(--fw-semibold); line-height: 1.2; text-align: center; cursor: pointer; }
@@ -122,3 +123,8 @@
 .row-main.pick.on .pick-no { background: var(--c-accent, #b5176e); color: #fff; border-color: transparent; }
 .lesson-foot { position: sticky; bottom: 0; padding: 10px var(--screen-pad) calc(10px + env(safe-area-inset-bottom)); background: var(--c-bg); }
 .lesson-songs { margin-bottom: 14px; }
+/* 리텐션 1차 ⑦: 수업 묶음의 공연 날짜(선택) */
+.lesson-event { margin: 4px 0 12px; padding: 10px 14px; border-radius: var(--r-card); background: var(--c-surface); box-shadow: var(--card-edge, none); }
+.lesson-event summary { cursor: pointer; font-weight: var(--fw-semibold); display: flex; justify-content: space-between; align-items: baseline; }
+.lesson-event summary small { font-weight: normal; color: var(--c-ink-2); font-size: var(--fs-small); }
+.lesson-event-line { margin: 0 0 10px; font-weight: var(--fw-semibold); }

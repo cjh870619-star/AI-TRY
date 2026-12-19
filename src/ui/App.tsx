@@ -21,6 +21,8 @@ import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
 import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, type RestoreContext } from '../store/backup.ts';
 import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practice/practice-goal.ts';
+import { normalizeStages, STAGE_KEY, stageIdForLesson, upsertStage, type StageEvent } from '../stage/stage.ts';
+import { StageCard, StageScreen } from './StageScreen.tsx';
 import { isReturnAfter7d, localClock } from './history-model.ts';
 import type { PlayAlongRecord } from './accomp/PlaybackBar.tsx';
 import { LessonScreen, type LessonSong } from './LessonScreen.tsx';
@@ -96,17 +98,18 @@ const BUSY_SCREENS = new Set(['practice', 'calib', 'record', 'chordCheck', 'dril
 type Screen =
   | { kind: 'tab' }
   /** from = 'history'면 뒤로 → 연습 기록(재작업 하8), 'learn'이면 뒤로 → 배우기 길(6차) */
-  | { kind: 'song'; id: string; from?: 'history' | 'learn' | 'catalog' | 'lesson' }
+  | { kind: 'song'; id: string; from?: 'history' | 'learn' | 'catalog' | 'lesson' | 'stage' }
   /** 추천안 1차: 수업 묶음(initial = 바로 볼 묶음) */
   | { kind: 'lesson'; initial?: string }
   /** 12. 19. 알아두기(initial = 바로 열 글, back = 돌아갈 화면) */
   | { kind: 'tips'; initial?: string; back?: Screen; backLabel?: string }
+  | { kind: 'stage' }
   | { kind: 'paste' }
   | { kind: 'guide' }
   | { kind: 'preview'; payload: ImportPayload; result: ImportSuccess; dup: Song | null; error: { title: string; body: string } | null; saving: boolean; source: ImportSource }
   | { kind: 'fail'; failure: ImportFailure }
   | { kind: 'calib'; back: Screen }
-  | { kind: 'practice'; id: string; from?: 'history' | 'learn' | 'catalog' | 'lesson' }
+  | { kind: 'practice'; id: string; from?: 'history' | 'learn' | 'catalog' | 'lesson' | 'stage' }
   | { kind: 'record' }
   | { kind: 'licenses' }
   /** D11 개인정보·이용 안내(back = 돌아갈 화면) */
@@ -153,6 +156,8 @@ export function App() {
   const [goal, setGoal] = useState<PracticeGoal | null>(null);
   // 추천안 1차: 수업 묶음(기기 안 저장), 묶음에서 연 곡의 뒤로 = 그 묶음
   const [lessons, setLessons] = useState<LessonSet[]>([]);
+  /** 리텐션 1차 ⑦: 공연 일정 */
+  const [stages, setStages] = useState<StageEvent[]>([]);
   const lastLesson = useRef<string | undefined>(undefined);
   const [sheet, setSheet] = useState(false);
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -257,6 +262,7 @@ export function App() {
         setAllSessions(sessionList);
         // 6차: 첫 실행 안내 자동 시작·제안 판단(저장값은 여기서 쓰지 않음)
         setGoal(normalizeGoal(await store.getSetting(GOAL_KEY)));
+        setStages(normalizeStages(await store.getSetting(STAGE_KEY)));
         setLessons(normalizeLessons(await store.getSetting(LESSONS_KEY), KNOWN_SONG_IDS));
         const rec = normalizeOnboarding(await store.getSetting(ONBOARDING_KEY));
         setOnbRec(rec);
@@ -347,15 +353,32 @@ export function App() {
       if (e) await receiveCatalogSong(st, e, Date.now()).catch(() => undefined);
     }
     await reloadSongs(st);
-    const l: LessonSet = { id: lessonId(d.title, d.songIds), title: d.title, songIds: d.songIds, at: Date.now() };
+    const l: LessonSet = { id: lessonId(d.title, d.songIds), title: d.title, songIds: d.songIds, at: Date.now(), ...(d.event ? { event: d.event } : {}) };
     const cur = normalizeLessons(await st.getSetting(LESSONS_KEY), KNOWN_SONG_IDS);
     const keepMine = cur.find((x) => x.id === l.id)?.mine;
     const next = upsertLesson(cur, keepMine ? { ...l, mine: true } : l);
     await st.setSetting(LESSONS_KEY, next);
     setLessons(next);
+    // 리텐션 1차 ⑦: 공연 날짜가 담긴 묶음이면 공연 일정도 만든다(같은 묶음이면 하나, 날짜가 바뀌면 새로 고침)
+    if (d.event) await addStageFromLesson(st, l, d.event);
     track('lesson-open');
     setTab('library'); setScreen({ kind: 'lesson', initial: l.id });
     } catch (e) { setStoreError(toStoreError(e).code); }
+  }
+  async function addStageFromLesson(st: Store, l: LessonSet, event: { date: string; title: string }) {
+    const cur = normalizeStages(await st.getSetting(STAGE_KEY));
+    const id = stageIdForLesson(l.id);
+    const old = cur.find((x) => x.id === id);
+    const same = old && old.date === event.date;
+    const ev: StageEvent = { id, title: event.title, date: event.date, songIds: l.songIds, at: old?.at ?? Date.now(), lessonId: l.id,
+      ...(old?.showLeft ? { showLeft: true } : {}), ...(same && old?.doneSeen ? { doneSeen: true } : {}) };
+    const next = upsertStage(cur, ev);
+    await st.setSetting(STAGE_KEY, next);
+    setStages(next);
+  }
+  function saveStages(next: StageEvent[]) {
+    setStages(next);
+    void guard((st) => st.setSetting(STAGE_KEY, next));
   }
   function saveLessons(next: LessonSet[]) {
     setLessons(next);
@@ -602,6 +625,7 @@ export function App() {
     const views = await Promise.all(SOURCES.map((x) => st.getSetting<Song['view']>(builtinViewKey(x.id))));
     setBuiltin(SOURCES.map((x, i) => builtinToSong(x, views[i])));
     setGoal(normalizeGoal(await st.getSetting(GOAL_KEY)));
+    setStages(normalizeStages(await st.getSetting(STAGE_KEY)));
     return r;
   }
   /** D9: 선택 화면·설정에서 보내기/보내지 않기 */
@@ -652,12 +676,14 @@ export function App() {
       onTry={() => setScreen({ kind: 'song', id: FIRST_SONG_ID })}
       onDismiss={dismissFirstRun} />
   );
+  /** 리텐션 1차 ⑦: 공연 준비곡으로 고를 수 있는 곡(기본곡 + 가져온 곡) */
+  const stageSongs = [...builtin, ...imported].map((x) => ({ id: x.id, title: x.title }));
   let body;
   if (screen.kind === 'song' && openSong) {
     const from = screen.from;
     body = <SongScreen song={openSong} settings={settings} credit={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.credit : undefined}
-      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : from === 'catalog' ? '곡 받기' : from === 'lesson' ? '수업 묶음' : '라이브러리'}
-      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : from === 'catalog' ? setScreen({ kind: 'catalog' }) : from === 'lesson' ? setScreen({ kind: 'lesson', initial: lastLesson.current }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
+      category={openSong.origin.kind === 'builtin' ? BOOK.get(openSong.id)?.category : undefined} backLabel={from === 'history' ? '연습 기록' : from === 'learn' ? '배우기 길' : from === 'catalog' ? '곡 받기' : from === 'lesson' ? '수업 묶음' : from === 'stage' ? '공연 일정' : '라이브러리'}
+      onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : from === 'catalog' ? setScreen({ kind: 'catalog' }) : from === 'lesson' ? setScreen({ kind: 'lesson', initial: lastLesson.current }) : from === 'stage' ? setScreen({ kind: 'stage' }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })}
       onPlayAlong={savePlayAlong(openSong)}
@@ -746,8 +772,11 @@ export function App() {
         if (e && !imported.some((s) => s.id === id)) { const st = await getStore(); await receiveCatalogSong(st, e, Date.now()).catch(() => undefined); await reloadSongs(st); }
         setScreen({ kind: 'song', id, from: 'lesson' });
       }}
-      onSave={(l) => { saveLessons(upsertLesson(lessons, l)); track('lesson-make'); }}
+      onSave={(l) => { saveLessons(upsertLesson(lessons, l)); track('lesson-make'); if (l.event) { const ev = l.event; void guard((st) => addStageFromLesson(st, l, ev)); track('stage-set'); } }}
       onDelete={(id) => saveLessons(lessons.filter((x) => x.id !== id))} />;
+  } else if (screen.kind === 'stage') {
+    body = <StageScreen stages={stages} songs={stageSongs} sessions={allSessions ?? []} onSave={saveStages}
+      onBack={() => setScreen({ kind: 'tab' })} onOpenSong={(id) => setScreen({ kind: 'song', id, from: 'stage' })} />;
   } else if (screen.kind === 'tips') {
     const cur = screen;
     body = <TipsScreen key={cur.initial ?? 'list'} initial={cur.initial} tuning={settings.tuning} backLabel={cur.backLabel}
@@ -782,10 +811,12 @@ export function App() {
         ) : null}
         {tab === 'library' ? (
           <LibraryScreen builtin={builtin} imported={imported} book={BOOK}
-            banner={<>{storeBanner}{lessonBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
+            banner={<>{storeBanner}{lessonBanner}{offer && !guide ? <OnboardingOffer onStart={startGuide} onClose={() => setOffer(false)} /> : null}<StageCard stages={stages} sessions={allSessions ?? []} songs={stageSongs} onOpen={() => setScreen({ kind: 'stage' })}
+              onCloseDone={(id) => saveStages(stages.map((x) => (x.id === id ? { ...x, doneSeen: true } : x)))} />{Learn?.LearnCard ? <Learn.LearnCard {...learnInput} onOpenSong={(id) => setScreen({ kind: 'song', id })} onOpenPath={openLearn ?? (() => {})} /> : null}</>}
             known={known} onHistory={openHistory} onCatalog={() => setScreen({ kind: 'catalog' })}
             onLessons={() => setScreen({ kind: 'lesson' })}
             onTips={() => { setScreen({ kind: 'tips' }); track('tips-open'); }}
+            onStages={() => setScreen({ kind: 'stage' })}
             todayText={goal || allSessions?.length ? goalView(allSessions ?? [], goal, Date.now(), localClock()).text : undefined}
             onChord={(name) => setScreen({ kind: 'chord', name: chordKey(name) ?? name, shapeIndex: 0, back: { kind: 'tab' }, backLabel: '라이브러리' })}
             onOpen={(s) => setScreen({ kind: 'song', id: s.id })}

@@ -15,6 +15,7 @@ export const BACKUP_MAX_BYTES = 20 * 1024 * 1024;
 
 export { GOAL_KEY } from '../practice/practice-goal.ts';
 import { GOAL_KEY } from '../practice/practice-goal.ts';
+import { normalizeStages, STAGE_KEY, upsertStage } from '../stage/stage.ts';
 
 export interface Backup {
   format: typeof BACKUP_FORMAT;
@@ -30,14 +31,14 @@ export interface Backup {
 /** 되살릴 때 앱이 알아야 하는 것: 기본곡·곡 받기 ID, 기본곡 보기 키 */
 export interface RestoreContext { builtinIds: ReadonlySet<string>; catalogIds: ReadonlySet<string>; viewKeys: ReadonlySet<string>; knownSongIds: ReadonlySet<string> }
 
-/** 설정 중 옮길 키: 앱 설정·할 줄 아는 코드·연습 목표·기본곡 보기(view:…) */
+/** 설정 중 옮길 키: 앱 설정·할 줄 아는 코드·연습 목표·수업 묶음·공연 일정·기본곡 보기(view:…) */
 export function backupSettingKey(k: string): boolean {
-  return k === SETTINGS_KEY || k === KNOWN_CHORDS_KEY || k === GOAL_KEY || k === LESSONS_KEY || /^view:[a-z0-9-]+$/i.test(k);
+  return k === SETTINGS_KEY || k === KNOWN_CHORDS_KEY || k === GOAL_KEY || k === LESSONS_KEY || k === STAGE_KEY || /^view:[a-z0-9-]+$/i.test(k);
 }
 
 export async function makeBackup(store: Store, viewKeys: readonly string[], now = Date.now()): Promise<Backup> {
   const settings: Record<string, unknown> = {};
-  for (const k of [SETTINGS_KEY, KNOWN_CHORDS_KEY, GOAL_KEY, LESSONS_KEY, ...viewKeys]) {
+  for (const k of [SETTINGS_KEY, KNOWN_CHORDS_KEY, GOAL_KEY, LESSONS_KEY, STAGE_KEY, ...viewKeys]) {
     const v = await store.getSetting(k);
     if (v !== undefined) settings[k] = v;
   }
@@ -137,6 +138,11 @@ export async function restoreBackup(store: Store, b: Backup, ctx?: RestoreContex
       if (!ctx) continue;
       let list = normalizeLessons(await store.getSetting(k), ctx.knownSongIds);
       for (const l of normalizeLessons(v, ctx.knownSongIds).reverse()) if (!list.some((x) => x.id === l.id)) list = upsertLesson(list, l);
+      await store.setSetting(k, list);
+    } else if (k === STAGE_KEY) {
+      // 리텐션 1차 ⑦: 공연 일정은 합친다(같은 id는 이 기기 것을 둠)
+      let list = normalizeStages(await store.getSetting(k));
+      for (const e of normalizeStages(v)) if (!list.some((x) => x.id === e.id)) list = upsertStage(list, e);
       await store.setSetting(k, list);
     } else if (k.startsWith('view:')) {
       const cv = cleanView(v);

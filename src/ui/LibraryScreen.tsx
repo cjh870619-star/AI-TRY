@@ -42,7 +42,7 @@ function subOf(s: Song): string {
   return [s.artist, src].filter(Boolean).join(', ');
 }
 
-export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory, todayText, onLessons, onTips }: {
+export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, onDelete, banner, known, onHistory, onCatalog, onChord, initialKnownFilter, book, initialCategory, todayText, onLessons, onTips, onStages }: {
   builtin: Song[]; imported: Song[];
   onOpen: (s: Song) => void; onImport: () => void;
   onRename: (s: Song, title: string) => Promise<void>; onDelete: (s: Song) => Promise<void>;
@@ -56,6 +56,8 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   onLessons?: () => void;
   /** 12. 19. 알아두기(스트로크 연주법·우쿨렐레 기초) */
   onTips?: () => void;
+  /** 리텐션 1차 ⑦: 공연 일정 */
+  onStages?: () => void;
   /** 무료판 D8: 곡 받기 화면 열기 */
   onCatalog?: () => void;
   /** '1개만 더 배우면'의 배울 코드 단추 → 코드 상세 */
@@ -147,6 +149,11 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
             {onLessons ? (
               <button type="button" class="lib-link" data-testid="open-lessons" onClick={onLessons}>
                 <Icon id="i-text" /><span>수업 묶음</span><Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
+            {onStages ? (
+              <button type="button" class="lib-link" data-testid="open-stages" onClick={onStages}>
+                <Icon id="i-mic" /><span>공연 일정</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
             {onTips ? (
