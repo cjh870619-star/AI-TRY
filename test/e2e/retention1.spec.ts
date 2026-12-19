@@ -77,7 +77,9 @@ test('⑦ 공연 일정: 넣기(이름·날짜·준비곡) → 라이브러리 �
   await page.getByTestId('back').click();
   const card = page.getByTestId('stage-card');
   await expect(card).toHaveAttribute('data-kind', 'next');
-  await expect(card).toContainText('12. 31.(목) 복지관 발표회');
+  // 12. 19. 대표 의견: 날짜는 달력 칸(읽기용 글자 포함) + 제목
+  await expect(card.getByTestId('cal-tile')).toContainText('12. 31.(목)');
+  await expect(card).toContainText('복지관 발표회');
   await expect(card).toContainText(/준비곡 [0-9]+곡/);
   await expect(page.getByTestId('stage-card-left')).toHaveText('12일 남음');
   // 저장 확인(새로고침 뒤에도)
@@ -139,7 +141,8 @@ test('⑦ 수업 묶음에 공연 날짜를 넣어 보내면, 받은 기기에 �
   await expect(p2.getByTestId('lesson-event-line')).toContainText('송년 공연');
   await p2.getByRole('button', { name: '수업 묶음' }).first().click();
   await p2.getByRole('button', { name: '라이브러리' }).first().click();
-  await expect(p2.getByTestId('stage-card')).toContainText('1. 20.(수) 송년 공연');
+  await expect(p2.getByTestId('stage-card').getByTestId('cal-tile')).toContainText('1. 20.(수)');
+  await expect(p2.getByTestId('stage-card')).toContainText('송년 공연');
   await p2.getByTestId('open-stages').click();
   await expect(p2.getByTestId('stage-item')).toContainText('수업 묶음으로 받은 일정');
   await ctx2.close();

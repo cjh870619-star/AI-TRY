@@ -15,7 +15,7 @@ export interface LessonSong { id: string; title: string; sub: string }
 
 type Mode = { kind: 'list' } | { kind: 'view'; id: string } | { kind: 'edit' };
 
-export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSave, onDelete }: {
+export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSave, onDelete, onPasteLink }: {
   lessons: LessonSet[];
   /** 고를 수 있는 곡(기본곡 + 곡 받기), 제목 찾기용 */
   songs: LessonSong[];
@@ -25,6 +25,8 @@ export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSa
   onOpenSong: (id: string, lessonId: string) => void;
   onSave: (l: LessonSet) => void;
   onDelete: (id: string) => void;
+  /** R11: 받은 링크 붙여 넣기. 링크의 '#…' 부분을 넘긴다. 처리할 수 없으면 false */
+  onPasteLink?: (hash: string) => boolean;
 }) {
   const [mode, setMode] = useState<Mode>(initial ? { kind: 'view', id: initial } : { kind: 'list' });
   const byId = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
@@ -50,7 +52,7 @@ export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSa
           <div class="lesson-ways" data-testid="lesson-empty">
             <section class="lesson-way">
               <h2>수강생이라면</h2>
-              <p>선생님이 보낸 수업 링크를 누르면 곡이 모두 이 화면에 들어옵니다. 따로 할 일은 없습니다.</p>
+              <p>선생님이 보낸 수업 링크를 누르면 곡이 모두 이 화면에 들어옵니다. 링크를 눌러도 여기 보이지 않으면 아래 칸에 링크를 붙여 넣으세요.</p>
             </section>
             <section class="lesson-way">
               <h2>강사라면</h2>
@@ -59,6 +61,7 @@ export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSa
             </section>
           </div>
         ) : <button type="button" class="btn primary l block" data-testid="lesson-new" onClick={() => setMode({ kind: 'edit' })}>새 수업 묶음 만들기</button>}
+        {onPasteLink ? <LinkPaste onPaste={onPasteLink} /> : null}
         {lessons.length === 0 ? null : (
           <ul class="list" data-testid="lesson-list">
             {lessons.map((l) => (
@@ -73,6 +76,32 @@ export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSa
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * R11(홍보 전 검수 12. 19.): 아이폰은 홈 화면 앱과 사파리의 저장 공간이 따로라, 카카오톡에서 사파리로 연 링크가 홈 화면 앱에 담기지 않을 수 있다.
+ * 받은 링크를 복사해 여기 붙여 넣으면 같은 묶음(또는 곡)을 불러온다.
+ */
+function LinkPaste({ onPaste }: { onPaste: (hash: string) => boolean }) {
+  const [v, setV] = useState('');
+  const [bad, setBad] = useState(false);
+  const go = () => {
+    const i = v.indexOf('#');
+    const ok = i >= 0 && onPaste(v.slice(i).trim());
+    setBad(!ok);
+    if (ok) setV('');
+  };
+  return (
+    <section class="sec-card link-paste" data-testid="link-paste">
+      <h2>받은 링크 붙여 넣기</h2>
+      <div class="link-paste-row">
+        <input type="url" inputMode="url" placeholder="https://…#lesson=…" aria-label="받은 링크" value={v} data-testid="link-paste-input"
+          onInput={(e) => { setV((e.target as HTMLInputElement).value); setBad(false); }} onKeyDown={(e) => { if (e.key === 'Enter') go(); }} />
+        <button type="button" class="btn primary" data-testid="link-paste-open" disabled={!v.trim()} onClick={go}>열기</button>
+      </div>
+      {bad ? <p class="foot-note" role="alert" data-testid="link-paste-bad">수업 묶음이나 곡 링크가 아닙니다. 받은 링크 전체를 복사해 붙여 넣으세요.</p> : null}
+    </section>
   );
 }
 

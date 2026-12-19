@@ -150,14 +150,14 @@ export function openOutsideUrl(app: string, href: string, os: DeviceOs): string 
   return null;
 }
 
-/** 앱 안 브라우저 안내 문구 */
+/** 앱 안 브라우저 안내 문구. 12. 19. 대표 지적("길어서 안 읽힘") 반영: 제목 한 줄 + 본문 한 줄, 방법은 단추로 */
 export function inAppText(app: string, os: DeviceOs): { title: string; body: string; button: string | null } {
   const where = os === 'ios' ? '사파리' : '크롬';
-  const menu = app === '카카오톡' ? '오른쪽 아래(아이폰) 또는 오른쪽 위(갤럭시) ⋯ 단추'
-    : '오른쪽 위나 아래의 ⋯ 단추';
+  const name = app === '앱' ? '이 앱' : app;
+  const button = os === 'ios' && app !== '카카오톡' ? null : `${where}에서 열기`;
   return {
-    title: `${app === '앱' ? '다른 앱' : app} 안에서 열렸습니다`,
-    body: `이 화면에서는 홈 화면에 추가할 수 없고, 마이크와 연습 기록이 제대로 남지 않을 수 있습니다. ${menu}를 누르고 '다른 브라우저로 열기'(또는 '${where}로 열기')를 골라 ${where}에서 여세요.`,
-    button: os === 'ios' && app !== '카카오톡' ? null : `${where}에서 열기`,
+    title: `${where}에서 열어 주세요`,
+    body: button ? `${name} 안에서는 마이크와 저장이 잘 안 됩니다.` : `${name} 안에서는 마이크와 저장이 잘 안 됩니다. ⋯ 단추에서 '${where}로 열기'를 누르세요.`,
+    button,
   };
 }

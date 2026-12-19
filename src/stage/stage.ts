@@ -25,7 +25,15 @@ export interface StageEvent {
   doneSeen?: boolean;
   /** 수업 묶음 링크로 받은 일정이면 그 묶음 id */
   lessonId?: string;
+  /** 12. 19. 대표 의견("발표회는 날짜·시간·장소가 주된 내용"): 시간·장소. 기기 안에만 저장, 수업 묶음 링크에는 넣지 않음 */
+  time?: string;
+  place?: string;
 }
+
+export const STAGE_TIME_MAX = 20;
+export const STAGE_PLACE_MAX = 40;
+/** 시간·장소 칸 정리(제어 문자 제거, 공백 하나로, 길이 자름) */
+export const cleanStageText = (t: unknown, max: number): string => (typeof t === 'string' ? t : '').replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 export function isDate(s: unknown): s is string {
@@ -65,6 +73,9 @@ export function normalizeStages(x: unknown): StageEvent[] {
     if (r.showLeft === true) ev.showLeft = true;
     if (r.doneSeen === true) ev.doneSeen = true;
     if (typeof r.lessonId === 'string') ev.lessonId = r.lessonId.slice(0, 40);
+    const time = cleanStageText(r.time, STAGE_TIME_MAX), place = cleanStageText(r.place, STAGE_PLACE_MAX);
+    if (time) ev.time = time;
+    if (place) ev.place = place;
     out.push(ev);
   }
   return out.slice(0, STAGE_MAX);

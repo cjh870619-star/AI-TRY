@@ -37,7 +37,8 @@ describe('openOutsideUrl·inAppText', () => {
   it('아이폰 다른 앱은 단추 없이 메뉴 안내만', () => {
     const t = inAppText('인스타그램', 'ios');
     expect(t.button).toBeNull();
-    expect(t.body).toContain('사파리');
+    expect(t.body).toContain('사파리로 열기');
+    expect(t.body.length).toBeLessThan(70);
     expect(inAppText('카카오톡', 'android').button).toBe('크롬에서 열기');
   });
 });

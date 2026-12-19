@@ -414,7 +414,8 @@ export function App() {
     const old = cur.find((x) => x.id === id);
     const same = old && old.date === event.date;
     const ev: StageEvent = { id, title: event.title, date: event.date, songIds: l.songIds, at: old?.at ?? Date.now(), lessonId: l.id,
-      ...(old?.showLeft ? { showLeft: true } : {}), ...(same && old?.doneSeen ? { doneSeen: true } : {}) };
+      ...(old?.showLeft ? { showLeft: true } : {}), ...(same && old?.doneSeen ? { doneSeen: true } : {}),
+      ...(old?.time ? { time: old.time } : {}), ...(old?.place ? { place: old.place } : {}) };
     const next = upsertStage(cur, ev);
     await st.setSetting(STAGE_KEY, next);
     setStages(next);
@@ -826,6 +827,14 @@ export function App() {
     ];
     body = <LessonScreen key={screen.initial ?? 'list'} lessons={lessons} songs={lessonSongs} initial={screen.initial}
       onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
+      onPasteLink={(h) => {
+        if (isLessonHash(h)) { void openLesson(h); return true; }
+        if (isImportHash(h)) {
+          void runReceive(async () => { await settingsLoaded.current!.done; return receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} }, personalImport: personalRef.current }); });
+          return true;
+        }
+        return false;
+      }}
       onOpenSong={async (id, lid) => {
         lastLesson.current = lid;
         // 곡 받기 곡을 아직 안 받았으면(내가 만든 묶음) 앱 안 파일에서 받아 넣고 연다
