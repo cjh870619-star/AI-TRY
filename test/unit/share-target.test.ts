@@ -13,7 +13,8 @@ describe('manifest share_target', () => {
     expect(st.action).toBe('./');
     expect(st.params).toEqual({ title: SHARE_PARAMS.title, text: SHARE_PARAMS.text, url: SHARE_PARAMS.url });
     // 기존 manifest 값 유지
-    expect(APP_MANIFEST.name).toBe('Wassup Ukulele');
+    expect(APP_MANIFEST.name).toBe('와썹 우쿨렐레 (Wassup Ukulele)');
+    expect(APP_MANIFEST.short_name).toBe('와썹 우쿨렐레');
     expect(APP_MANIFEST.display).toBe('standalone');
   });
 });
@@ -55,7 +56,7 @@ describe('shareToPayload', () => {
     if (r.ok) return;
     expect(r.code).toBe('no-sheet');
     const v = failureView(r, { os: 'android', browser: 'samsung' });
-    expect(v.body).toContain("'공유' → 'Wassup Ukulele'");
+    expect(v.body).toContain("'공유' → '와썹 우쿨렐레'");
     expect(v.body).not.toContain('사파리');
   });
   it('아무것도 없으면 empty', () => {

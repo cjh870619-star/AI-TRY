@@ -77,11 +77,11 @@ describe('곡 출처·저작권', () => {
   });
   it('작사·작곡이 같으면 한 번만', () => {
     expect(creditOf(SRC[0]!).summary).toBe('작사·작곡 작자 미상 전래 · 저작권 만료');
-    expect(creditOf(SRC[2]!).summary).toBe('작사·작곡 Claude(우쿨렐레 연습 앱 콘텐츠팀) · 이 앱 창작곡');
+    expect(creditOf(SRC[2]!).summary).toBe('작사·작곡 Claude(우쿨렐레 연습 앱 콘텐츠팀) · AI 도구와 함께 만든 창작곡');
   });
   it('지시어가 없으면 license만', () => {
-    expect(creditOf(SRC[3]!).summary).toBe('이 앱 창작곡');
-    expect(creditOf(SRC[4]!).summary).toBe('코드 진행 연습곡 · 이 앱 창작');
+    expect(creditOf(SRC[3]!).summary).toBe('AI 도구와 함께 만든 창작곡');
+    expect(creditOf(SRC[4]!).summary).toBe('코드 진행 연습곡 · AI 도구와 함께 만든 창작곡');
   });
 });
 
@@ -158,7 +158,7 @@ describe('곡 화면: 곡 출처·저작권 한 줄 + 펼치면 상세', () => {
     expect(detail).not.toContain('앱 소스');
     const a = box.querySelector('[data-testid="licenses-link"]') as HTMLAnchorElement;
     expect(a.tagName).toBe('A');
-    expect(a.getAttribute('href')).toBe('https://github.com/cjh870619-star/AI-TRY/blob/main/src/builtin/LICENSES.md');
+    expect(a.getAttribute('href')).toBe('https://github.com/cjh870619-star/WassupUkulele/blob/main/src/builtin/LICENSES.md');
     expect(a.getAttribute('target')).toBe('_blank');
     expect(a.getAttribute('rel')).toContain('noopener');
     expect(a.textContent).toContain('곡별 저작권 확인표');

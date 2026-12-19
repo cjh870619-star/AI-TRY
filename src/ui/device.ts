@@ -117,6 +117,47 @@ export function storageUnavailableText(p: Platform): string {
 
 /** 곡 페이지에서 악보 부분을 앱으로 보내는 방법(가져오기 안내·실패 안내) */
 export function sendSheetHowTo(p: Platform): string {
-  if (p.os === 'android') return "곡 페이지에서 코드와 가사 부분을 길게 눌러 선택한 뒤 '공유' → 'Wassup Ukulele'를 고르세요. 앱을 홈 화면에 추가해야 공유 목록에 보입니다.";
+  if (p.os === 'android') return "곡 페이지에서 코드와 가사 부분을 길게 눌러 선택한 뒤 '공유' → '와썹 우쿨렐레'를 고르세요. 앱을 홈 화면에 추가해야 공유 목록에 보입니다.";
   return "사파리에서 곡 페이지를 열고 공유 버튼에서 '우쿨렐레로 보내기'를 고르세요.";
+}
+
+/**
+ * 12. 19. 홍보 전 R1: 카카오톡·네이버·인스타그램·스레드·밴드·페이스북·라인 같은 앱 안 브라우저 판별.
+ * 이 안에서는 '홈 화면에 추가'가 없고, 마이크·저장이 막히거나 앱 안에만 남을 수 있으므로 사파리·크롬으로 옮기게 안내한다.
+ * 앱 이름(안내용)을 돌려주고, 일반 브라우저면 null.
+ */
+export function inAppBrowser(ua: string): string | null {
+  const s = typeof ua === 'string' ? ua : '';
+  if (/KAKAOTALK/i.test(s)) return '카카오톡';
+  if (/NAVER\(inapp|NAVER\/|; NAVER/.test(s)) return '네이버';
+  if (/Barcelona/.test(s)) return '스레드';
+  if (/Instagram/.test(s)) return '인스타그램';
+  if (/BAND\//.test(s)) return '밴드';
+  if (/FBAN|FBAV|FB_IAB/.test(s)) return '페이스북';
+  if (/ Line\//.test(s)) return '라인';
+  if (/DaumApps|DaumDevice/.test(s)) return '다음';
+  if (/Android/.test(s) && /; wv\)/.test(s)) return '앱';
+  return null;
+}
+
+/** 앱 안 브라우저에서 바깥 브라우저로 여는 주소. 없으면 null(사람이 메뉴에서 직접 옮김) */
+export function openOutsideUrl(app: string, href: string, os: DeviceOs): string | null {
+  if (app === '카카오톡') return `kakaotalk://web/openExternal?url=${encodeURIComponent(href)}`;
+  if (os === 'android') {
+    const u = href.replace(/^https?:\/\//, '');
+    return `intent://${u}#Intent;scheme=https;package=com.android.chrome;end`;
+  }
+  return null;
+}
+
+/** 앱 안 브라우저 안내 문구 */
+export function inAppText(app: string, os: DeviceOs): { title: string; body: string; button: string | null } {
+  const where = os === 'ios' ? '사파리' : '크롬';
+  const menu = app === '카카오톡' ? '오른쪽 아래(아이폰) 또는 오른쪽 위(갤럭시) ⋯ 단추'
+    : '오른쪽 위나 아래의 ⋯ 단추';
+  return {
+    title: `${app === '앱' ? '다른 앱' : app} 안에서 열렸습니다`,
+    body: `이 화면에서는 홈 화면에 추가할 수 없고, 마이크와 연습 기록이 제대로 남지 않을 수 있습니다. ${menu}를 누르고 '다른 브라우저로 열기'(또는 '${where}로 열기')를 골라 ${where}에서 여세요.`,
+    button: os === 'ios' && app !== '카카오톡' ? null : `${where}에서 열기`,
+  };
 }

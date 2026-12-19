@@ -17,6 +17,7 @@ import { CATALOG, catalogSongId, receiveCatalogSong } from '../catalog/index.ts'
 import { captureUtm, chooseAnalytics, setAnalytics, track, trackOpen } from '../analytics/index.ts';
 import { ANALYTICS_KEY, UNSET, normalizeAnalytics, songTag, type AnalyticsRecord } from '../analytics/track.ts';
 import { AnalyticsConsent, consentAllowed } from './AnalyticsConsent.tsx';
+import { AboutScreen } from './AboutScreen.tsx';
 import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
 import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, type RestoreContext } from '../store/backup.ts';
@@ -63,6 +64,7 @@ import { drillPartner, markAllKnown, normalizeKnown, toggleKnown, chordKey } fro
 import type { LearnModule } from './learn/contract.ts';
 import { OnboardingBar, OnboardingOffer, type BarMode } from './onboarding/OnboardingBar.tsx';
 import { FirstRunNotice } from './FirstRunNotice.tsx';
+import { InAppNotice } from './InAppNotice.tsx';
 import { deviceHint, FIRST_RUN_NOTICE_KEY, isNoticeDismissed } from './first-run-notice.ts';
 import {
   ONBOARDING_KEY, FIRST_SONG_ID, addInTune, extraPlayedFrom, guideMatches, nextGuide, normalizeOnboarding, onboardingRecord, startDecision,
@@ -113,6 +115,7 @@ type Screen =
   | { kind: 'practice'; id: string; from?: 'history' | 'learn' | 'catalog' | 'lesson' | 'stage' }
   | { kind: 'record' }
   | { kind: 'licenses' }
+  | { kind: 'about' }
   /** D11 개인정보·이용 안내(back = 돌아갈 화면) */
   | { kind: 'privacy'; back: Screen; backLabel: string; backTab: Tab }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -842,6 +845,8 @@ export function App() {
   } else if (screen.kind === 'privacy') {
     const cur = screen;
     body = <PrivacyScreen backLabel={cur.backLabel} onClose={() => { setTab(cur.backTab); setScreen(cur.back); }} />;
+  } else if (screen.kind === 'about') {
+    body = <AboutScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {
@@ -896,6 +901,7 @@ export function App() {
             onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
             onRecordMode={() => setScreen({ kind: 'record' })}
             onLicenses={() => setScreen({ kind: 'licenses' })}
+            onAbout={() => setScreen({ kind: 'about' })}
             onPrivacy={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '설정', backTab: 'settings' })}
             analytics={ready ? anRec.choice : undefined} onAnalytics={chooseStats}
             extra={ready ? <BackupSection prepare={prepareBackup} parse={(t) => parseBackup(t, RESTORE_CTX)} onRestore={importBackup} /> : undefined}
@@ -970,6 +976,7 @@ export function App() {
     <StyleContext.Provider value={theme.style}>
     <div class={`app${screen.kind === 'tab' ? ' with-tabs' : ''}${bar ? ' with-guide' : ''}`} data-ready={ready ? '1' : '0'} data-pending={pending}>
       <IconDefs />
+      <InAppNotice />
       {bar}
       {body}
       {reading ? (

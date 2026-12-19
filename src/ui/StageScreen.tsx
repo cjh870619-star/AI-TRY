@@ -13,6 +13,8 @@ import {
   cleanStageTitle, dateDay, dateLabel, isDate, leftText, newStageId, practicedThisWeek, stageCard, upsertStage, type StageCardView,
   STAGE_SONGS_MAX, STAGE_TITLE_MAX, type StageEvent,
 } from '../stage/stage.ts';
+import { shareText } from '../practice/result-share.ts';
+import { appBaseUrl, stageShareText, STAGE_SHARE_PLACE_MAX, STAGE_SHARE_TIME_MAX } from '../stage/stage-share.ts';
 import './styles/stage.css';
 
 export interface StageSong { id: string; title: string }
@@ -37,6 +39,7 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
   const t = now ?? Date.now();
   const [mode, setMode] = useState<Mode>(initialEdit ? { kind: 'edit' } : { kind: 'list' });
   const [deleting, setDeleting] = useState<StageEvent | null>(null);
+  const [sharing, setSharing] = useState<StageEvent | null>(null);
   const byId = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
 
   if (mode.kind === 'edit') {
@@ -71,6 +74,7 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
             ))}
           </ul>
         ) : <p class="muted">준비곡이 없습니다.</p>}
+        {!isPast ? <button type="button" class="btn block stage-share-btn" data-testid="stage-share" onClick={() => setSharing(e)}><Icon id="i-up" />공연 소식 보내기</button> : null}
         <div class="stage-actions">
           {!isPast ? (
             <label class="stage-toggle"><input type="checkbox" data-testid="stage-showleft" checked={!!e.showLeft}
@@ -97,6 +101,7 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
         {upcoming.length ? <ul class="stage-list" data-testid="stage-upcoming">{upcoming.map((e) => card(e, false))}</ul> : null}
         {past.length ? (<><div class="group-label">지난 공연</div><ul class="stage-list" data-testid="stage-past">{past.map((e) => card(e, true))}</ul></>) : null}
       </div>
+      {sharing ? <StageShareDialog ev={sharing} songTitles={sharing.songIds.map((id) => byId.get(id)?.title).filter((x): x is string => !!x)} onClose={() => setSharing(null)} /> : null}
       {deleting ? (
         <Dialog title="공연 일정 지우기" onClose={() => setDeleting(null)} testid="stage-delete-dialog">
           <Banner kind="unsure" title={`${dateLabel(deleting.date)} ${deleting.title}`}>이 일정만 지웁니다. 곡과 연습 기록은 그대로 남습니다.</Banner>
@@ -107,6 +112,37 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
         </Dialog>
       ) : null}
     </div>
+  );
+}
+
+/** F1: 공연 소식 보내기. 시간·장소는 이 창에서만 쓰고 저장하지 않는다 */
+function StageShareDialog({ ev, songTitles, onClose }: { ev: StageEvent; songTitles: string[]; onClose: () => void }) {
+  const [time, setTime] = useState('');
+  const [place, setPlace] = useState('');
+  const [msg, setMsg] = useState('');
+  const text = stageShareText({ title: ev.title, date: ev.date, songTitles, time, place, appUrl: appBaseUrl() });
+  return (
+    <Dialog title="공연 소식 보내기" onClose={onClose} testid="stage-share-dialog">
+      <label class="field">
+        <span class="lbl">시간(넣지 않아도 됩니다)</span>
+        <input type="text" maxLength={STAGE_SHARE_TIME_MAX} placeholder="예: 오후 2시" value={time} data-testid="stage-share-time" onInput={(e) => setTime((e.target as HTMLInputElement).value)} />
+      </label>
+      <label class="field">
+        <span class="lbl">장소(넣지 않아도 됩니다)</span>
+        <input type="text" maxLength={STAGE_SHARE_PLACE_MAX} placeholder="예: ○○ 복지관 강당" value={place} data-testid="stage-share-place" onInput={(e) => setPlace((e.target as HTMLInputElement).value)} />
+      </label>
+      <pre class="res-share-text" data-testid="stage-share-text">{text}</pre>
+      <div class="btns2">
+        <button type="button" class="btn primary" data-testid="stage-share-send" onClick={async () => {
+          const r = await shareText(text);
+          if (r === 'shared' || r === 'copied') track('stage-share');
+          setMsg(r === 'copied' ? '글을 복사했습니다. 카카오톡 대화창에 붙여 넣으세요.' : r === 'failed' ? '보내지 못했습니다. 글을 길게 눌러 복사하세요.' : r === 'shared' ? '보냈습니다.' : '');
+        }}>보내기</button>
+        <button type="button" class="btn" onClick={onClose}>닫기</button>
+      </div>
+      {msg ? <p class="foot-note" data-testid="stage-share-msg" role="status">{msg}</p> : null}
+      <p class="foot-note">받는 사람은 휴대폰 공유 창에서 고릅니다. 시간과 장소는 이 글에만 쓰고 앱에 저장하지 않습니다.</p>
+    </Dialog>
   );
 }
 

@@ -22,3 +22,4 @@
 .stage-card-left { font-size: var(--fs-small); font-weight: var(--fw-semibold); }
 .stage-card.done { cursor: default; }
 .stage-card.done .btn { margin-top: 6px; }
+.stage-item .stage-share-btn { margin: 4px 0 8px; }

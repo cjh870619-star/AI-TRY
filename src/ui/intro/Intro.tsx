@@ -51,6 +51,7 @@ export function Intro() {
           ))}
         </div>
         <p class="intro-title">Wassup Ukulele</p>
+        <p class="intro-ko">와썹 우쿨렐레</p>
         <p class="intro-tag">네 줄로 시작하는 오늘의 연습</p>
       </div>
       <span class="intro-skip">누르면 바로 시작</span>

@@ -70,7 +70,7 @@ function StyleGroup({ settings, onSettings }: { settings: AppSettings; onSetting
   );
 }
 
-export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, analytics, onAnalytics, extra }: {
+export function SettingsScreen({ settings, onSettings, storeKind, persist, calibration, calibrationCount, onClearAll, onCalibrate, onClearCalibrations, onRecordMode, onLicenses, focusPersonal, onRetryImport, onReplayGuide, onPrivacy, onAbout, analytics, onAnalytics, extra }: {
   settings: AppSettings; onSettings: (s: AppSettings) => void;
   storeKind: 'indexeddb' | 'memory'; persist: PersistState | null;
   /** 지금 튜닝의 최근 보정 */
@@ -84,6 +84,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
   onReplayGuide?: () => void;
   /** D11: 개인정보·이용 안내 */
   onPrivacy?: () => void;
+  onAbout?: () => void;
   /** D9: 이용 통계 지금 상태와 바꾸기 */
   analytics?: AnalyticsChoice; onAnalytics?: (c: 'on' | 'off') => void;
   /** 추천안 1차: 연습 기록 옮기기 묶음 */
@@ -183,6 +184,7 @@ export function SettingsScreen({ settings, onSettings, storeKind, persist, calib
                 : '곡과 연습 기록은 이 기기에만 저장됩니다.'}
           </small></span></div>
           <div class="set-row"><button type="button" class="btn danger block" data-testid="clear-all" onClick={() => setConfirm(true)}>저장 데이터 모두 지우기</button></div>
+          {onAbout ? <div class="set-row"><button type="button" class="btn block" data-testid="open-about" onClick={onAbout}>이 앱에 대해</button></div> : null}
           {onPrivacy ? <div class="set-row"><button type="button" class="btn block" data-testid="open-privacy" onClick={onPrivacy}>개인정보·이용 안내</button></div> : null}
           <div class="set-row"><button type="button" class="btn block" data-testid="open-licenses" onClick={onLicenses}>오픈소스 라이선스</button></div>
           <div class="set-row"><button type="button" class="btn ghost block num" data-testid="version" aria-label={`버전 ${APP_VERSION}`}

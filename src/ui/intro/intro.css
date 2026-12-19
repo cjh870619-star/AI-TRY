@@ -13,6 +13,7 @@
 .intro-string b { font: 700 12px/1 var(--font-b, system-ui); letter-spacing: .08em; color: rgba(246, 244, 255, .55); }
 .intro-title { margin: 4px 0 0; font: 800 30px/1.1 var(--font-h, system-ui); letter-spacing: -.01em; }
 .intro-title { background: linear-gradient(90deg, #F6F4FF 0%, #FFB3E0 50%, #FF5DBA 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.intro-ko { margin: 6px 0 0; font: 700 18px/1.3 var(--font-ui, system-ui); color: #FFB3E0; letter-spacing: .02em; }
 .intro-tag { margin: 0; font-size: 15px; font-weight: 600; color: rgba(246, 244, 255, .72); letter-spacing: .02em; }
 .intro-skip { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); font-size: 15px; color: rgba(246, 244, 255, .7); }
 
@@ -21,6 +22,7 @@
   .intro-string i { animation: intro-draw .45s ease-out both, intro-pluck .5s ease-in-out both; animation-delay: calc(.35s + var(--i) * .12s), calc(.8s + var(--i) * .12s); }
   .intro-string b { animation: intro-fade .4s ease-out both; animation-delay: calc(.45s + var(--i) * .12s); }
   .intro-title { animation: intro-up .6s ease-out both; animation-delay: 1.05s; }
+  .intro-ko { animation: intro-up .6s ease-out both; animation-delay: 1.15s; }
   .intro-tag { animation: intro-up .6s ease-out both; animation-delay: 1.25s; }
   .intro-skip { animation: intro-fade .6s ease-out both; animation-delay: 1.2s; }
 }

@@ -12,7 +12,7 @@ test('알아두기: 목록 → 기본 리듬 글 → 들어 보기(지금 칸 �
   // 처음에는 두 묶음 모두 접힘 → 머리 카드를 누르면 펼침, 다시 누르면 접힘
   await expect(page.getByTestId('tip-row')).toHaveCount(0);
   await page.getByTestId('tips-head-uke').click();
-  await expect(page.getByTestId('tips-uke').getByTestId('tip-row')).toHaveCount(5);
+  await expect(page.getByTestId('tips-uke').getByTestId('tip-row')).toHaveCount(6);
   await page.getByTestId('tips-head-uke').click();
   await expect(page.getByTestId('tips-uke')).toHaveCount(0);
   await page.getByTestId('tips-head-strum').click();

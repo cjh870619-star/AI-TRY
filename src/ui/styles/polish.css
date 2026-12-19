@@ -201,3 +201,8 @@ body { word-break: keep-all; overflow-wrap: break-word; }
 .lib-link, .lib-link.wide { min-height: 48px; }
 [data-testid="library-screen"] .search input, [data-testid="library-screen"] .search { min-height: 48px; }
 .stage-card { padding-top: 8px; padding-bottom: 8px; }
+
+/* 12. 19. 홍보 전 R1: 앱 안 브라우저 안내(맨 위, 화면 폭에 맞춘 카드) */
+.inapp-wrap { max-width: 480px; margin: 0 auto; padding: 12px var(--screen-pad) 0; }
+.inapp-wrap .ob-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.inapp-wrap .ob-acts .btn { flex: 1 1 auto; }

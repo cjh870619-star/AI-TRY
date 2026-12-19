@@ -6,8 +6,9 @@
 export const SHARE_PARAMS = { title: 'share_title', text: 'share_text', url: 'share_url' } as const;
 
 export const APP_MANIFEST = {
-  name: 'Wassup Ukulele',
-  short_name: 'Wassup Ukulele',
+  // 12. 19. 홍보 전 R9: 한글 이름 병기(시니어가 읽고 찾을 수 있게). 홈 화면 이름은 한글
+  name: '와썹 우쿨렐레 (Wassup Ukulele)',
+  short_name: '와썹 우쿨렐레',
   lang: 'ko',
   start_url: './',
   scope: './',

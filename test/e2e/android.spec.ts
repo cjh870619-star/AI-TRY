@@ -49,10 +49,10 @@ test.describe('갤럭시 크롬', () => {
     await skipOnboarding(page);
     await ready(page);
     await page.getByTestId('tab-library').click();
-    await expect(page.getByTestId('empty-imported')).toContainText("'공유' → 'Wassup Ukulele'");
+    await expect(page.getByTestId('empty-imported')).toContainText("'공유' → '와썹 우쿨렐레'");
     await page.getByTestId('empty-imported').getByRole('button', { name: '가져오기' }).click();
     await expect(page.getByTestId('import-sheet')).toBeVisible();
-    await expect(page.getByTestId('import-fastest')).toContainText("'공유' → 'Wassup Ukulele'");
+    await expect(page.getByTestId('import-fastest')).toContainText("'공유' → '와썹 우쿨렐레'");
     await expect(page.getByTestId('opt-guide')).toHaveCount(0);
     await expect(page.getByTestId('import-sheet')).not.toContainText('단축어');
     await shot(page, 'android-import-sheet');
@@ -80,7 +80,7 @@ test.describe('갤럭시 크롬', () => {
     await skipOnboarding(page, shareUrl({ share_title: '곡 페이지', share_text: 'https://chords.example.invalid/s/9' }));
     await expect(page.getByTestId('import-fail')).toBeVisible();
     await expect(page.getByTestId('fail-code')).toHaveAttribute('data-code', 'no-sheet');
-    await expect(page.getByTestId('fail-banner')).toContainText("'공유' → 'Wassup Ukulele'");
+    await expect(page.getByTestId('fail-banner')).toContainText("'공유' → '와썹 우쿨렐레'");
     await expect(page.getByTestId('fail-banner')).not.toContainText('사파리');
     await shot(page, 'android-share-url-only');
   });

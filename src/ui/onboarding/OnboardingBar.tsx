@@ -96,7 +96,7 @@ export function OnboardingBar({ mode, tuning, strings, inTune, played = false, o
         </>
       ) : g.step === 2 ? (
         <>
-          <p class="ob-say">줄을 하나씩 튕겨 ‘맞음’이 나오게 줄감개를 돌리세요.</p>
+          <p class="ob-say">아래 ‘튜너 시작’을 누른 뒤, 줄을 하나씩 튕겨 ‘맞음’이 나오게 줄감개를 돌리세요.</p>
           <p class="ob-sub">{okCount === 4 ? '네 줄이 모두 맞았습니다.' : '네 줄이 다 맞지 않아도 넘어갈 수 있습니다.'}</p>
           <div class="ob-strs" data-testid="ob-strings" data-count={okCount}>
             <span>맞은 줄 {okCount}/4</span>
@@ -110,7 +110,7 @@ export function OnboardingBar({ mode, tuning, strings, inTune, played = false, o
       ) : g.step === 3 ? (
         <>
           <p class="ob-say">{g.chord === 'G7' ? 'G7을 그림대로 잡고 네 줄을 한 번에 치세요. (코드 2/2)' : 'C를 그림대로 잡고 네 줄을 한 번에 치세요. (코드 1/2)'}</p>
-          <p class="ob-sub">{g.chord === 'G7' ? '결과와 관계없이 넘어갈 수 있습니다.' : '결과와 관계없이 넘어갈 수 있습니다. 다음은 G7입니다.'}</p>
+          <p class="ob-sub">{g.chord === 'G7' ? '결과와 관계없이 넘어갈 수 있습니다.' : '마이크로 코드 소리를 듣습니다. 소리는 휴대폰 안에서만 듣고 밖으로 보내지 않습니다.'}</p>
           <div class="ob-acts"><button type="button" class="btn primary" data-testid="ob-next" onClick={onNext}>{g.chord === 'G7' ? '다음: 첫 곡' : '다음: G7 치기'}</button></div>
         </>
       ) : (
