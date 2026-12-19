@@ -24,3 +24,21 @@
 .tip-bpm { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--c-ink-2); white-space: nowrap; }
 .tip-bpm b { font-family: var(--font-num); font-size: var(--fs-body); color: var(--c-ink); min-width: 2.2em; text-align: center; }
 .tip-demo-hint { margin: 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--c-ink-2); }
+/* 12. 19. 대표 의견(목록이 심심함): 묶음 머리 카드, 글마다 그림 칸, 패턴은 번호 칸 + 화살표 칩 */
+.tips .tip-sec + .tip-sec { margin-top: var(--sp-3); }
+.tip-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-card); background: var(--c-accent-soft); }
+.tip-head .grow { flex: 1; min-width: 0; }
+.tip-head b { display: block; font-family: var(--font-h); font-size: 20px; font-weight: var(--fw-h); letter-spacing: var(--ls-h); color: var(--c-ink); }
+.tip-head small { display: block; margin-top: 2px; font-size: var(--fs-caption); color: var(--c-ink-2); }
+.tip-head-emoji { flex: none; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--c-bg); font-size: 26px; line-height: 1; }
+.tip-head-n { flex: none; padding: 4px 10px; border-radius: 999px; background: var(--c-bg); font-size: var(--fs-caption); font-weight: var(--fw-semibold); color: var(--c-accent); }
+.tip-sec-uke .tip-head { background: var(--c-panel); }
+.tip-sec-uke .tip-head b { color: var(--c-on-panel); }
+.tip-sec-uke .tip-head small { color: var(--c-on-panel-2); }
+.tip-sec-uke .tip-head-emoji, .tip-sec-uke .tip-head-n { background: rgba(255, 255, 255, .12); }
+.tip-sec-uke .tip-head-n { color: var(--c-on-panel); }
+.tip-ico { flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; background: var(--c-accent-soft); font-size: 22px; line-height: 1; }
+.tip-sec-uke .tip-ico { background: var(--c-surface-2, var(--c-bg)); box-shadow: inset 0 0 0 1px var(--c-line); }
+.tip-ico-n { background: var(--c-accent); color: var(--c-on-accent); font-family: var(--font-num); font-weight: var(--fw-num); font-size: 20px; }
+.tip-arrows { display: block; width: fit-content; margin: 3px 0 2px; padding: 1px 8px; border-radius: 6px; background: var(--c-accent-soft); color: var(--c-accent); font-weight: var(--fw-semibold); letter-spacing: 1px; white-space: nowrap; }
+.tips .tip-hero { display: flex; width: 64px; height: 64px; align-items: center; justify-content: center; margin: 4px 0 0; border-radius: 18px; background: var(--c-accent-soft); font-size: 34px; line-height: 1; }

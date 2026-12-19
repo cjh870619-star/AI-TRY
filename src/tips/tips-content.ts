@@ -12,20 +12,23 @@ export type TipBlock =
 export interface Tip {
   id: string;
   group: 'strum' | 'uke';
+  /** 목록 왼쪽 그림(이모지). 패턴 글은 번호 칸으로 그려서 비움 */
+  emoji?: string;
   title: string;
   /** 목록에 보이는 한 줄 */
   lead: string;
   body: TipBlock[];
 }
 
-export const TIP_GROUPS: { id: Tip['group']; title: string }[] = [
-  { id: 'strum', title: '스트로크 연주법' },
-  { id: 'uke', title: '우쿨렐레 기초' },
+export const TIP_GROUPS: { id: Tip['group']; title: string; emoji: string; desc: string }[] = [
+  { id: 'strum', title: '스트로크 연주법', emoji: '🎵', desc: '오른손으로 리듬 만들기' },
+  { id: 'uke', title: '우쿨렐레 기초', emoji: '🌺', desc: '악기와 친해지기' },
 ];
 
 export const TIPS: Tip[] = [
   {
     id: 'strum-where',
+    emoji: '🎯',
     group: 'strum',
     title: '어디를 치나요',
     lead: '울림구멍 바로 위가 아니라 조금 더 목 쪽입니다',
@@ -37,6 +40,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'strum-hand',
+    emoji: '✋',
     group: 'strum',
     title: '손 모양과 힘',
     lead: '검지 하나로, 손목은 물기 털듯이',
@@ -52,6 +56,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'strum-motion',
+    emoji: '🔁',
     group: 'strum',
     title: '손은 멈추지 않습니다',
     lead: '쉬는 칸에서도 손은 위아래로 계속 움직입니다',
@@ -118,6 +123,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'strum-trouble',
+    emoji: '🔧',
     group: 'strum',
     title: '소리가 지저분할 때',
     lead: '오른손 문제인지 왼손 문제인지 먼저 나눠 보세요',
@@ -132,6 +138,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'uke-strings',
+    emoji: '🎼',
     group: 'uke',
     title: '줄 이름 G C E A',
     lead: '맨 위 4번 줄이 3번 줄보다 높은 소리를 내는 이유',
@@ -143,6 +150,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'uke-sizes',
+    emoji: '📏',
     group: 'uke',
     title: '크기별 차이',
     lead: '소프라노, 콘서트, 테너. 코드는 셋 다 같습니다',
@@ -158,6 +166,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'uke-new-strings',
+    emoji: '🧵',
     group: 'uke',
     title: '새 줄은 자꾸 풀립니다',
     lead: '새 줄은 처음 한두 주 동안 늘어납니다',
@@ -169,6 +178,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'uke-hold',
+    emoji: '🪑',
     group: 'uke',
     title: '잡는 자세',
     lead: '왼손으로 붙잡지 않아도 악기가 버티게',
@@ -180,6 +190,7 @@ export const TIPS: Tip[] = [
   },
   {
     id: 'uke-care',
+    emoji: '🌡️',
     group: 'uke',
     title: '보관과 줄 교체',
     lead: '뜨거운 차 안과 난방기 옆은 피하세요',

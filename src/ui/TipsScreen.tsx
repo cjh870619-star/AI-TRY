@@ -34,6 +34,7 @@ export function TipsScreen({ initial, tuning, onBack, backLabel = '라이브러�
         </header>
         <div class="body">
           <p class="tip-group">{TIP_GROUPS.find((g) => g.id === tip.group)?.title}</p>
+          {tip.emoji ? <span class="tip-hero" aria-hidden="true">{tip.emoji}</span> : null}
           <h1 class="tip-title">{tip.title}</h1>
           {tip.body.map((b, k) => <TipBlockView key={`${tip.id}-${k}`} b={b} tuning={tuning} />)}
           <nav class="tip-nav" aria-label="다른 글">
@@ -53,21 +54,36 @@ export function TipsScreen({ initial, tuning, onBack, backLabel = '라이브러�
         <span class="appbar-gap" />
       </header>
       <div class="body">
-        {TIP_GROUPS.map((g) => (
-          <section key={g.id} class="tip-sec">
-            <div class="group-label">{g.title}</div>
-            <ul class="list" data-testid={`tips-${g.id}`}>
-              {TIPS.filter((t) => t.group === g.id).map((t) => (
-                <li class="row" key={t.id}>
-                  <button type="button" class="row-main" data-testid="tip-row" data-id={t.id} onClick={() => { fromOutside.current = false; setOpen(t.id); }}>
-                    <span class="grow"><span class="t">{t.title}</span><small class="s">{t.lead}</small></span>
-                    <Icon id="i-chev" class="chev" />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+        {TIP_GROUPS.map((g) => {
+          const list = TIPS.filter((t) => t.group === g.id);
+          return (
+            <section key={g.id} class={`tip-sec tip-sec-${g.id}`}>
+              <div class="tip-head">
+                <span class="tip-head-emoji" aria-hidden="true">{g.emoji}</span>
+                <span class="grow"><b>{g.title}</b><small>{g.desc}</small></span>
+                <span class="tip-head-n">{list.length}편</span>
+              </div>
+              <ul class="list" data-testid={`tips-${g.id}`}>
+                {list.map((t) => {
+                  const pn = /^패턴 (\d)\. (.*)$/.exec(t.title);
+                  const lead = /^([↓↑](?:[↓↑ ]*[↓↑])?)\s+(.*)$/.exec(t.lead);
+                  return (
+                    <li class="row" key={t.id}>
+                      <button type="button" class="row-main" data-testid="tip-row" data-id={t.id} onClick={() => { fromOutside.current = false; setOpen(t.id); }}>
+                        {pn ? <span class="tip-ico tip-ico-n" aria-hidden="true">{pn[1]}</span> : <span class="tip-ico" aria-hidden="true">{t.emoji}</span>}
+                        <span class="grow">
+                          <span class="t">{pn ? pn[2] : t.title}</span>
+                          {lead ? <small class="s"><span class="tip-arrows">{lead[1]}</span>{lead[2]}</small> : <small class="s">{t.lead}</small>}
+                        </span>
+                        <Icon id="i-chev" class="chev" />
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          );
+        })}
       </div>
     </div>
   );
