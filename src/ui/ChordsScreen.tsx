@@ -123,6 +123,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
               ))}
             </div>
             <p class="group-label">기초 코드 · 처음 배우는 순서</p>
+            <p class="strip-hint" data-testid="finger-legend">그림 아래 숫자는 누를 손가락입니다. <b>1</b> 검지 · <b>2</b> 중지 · <b>3</b> 약지 · <b>4</b> 새끼</p>
             {BASIC_STAGES.map((st, si) => (
               <div key={st.title} class="stage">
                 <div class="stage-row">

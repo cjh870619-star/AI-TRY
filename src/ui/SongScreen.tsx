@@ -160,7 +160,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
             </figure>
           )))}
         </div>
-        {onChord && sheet.chords.some((c) => c.shape) ? <p class="strip-hint">운지 그림을 누르면 잡는 법을 봅니다.</p> : null}
+        {onChord && sheet.chords.some((c) => c.shape) ? <p class="strip-hint" data-testid="finger-legend">그림 아래 숫자는 누를 손가락입니다. <b>1</b> 검지 · <b>2</b> 중지 · <b>3</b> 약지 · <b>4</b> 새끼. 그림을 누르면 잡는 법을 봅니다.</p> : null}
 
         <div class="strum" aria-label={`스트로크 패턴 ${strum.name}`}>
           <span class="lbl">스트로크</span>

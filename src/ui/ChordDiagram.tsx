@@ -10,8 +10,12 @@ import type { ChordShape } from '../music/index.ts';
 const NAMES = ['G', 'C', 'E', 'A'];
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-export function diagramLabel(name: string, shape: Pick<ChordShape, 'frets'>): string {
-  return `${name} 운지: ` + shape.frets.map((f, i) => `${NAMES[i]} 줄 ${f < 0 ? '뮤트' : f === 0 ? '개방' : f + '프렛'}`).join(', ');
+const FINGER = ['', '검지', '중지', '약지', '새끼'];
+export function diagramLabel(name: string, shape: Pick<ChordShape, 'frets'> & Partial<Pick<ChordShape, 'fingers'>>): string {
+  return `${name} 운지: ` + shape.frets.map((f, i) => {
+    const fi = f > 0 ? FINGER[shape.fingers?.[i] ?? 0] : '';
+    return `${NAMES[i]} 줄 ${f < 0 ? '뮤트' : f === 0 ? '개방' : `${f}프렛${fi ? ` ${shape.fingers![i]}번 ${fi}` : ''}`}`;
+  }).join(', ');
 }
 
 /**
@@ -30,8 +34,11 @@ export function diagramStringGap(size: number, baseFret = 1): number {
 
 export function ChordDiagram({ name, shape, size, lefty = false, highlight = null }: { name: string; shape: ChordShape | undefined; size: number; lefty?: boolean; /** 강조할 줄(코드 상세 '한 줄씩 듣기' 재생 중) */ highlight?: number | null }) {
   const w = size;
-  const h = Math.round(w * 1.32);
   const sizeCls = w < 100 ? 'dg-sm' : 'dg-lg';
+  // 12. 19. 대표 요청: 작은 그림에서도 손가락 번호를 보이게. 점 안 글자는 너무 작아(6px) 그림 아래 줄마다 번호 줄을 둔다
+  const fingerRow = w < 100 && !!shape ? Math.round(Math.max(16, w * 0.26)) : 0;
+  const boardH = Math.round(w * 1.32);
+  const h = boardH + fingerRow;
   if (!shape) {
     return (
       <svg class={`dg dg-none ${sizeCls}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={`${name} 운지 없음`}>
@@ -43,7 +50,7 @@ export function ChordDiagram({ name, shape, size, lefty = false, highlight = nul
   const base = shape.baseFret > 1 ? shape.baseFret : 1;
   const [padLabel, padOther] = pads(w, base);
   const padL = lefty ? padOther : padLabel, padR = lefty ? padLabel : padOther;
-  const top = w * 0.3, bottom = h - w * 0.16;
+  const top = w * 0.3, bottom = boardH - w * 0.16;
   const gap = (w - padL - padR) / 3, fh = (bottom - top) / 5, r = Math.min(gap, fh) * 0.42;
   const colX = (i: number) => padL + gap * (lefty ? 3 - i : i);
   const rowY = (f: number) => top + fh * (f - base + 0.5);
@@ -88,6 +95,14 @@ export function ChordDiagram({ name, shape, size, lefty = false, highlight = nul
       if (shape.fingers[i]) els.push(<text key={`t${i}`} class="fn" x={r1(x)} y={r1(y + 0.5)} font-size={r1(r * 1.25)}>{shape.fingers[i]}</text>);
     }
   });
+  if (fingerRow) {
+    const fy = boardH + fingerRow * 0.45;
+    const fs = Math.max(13, w * 0.21);
+    shape.frets.forEach((f, i) => {
+      const n = f > 0 ? (shape.fingers[i] || (barre && inBarre(i) ? shape.fingers[barre.from] || 1 : 0)) : 0;
+      if (n) els.push(<text key={`fr${i}`} class="fn-row" x={r1(colX(i))} y={r1(fy)} font-size={r1(fs)}>{n}</text>);
+    });
+  }
   return (
     <svg class={`dg ${sizeCls}`} viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={diagramLabel(name, shape)}>
       {els}
