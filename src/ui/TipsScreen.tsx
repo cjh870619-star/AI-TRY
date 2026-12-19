@@ -20,12 +20,15 @@ export function TipsScreen({ initial, tuning, onBack, backLabel = '라이브러�
 }) {
   const [open, setOpen] = useState<string | null>(initial && TIPS.some((t) => t.id === initial) ? initial : null);
   const fromOutside = useRef(!!open);
+  // 12. 19. 대표 의견(너무 늘어놓음): 묶음은 접어 두고 머리 카드를 눌러 펼친다. 글을 보고 돌아와도 펼친 상태 유지
+  const [shown, setShown] = useState<ReadonlySet<string>>(() => new Set());
+  const toggle = (g: string) => setShown((cur) => { const n = new Set(cur); if (n.has(g)) n.delete(g); else n.add(g); return n; });
   const i = open ? TIPS.findIndex((t) => t.id === open) : -1;
   const tip = i >= 0 ? TIPS[i] : undefined;
 
   if (tip) {
     const prev = TIPS[i - 1], next = TIPS[i + 1];
-    const back = () => { if (fromOutside.current) onBack(); else setOpen(null); };
+    const back = () => { if (fromOutside.current) onBack(); else { setShown((cur) => new Set(cur).add(tip.group)); setOpen(null); } };
     return (
       <div class="screen tips" data-testid="tip-screen" data-id={tip.id}>
         <header class="appbar">
@@ -57,13 +60,13 @@ export function TipsScreen({ initial, tuning, onBack, backLabel = '라이브러�
         {TIP_GROUPS.map((g) => {
           const list = TIPS.filter((t) => t.group === g.id);
           return (
-            <section key={g.id} class={`tip-sec tip-sec-${g.id}`}>
-              <div class="tip-head">
+            <section key={g.id} class={`tip-sec tip-sec-${g.id}${shown.has(g.id) ? ' open' : ''}`}>
+              <button type="button" class="tip-head" data-testid={`tips-head-${g.id}`} aria-expanded={shown.has(g.id)} aria-controls={`tips-${g.id}`} onClick={() => toggle(g.id)}>
                 <span class="tip-head-emoji" aria-hidden="true">{g.emoji}</span>
-                <span class="grow"><b>{g.title}</b><small>{g.desc}</small></span>
-                <span class="tip-head-n">{list.length}편</span>
-              </div>
-              <ul class="list" data-testid={`tips-${g.id}`}>
+                <span class="grow"><b>{g.title}</b><small>{g.desc} · {list.length}편</small></span>
+                <Icon id="i-chev" class="tip-head-chev" />
+              </button>
+              {shown.has(g.id) ? <ul class="list" id={`tips-${g.id}`} data-testid={`tips-${g.id}`}>
                 {list.map((t) => {
                   const pn = /^패턴 (\d)\. (.*)$/.exec(t.title);
                   const lead = /^([↓↑](?:[↓↑ ]*[↓↑])?)\s+(.*)$/.exec(t.lead);
@@ -80,7 +83,7 @@ export function TipsScreen({ initial, tuning, onBack, backLabel = '라이브러�
                     </li>
                   );
                 })}
-              </ul>
+              </ul> : null}
             </section>
           );
         })}

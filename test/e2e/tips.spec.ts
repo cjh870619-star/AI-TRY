@@ -9,8 +9,15 @@ test('알아두기: 목록 → 기본 리듬 글 → 들어 보기(지금 칸 �
   await ready(page);
   await page.getByTestId('tab-library').click();
   await page.getByTestId('open-tips').click();
-  await expect(page.getByTestId('tips-strum').getByTestId('tip-row')).toHaveCount(8);
+  // 처음에는 두 묶음 모두 접힘 → 머리 카드를 누르면 펼침, 다시 누르면 접힘
+  await expect(page.getByTestId('tip-row')).toHaveCount(0);
+  await page.getByTestId('tips-head-uke').click();
   await expect(page.getByTestId('tips-uke').getByTestId('tip-row')).toHaveCount(5);
+  await page.getByTestId('tips-head-uke').click();
+  await expect(page.getByTestId('tips-uke')).toHaveCount(0);
+  await page.getByTestId('tips-head-strum').click();
+  await expect(page.getByTestId('tips-head-strum')).toHaveAttribute('aria-expanded', 'true');
+  await expect(page.getByTestId('tips-strum').getByTestId('tip-row')).toHaveCount(8);
   await page.locator('[data-testid=tip-row][data-id=pattern-basic44]').click();
   await expect(page.getByTestId('tip-screen')).toHaveAttribute('data-id', 'pattern-basic44');
   const demo = page.getByTestId('pattern-demo');
@@ -26,6 +33,7 @@ test('알아두기: 목록 → 기본 리듬 글 → 들어 보기(지금 칸 �
   await expect(page.getByTestId('tip-screen')).toHaveAttribute('data-id', 'pattern-waltz34');
   await page.getByTestId('tip-back').click();
   await expect(page.getByTestId('tips-screen')).toBeVisible();
+  await expect(page.getByTestId('tips-strum').getByTestId('tip-row')).toHaveCount(8);
 });
 
 test('곡 화면 치는 법 → 그 곡 패턴 글, 뒤로 = 곡 화면', async ({ page }) => {

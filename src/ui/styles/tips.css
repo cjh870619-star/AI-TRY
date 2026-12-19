@@ -25,8 +25,12 @@
 .tip-bpm b { font-family: var(--font-num); font-size: var(--fs-body); color: var(--c-ink); min-width: 2.2em; text-align: center; }
 .tip-demo-hint { margin: 0; font-size: var(--fs-caption); line-height: 1.5; color: var(--c-ink-2); }
 /* 12. 19. 대표 의견(목록이 심심함): 묶음 머리 카드, 글마다 그림 칸, 패턴은 번호 칸 + 화살표 칩 */
-.tips .tip-sec + .tip-sec { margin-top: var(--sp-3); }
-.tip-head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: var(--r-card); background: var(--c-accent-soft); }
+.tips .tip-sec + .tip-sec { margin-top: var(--sp-2); }
+.tip-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 76px; padding: 14px 12px 14px 16px; border: 0; border-radius: var(--r-card); background: var(--c-accent-soft); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.tip-head-chev { flex: none; width: 22px; height: 22px; color: var(--c-ink-2); transform: rotate(90deg); transition: transform .15s; }
+.tip-sec.open .tip-head-chev { transform: rotate(-90deg); }
+.tip-sec-uke .tip-head-chev { color: var(--c-on-panel); }
+.tips .tip-sec.open .tip-head { margin-bottom: 2px; }
 .tip-head .grow { flex: 1; min-width: 0; }
 .tip-head b { display: block; font-family: var(--font-h); font-size: 20px; font-weight: var(--fw-h); letter-spacing: var(--ls-h); color: var(--c-ink); }
 .tip-head small { display: block; margin-top: 2px; font-size: var(--fs-caption); color: var(--c-ink-2); }
