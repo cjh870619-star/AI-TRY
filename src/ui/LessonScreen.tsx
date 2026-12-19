@@ -7,6 +7,7 @@ import { Banner, Dialog } from './Common.tsx';
 import { Icon } from './Icons.tsx';
 import { buildLessonLink, cleanTitle, LESSON_MAX_SONGS, LESSON_TITLE_MAX, lessonId, type LessonSet } from '../lesson/lesson.ts';
 import { sendSongLink, type LinkSendResult } from './song-link.ts';
+import { cleanStageTitle, dateLabel, isDate, STAGE_TITLE_MAX } from '../stage/stage.ts';
 import './songbook.css';
 
 export interface LessonSong { id: string; title: string; sub: string }
@@ -65,7 +66,7 @@ export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSa
 function LessonView({ lesson, title, onBack, onOpenSong, onDelete }: { lesson: LessonSet; title: (id: string) => string; onBack: () => void; onOpenSong: (id: string) => void; onDelete: () => void }) {
   const [st, setSt] = useState<LinkSendResult | null>(null);
   const [confirm, setConfirm] = useState(false);
-  const send = async () => setSt(await sendSongLink(lesson.title, buildLessonLink(lesson.title, lesson.songIds)));
+  const send = async () => setSt(await sendSongLink(lesson.title, buildLessonLink(lesson.title, lesson.songIds, undefined, lesson.event)));
   return (
     <div class="screen" data-testid="lesson-view" data-id={lesson.id}>
       <header class="appbar">
@@ -75,6 +76,7 @@ function LessonView({ lesson, title, onBack, onOpenSong, onDelete }: { lesson: L
       </header>
       <div class="body">
         <p class="known-hint">{lesson.mine ? '내가 만든 묶음입니다.' : '링크로 받은 묶음입니다. 곡을 순서대로 눌러 연습하세요.'} 곡 {lesson.songIds.length}개</p>
+        {lesson.event ? <p class="lesson-event-line" data-testid="lesson-event-line">🎤 {dateLabel(lesson.event.date)} {lesson.event.title}</p> : null}
         <ol class="list lesson-songs" data-testid="lesson-songs">
           {lesson.songIds.map((id, i) => (
             <li class="row" key={id}>
@@ -109,6 +111,9 @@ function LessonView({ lesson, title, onBack, onOpenSong, onDelete }: { lesson: L
 function LessonEditor({ songs, onCancel, onDone }: { songs: LessonSong[]; onCancel: () => void; onDone: (l: LessonSet) => void }) {
   const [name, setName] = useState('');
   const [picked, setPicked] = useState<string[]>([]);
+  // 리텐션 1차 ⑦: 이 묶음으로 준비하는 공연(선택). 날짜를 넣으면 링크를 받은 수강생 기기에도 공연 일정이 생긴다
+  const [evDate, setEvDate] = useState('');
+  const [evName, setEvName] = useState('');
   const [q, setQ] = useState('');
   const shown = songs.filter((s) => !q.trim() || `${s.title} ${s.sub}`.toLowerCase().includes(q.trim().toLowerCase()));
   const toggle = (id: string) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length >= LESSON_MAX_SONGS ? p : [...p, id]));
@@ -126,6 +131,18 @@ function LessonEditor({ songs, onCancel, onDone }: { songs: LessonSong[]; onCanc
           <input type="text" maxLength={LESSON_TITLE_MAX} placeholder="예: 3월 1주 수업" value={name} data-testid="lesson-name"
             onInput={(e) => setName((e.target as HTMLInputElement).value)} />
         </label>
+        <details class="lesson-event" data-testid="lesson-event">
+          <summary>공연·발표회 날짜 넣기<small>선택</small></summary>
+          <label class="field">
+            <span class="lbl">날짜</span>
+            <input type="date" value={evDate} data-testid="lesson-event-date" onInput={(e) => setEvDate((e.target as HTMLInputElement).value)} />
+          </label>
+          <label class="field">
+            <span class="lbl">공연 이름</span>
+            <input type="text" maxLength={STAGE_TITLE_MAX} placeholder="예: 송년 발표회" value={evName} data-testid="lesson-event-name" onInput={(e) => setEvName((e.target as HTMLInputElement).value)} />
+          </label>
+          <p class="foot-note">날짜를 넣으면 링크를 받은 분의 앱에 공연 일정이 함께 생깁니다. 장소나 사람 이름은 넣지 마세요.</p>
+        </details>
         <p class="known-hint">곡을 누른 순서대로 묶입니다(최대 {LESSON_MAX_SONGS}곡). 앱에 든 곡(저작권 확인곡·창작곡)만 고를 수 있습니다.</p>
         <label class="search">
           <Icon id="i-search" />
@@ -147,7 +164,8 @@ function LessonEditor({ songs, onCancel, onDone }: { songs: LessonSong[]; onCanc
       </div>
       <div class="lesson-foot">
         <button type="button" class="btn primary l block" data-testid="lesson-save" disabled={!picked.length}
-          onClick={() => onDone({ id: lessonId(title, picked), title, songIds: picked, at: Date.now(), mine: true })}>
+          onClick={() => onDone({ id: lessonId(title, picked), title, songIds: picked, at: Date.now(), mine: true,
+            ...(isDate(evDate) ? { event: { date: evDate, title: cleanStageTitle(evName) || title } } : {}) })}>
           {picked.length ? `${picked.length}곡으로 묶음 만들기` : '곡을 골라 주세요'}
         </button>
       </div>

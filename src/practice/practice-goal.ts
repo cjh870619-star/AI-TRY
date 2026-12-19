@@ -1,9 +1,9 @@
 /**
- * 오늘의 연습 목표(추천안 1차, 대표 지시 12. 18.): 하루 목표 시간(분)과 오늘 한 시간, 연속 연습일.
+ * 오늘의 연습 목표(추천안 1차, 대표 지시 12. 18.): 하루 목표 시간(분)과 오늘 한 시간, 주 단위 연속(리텐션 1차 ①: 일 단위 연속은 보이지 않음).
  * 계정 없이 기기 안에서만 센다(연습 기록의 시간 합). 순수 함수.
  */
 import type { PracticeSession } from '../store/types.ts';
-import { sessionDuration, streakDays, type Clock } from '../ui/history-model.ts';
+import { sessionDuration, weekStreak, type Clock } from '../ui/history-model.ts';
 
 export const GOAL_KEY = 'practiceGoal';
 export const GOAL_CHOICES = [5, 10, 15, 20, 30] as const;
@@ -29,6 +29,7 @@ export interface GoalView {
   /** 0~1 */
   ratio: number;
   reached: boolean;
+  /** 주 단위 연속(N주째) */
   streak: number;
   /** 한 줄 글(라이브러리·기록 화면 공용) */
   text: string;
@@ -37,8 +38,8 @@ export interface GoalView {
 export function goalView(list: readonly PracticeSession[], goal: PracticeGoal | null, now: number, clock: Clock): GoalView {
   const sec = todaySec(list, now, clock);
   const doneMin = Math.floor(sec / 60);
-  const streak = streakDays([...list], now, clock);
-  const st = streak ? ` · 연속 ${streak}일` : '';
+  const streak = weekStreak(list, now, clock);
+  const st = streak ? ` · ${streak}주째` : '';
   if (!goal) return { goal: null, doneMin, ratio: 0, reached: false, streak, text: `오늘 ${doneMin}분${st}` };
   const ratio = Math.min(1, sec / (goal.minutes * 60));
   const reached = sec >= goal.minutes * 60;

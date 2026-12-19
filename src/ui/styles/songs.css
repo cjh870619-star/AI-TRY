@@ -214,3 +214,25 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .p-chord-row .p-next .cn { font-size: var(--fs-far-s); }
 .p-chord-row .p-next .lbl { font-size: 14px; }
 @media (max-height: 700px) { .p-prep .prep-count { font-size: 72px; } .p-prep .prep-body { gap: 8px; } .p-prep .prep-hint { font-size: 16px; } }
+/* 리텐션 1차 ②: 함께한 날 한 줄 */
+.hist-total { margin: 8px 2px 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+.hist-total b { color: var(--c-ink); font-weight: var(--fw-semibold); }
+/* 리텐션 1차 ⑥: 첫 완주 한 줄, 기록 화면 '끝까지 쳐 본 곡' */
+.res-finish { margin: 6px 0 0; padding: 10px 14px; border-radius: var(--r-card); background: var(--c-accent-soft, var(--c-surface)); box-shadow: var(--card-edge); font-weight: var(--fw-semibold); line-height: 1.45; }
+.hist-finished summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-weight: var(--fw-semibold); font-size: var(--fs-body, 17px); }
+.hist-finished summary::-webkit-details-marker { display: none; }
+.hist-finished summary::after { content: '펼치기'; font-size: var(--fs-small); font-weight: normal; color: var(--c-ink-2); }
+.hist-finished[open] summary::after { content: '접기'; }
+.hist-finished ul { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.hist-finished li button { width: 100%; display: flex; justify-content: space-between; gap: 8px; padding: 10px 12px; border: 0; border-radius: 10px; background: var(--c-bg, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.hist-finished li small { color: var(--c-ink-2); white-space: nowrap; }
+/* 리텐션 1차 ④: 선생님께 보내기 */
+.res-share-open { width: 100%; margin-top: 12px; }
+.res-share { margin-top: 12px; }
+.res-share-text { white-space: pre-wrap; font: inherit; line-height: 1.5; margin: 8px 0 10px; padding: 12px; border-radius: 10px; background: var(--c-bg); box-shadow: var(--card-edge); }
+.res-share-chk { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: var(--fs-body, 17px); }
+.res-share-chk input { width: 22px; height: 22px; accent-color: var(--c-accent, currentColor); }
+.hist-finished summary { min-height: 44px; }
+.hist-finished summary { justify-content: flex-start; }
+.hist-finished summary::after { margin-left: auto; }
+.hist-finished ul { margin-top: 4px; }

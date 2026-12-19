@@ -13,6 +13,8 @@ export interface PracticeFeedback {
   points: string[];
   /** 같은 곡 지난번과 비교 한 줄(기록이 있을 때) */
   progress?: string;
+  /** 리텐션 1차 ④: 지난번보다 오른 항목('코드'·'박자'). 선생님께 보내는 글에 숫자 없이 쓴다 */
+  improved?: ('코드' | '박자')[];
 }
 
 const STRING_NAME = ['G', 'C', 'E', 'A']; // strings[0] = 4번 줄
@@ -24,7 +26,12 @@ const josa = (word: string, withBatchim: string, without: string) => {
   return /[79⁷⁹]$/.test(word) ? withBatchim : without;
 };
 
-export function practiceFeedback(list: readonly Judgment[], opts: { display?: (chord: string) => string; timingOnly?: boolean; previous?: { chordMatchRate: number; timingOkRate: number } } = {}): PracticeFeedback {
+export function practiceFeedback(list: readonly Judgment[], opts: {
+  display?: (chord: string) => string; timingOnly?: boolean;
+  previous?: { chordMatchRate: number; timingOkRate: number };
+  /** 리텐션 1차 ③: 내려갔을 때 대신 보일 '몇 번째·가장 좋았던 기록'(song-history.ts songRecordOf) */
+  record?: { nth: number; best: { label: string; pct: number; date: string } | null };
+} = {}): PracticeFeedback {
   const show = opts.display ?? ((c: string) => c);
   const n = list.length;
   if (!n) return { tone: 'quiet', headline: '판정할 박이 없었습니다.', points: ['클릭 4번이 끝난 뒤 박마다 아래로 한 번 쳐 보세요.'] };
@@ -102,17 +109,26 @@ export function practiceFeedback(list: readonly Judgment[], opts: { display?: (c
   if (tone === 'great' && points.length < 3) points.push('다음엔 빠르기를 5 BPM 올리거나, 다른 곡에 도전해 보세요.');
   if (!points.length) points.push(tone === 'great' ? '다음엔 빠르기를 5 BPM 올리거나, 다른 곡에 도전해 보세요.' : '같은 빠르기로 한 번 더 하면 더 안정될 거예요.');
   const out: PracticeFeedback = { tone, headline, points: points.slice(0, 3) };
+  // 리텐션 1차 ③(대표 승인 12. 19.): 좋아진 것만 숫자로 말하고, 내려간 숫자는 말하지 않는다. 판정·점수는 그대로.
   const pv = opts.previous;
   if (pv) {
-    const parts: string[] = [];
-    const diff = (label: string, now: number | null, before: number) => {
+    const ups: string[] = [];
+    const upNames: ('코드' | '박자')[] = [];
+    let downs = 0, sames = 0;
+    const diff = (label: '코드' | '박자', now: number | null, before: number) => {
       if (now === null || !Number.isFinite(before)) return;
       const d = Math.round((now - before) * 100);
-      parts.push(d > 0 ? `${label} ${d}%p 올랐습니다` : d < 0 ? `${label} ${-d}%p 내려갔습니다` : `${label}는 같습니다`);
+      if (d > 0) { ups.push(`${label}가 ${d}%p`); upNames.push(label); }
+      else if (d < 0) downs++;
+      else sames++;
     };
     diff('코드', cr, pv.chordMatchRate);
     diff('박자', s.timing.rate, pv.timingOkRate);
-    if (parts.length) out.progress = `지난번보다 ${parts.join(', ')}.`;
+    if (ups.length) { out.progress = `지난번보다 ${ups.join(', ')} 좋아졌습니다.`; out.improved = upNames; }
+    else if (downs) {
+      const r = opts.record;
+      if (r) out.progress = `이 곡 ${r.nth}번째 연습입니다.` + (r.best ? ` 이 곡 가장 좋았던 기록: ${r.best.label} ${r.best.pct}%(${r.best.date}).` : '');
+    } else if (sames) out.progress = '지난번과 같은 수준으로 안정됐습니다.';
   }
   return out;
 }

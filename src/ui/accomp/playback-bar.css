@@ -104,3 +104,8 @@
 .pb-notices { list-style: none; margin: 0; padding: var(--sp-3); border-radius: var(--r-s); background: var(--c-unsure-soft); color: var(--c-ink); display: grid; gap: var(--sp-2); font-size: var(--fs-small); }
 .pb-notices li { display: flex; gap: var(--sp-2); align-items: flex-start; }
 .pb-notices svg { width: 20px; height: 20px; flex: none; color: var(--c-unsure); }
+/* 리텐션 1차 ⑤: 반주 따라 치기 기록 한 줄 */
+.pb-along { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 8px 12px 10px; font-size: var(--fs-small, 15px); color: var(--c-ink-2); border-top: 1px solid var(--c-line, rgba(0,0,0,.08)); }
+.pb-along > span { flex: 1 1 auto; }
+.pb-along.done { color: var(--c-ink); }
+.pb-along-err { flex-basis: 100%; color: var(--c-bad, #b00020); }

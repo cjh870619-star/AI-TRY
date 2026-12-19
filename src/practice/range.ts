@@ -90,9 +90,11 @@ export function segmentPlayedSec(o: { stopBeat: number; totalBeats: number; bpm:
  * 곡 연습 기록(4차 저장 형식, store/types.ts PM 확정): kind 'song', durationSec = 실제 연주 시간(초, 내림, 0 이상 — 전환 연습과 같음),
  * range = 구간 연습일 때만.
  */
-export function songRecord(s: PracticeSession, playedSec: number, range: [number, number] | null): PracticeSession {
+export function songRecord(s: PracticeSession, playedSec: number, range: [number, number] | null, completed = false): PracticeSession {
   const out: PracticeSession = { ...s, kind: 'song', durationSec: Math.max(0, Math.floor(playedSec + 1e-9)) };
   if (range) out.range = [range[0], range[1]];
+  // 리텐션 1차 ⑥: 곡 전체 연습이 끝까지 간 경우만(구간 반복은 넣지 않음)
+  else if (completed) out.completed = true;
   return out;
 }
 

@@ -1,0 +1,24 @@
+/* 리텐션 1차 ⑦: 공연 일정 */
+.stage-list { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 12px; }
+.stage-item.past { opacity: .8; }
+.stage-head { display: flex; gap: 10px; align-items: flex-start; }
+.stage-ico { font-size: 26px; line-height: 1.1; }
+.stage-head .grow { display: flex; flex-direction: column; gap: 2px; }
+.stage-date { font-size: 18px; }
+.stage-title { font-weight: var(--fw-semibold); }
+.stage-left, .stage-from { color: var(--c-ink-2); font-size: var(--fs-small); }
+.stage-songs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.stage-song { width: 100%; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 10px; background: var(--c-bg); color: inherit; font: inherit; text-align: left; cursor: pointer; box-shadow: var(--card-edge, none); }
+.stage-check { display: inline-flex; align-items: center; gap: 4px; color: var(--c-ok, var(--c-accent)); font-size: var(--fs-small); font-weight: var(--fw-semibold); white-space: nowrap; }
+.stage-check svg { width: 18px; height: 18px; }
+.stage-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.stage-actions > :first-child { margin-right: auto; }
+.stage-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.stage-toggle input { width: 22px; height: 22px; accent-color: var(--c-accent, currentColor); }
+.stage-card { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; width: 100%; margin: 0 0 10px; padding: 12px 14px; border: 0; border-radius: var(--r-card);
+  background: var(--c-accent-soft, var(--c-surface)); box-shadow: var(--card-edge, none); color: var(--c-ink); font: inherit; text-align: left; cursor: pointer; }
+.stage-card-main { font-weight: var(--fw-heavy, 700); font-size: 17px; line-height: 1.35; margin: 0; }
+.stage-card-sub { font-size: var(--fs-small); color: var(--c-ink-2); margin: 0; }
+.stage-card-left { font-size: var(--fs-small); font-weight: var(--fw-semibold); }
+.stage-card.done { cursor: default; }
+.stage-card.done .btn { margin-top: 6px; }

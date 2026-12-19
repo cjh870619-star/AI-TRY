@@ -8,9 +8,12 @@ import type { ComponentChildren } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, PracticeSession, Song } from '../store/types.ts';
 import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
+import { TIMING_TOL_MS } from '../dsp/eval/timing.ts';
 import { parseChordPro, bestShape } from '../music/index.ts';
 import { karaokeView, type KaraokeLine, type KaraokeView } from '../practice/karaoke.ts';
 import { practiceFeedback } from '../practice/feedback.ts';
+import { comparableSummary, isFirstFinish, previousOf, songRecordOf } from '../practice/song-history.ts';
+import { normalizeShareOpts, RESULT_SHARE_OPTS_KEY, resultShareText, shareText, type ResultShareInput, type ResultShareOpts } from '../practice/result-share.ts';
 import type { TimeSig } from '../accomp/patterns.ts';
 import { PracticeRunner } from '../practice/runner.ts';
 import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict, type PracticePlan } from '../practice/model.ts';
@@ -62,13 +65,15 @@ const BAR_VIEW: Record<BarVerdict, { cls: string; icon: string; text: string }> 
   unsure: { cls: 'unsure', icon: 'i-unsure', text: '불확실' }, none: { cls: 'na', icon: 'i-na', text: '기록 없음' },
 };
 
-export function PracticeScreen({ song, settings, calibration, onBack, onCalibrate, onSave, onTuner, resultExtra, history }: {
+export function PracticeScreen({ song, settings, calibration, onBack, onCalibrate, onSave, onTuner, resultExtra, history, lessonTitle }: {
   song: Song; settings: AppSettings; calibration: Calibration | undefined;
   onBack: () => void; onCalibrate: () => void; onSave: (s: PracticeSession) => Promise<void>; onTuner: () => void;
   /** 6차 연결 자리: 결과 화면 '저장했습니다' 줄 다음에 그릴 내용(배우기 길의 다음 곡 1줄). 기록 저장 뒤에만 그림 */
   resultExtra?: ComponentChildren;
   /** 이 기기의 연습 기록(대표 요청 12. 18.: 결과 글에 '지난번보다' 비교). 없으면 비교하지 않음 */
   history?: readonly PracticeSession[] | null;
+  /** 리텐션 1차 ④: 이 곡이 든 받은 수업 묶음 이름(선생님께 보내는 글 첫 줄) */
+  lessonTitle?: string | null;
 }) {
   // 연습 전 튜닝 점검: 'todo' → 점검 중 → 'ok'(통과) / 'skip'(건너뜀·그냥 시작)
   const [tuneGate, setTuneGate] = useState<'todo' | 'ok' | 'skip'>('todo');
@@ -106,6 +111,10 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const [prep, setPrep] = useState<{ bar: number; tempo: number; left: number; back: Phase; plan: PracticePlan | RangePlan } | null>(null);
   const prepCtx = useRef<AudioContext | null>(null);
   const evalTracked = useRef('');
+  /** 리텐션 1차 ⑥: 마지막 멈춤이 '끝까지 감'인지, 첫 완주 알림을 띄운 연습 id */
+  const endedRef = useRef(false);
+  const finishFor = useRef('');
+  const [firstFinish, setFirstFinish] = useState(false);
   const prepBack = useRef<Phase | null>(null);
   const startBack = useRef<Phase>('setup');
 
@@ -245,7 +254,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     setRunBpm(tempo);
     setPlan(p);
     if (bar === 0) {
-      setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false);
+      setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false); setFirstFinish(false);
       playedSec.current = 0; rangeUsed.current = rng;
     }
     else setAll((prev) => prev.filter((j) => j.beat < p.offsetBeats));
@@ -299,6 +308,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     const { list } = await r.finish();
     runner.current = null;
     merge(list, offsetRef.current);
+    endedRef.current = why === 'end';
     setPhase(why === 'pause' ? 'paused' : 'result');
   }
 
@@ -311,7 +321,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       id: sessionId.current, songId: song.id, startedAt: startedAt.current, bpm, calibrationId: calUsed.current || 'default',
       tuning: settings.tuning, judgments: all,
     });
-    void onSave(songRecord(s, playedSec.current, rangeUsed.current)).then(() => setSaved(true), () => setSaved(false));
+    const rec = songRecord(s, playedSec.current, rangeUsed.current, endedRef.current);
+    // 리텐션 1차 ⑥: 그 곡을 처음 끝까지 쳤으면 결과 맨 위에 한 번(같은 연습을 다시 저장해도 처음 판단 유지)
+    if (finishFor.current !== sessionId.current && isFirstFinish(rec, history)) {
+      finishFor.current = sessionId.current; setFirstFinish(true); track('song-complete-first');
+    }
+    void onSave(rec).then(() => setSaved(true), () => setSaved(false));
   }, [phase, all]);
 
   // ---------- 준비 ----------
@@ -492,6 +507,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   if (phase === 'result' || phase === 'paused') {
     const s = summarizeJudgments(all);
     const bars = barVerdicts(all, plan.barCount);
+    // 검토 중2: 구간 연습 결과는 곡 전체 기록과 비교하지 않는다(몇 번째·좋아진 점도 넘기지 않음)
+    const prev = rp ? undefined : previousOf(history, song.id, startedAt.current);
+    const tOnly = timingOnlyAt(runBpm);
+    const rec = songRecordOf(history, song.id, startedAt.current, tOnly);
+    const fb = practiceFeedback(all, { display: displayChord, timingOnly: tOnly, previous: comparableSummary(prev),
+      record: rp ? undefined : { nth: rec.nth, best: rec.best ? { label: rec.best.label, pct: rec.best.pct, date: shortDate(rec.best.at) } : null } });
     return (
       <div class="screen" data-testid="practice-result" data-saved={saved ? '1' : '0'} data-cal={calUsed.current}>
         <header class="appbar">
@@ -506,9 +527,8 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             </Banner>
           ) : null}
           <h1 class="song-title">연습 결과</h1>
+          {firstFinish ? <p class="res-finish" data-testid="res-first-finish">🌺 '{song.title}'{eulReul(song.title)} 처음으로 끝까지 쳤습니다. '끝까지 쳐 본 곡'에 넣었습니다.</p> : null}
           {(() => {
-            const prev = previousOf(history, song.id, startedAt.current);
-            const fb = practiceFeedback(all, { display: displayChord, timingOnly: timingOnlyAt(runBpm), previous: prev?.summary });
             return (
               <section class={`res-feedback tone-${fb.tone}`} data-testid="res-feedback" data-tone={fb.tone}>
                 <p class="fb-head">{fb.headline}</p>
@@ -524,7 +544,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           <div class="metrics">
             <div class="metric"><div class="k">코드 일치<small>{timingOnlyAt(runBpm) ? `${CHORD_JUDGE_MAX_BPM} BPM보다 빨라 박자만 판정했습니다` : `${s.chord.match + s.chord.mismatch}번 중 ${s.chord.match}번${s.chord.uncertain ? `, 불확실 ${s.chord.uncertain}번은 제외` : ''}`}</small></div>
               <div class="v num" data-testid="res-chord">{s.chord.rate === null ? '–' : `${Math.round(s.chord.rate * 100)}%`}</div></div>
-            <div class="metric"><div class="k">박자 정확<small>±50ms 안, {all.length}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
+            <div class="metric"><div class="k">박자 정확<small>±{TIMING_TOL_MS}ms 안, {all.length}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
               <div class="v num" data-testid="res-timing">{s.timing.rate === null ? '–' : `${Math.round(s.timing.rate * 100)}%`}</div></div>
           </div>
           <div class="h3">자주 안 울린 줄</div>
@@ -560,6 +580,15 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
           </details>
           {saved ? <p class="foot-note" data-testid="res-saved">연습 기록을 이 기기에 저장했습니다.</p> : null}
           {saved ? resultExtra : null}
+          {phase === 'result' ? (
+            <ResultShare key={sessionId.current} input={{
+              title: song.title, date: shortDate(startedAt.current), durationSec: playedSec.current, improved: fb.improved, lessonTitle,
+              chordPct: tOnly || s.chord.rate === null ? null : Math.round(s.chord.rate * 100),
+              timingPct: s.timing.rate === null ? null : Math.round(s.timing.rate * 100),
+              hardBars: bars.map((b, i) => (b === 'bad' && !(rp && (i < rp.range[0] - 1 || i > rp.range[1] - 1)) ? i + 1 : 0)).filter(Boolean),
+              hardChord: tOnly ? null : worstChord(all),
+            }} />
+          ) : null}
         </div>
         <div class="actions">
           <button type="button" class="btn l" onClick={() => { const t = Math.max(range.min, Math.round(bpm * 0.9)); setBpm(t); void begin(0, t); }}>느리게 다시</button>
@@ -636,16 +665,6 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   );
 }
 
-/** 같은 곡의 직전 연습(이번 연습보다 먼저 시작한 것 중 가장 최근, 구간 연습·전환 연습 제외) */
-function previousOf(list: readonly PracticeSession[] | null | undefined, songId: string, before: number): PracticeSession | undefined {
-  let best: PracticeSession | undefined;
-  for (const x of list ?? []) {
-    if (x.songId !== songId || x.kind === 'drill' || x.range || x.startedAt >= before) continue;
-    if (!best || x.startedAt > best.startedAt) best = x;
-  }
-  return best;
-}
-
 /**
  * 노래방식 가사: 지금 줄(지금 칠 코드 칸 강조) + 다음 줄. 대표 요청 12. 18.
  * 다음 줄이 한 마디 안으로 다가오면 다음 줄을 진하게 하고 '곧 다음 줄' 표시(노래방의 다음 소절 예고처럼).
@@ -669,6 +688,51 @@ function Karaoke({ view, beatsPerBar = 4 }: { view: KaraokeView; beatsPerBar?: n
     </div>
   );
 }
+
+/** 가장 많이 틀린 코드(2번 이상), 없으면 null */
+function worstChord(list: readonly Judgment[]): string | null {
+  const miss = new Map<string, number>();
+  for (const j of list) if (j.chord === 'mismatch' && j.expected) miss.set(j.expected, (miss.get(j.expected) ?? 0) + 1);
+  const w = [...miss.entries()].sort((a, b) => b[1] - a[1])[0];
+  return w && w[1] >= 2 ? displayChord(w[0]) : null;
+}
+
+/** 리텐션 1차 ④: 결과를 선생님께 보내기(단추 하나, 누르면 미리보기·고르기·보내기). 고른 값은 기기에 기억 */
+function ResultShare({ input }: { input: ResultShareInput }) {
+  const [open, setOpen] = useState(false);
+  const [opts, setOpts] = useState<ResultShareOpts>(() => { try { return normalizeShareOpts(JSON.parse(localStorage.getItem(RESULT_SHARE_OPTS_KEY) ?? 'null')); } catch { return normalizeShareOpts(null); } });
+  const [msg, setMsg] = useState('');
+  const text = resultShareText(input, opts);
+  const set = (o: ResultShareOpts) => { setOpts(o); try { localStorage.setItem(RESULT_SHARE_OPTS_KEY, JSON.stringify(o)); } catch { /* 저장 못 해도 이번엔 적용 */ } };
+  if (!open) return <button type="button" class="btn res-share-open" data-testid="result-share-open" onClick={() => setOpen(true)}><Icon id="i-up" />선생님께 보내기</button>;
+  return (
+    <section class="sec-card res-share" data-testid="result-share">
+      <h2>선생님께 보내기</h2>
+      <pre class="res-share-text" data-testid="result-share-text">{text}</pre>
+      <label class="res-share-chk"><input type="checkbox" data-testid="result-share-score" checked={opts.score} onChange={(e) => set({ ...opts, score: (e.target as HTMLInputElement).checked })} />점수도 넣기</label>
+      <label class="res-share-chk"><input type="checkbox" data-testid="result-share-hard" checked={opts.hard} onChange={(e) => set({ ...opts, hard: (e.target as HTMLInputElement).checked })} />어려웠던 곳도 넣기</label>
+      <div class="btns2">
+        <button type="button" class="btn primary" data-testid="result-share-send" onClick={async () => {
+          const r = await shareText(text);
+          if (r === 'shared' || r === 'copied') track('result-share');
+          setMsg(r === 'copied' ? '글을 복사했습니다. 카카오톡 대화창에 붙여 넣으세요.' : r === 'failed' ? '보내지 못했습니다. 글을 길게 눌러 복사하세요.' : r === 'shared' ? '보냈습니다.' : '');
+        }}>보내기</button>
+        <button type="button" class="btn" onClick={() => { setOpen(false); setMsg(''); }}>닫기</button>
+      </div>
+      {msg ? <p class="foot-note" data-testid="result-share-msg" role="status">{msg}</p> : null}
+      <p class="foot-note">받는 사람은 휴대폰 공유 창에서 고릅니다. 녹음과 이름은 보내지 않습니다.</p>
+    </section>
+  );
+}
+
+/** 제목 뒤 조사: 받침 있는 한글로 끝나면 '을', 그 밖(받침 없음·영문 등)은 '를' */
+function eulReul(t: string): string {
+  const c = t.trim().charCodeAt(t.trim().length - 1);
+  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 ? '을' : '를';
+}
+
+/** '12. 3.' (기기 현지 날짜) */
+function shortDate(ts: number): string { const d = new Date(ts); return `${d.getMonth() + 1}. ${d.getDate()}.`; }
 
 function errTxt(ms: number | undefined): string {
   return ms != null && Number.isFinite(ms) ? ` (예상 오차 ±${Math.round(ms)}ms)` : '';

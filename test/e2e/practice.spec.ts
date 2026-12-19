@@ -82,6 +82,8 @@ test('연습 평가: 카운트인 → 실시간 판정 → 결과가 라벨과 �
   // 대표 요청(12. 18.): 맨 위 글 요약, 마디별 상세는 접혀 있다가 펼치면 보임
   await expect(page.getByTestId('res-feedback').locator('.fb-head')).not.toBeEmpty();
   await expect(page.getByTestId('res-feedback').locator('.fb-points li').first()).toBeVisible();
+  // 리텐션 1차 ⑥: 코드 93%로 끝까지 → 첫 완주 한 줄
+  await expect(page.getByTestId('res-first-finish')).toContainText("'가짜 연습곡'을 처음으로 끝까지 쳤습니다");
   await expect(page.getByTestId('res-bars')).toBeHidden();
   await page.getByTestId('res-more').locator('summary').click();
   await expect(page.getByTestId('res-bars')).toBeVisible();
@@ -116,14 +118,32 @@ test('연습 평가: 카운트인 → 실시간 판정 → 결과가 라벨과 �
   expect(bars).toEqual(['ok', 'bad', 'ok', 'bad']);
   await expect(page.getByTestId('practice-result')).toHaveAttribute('data-saved', '1');
   expect(await page.evaluate(() => (window as unknown as { __wake: string[] }).__wake)).toEqual(['request', 'release']);
+  // 리텐션 1차 ④: 선생님께 보내기 — 기본 글엔 점수 없음, 고르면 점수, 공유 창으로 글만
+  await page.evaluate(() => {
+    const w = window as unknown as { __shared: unknown[] };
+    w.__shared = [];
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: unknown) => { w.__shared.push(d); } });
+  });
+  await page.getByTestId('result-share-open').click();
+  const shareText = page.getByTestId('result-share-text');
+  await expect(shareText).toContainText('🎵 가짜 연습곡 연습했습니다');
+  await expect(shareText).not.toContainText('%');
+  await page.getByTestId('result-share-score').check();
+  await expect(shareText).toContainText('코드 93% · 박자 88%');
+  await page.getByTestId('result-share-send').click();
+  await expect(page.getByTestId('result-share-msg')).toHaveText('보냈습니다.');
+  const shared = await page.evaluate(() => (window as unknown as { __shared: { text: string; url?: string }[] }).__shared);
+  expect(shared).toHaveLength(1);
+  expect(shared[0]!.text).toContain('코드 93%');
+  expect(shared[0]!.url).toBeUndefined();
   // 저장된 연습 기록
   const n = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((res) => { const r = indexedDB.open('uke'); r.onsuccess = () => res(r.result); });
-    const all = await new Promise<{ events: unknown[] }[]>((res) => { const r = db.transaction('sessions').objectStore('sessions').getAll(); r.onsuccess = () => res(r.result); });
+    const all = await new Promise<{ events: unknown[]; completed?: boolean }[]>((res) => { const r = db.transaction('sessions').objectStore('sessions').getAll(); r.onsuccess = () => res(r.result); });
     db.close();
-    return all.map((s) => s.events.length);
+    return all.map((s) => `${s.events.length}:${s.completed}`);
   });
-  expect(n).toEqual([16]);
+  expect(n).toEqual(['16:true']);
 });
 
 test('검증 기록 모드: 버전 7번 → 지시 1개 수행 → JSON에 라벨·판정, WAV 함께 저장', async ({ page }) => {
@@ -218,6 +238,8 @@ test('화면이 숨겨지면 멈추고 결과 저장 / 화면 꺼짐 방지 미�
   });
   await expect(page.getByTestId('practice-result')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByTestId('practice-result')).toHaveAttribute('data-saved', '1');
+  // 리텐션 1차 ⑥: 화면 꺼짐으로 멈춘 연습은 완주가 아니다
+  await expect(page.getByTestId('res-first-finish')).toHaveCount(0);
   const n = await page.getByTestId('res-detail').locator('li').count();
   expect(n).toBeGreaterThan(0);
   expect(n).toBeLessThanOrEqual(16);

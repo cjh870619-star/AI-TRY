@@ -126,7 +126,8 @@ export interface LearnState {
 }
 
 function songSessions(sessions: readonly PracticeSession[] | null): PracticeSession[] {
-  return (sessions ?? []).filter((s) => s && s.kind !== 'drill' && typeof s.songId === 'string');
+  // 리텐션 1차 ⑤: 반주 따라 치기('play')는 판정이 없어 배우기 길(연습함·익힘)에서 뺀다
+  return (sessions ?? []).filter((s) => s && s.kind !== 'drill' && s.kind !== 'play' && typeof s.songId === 'string');
 }
 
 export function learnState(input: LearnInput): LearnState {

@@ -63,6 +63,35 @@ export function streakDays(list: PracticeSession[], now: number, clock: Clock): 
   return n;
 }
 
+/**
+ * 리텐션 1차 ①(대표 승인 12. 19.): 주 단위 연속. 월~일 한 주에 하루라도 기록이 있으면 그 주는 이어진 것.
+ * 이번 주에 아직 기록이 없어도 지난주까지 이어졌으면 그대로 센다(이번 주가 끝나야 끊김). 둘 다 없으면 0.
+ */
+export function weekStreak(list: readonly PracticeSession[], now: number, clock: Clock): number {
+  const weeks = new Set(list.map((s) => mondayOf(clock.day(s.startedAt))));
+  const thisMon = mondayOf(clock.day(now));
+  let w = weeks.has(thisMon) ? thisMon : thisMon - 7;
+  let n = 0;
+  while (weeks.has(w)) { n++; w -= 7; }
+  return n;
+}
+
+/** 리텐션 1차 ②: 연습한 날 수(같은 날 여러 번은 1일)와 가장 이른 기록 날의 '2026. 10. 3.' 글. 미래 기록은 뺀다 */
+export function totalDays(list: readonly PracticeSession[], now: number, clock: Clock): { days: number; since: string | null } {
+  const today = clock.day(now);
+  const days = new Set<number>();
+  let first: number | null = null;
+  for (const s of list) {
+    const d = clock.day(s.startedAt);
+    if (d > today) continue;
+    days.add(d);
+    if (first === null || s.startedAt < first) first = s.startedAt;
+  }
+  if (first === null) return { days: 0, since: null };
+  const p = clock.parts(first);
+  return { days: days.size, since: `${p.y}. ${p.mo}. ${p.d}.` };
+}
+
 /** 이번 주(월~일, 오늘이 속한 주) 연습한 날 수와 총 연습 시간(초, 추정치 포함) */
 export function weekSummary(list: PracticeSession[], now: number, clock: Clock): { days: number; sec: number } {
   const today = clock.day(now);
@@ -192,6 +221,8 @@ export interface RecentItem {
   /** 열 곡 id(전환 연습이거나 지운 곡이면 null) */
   songId: string | null;
   drill: [string, string] | null;
+  /** 리텐션 1차 ⑤: 반주 따라 치기면 그 시간(초). 판정이 없어 코드·박자 칸 대신 보인다 */
+  playSec: number | null;
 }
 
 export function recentItems(list: PracticeSession[], songs: { id: string; title: string }[], clock: Clock): RecentItem[] {
@@ -208,6 +239,7 @@ export function recentItems(list: PracticeSession[], songs: { id: string; title:
       timingPct: evs.length ? Math.round((s.summary?.timingOkRate ?? 0) * 100) : null,
       songId: known ? s.songId : null,
       drill,
+      playSec: s.kind === 'play' ? sessionDuration(s).sec : null,
     };
   });
 }
@@ -225,4 +257,12 @@ export function durationLabel(sec: number): string {
   if (m < 60) return whole % 60 ? `${m}분 ${whole % 60}초` : `${m}분`;
   const h = Math.floor(m / 60);
   return m % 60 ? `${h}시간 ${m % 60}분` : `${h}시간`;
+}
+
+/** 리텐션 1차 측정: 새 기록이 마지막 기록에서 7일 이상 지나 저장되는지(같은 id 덮어쓰기는 아님) */
+export function isReturnAfter7d(list: readonly PracticeSession[], rec: PracticeSession): boolean {
+  if (list.some((x) => x.id === rec.id)) return false;
+  let last = -Infinity;
+  for (const x of list) if (x.startedAt < rec.startedAt) last = Math.max(last, x.startedAt);
+  return Number.isFinite(last) && rec.startedAt - last >= 7 * DAY_MS;
 }

@@ -7,6 +7,7 @@ import { currentPlatform, micDeniedText } from './device.ts';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { AppSettings, Calibration, Store } from '../store/types.ts';
 import { defaultCalibration, type Judgment } from '../dsp/eval/index.ts';
+import { TIMING_TOL_MS } from '../dsp/eval/timing.ts';
 import { bestShape } from '../music/index.ts';
 import { PracticeRunner } from '../practice/runner.ts';
 import { calibState, pickCalibration, toEval } from '../practice/calibration-pick.ts';
@@ -371,7 +372,7 @@ export function DrillResult({ plan, all, saved, played, silent, calId, onBack, o
             <div class="v num" data-testid="drill-res-success">{s.transitions.success} / {s.transitions.total}</div></div>
           <div class="metric"><div class="k">전환 정확도<small>{s.transitions.success + s.transitions.failed}번 중 {s.transitions.success}번 맞음{s.transitions.mismatch ? `, 틀림 ${s.transitions.mismatch}` : ''}{s.transitions.missed ? `, 놓침 ${s.transitions.missed}` : ''}{s.transitions.uncertain ? ` (불확실 ${s.transitions.uncertain}번은 뺌)` : ''}</small></div>
             <div class="v num" data-testid="drill-res-rate">{pct(s.transitions.rate)}</div></div>
-          <div class="metric"><div class="k">박자 정확<small>±50ms 안, {s.judged}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
+          <div class="metric"><div class="k">박자 정확<small>±{TIMING_TOL_MS}ms 안, {s.judged}박 중 {s.timing.ok}박 (빠름 {s.timing.early}, 느림 {s.timing.late}, 놓침 {s.timing.missed})</small></div>
             <div class="v num" data-testid="drill-res-timing">{pct(s.timing.rate)}</div></div>
           {s.chords.map((c) => (
             <div class="metric" key={c.chord}><div class="k"><ChordText display={displayChord(c.chord)} /> 맞음<small>{c.match + c.mismatch}번 중 {c.match}번{c.uncertain ? `, 불확실 ${c.uncertain}번 제외` : ''}</small></div>

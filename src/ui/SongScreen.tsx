@@ -33,17 +33,23 @@ export interface PlaybackBarProps {
   settings: AppSettings;
   /** 구간 반복 [시작 마디, 끝 마디](1부터, 끝 포함). null = 곡 전체(4차) */
   loop?: ViewRange | null;
+  /** 리텐션 1차 ⑤: 반주 따라 치기 기록(누를 때만) */
+  onPlayAlong?: (r: { id: string; startedAt: number; sec: number; bpm: number }) => Promise<void>;
 }
 type PositionLike = { lineIndex: number; countIn: boolean };
 const accompMods = import.meta.glob<{ PlaybackBar?: ComponentType<PlaybackBarProps & { onPosition?: (p: PositionLike) => void }> }>('./accomp/PlaybackBar.tsx', { eager: true });
 const PlaybackBar = Object.values(accompMods)[0]?.PlaybackBar;
 
-export function SongScreen({ song, settings, onBack, onView, onPractice, onChord, backLabel = '라이브러리', credit, category }: {
+export function SongScreen({ song, settings, onBack, onView, onPractice, onChord, onStrumHelp, onPlayAlong, backLabel = '라이브러리', credit, category }: {
   song: Song; settings: AppSettings; onBack: () => void; onView: (v: Song['view']) => void; onPractice: () => void;
   /** 뒤로 단추 글자(품질검수 하8: 연습 기록에서 열면 '연습 기록'). 기본 '라이브러리' */
   backLabel?: string;
   /** 운지 그림을 누르면 그 코드 상세로(쉬운 코드로 바뀐 코드는 바뀐 코드, 13c 4.5). 운지가 없는 코드는 단추가 아님 */
   onChord?: (name: string) => void;
+  /** 12. 19. 스트로크 줄 옆 '치는 법' → 알아두기 */
+  onStrumHelp?: () => void;
+  /** 리텐션 1차 ⑤: 반주 따라 치기 [기록하기] */
+  onPlayAlong?: PlaybackBarProps['onPlayAlong'];
   /** 5차: 기본곡의 곡 출처·저작권(./songbook.ts creditOf). 없으면(가져온 곡) 표시하지 않음 */
   credit?: SongCredit;
   /** 5차: 기본곡 분류. 'progression'(코드 진행 연습곡)이면 쉬운 조 추천을 띄우지 않음(연습할 코드가 바뀌면 안 됨) */
@@ -165,6 +171,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
               </li>
             ))}
           </ol>
+          {onStrumHelp ? <button type="button" class="strum-help" data-testid="strum-help" onClick={onStrumHelp}>치는 법</button> : null}
         </div>
 
         <div class="sheetmusic" data-testid="sheet" data-size={sheetSizeOf(settings)} style={sheetSizeStyle(sheetSizeOf(settings))}>
@@ -173,7 +180,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
       </div>
       {PlaybackBar ? (
         <div class="accomp-slot" data-testid="accomp-slot">
-          <PlaybackBar song={song} chordpro={final} bpm={song.meta.bpm} timeSig={song.meta.timeSig} strumPatternId={song.meta.strumPatternId} settings={settings} onPosition={onPosition} loop={loop} />
+          <PlaybackBar song={song} chordpro={final} bpm={song.meta.bpm} timeSig={song.meta.timeSig} strumPatternId={song.meta.strumPatternId} settings={settings} onPosition={onPosition} loop={loop} onPlayAlong={onPlayAlong} />
         </div>
       ) : null}
       <div class="actions">

@@ -17,14 +17,12 @@ const STATUS_ICON: Record<string, string> = {
 };
 
 // 설정은 저장소(App)가 관리하고 props로 받는다(1단계 localStorage 임시 저장은 src/store/settings.ts가 옮김)
-export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, onInTune, startFirst }: {
+export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, onInTune }: {
   makeSource: () => AudioSource; settings: AppSettings; onSettings: (s: AppSettings) => void;
   /** 기기 보정의 잡음 RMS(dBFS). 있으면 튜너 잡음 게이트에 씀 */
   noiseFloorDb?: number;
   /** 6차 첫 실행 안내 2단계: 줄이 '맞음'이 된 프레임에서 그 줄 번호(1~4)로 호출(같은 줄 반복은 받는 쪽이 무시) */
   onInTune?: (stringNumber: 1 | 2 | 3 | 4) => void;
-  /** 첫 실행 안내 중(위에 안내 막대가 큼): 시작 단추를 계기판 위에 두어 탭 막대 위에 보이게 */
-  startFirst?: boolean;
 }) {
   const [state, setState] = useState<SourceState>('idle');
   const [detail, setDetail] = useState<string>('');
@@ -131,7 +129,6 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
         </section>
       ) : null}
 
-      {startFirst ? startBlock : null}
       {/* 7차 D2-1: 대기(시작 전·멈춤) = 흐림 대신 「대기」 글자 + 시계 모양, 계기는 위치 표시 없이. data-status는 그대로(none) */}
       <section class={`readout st-${v.status}${standby ? ' standby' : ''}`} aria-live="polite">
         <div class="gauge-panel">
@@ -139,15 +136,14 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
           <div class="status" data-testid="tuner-status" data-status={v.status}>
             <Icon id={standby ? 'i-wait' : STATUS_ICON[v.status]} />{standby ? '대기' : v.statusText}
           </div>
-          <p class="guide">{standby ? '' : v.guide}</p>
+          {/* 12. 18. 대표 지적('대기'로 멈춤): 시작 단추가 계기판 아래로 밀려 작은 화면에서 안 보였음 → 계기판 안 「대기」 바로 아래 */}
+          {startBlock ?? <p class="guide">{standby ? '' : v.guide}</p>}
           <Ruler cents={v.centsValue} off={v.status === 'none'} status={v.status} standby={standby} />
           <div class="nums">
             <span class="cents" data-testid="tuner-cents" data-cents={v.centsValue ?? ''}>{v.cents}<small>센트</small></span>
             <span class="freq" data-testid="tuner-freq">{v.freq}</span>
           </div>
         </div>
-        {/* 디자인 개선(12. 18.): 시작 전에도 계기판이 위에 보이게, 시작 단추는 계기판 바로 아래(첫 실행 안내 중에는 계기판 위) */}
-        {startFirst ? null : startBlock}
         <p class="ref">
           <span class="ref-l">기준 A4</span>
           <button class="step" aria-label="기준음 내리기" onClick={() => update({ ...settings, a4: Math.max(A4_MIN, settings.a4 - 1) })}>−</button>

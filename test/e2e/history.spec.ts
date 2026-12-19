@@ -54,7 +54,7 @@ const SESSIONS = [
   // 어제(화) 23:59 이전 기록(durationSec 없음): 32박 ÷ 80 BPM × 60 = 24초
   { ...base, id: 'h2', songId: 'builtin-twinkle', startedAt: at('2026-12-08T23:59:00'),
     events: Array.from({ length: 32 }, () => ev('C', 'match')), summary: { chordMatchRate: 1, timingOkRate: 1, mutedByString: [0, 0, 1, 0] } },
-  // 지난주 일요일 전환 연습(이번 주 합계에서 빠짐, 연속일은 월요일이 비어 끊김)
+  // 지난주 일요일 전환 연습(이번 주 합계에서 빠짐, 주 연속은 지난주부터 2주째)
   { ...base, id: 'h3', songId: 'drill:C|Am', kind: 'drill', durationSec: 60, bpm: 60, startedAt: at('2026-12-06T10:00:00'),
     events: [ev('C', 'match'), ev('Am', 'match')], summary: { chordMatchRate: 1, timingOkRate: 0.5, mutedByString: [0, 0, 0, 0] } },
 ];
@@ -76,7 +76,7 @@ test('기록 없음 → 라이브러리 [연습 기록] → 빈 상태 → 뒤�
   await expect(page.getByTestId('library-screen')).toBeVisible();
 });
 
-test('기록 화면: 연속일·이번 주·7일 막대·자주 틀린 코드·안 울린 줄 → 곡 열기 → 항목 삭제(확인 1회)', async ({ page }) => {
+test('기록 화면: 주 연속·함께한 날·이번 주·7일 막대·자주 틀린 코드·안 울린 줄 → 곡 열기 → 항목 삭제(확인 1회)', async ({ page }) => {
   await openApp(page);
   await seed(page, SESSIONS);
   await page.reload();
@@ -84,7 +84,10 @@ test('기록 화면: 연속일·이번 주·7일 막대·자주 틀린 코드·�
   await page.getByTestId('tab-library').click();
   await page.getByTestId('open-history').click();
 
-  await expect(page.getByTestId('history-streak')).toContainText('2일');
+  // 리텐션 1차 ①②: 일 단위 연속 대신 'N주째', 함께한 날 총 N일
+  await expect(page.getByTestId('history-streak')).toContainText('2주째');
+  await expect(page.getByTestId('history-streak')).not.toContainText('연속');
+  await expect(page.getByTestId('history-total')).toHaveText('우쿨렐레와 함께한 날 총 3일 · 2026. 12. 6.부터');
   await expect(page.getByTestId('history-week')).toContainText('2일');
   await expect(page.getByTestId('history-week')).toContainText('총 5분');
   const bars = page.getByTestId('history-bars').locator('li');
@@ -122,9 +125,10 @@ test('기록 화면: 연속일·이번 주·7일 막대·자주 틀린 코드·�
   await expect(page.getByTestId('history-delete-dialog')).toContainText('Twinkle');
   await page.getByTestId('history-confirm-delete').click();
   await expect(page.getByTestId('history-item').locator('.t')).toHaveText(['아리랑', '전환 연습 C↔Am']);
-  // 추정 기록이 사라지면 안내도 사라지고, 어제 기록이 없어 연속일은 오늘 1일
+  // 추정 기록이 사라지면 안내도 사라지고, 어제가 비어도 주 연속은 그대로(하루 빠져도 안 끊김), 함께한 날은 2일
   await expect(page.getByTestId('history-estimate-note')).toHaveCount(0);
-  await expect(page.getByTestId('history-streak')).toContainText('1일');
+  await expect(page.getByTestId('history-streak')).toContainText('2주째');
+  await expect(page.getByTestId('history-total')).toContainText('총 2일');
   await page.reload();
   await expect(page.locator('.app')).toHaveAttribute('data-ready', '1');
   const left = await page.evaluate(async () => {
