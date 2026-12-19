@@ -63,6 +63,35 @@ export function streakDays(list: PracticeSession[], now: number, clock: Clock): 
   return n;
 }
 
+/**
+ * 리텐션 1차 ①(대표 승인 12. 19.): 주 단위 연속. 월~일 한 주에 하루라도 기록이 있으면 그 주는 이어진 것.
+ * 이번 주에 아직 기록이 없어도 지난주까지 이어졌으면 그대로 센다(이번 주가 끝나야 끊김). 둘 다 없으면 0.
+ */
+export function weekStreak(list: readonly PracticeSession[], now: number, clock: Clock): number {
+  const weeks = new Set(list.map((s) => mondayOf(clock.day(s.startedAt))));
+  const thisMon = mondayOf(clock.day(now));
+  let w = weeks.has(thisMon) ? thisMon : thisMon - 7;
+  let n = 0;
+  while (weeks.has(w)) { n++; w -= 7; }
+  return n;
+}
+
+/** 리텐션 1차 ②: 연습한 날 수(같은 날 여러 번은 1일)와 가장 이른 기록 날의 '2026. 10. 3.' 글. 미래 기록은 뺀다 */
+export function totalDays(list: readonly PracticeSession[], now: number, clock: Clock): { days: number; since: string | null } {
+  const today = clock.day(now);
+  const days = new Set<number>();
+  let first: number | null = null;
+  for (const s of list) {
+    const d = clock.day(s.startedAt);
+    if (d > today) continue;
+    days.add(d);
+    if (first === null || s.startedAt < first) first = s.startedAt;
+  }
+  if (first === null) return { days: 0, since: null };
+  const p = clock.parts(first);
+  return { days: days.size, since: `${p.y}. ${p.mo}. ${p.d}.` };
+}
+
 /** 이번 주(월~일, 오늘이 속한 주) 연습한 날 수와 총 연습 시간(초, 추정치 포함) */
 export function weekSummary(list: PracticeSession[], now: number, clock: Clock): { days: number; sec: number } {
   const today = clock.day(now);

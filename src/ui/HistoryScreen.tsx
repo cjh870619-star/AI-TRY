@@ -1,5 +1,5 @@
 /**
- * 연습 기록 화면(개발팀 I, 4차 U2): 연속 연습일, 이번 주(월~일), 최근 7일 막대, 자주 틀린 코드·안 울린 줄, 최근 기록 목록(누르면 곡/전환 연습), 항목별 삭제(확인 1회).
+ * 연습 기록 화면(개발팀 I, 4차 U2): 주 단위 연속·함께한 날(리텐션 1차 ①②), 이번 주(월~일), 최근 7일 막대, 자주 틀린 코드·안 울린 줄, 최근 기록 목록(누르면 곡/전환 연습), 항목별 삭제(확인 1회).
  * 계산은 history-model.ts(순수 함수). 날짜는 기기 현지 날짜.
  */
 import { useState } from 'preact/hooks';
@@ -11,7 +11,7 @@ import { displayName } from './chords-model.ts';
 import { GOAL_CHOICES, goalView, type PracticeGoal } from '../practice/practice-goal.ts';
 import { Seg } from './Common.tsx';
 import {
-  durationLabel, hasEstimate, last7Days, localClock, recentItems, streakDays, weakChords, weakStrings, weekSummary, type Clock, type RecentItem,
+  durationLabel, hasEstimate, last7Days, localClock, recentItems, totalDays, weakChords, weakStrings, weekStreak, weekSummary, type Clock, type RecentItem,
 } from './history-model.ts';
 
 /** 오늘의 연습 목표 카드: 진행 막대 + 목표 고르기(없음·5~30분) */
@@ -59,7 +59,8 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
       </div>
     );
   } else {
-    const streak = streakDays(sessions, t, ck);
+    const streak = weekStreak(sessions, t, ck);
+    const total = totalDays(sessions, t, ck);
     const week = weekSummary(sessions, t, ck);
     const bars = last7Days(sessions, t, ck);
     const maxSec = Math.max(1, ...bars.map((b) => b.sec));
@@ -70,10 +71,20 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
       <>
         {onGoal ? <GoalCard sessions={sessions} goal={goal ?? null} onGoal={onGoal} now={t} clock={ck} /> : null}
         <div class="hist-stats">
-          <div class="hist-stat" data-testid="history-streak">
-            <span class="lbl">연속 연습</span>
-            <b class="num">{streak}일</b>
-            <small>{streak ? '어제·오늘까지 이어진 날' : '오늘 연습하면 1일'}</small>
+          <div class="hist-stat" data-testid="history-streak" data-weeks={streak}>
+            {streak ? (
+              <>
+                <span class="lbl">매주 연습</span>
+                <b class="num">{streak}주째</b>
+                <small>한 주에 하루만 쳐도 이어집니다</small>
+              </>
+            ) : (
+              <>
+                <span class="lbl">지금까지</span>
+                <b class="num">{total.days}일</b>
+                <small>연습한 날</small>
+              </>
+            )}
           </div>
           <div class="hist-stat" data-testid="history-week">
             <span class="lbl">이번 주(월~일)</span>
@@ -81,6 +92,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
             <small>총 {durationLabel(week.sec)}</small>
           </div>
         </div>
+        {total.days ? <p class="hist-total" data-testid="history-total">우쿨렐레와 함께한 날 총 <b class="num">{total.days}일</b> · {total.since}부터</p> : null}
 
         <section class="sec-card">
           <h2>최근 7일</h2>

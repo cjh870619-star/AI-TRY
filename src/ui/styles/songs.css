@@ -214,3 +214,6 @@ pre.code.licenses { max-height: none; white-space: pre-wrap; user-select: text; 
 .p-chord-row .p-next .cn { font-size: var(--fs-far-s); }
 .p-chord-row .p-next .lbl { font-size: 14px; }
 @media (max-height: 700px) { .p-prep .prep-count { font-size: 72px; } .p-prep .prep-body { gap: 8px; } .p-prep .prep-hint { font-size: 16px; } }
+/* 리텐션 1차 ②: 함께한 날 한 줄 */
+.hist-total { margin: 8px 2px 0; font-size: var(--fs-small); color: var(--c-ink-2); }
+.hist-total b { color: var(--c-ink); font-weight: var(--fw-semibold); }

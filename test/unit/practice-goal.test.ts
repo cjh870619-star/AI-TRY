@@ -1,4 +1,4 @@
-// 오늘의 연습 목표·연속 연습일(추천안 1차)
+// 오늘의 연습 목표·주 단위 연속(추천안 1차, 리텐션 1차 ①)
 import { describe, it, expect } from 'vitest';
 import { goalView, normalizeGoal, todaySec } from '../../src/practice/practice-goal.ts';
 import { fixedOffsetClock } from '../../src/ui/history-model.ts';
@@ -17,14 +17,14 @@ describe('연습 목표', () => {
   it('오늘 시간은 기기 날짜 기준 합', () => {
     expect(todaySec(list, now, ck)).toBe(440);
   });
-  it('목표 없음: 오늘 분·연속일', () => {
-    expect(goalView(list, null, now, ck).text).toBe('오늘 7분 · 연속 3일');
+  it('목표 없음: 오늘 분·주 연속', () => {
+    expect(goalView(list, null, now, ck).text).toBe('오늘 7분 · 1주째');
   });
   it('목표 10분: 7/10, 5분이면 달성', () => {
     const v = goalView(list, { v: 1, minutes: 10 }, now, ck);
-    expect(v.text).toBe('오늘 7/10분 · 연속 3일');
+    expect(v.text).toBe('오늘 7/10분 · 1주째');
     expect(v.ratio).toBeCloseTo(440 / 600);
-    expect(goalView(list, { v: 1, minutes: 5 }, now, ck)).toMatchObject({ reached: true, ratio: 1, text: '오늘 목표 달성(7분) · 연속 3일' });
+    expect(goalView(list, { v: 1, minutes: 5 }, now, ck)).toMatchObject({ reached: true, ratio: 1, text: '오늘 목표 달성(7분) · 1주째' });
   });
   it('기록 없음, 저장값 검사', () => {
     expect(goalView([], { v: 1, minutes: 10 }, now, ck).text).toBe('오늘 0/10분');

@@ -50,7 +50,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
   /** 할 줄 아는 코드(정규화 키). undefined면 필터 칩·안내를 그리지 않음 */
   known?: string[];
   onHistory?: () => void;
-  /** 추천안 1차: 오늘의 연습(예: '오늘 7/10분 · 연속 3일') — 연습 기록 단추 아래 작은 글씨 */
+  /** 추천안 1차: 오늘의 연습(예: '오늘 7/10분 · 3주째') — 연습 기록 단추 아래 작은 글씨 */
   todayText?: string;
   /** 추천안 1차: 강사용 수업 묶음 */
   onLessons?: () => void;
