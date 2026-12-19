@@ -13,6 +13,8 @@ export interface PracticeFeedback {
   points: string[];
   /** 같은 곡 지난번과 비교 한 줄(기록이 있을 때) */
   progress?: string;
+  /** 리텐션 1차 ④: 지난번보다 오른 항목('코드'·'박자'). 선생님께 보내는 글에 숫자 없이 쓴다 */
+  improved?: ('코드' | '박자')[];
 }
 
 const STRING_NAME = ['G', 'C', 'E', 'A']; // strings[0] = 4번 줄
@@ -111,17 +113,18 @@ export function practiceFeedback(list: readonly Judgment[], opts: {
   const pv = opts.previous;
   if (pv) {
     const ups: string[] = [];
+    const upNames: ('코드' | '박자')[] = [];
     let downs = 0, sames = 0;
-    const diff = (label: string, now: number | null, before: number) => {
+    const diff = (label: '코드' | '박자', now: number | null, before: number) => {
       if (now === null || !Number.isFinite(before)) return;
       const d = Math.round((now - before) * 100);
-      if (d > 0) ups.push(`${label} ${d}%p`);
+      if (d > 0) { ups.push(`${label}가 ${d}%p`); upNames.push(label); }
       else if (d < 0) downs++;
       else sames++;
     };
-    diff('코드가', cr, pv.chordMatchRate);
-    diff('박자가', s.timing.rate, pv.timingOkRate);
-    if (ups.length) out.progress = `지난번보다 ${ups.join(', ')} 좋아졌습니다.`;
+    diff('코드', cr, pv.chordMatchRate);
+    diff('박자', s.timing.rate, pv.timingOkRate);
+    if (ups.length) { out.progress = `지난번보다 ${ups.join(', ')} 좋아졌습니다.`; out.improved = upNames; }
     else if (downs) {
       const r = opts.record;
       if (r) out.progress = `이 곡 ${r.nth}번째 연습입니다.` + (r.best ? ` 이 곡 가장 좋았던 기록: ${r.best.label} ${r.best.pct}%(${r.best.date}).` : '');

@@ -118,6 +118,24 @@ test('연습 평가: 카운트인 → 실시간 판정 → 결과가 라벨과 �
   expect(bars).toEqual(['ok', 'bad', 'ok', 'bad']);
   await expect(page.getByTestId('practice-result')).toHaveAttribute('data-saved', '1');
   expect(await page.evaluate(() => (window as unknown as { __wake: string[] }).__wake)).toEqual(['request', 'release']);
+  // 리텐션 1차 ④: 선생님께 보내기 — 기본 글엔 점수 없음, 고르면 점수, 공유 창으로 글만
+  await page.evaluate(() => {
+    const w = window as unknown as { __shared: unknown[] };
+    w.__shared = [];
+    Object.defineProperty(navigator, 'share', { configurable: true, value: async (d: unknown) => { w.__shared.push(d); } });
+  });
+  await page.getByTestId('result-share-open').click();
+  const shareText = page.getByTestId('result-share-text');
+  await expect(shareText).toContainText('🎵 가짜 연습곡 연습했습니다');
+  await expect(shareText).not.toContainText('%');
+  await page.getByTestId('result-share-score').check();
+  await expect(shareText).toContainText('코드 93% · 박자 88%');
+  await page.getByTestId('result-share-send').click();
+  await expect(page.getByTestId('result-share-msg')).toHaveText('보냈습니다.');
+  const shared = await page.evaluate(() => (window as unknown as { __shared: { text: string; url?: string }[] }).__shared);
+  expect(shared).toHaveLength(1);
+  expect(shared[0]!.text).toContain('코드 93%');
+  expect(shared[0]!.url).toBeUndefined();
   // 저장된 연습 기록
   const n = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((res) => { const r = indexedDB.open('uke'); r.onsuccess = () => res(r.result); });

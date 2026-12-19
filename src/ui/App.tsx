@@ -669,6 +669,7 @@ export function App() {
       onTuning={(t) => { changeSettings({ ...settings, tuning: t }); setScreen({ ...cur, ctx: newAudioContext() }); }} />;
   } else if (screen.kind === 'practice' && openSong) {
     body = <PracticeScreen song={openSong} settings={settings} calibration={calibration} history={allSessions}
+      lessonTitle={lessons.find((l) => !l.mine && l.songIds.includes(openSong.id))?.title ?? null}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
       onSave={(ps) => guard(async (st) => { await st.putSession(ps); setAllSessions(await st.listSessions()); })}
