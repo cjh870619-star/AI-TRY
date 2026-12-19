@@ -150,17 +150,17 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
           {sheet.chords.map((c) => (onChord && c.shape ? (
             <button type="button" key={c.name} class={`fig-btn${c.easy ? ' easy' : ''}`} data-chord={c.name} data-testid={`strip-chord-${c.name}`}
               aria-label={`${c.display} 잡는 법 보기`} onClick={() => onChord(c.name)}>
-              <ChordDiagram name={c.display} shape={c.shape} size={62} lefty={lefty} />
+              <ChordDiagram name={c.display} shape={c.shape} size={68} lefty={lefty} />
               <ChordText display={c.display} />
             </button>
           ) : (
             <figure key={c.name} class={c.easy ? 'easy' : undefined} data-chord={c.name}>
-              <ChordDiagram name={c.display} shape={c.shape} size={62} lefty={lefty} />
+              <ChordDiagram name={c.display} shape={c.shape} size={68} lefty={lefty} />
               <figcaption><ChordText display={c.display} /></figcaption>
             </figure>
           )))}
         </div>
-        {onChord && sheet.chords.some((c) => c.shape) ? <p class="strip-hint" data-testid="finger-legend">그림 아래 숫자는 누를 손가락입니다. <b>1</b> 검지 · <b>2</b> 중지 · <b>3</b> 약지 · <b>4</b> 새끼. 그림을 누르면 잡는 법을 봅니다.</p> : null}
+        {onChord && sheet.chords.some((c) => c.shape) ? <p class="strip-hint" data-testid="finger-legend">점 안 숫자는 누를 손가락입니다. <b>1</b> 검지 · <b>2</b> 중지 · <b>3</b> 약지 · <b>4</b> 새끼. 그림을 누르면 잡는 법을 봅니다.</p> : null}
 
         <div class="strum" aria-label={`스트로크 패턴 ${strum.name}`}>
           <span class="lbl">스트로크</span>

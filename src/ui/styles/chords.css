@@ -71,7 +71,7 @@
 .ch-card .diff { flex-direction: column; gap: 3px; }
 
 /* 목록 줄(근음별 전체·검색 결과): 기존 .row 재사용 + 작은 운지 그림 */
-.row .dgbox { flex: none; width: 62px; }
+.row .dgbox { flex: none; width: 68px; }
 .row .cn { font-size: 26px; }
 .row .s .diff { margin-left: 2px; }
 .clear-btn { min-width: var(--hit-min); min-height: var(--hit-min); display: flex; align-items: center; justify-content: center; background: none; border: 0; color: var(--c-ink-2); font-size: 22px; font-weight: 700; cursor: pointer; }
@@ -130,7 +130,7 @@ ul.tips { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column;
 .recent.chk-recent .lbl { flex: none; align-self: center; font-size: var(--fs-small); color: var(--c-ink-2); font-weight: var(--fw-bold); background: none; padding: 0 4px 0 0; }
 
 /* 악보 화면: 운지 그림을 누를 수 있게 */
-.strip .fig-btn { display: flex; flex-direction: column; align-items: center; width: 64px; min-height: var(--hit-min); padding: 4px 0; border: var(--stroke) solid transparent; border-radius: var(--r-s); background: none; font: inherit; color: inherit; cursor: pointer; }
+.strip .fig-btn { display: flex; flex-direction: column; align-items: center; width: 70px; min-height: var(--hit-min); padding: 4px 0; border: var(--stroke) solid transparent; border-radius: var(--r-s); background: none; font: inherit; color: inherit; cursor: pointer; }
 .strip .fig-btn:active, .strip .fig-btn.pressed { background: var(--c-accent-soft); border-color: var(--c-accent); }
 .strip .fig-btn .cn { font-size: 22px; color: var(--c-ink); }
 .strip-hint { margin: -8px 4px 0; font-size: var(--fs-small); color: var(--c-ink-2); }

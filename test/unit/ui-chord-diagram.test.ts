@@ -19,10 +19,10 @@ describe('ChordDiagram', () => {
     });
   }
 
-  it('4 strings, 5 frets, nut, finger numbers', () => {
+  it('4 strings, 4 frets(작은 그림, 12. 19. 점 키움), nut, finger numbers', () => {
     const { svg } = svgOf('G7');
     expect(svg.querySelectorAll('line.st').length).toBe(4);
-    expect(svg.querySelectorAll('line.fr').length).toBe(5);
+    expect(svg.querySelectorAll('line.fr').length).toBe(4);
     expect(svg.querySelectorAll('line.nut').length).toBe(1);
     expect([...svg.querySelectorAll('text.fn')].map((t) => t.textContent)).toEqual(['2', '1', '3']);
     expect(svg.querySelectorAll('circle.open').length).toBe(1); // G string open
