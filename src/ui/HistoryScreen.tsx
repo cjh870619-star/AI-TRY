@@ -11,6 +11,7 @@ import { displayName } from './chords-model.ts';
 import { GOAL_CHOICES, goalView, type PracticeGoal } from '../practice/practice-goal.ts';
 import { Seg } from './Common.tsx';
 import { FINISH_MATCH_MIN, finishedSongs } from '../practice/song-history.ts';
+import { minutesLabel } from '../practice/result-share.ts';
 import {
   durationLabel, hasEstimate, last7Days, localClock, recentItems, totalDays, weakChords, weakStrings, weekStreak, weekSummary, type Clock, type RecentItem,
 } from './history-model.ts';
@@ -157,14 +158,18 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
                   <span class="t">{it.title}</span>
                   <span class="s">{it.when}</span>
                 </span>
+                {it.playSec !== null ? (
+                  <span class="hist-pct" data-testid="history-play"><span>따라 치기 <b class="num">{minutesLabel(it.playSec)}</b></span></span>
+                ) : (
                 <span class="hist-pct" aria-label={`코드 맞음 ${it.chordPct ?? '없음'}${it.chordPct === null ? '' : '퍼센트'}, 박자 ${it.timingPct ?? '없음'}${it.timingPct === null ? '' : '퍼센트'}`}>
                   <span>코드 <b class="num">{it.chordPct === null ? '–' : `${it.chordPct}%`}</b></span>
                   <span>박자 <b class="num">{it.timingPct === null ? '–' : `${it.timingPct}%`}</b></span>
                 </span>
+                )}
               </>
             );
             return (
-              <li key={it.id} class="row" data-testid="history-item" data-kind={it.drill ? 'drill' : 'song'}>
+              <li key={it.id} class="row" data-testid="history-item" data-kind={it.drill ? 'drill' : it.playSec !== null ? 'play' : 'song'}>
                 {open ? <button type="button" class="row-main" onClick={open}>{inner}</button> : <div class="row-main static">{inner}</div>}
                 <button type="button" class="btn icon ghost" aria-label={`${it.title} ${it.when} 기록 지우기`} data-testid="history-delete" onClick={() => setDeleting(it)}><Icon id="i-close" /></button>
               </li>

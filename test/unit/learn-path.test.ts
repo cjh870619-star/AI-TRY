@@ -20,7 +20,7 @@ const EXPECTED = JSON.parse(readFileSync(fileURLToPath(new URL('../fixtures/lear
 };
 
 let seq = 0;
-function sess(songId: string, rate: number, startedAt: number, kind?: 'song' | 'drill'): PracticeSession {
+function sess(songId: string, rate: number, startedAt: number, kind?: 'song' | 'drill' | 'play'): PracticeSession {
   const s: PracticeSession = {
     id: `s${++seq}`, songId, startedAt, bpm: 80, calibrationId: 'c', tuning: 'standard', events: [],
     summary: { chordMatchRate: rate, timingOkRate: 1, mutedByString: [0, 0, 0, 0] },
@@ -133,6 +133,10 @@ describe('추천 입력별 변화', () => {
   });
   it('drill 기록은 무시(코드·연습한 곡 모두)', () => {
     const r = recommend(input(['C', 'G7'], [sess('pd-frere-jacques', 1, 1, 'drill'), sess('builtin-twinkle', 1, 2, 'drill')]));
+    expect(r.songId).toBe('pd-frere-jacques');
+  });
+  it('반주 따라 치기(play) 기록도 무시(리텐션 1차 ⑤: 판정 없는 기록이 연습함·익힘이 되지 않게)', () => {
+    const r = recommend(input(['C', 'G7'], [sess('pd-frere-jacques', 1, 1, 'play'), sess('builtin-twinkle', 1, 2, 'play')]));
     expect(r.songId).toBe('pd-frere-jacques');
   });
   it('extraPlayed 곡의 코드는 익힌 코드로 봄(배우기 길 계산에서만, 입력 known은 바꾸지 않음)', () => {

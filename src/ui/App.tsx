@@ -21,7 +21,8 @@ import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
 import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, type RestoreContext } from '../store/backup.ts';
 import { GOAL_KEY, goalView, normalizeGoal, type PracticeGoal } from '../practice/practice-goal.ts';
-import { localClock } from './history-model.ts';
+import { isReturnAfter7d, localClock } from './history-model.ts';
+import type { PlayAlongRecord } from './accomp/PlaybackBar.tsx';
 import { LessonScreen, type LessonSong } from './LessonScreen.tsx';
 import { TipsScreen } from './TipsScreen.tsx';
 import { tipForPattern } from '../tips/tips-content.ts';
@@ -463,7 +464,23 @@ export function App() {
     void guard((s) => s.setSetting(KNOWN_CHORDS_KEY, next));
   }
 
+  /** 리텐션 1차 ⑤: 반주 따라 치기 기록(사용자가 [기록하기]를 누를 때만). 실패하면 던져서 반주 바가 다시 누르게 안내 */
+  const savePlayAlong = (song: Song) => async (r: PlayAlongRecord) => {
+    const ps: PracticeSession = {
+      id: r.id, songId: song.id, kind: 'play', startedAt: r.startedAt, durationSec: r.sec, bpm: r.bpm, calibrationId: 'none', tuning: settings.tuning,
+      events: [], summary: { chordMatchRate: 0, timingOkRate: 0, mutedByString: [0, 0, 0, 0] },
+    };
+    try {
+      const st = await getStore();
+      if (isReturnAfter7d(allSessions ?? [], ps)) track('return-after-7d');
+      await st.putSession(ps);
+      setAllSessions(await st.listSessions());
+      setStoreError(null);
+    } catch (e) { setStoreError(toStoreError(e).code); throw e; }
+  };
+
   function openHistory() {
+    track('history-open');
     setSessions(null);
     setScreen({ kind: 'history' });
     void guard(async (st) => { setSessions(await st.listSessions()); });
@@ -643,6 +660,7 @@ export function App() {
       onBack={() => (from === 'history' ? openHistory() : from === 'learn' ? setScreen({ kind: 'learn' }) : from === 'catalog' ? setScreen({ kind: 'catalog' }) : from === 'lesson' ? setScreen({ kind: 'lesson', initial: lastLesson.current }) : setScreen({ kind: 'tab' }))} onView={(v) => changeView(openSong, v)}
       onPractice={() => setScreen(from ? { kind: 'practice', id: openSong.id, from } : { kind: 'practice', id: openSong.id })}
       onChord={(name) => setScreen({ kind: 'chord', name, shapeIndex: 0, back: screen, backLabel: openSong.title })}
+      onPlayAlong={savePlayAlong(openSong)}
       onStrumHelp={() => { setScreen({ kind: 'tips', initial: tipForPattern(openSong.meta.strumPatternId, openSong.meta.timeSig), back: screen, backLabel: openSong.title }); track('tips-open'); }} />;
   } else if (screen.kind === 'chordRoot') {
     body = <ChordRootScreen root={screen.root} settings={settings} known={known} onBack={() => setScreen({ kind: 'tab' })}
@@ -672,7 +690,7 @@ export function App() {
       lessonTitle={lessons.find((l) => !l.mine && l.songIds.includes(openSong.id))?.title ?? null}
       onBack={() => setScreen(screen.from ? { kind: 'song', id: openSong.id, from: screen.from } : { kind: 'song', id: openSong.id })}
       onCalibrate={() => setScreen({ kind: 'calib', back: screen })}
-      onSave={(ps) => guard(async (st) => { await st.putSession(ps); setAllSessions(await st.listSessions()); })}
+      onSave={(ps) => guard(async (st) => { if (isReturnAfter7d(allSessions ?? [], ps)) track('return-after-7d'); await st.putSession(ps); setAllSessions(await st.listSessions()); })}
       onTuner={() => { setTab('tuner'); setScreen({ kind: 'tab' }); }}
       resultExtra={<>
         {goal ? <p class="goal-line" data-testid="result-goal">{goalView(allSessions ?? [], goal, Date.now(), localClock()).text}</p> : null}

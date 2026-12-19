@@ -221,6 +221,8 @@ export interface RecentItem {
   /** 열 곡 id(전환 연습이거나 지운 곡이면 null) */
   songId: string | null;
   drill: [string, string] | null;
+  /** 리텐션 1차 ⑤: 반주 따라 치기면 그 시간(초). 판정이 없어 코드·박자 칸 대신 보인다 */
+  playSec: number | null;
 }
 
 export function recentItems(list: PracticeSession[], songs: { id: string; title: string }[], clock: Clock): RecentItem[] {
@@ -237,6 +239,7 @@ export function recentItems(list: PracticeSession[], songs: { id: string; title:
       timingPct: evs.length ? Math.round((s.summary?.timingOkRate ?? 0) * 100) : null,
       songId: known ? s.songId : null,
       drill,
+      playSec: s.kind === 'play' ? sessionDuration(s).sec : null,
     };
   });
 }
@@ -254,4 +257,12 @@ export function durationLabel(sec: number): string {
   if (m < 60) return whole % 60 ? `${m}분 ${whole % 60}초` : `${m}분`;
   const h = Math.floor(m / 60);
   return m % 60 ? `${h}시간 ${m % 60}분` : `${h}시간`;
+}
+
+/** 리텐션 1차 측정: 새 기록이 마지막 기록에서 7일 이상 지나 저장되는지(같은 id 덮어쓰기는 아님) */
+export function isReturnAfter7d(list: readonly PracticeSession[], rec: PracticeSession): boolean {
+  if (list.some((x) => x.id === rec.id)) return false;
+  let last = -Infinity;
+  for (const x of list) if (x.startedAt < rec.startedAt) last = Math.max(last, x.startedAt);
+  return Number.isFinite(last) && rec.startedAt - last >= 7 * DAY_MS;
 }
