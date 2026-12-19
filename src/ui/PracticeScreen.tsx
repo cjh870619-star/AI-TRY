@@ -441,17 +441,14 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       <div class="screen" data-testid="practice-setup">
         <header class="appbar">
           <button type="button" class="btn ghost" onClick={onBack}><Icon id="i-back" />악보로</button>
-          <span class="muted">{song.title}</span>
+          <h1 class="small">연습 준비</h1>
+          <span class="appbar-gap" />
         </header>
         <div class="body">
-          <h1 class="song-title">연습 준비</h1>
+          <p class="prep-song" data-testid="prep-song">{song.title}</p>
           {needCal ? (
             <Banner kind="info" title="보정을 먼저 해 주세요" testid="need-calib">
-              보정은 이 휴대폰 마이크가 소리를 얼마나 늦게 듣는지와 주변 소음을 재는 일입니다(약 30초). 하면 판정이 정확해집니다. 처음이라 그냥 해 보고 싶으면 '보정 없이 시작'을 누르세요.
-              <span class="btns2" style={{ marginTop: '8px' }}>
-                <button type="button" class="btn primary" data-testid="go-calib" onClick={onCalibrate}>지금 보정</button>
-                <button type="button" class="btn" data-testid="skip-calib" onClick={() => setSkipCal(true)}>보정 없이 시작</button>
-              </span>
+              약 30초 동안 이 휴대폰 마이크를 맞춥니다. 맞추면 판정이 정확해집니다. 처음이라 그냥 해 보고 싶으면 '보정 없이 시작'을 누르세요.
             </Banner>
           ) : (
             <>
@@ -499,6 +496,13 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             </>
           )}
         </div>
+        {/* 12. 19. 전 화면 점검: 보정 단추는 엄지가 닿는 화면 아래에 고정 */}
+        {needCal ? (
+          <div class="bottom-cta btns2">
+            <button type="button" class="btn primary l" data-testid="go-calib" onClick={onCalibrate}>지금 보정</button>
+            <button type="button" class="btn l" data-testid="skip-calib" onClick={() => setSkipCal(true)}>보정 없이 시작</button>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -527,7 +531,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             </Banner>
           ) : null}
           <h1 class="song-title">연습 결과</h1>
-          {firstFinish ? <p class="res-finish" data-testid="res-first-finish">🌺 '{song.title}'{eulReul(song.title)} 처음으로 끝까지 쳤습니다. '끝까지 쳐 본 곡'에 넣었습니다.</p> : null}
+          {firstFinish ? <p class="res-finish" data-testid="res-first-finish">'{song.title}'{eulReul(song.title)} 처음으로 끝까지 쳤습니다. '끝까지 쳐 본 곡'에 넣었습니다.</p> : null}
           {(() => {
             return (
               <section class={`res-feedback tone-${fb.tone}`} data-testid="res-feedback" data-tone={fb.tone}>

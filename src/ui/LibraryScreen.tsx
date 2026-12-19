@@ -14,10 +14,11 @@ import { guessKey, chordsOf, parseChordPro } from '../music/index.ts';
 import { filterByKnown, type KnownFilter } from './known-chords.ts';
 import { CATEGORIES, CATEGORY_LABEL, filterBook, LEVEL_LABEL, type BookInfo, type SongCategory, type SongLevel } from './songbook.ts';
 import './songbook.css';
+import { KeepParens } from './learn/parts.tsx';
 
 /** 7차: 난이도 = 중립 막대 3칸(채운 칸 수) + 글자. 판정 색(맞음·높낮음·틀림)을 쓰지 않음(진단 3) */
 const LEVEL_BARS: Readonly<Record<SongLevel, number>> = { easy: 1, normal: 2, hard: 3 };
-function LevelBars({ level }: { level: SongLevel }) {
+export function LevelBars({ level }: { level: SongLevel }) {
   const n = LEVEL_BARS[level];
   return <span class="lv-bars" aria-hidden="true">{[1, 2, 3].map((i) => <i key={i} class={i <= n ? 'on' : undefined} />)}</span>;
 }
@@ -108,7 +109,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
         <span class="key" aria-label={`키 ${keyOf(s)}`}><ChordText display={displayChord(keyOf(s))} /></span>
         {info ? (
           <span class="grow">
-            <span class="t-line"><span class="t" data-testid="song-title-cell">{s.title}</span>
+            <span class="t-line"><span class="t" data-testid="song-title-cell"><KeepParens text={s.title} /></span>
               <span class="lv" data-testid="song-level" data-level={info.level}><LevelBars level={info.level} />{LEVEL_LABEL[info.level]}</span></span>
             <span class="s">{`${CATEGORY_LABEL[info.category]} · ${s.meta.timeSig}박자 · ${s.meta.bpm} BPM`}</span>
             <span class="s sb-chords num" data-testid="song-chords">{`코드 ${info.chords.length}개 · ${info.chords.slice(0, CHORDS_SHOWN).map(displayChord).join(' ')}${info.chords.length > CHORDS_SHOWN ? ' …' : ''}`}</span>
@@ -139,36 +140,39 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
       </header>
       <div class="body">
         {banner}
+        {/* 12. 19. 전 화면 점검: 연습 기록은 첫 줄 전체 폭(오늘 글 포함), 나머지는 2열 가로 칸 */}
         {onHistory || onCatalog || onTips ? (
-          <div class="lib-links">
+          <nav class="lib-links" aria-label="바로가기">
+            {onHistory ? (
+              <button type="button" class="lib-link wide" data-testid="open-history" onClick={onHistory}>
+                <Icon id="i-wait" />
+                <span class="lib-link-t">연습 기록</span>
+                {todayText ? <span class="lib-today" data-testid="lib-today">{todayText}</span> : null}
+                <Icon id="i-chev" class="chev" />
+              </button>
+            ) : null}
             {onCatalog ? (
               <button type="button" class="lib-link" data-testid="open-catalog" onClick={onCatalog}>
-                <Icon id="i-down" /><span>곡 받기</span><Icon id="i-chev" class="chev" />
+                <Icon id="i-down" /><span class="lib-link-t">곡 받기</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
             {onLessons ? (
               <button type="button" class="lib-link" data-testid="open-lessons" onClick={onLessons}>
-                <Icon id="i-text" /><span>수업 묶음</span><Icon id="i-chev" class="chev" />
+                <Icon id="i-text" /><span class="lib-link-t">수업 묶음</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
             {onStages ? (
               <button type="button" class="lib-link" data-testid="open-stages" onClick={onStages}>
-                <Icon id="i-mic" /><span>공연 일정</span><Icon id="i-chev" class="chev" />
+                <Icon id="i-mic" /><span class="lib-link-t">공연 일정</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
             {onTips ? (
               <button type="button" class="lib-link" data-testid="open-tips" onClick={onTips}>
-                <Icon id="i-help" /><span>알아두기</span><Icon id="i-chev" class="chev" />
+                <Icon id="i-help" /><span class="lib-link-t">알아두기</span><Icon id="i-chev" class="chev" />
               </button>
             ) : null}
-            {onHistory ? (
-              <button type="button" class="lib-link" data-testid="open-history" onClick={onHistory}>
-                <Icon id="i-wait" /><span>연습 기록</span><Icon id="i-chev" class="chev" />
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-        {todayText ? <p class="lib-today" data-testid="lib-today">{todayText}</p> : null}
+          </nav>
+        ) : todayText ? <p class="lib-today" data-testid="lib-today">{todayText}</p> : null}
         <label class="search">
           <Icon id="i-search" />
           <input type="search" placeholder={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} aria-label={book ? '제목·작사·작곡으로 찾기' : '제목으로 찾기'} value={q} data-testid="search"
@@ -198,7 +202,7 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
               ))}
             </div>
           </div>
-        ) : <p class="known-hint" data-testid="known-hint">코드 탭에서 할 줄 아는 코드를 표시하세요</p>) : null}
+        ) : banner ? null : <p class="known-hint" data-testid="known-hint">코드 탭에서 할 줄 아는 코드를 표시하세요</p>) : null}
         {mode !== 'all' && !searching && imp.length === 0 && bi.length === 0 ? (
           <p class="empty-search" data-testid="known-none">{mode === 'ready' ? '할 줄 아는 코드로만 칠 수 있는 곡이 아직 없습니다' : '코드 1개만 더 배우면 되는 곡이 없습니다'}</p>
         ) : null}
@@ -221,7 +225,8 @@ export function LibraryScreen({ builtin, imported, onOpen, onImport, onRename, o
 
         {f !== 'import' && bi.length ? (
           <>
-            <div class="group-label">{category === 'all' ? '기본곡' : `기본곡 · ${CATEGORY_LABEL[category]}`} <span class="num sb-n">{bi.length}곡</span></div>
+            {/* 12. 19.: 가져온 곡이 없으면 분류 칩에 곡 수가 이미 있으므로 묶음 이름을 생략(첫 화면에 곡이 보이게) */}
+            {imported.length > 0 ? <div class="group-label">{category === 'all' ? '기본곡' : `기본곡 · ${CATEGORY_LABEL[category]}`} <span class="num sb-n">{bi.length}곡</span></div> : null}
             <ul class="list" data-testid="list-builtin">{bi.map(row)}</ul>
           </>
         ) : null}

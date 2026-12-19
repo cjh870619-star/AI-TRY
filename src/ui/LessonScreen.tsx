@@ -5,6 +5,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Banner, Dialog } from './Common.tsx';
 import { Icon } from './Icons.tsx';
+import { DateField } from './DateField.tsx';
 import { buildLessonLink, cleanTitle, LESSON_MAX_SONGS, LESSON_TITLE_MAX, lessonId, type LessonSet } from '../lesson/lesson.ts';
 import { sendSongLink, type LinkSendResult } from './song-link.ts';
 import { cleanStageTitle, dateLabel, isDate, STAGE_TITLE_MAX } from '../stage/stage.ts';
@@ -44,9 +45,21 @@ export function LessonScreen({ lessons, songs, initial, onBack, onOpenSong, onSa
         <span class="appbar-gap" />
       </header>
       <div class="body">
-        <p class="known-hint">강사님은 여러 곡을 묶어 링크 하나로 보낼 수 있습니다. 수강생은 링크를 누르면 곡이 모두 들어옵니다.</p>
-        <button type="button" class="btn primary l block" data-testid="lesson-new" onClick={() => setMode({ kind: 'edit' })}>새 수업 묶음 만들기</button>
-        {lessons.length === 0 ? <p class="empty-search" data-testid="lesson-empty">아직 수업 묶음이 없습니다.</p> : (
+        {/* 12. 19. 전 화면 점검: 빈 화면은 수강생·강사 두 갈래로 안내 */}
+        {lessons.length === 0 ? (
+          <div class="lesson-ways" data-testid="lesson-empty">
+            <section class="lesson-way">
+              <h2>수강생이라면</h2>
+              <p>선생님이 보낸 수업 링크를 누르면 곡이 모두 이 화면에 들어옵니다. 따로 할 일은 없습니다.</p>
+            </section>
+            <section class="lesson-way">
+              <h2>강사라면</h2>
+              <p>여러 곡을 묶어 링크 하나로 수강생에게 보낼 수 있습니다.</p>
+              <button type="button" class="btn primary l block" data-testid="lesson-new" onClick={() => setMode({ kind: 'edit' })}>새 수업 묶음 만들기</button>
+            </section>
+          </div>
+        ) : <button type="button" class="btn primary l block" data-testid="lesson-new" onClick={() => setMode({ kind: 'edit' })}>새 수업 묶음 만들기</button>}
+        {lessons.length === 0 ? null : (
           <ul class="list" data-testid="lesson-list">
             {lessons.map((l) => (
               <li class="row" key={l.id} data-testid="lesson-row" data-id={l.id}>
@@ -76,7 +89,7 @@ function LessonView({ lesson, title, onBack, onOpenSong, onDelete }: { lesson: L
       </header>
       <div class="body">
         <p class="known-hint">{lesson.mine ? '내가 만든 묶음입니다.' : '링크로 받은 묶음입니다. 곡을 순서대로 눌러 연습하세요.'} 곡 {lesson.songIds.length}개</p>
-        {lesson.event ? <p class="lesson-event-line" data-testid="lesson-event-line">🎤 {dateLabel(lesson.event.date)} {lesson.event.title}</p> : null}
+        {lesson.event ? <p class="lesson-event-line" data-testid="lesson-event-line">공연 {dateLabel(lesson.event.date)} {lesson.event.title}</p> : null}
         <ol class="list lesson-songs" data-testid="lesson-songs">
           {lesson.songIds.map((id, i) => (
             <li class="row" key={id}>
@@ -132,10 +145,10 @@ function LessonEditor({ songs, onCancel, onDone }: { songs: LessonSong[]; onCanc
             onInput={(e) => setName((e.target as HTMLInputElement).value)} />
         </label>
         <details class="lesson-event" data-testid="lesson-event">
-          <summary>공연·발표회 날짜 넣기<small>선택</small></summary>
+          <summary><span>공연·발표회 날짜 넣기<small>안 넣어도 됩니다</small></span><Icon id="i-chev" class="chev sum-chev" /></summary>
           <label class="field">
             <span class="lbl">날짜</span>
-            <input type="date" value={evDate} data-testid="lesson-event-date" onInput={(e) => setEvDate((e.target as HTMLInputElement).value)} />
+            <DateField value={evDate} testid="lesson-event-date" onChange={setEvDate} />
           </label>
           <label class="field">
             <span class="lbl">공연 이름</span>

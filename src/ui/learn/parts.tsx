@@ -27,3 +27,9 @@ export function titleOf(st: LearnState, id: string | null): string {
   for (const p of st.path) for (const s of [...p.songs, ...p.support]) if (s.id === id) return s.title;
   return id;
 }
+
+/** 12. 19.: 제목 속 괄호 묶음('(C–F–G7)')은 줄이 바뀌어도 쪼개지지 않게 한 덩어리로 */
+export function KeepParens({ text }: { text: string }) {
+  const parts = text.split(/(\([^)]*\))/);
+  return <>{parts.map((x, i) => (i % 2 ? <span key={i} class="nowrap">{x}</span> : x))}</>;
+}

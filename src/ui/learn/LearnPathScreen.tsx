@@ -3,7 +3,7 @@ import { Banner } from '../Common.tsx';
 import { Icon } from '../Icons.tsx';
 import type { LearnPathScreenProps } from './contract.ts';
 import { reasonText, type LearnState, type PathSong, type PathStage, type Recommendation } from './learn-path.ts';
-import { NowIcon, titleOf, useLearn } from './parts.tsx';
+import { KeepParens, NowIcon, titleOf, useLearn } from './parts.tsx';
 import './learn.css';
 
 type StageState = 'done' | 'now' | 'todo';
@@ -22,9 +22,10 @@ function SongRows({ list, st, rec, onOpenSong, support }: { list: PathSong[]; st
         return (
           <li key={s.id}>
             <button type="button" class={`lp-song${isRec ? ' rec' : ''}`} data-testid="learn-song" data-song-id={s.id} onClick={() => onOpenSong(s.id)}>
-              <span class="grow"><span class="t">{s.title}</span><span class="s">{s.names.join(' ')}</span></span>
+              <span class="grow"><span class="t"><KeepParens text={s.title} /></span><span class="s">{s.names.join(' ')}</span></span>
               {isRec ? <span class="jd rec"><NowIcon />다음 곡</span>
                 : played ? <span class="jd ok"><Icon id="i-ok" />연습함</span> : null}
+              <Icon id="i-chev" class="chev" />
             </button>
           </li>
         );
@@ -59,7 +60,7 @@ export function LearnPathScreen(props: LearnPathScreenProps) {
             <details key={p.n} class={`lp-stage ${state}`} data-testid={`learn-stage-${p.n}`} data-state={state} open={state === 'now'}>
               <summary>
                 <span class="n num" aria-hidden="true">{p.n}</span>
-                <span class="grow"><b><span class="lp-sr">{p.n}단계 </span>{p.name}</b><small>{p.newChords.join(' · ')} · 곡 {p.songs.length}</small></span>
+                <span class="grow"><b><span class="lp-sr">{p.n}단계 </span>{p.name}</b><small>{p.newChords.join(' · ')} · <span class="nowrap">곡 {p.songs.length}</span></small></span>
                 {state === 'done' ? <span class="jd ok"><Icon id="i-ok" />마침</span>
                   : state === 'now' ? <span class="jd now"><NowIcon />지금 단계</span> : null}
               </summary>
@@ -78,8 +79,8 @@ export function LearnPathScreen(props: LearnPathScreenProps) {
                     const known = st.knownSet.has(c);
                     return (
                       <button key={c} type="button" class={`lp-chord${known ? ' known' : ''}`} data-testid={`learn-chord-${c}`}
-                        aria-label={known ? `${c} 코드, 앎` : `${c} 코드`} onClick={() => props.onChord(c)}>
-                        {known ? <Icon id="i-ok" /> : null}{c}{known ? <small>앎</small> : null}
+                        aria-label={known ? `${c} 코드, 할 줄 앎` : `${c} 코드, 아직`} onClick={() => props.onChord(c)}>
+                        {known ? <Icon id="i-ok" /> : null}{c}<small>{known ? '할 줄 앎' : '아직'}</small>
                       </button>
                     );
                   })}

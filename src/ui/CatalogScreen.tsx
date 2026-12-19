@@ -9,6 +9,7 @@ import { Icon } from './Icons.tsx';
 import { displayChord } from './song-view.ts';
 import { CATALOG, filterCatalog, receivedIds, type CatalogEntry } from '../catalog/index.ts';
 import { LEVEL_LABEL, songLevel } from './songbook.ts';
+import { LevelBars } from './LibraryScreen.tsx';
 import './songbook.css';
 
 export function CatalogScreen({ songs, onBack, onReceive, onOpen }: {
@@ -54,18 +55,18 @@ export function CatalogScreen({ songs, onBack, onReceive, onOpen }: {
             const level = songLevel(e.chords);
             const has = got.has(e.id);
             return (
-              <li class="row" key={e.id} data-testid="catalog-row" data-id={e.id} data-received={has ? 'yes' : 'no'}>
+              <li class="row cat-row" key={e.id} data-testid="catalog-row" data-id={e.id} data-received={has ? 'yes' : 'no'}>
                 <span class="key" aria-label={`키 ${e.key}`}><ChordText display={displayChord(e.key)} /></span>
                 <span class="grow">
-                  <span class="t-line"><span class="t">{e.title}</span>
-                    <span class="lv" data-level={level}>{LEVEL_LABEL[level]}</span></span>
-                  <span class="s">{[e.koTitle, e.artist].filter(Boolean).join(' · ')}</span>
-                  <span class="s sb-chords num">{`${e.timeSig}박자 · 코드 ${e.chords.length}개 · ${e.chords.map(displayChord).join(' ')}`}</span>
+                  <span class="t">{e.title}</span>
+                  <span class="s cat-by">{[e.koTitle, e.artist].filter(Boolean).join(' · ')}</span>
+                  <span class="s cat-meta"><span class="lv" data-level={level}><LevelBars level={level} />{LEVEL_LABEL[level]}</span>
+                    <span class="sb-chords num">{`코드 ${e.chords.length}개 · ${e.timeSig}박자`}</span></span>
                 </span>
                 {has ? (
-                  <button type="button" class="btn" data-testid="catalog-open" onClick={() => onOpen(e)}>열기</button>
+                  <button type="button" class="btn ghost cat-btn" data-testid="catalog-open" onClick={() => onOpen(e)}>열기</button>
                 ) : (
-                  <button type="button" class="btn primary" data-testid="catalog-get" disabled={busy !== null} aria-busy={busy === e.id}
+                  <button type="button" class="btn cat-btn" data-testid="catalog-get" disabled={busy !== null} aria-busy={busy === e.id}
                     aria-label={`${e.title} 받기`} onClick={() => void receive(e)}>{busy === e.id ? '받는 중' : '받기'}</button>
                 )}
               </li>

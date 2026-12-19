@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import type { PracticeSession } from '../store/types.ts';
 import { Banner, Dialog } from './Common.tsx';
 import { Icon } from './Icons.tsx';
+import { DateField } from './DateField.tsx';
 import { localClock, type Clock } from './history-model.ts';
 import { track } from '../analytics/index.ts';
 import {
@@ -54,9 +55,9 @@ export function StageScreen({ stages, songs, sessions, onSave, onBack, onOpenSon
     return (
       <li key={e.id} class={`sec-card stage-item${isPast ? ' past' : ''}`} data-testid="stage-item" data-id={e.id}>
         <div class="stage-head">
-          <span class="stage-ico" aria-hidden="true">🎤</span>
-          <span class="grow"><b class="stage-date">{dateLabel(e.date)}</b> <span class="stage-title">{e.title}</span>
-            {!isPast && e.showLeft ? <small class="stage-left" data-testid="stage-left">{leftText(left)}</small> : null}
+          <span class="grow"><span class="stage-title">{e.title}</span>
+            <span class="stage-when"><b class="stage-date">{dateLabel(e.date)}</b>
+              {!isPast && e.showLeft ? <small class="stage-left" data-testid="stage-left">{leftText(left)}</small> : null}</span>
             {e.lessonId ? <small class="stage-from">수업 묶음으로 받은 일정</small> : null}</span>
         </div>
         {list.length ? (
@@ -131,7 +132,7 @@ function StageEditor({ ev, songs, onCancel, onDone }: { ev?: StageEvent; songs: 
         </label>
         <label class="field">
           <span class="lbl">날짜</span>
-          <input type="date" value={date} min={ev ? undefined : todayStr()} data-testid="stage-date" onInput={(e) => setDate((e.target as HTMLInputElement).value)} />
+          <DateField value={date} min={ev ? undefined : todayStr()} testid="stage-date" onChange={setDate} />
         </label>
         <p class="foot-note">장소나 사람 이름은 넣지 않아도 됩니다.</p>
         <p class="known-hint">준비곡을 고르세요(최대 {STAGE_SONGS_MAX}곡, 고르지 않아도 됩니다).</p>
@@ -182,7 +183,7 @@ export function StageCard({ stages, sessions, songs, onOpen, onSeenDone, clock, 
   if (shownDone && !closed) {
     return (
       <section class="stage-card done" data-testid="stage-card" data-kind="done">
-        <p class="stage-card-main">🌺 무대 잘 마치셨어요.{shownDone.prepDays ? ` 준비하며 연습한 날 ${shownDone.prepDays}일.` : ''}</p>
+        <p class="stage-card-main">무대 잘 마치셨어요.{shownDone.prepDays ? ` 준비하며 연습한 날 ${shownDone.prepDays}일.` : ''}</p>
         <p class="stage-card-sub">{dateLabel(shownDone.ev.date)} {shownDone.ev.title}</p>
         <button type="button" class="btn small" data-testid="stage-card-close" onClick={() => setClosed(true)}>닫기</button>
       </section>
@@ -192,10 +193,12 @@ export function StageCard({ stages, sessions, songs, onOpen, onSeenDone, clock, 
   const titles = v.ev.songIds.map((id) => songs.find((s) => s.id === id)?.title).filter(Boolean) as string[];
   return (
     <button type="button" class="stage-card" data-testid="stage-card" data-kind="next" onClick={onOpen}>
-      <span class="stage-card-main">🎤 {v.dateText} {v.ev.title}</span>
-      {v.ev.showLeft ? <span class="stage-card-left" data-testid="stage-card-left">{leftText(v.daysLeft)}</span> : null}
-      {titles.length ? <span class="stage-card-sub">준비곡: {titles.slice(0, 3).join(' · ')}{titles.length > 3 ? ` 외 ${titles.length - 3}곡` : ''}</span> : null}
-      {v.weekCount ? <span class="stage-card-sub" data-testid="stage-card-week">이번 주 {v.weekCount}번 연습했습니다</span> : null}
+      {/* 12. 19. 전 화면 점검: 라이브러리 첫 화면에 곡이 보이도록 두 줄로 줄임(준비곡 이름은 공연 일정 화면에서) */}
+      <span class="stage-card-main">{v.dateText} {v.ev.title}{v.ev.showLeft ? <> · <span class="stage-card-left" data-testid="stage-card-left">{v.daysLeft <= 0 ? '오늘' : `${v.daysLeft}일 남음`}</span></> : null}</span>
+      {titles.length || v.weekCount ? (
+        <span class="stage-card-sub">{titles.length ? `준비곡 ${titles.length}곡` : null}
+          {v.weekCount ? <span data-testid="stage-card-week">{titles.length ? ' · ' : ''}이번 주 {v.weekCount}번 연습했습니다</span> : null}</span>
+      ) : null}
     </button>
   );
 }

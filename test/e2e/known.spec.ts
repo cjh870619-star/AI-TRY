@@ -35,7 +35,9 @@ test('할 줄 앎 토글 → 코드 목록 표시 → 단계 일괄 → 라이�
 
   // 0개면 칩 대신 안내
   await page.getByTestId('tab-library').click();
-  await expect(page.getByTestId('known-hint')).toHaveText('코드 탭에서 할 줄 아는 코드를 표시하세요');
+  // 12. 19.: 배우기 길 카드가 있으면 같은 안내를 되풀이하지 않는다(첫 화면에 곡이 보이게)
+  await expect(page.getByTestId('learn-card')).toBeVisible();
+  await expect(page.getByTestId('known-hint')).toHaveCount(0);
   await expect(page.getByTestId('known-filter')).toHaveCount(0);
 
   // ① 코드 탭 → C 상세 → [할 줄 앎] (2단계)
