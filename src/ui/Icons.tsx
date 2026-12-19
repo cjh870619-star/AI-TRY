@@ -26,6 +26,7 @@ export function IconDefs() {
       <symbol id="i-back" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M15 5l-7 7 7 7"/></g></symbol>
       <symbol id="i-chev" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M9 5l7 7-7 7"/></g></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M12 5v14M5 12h14"/></g></symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><rect x="4" y="5.5" width="16" height="14.5" rx="2.2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></g></symbol>
       <symbol id="i-minus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M5 12h14"/></g></symbol>
       <symbol id="i-close" viewBox="0 0 24 24"><g fill="none" stroke="currentColor"><path d="M6 6l12 12M18 6L6 18"/></g></symbol>
       <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></symbol>

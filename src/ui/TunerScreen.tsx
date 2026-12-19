@@ -83,7 +83,7 @@ export function TunerScreen({ makeSource, settings, onSettings, noiseFloorDb, on
       <button class="primary" data-testid="start" disabled={state === 'starting'} onClick={start}>
         {state === 'starting' ? '준비 중…' : '튜너 시작'}
       </button>
-      <p>처음 한 번 마이크 ‘허용’을 누르세요.</p>
+      <p>처음 한 번 마이크 ‘허용’을 누르세요. 소리는 이 휴대폰 안에서만 듣고, 녹음하거나 밖으로 보내지 않습니다.</p>
     </div>
   ) : null;
   return (

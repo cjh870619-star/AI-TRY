@@ -54,7 +54,7 @@ function ChordRows({ names, hit, lefty, onChord, testid, known }: { names: strin
           <li key={n} class="row">
             <button type="button" class="row-main" data-testid={`chord-row-${n}`} onClick={() => onChord(n)}
               aria-label={`${displayName(n)} 코드, ${chordKind(n)}, 난이도 ${DIFFICULTY_LABELS[shape?.difficulty ?? 0] ?? ''}${isKnown ? ', 할 줄 앎' : ''}`}>
-              <span class="dgbox"><ChordDiagram name={displayName(n)} shape={shape} size={62} lefty={lefty} /></span>
+              <span class="dgbox"><ChordDiagram name={displayName(n)} shape={shape} size={68} lefty={lefty} /></span>
               <span class="grow">
                 <span class="t"><ChordText display={displayName(n)} />{n === hit ? <span class="hit-tag">찾은 코드</span> : null}{isKnown ? <KnownMark /> : null}</span>
                 <span class="s">{displayName(c.rootName)} {chordKind(n).split(' ').slice(1).join(' ')} · {shape ? <DifficultyLabel level={shape.difficulty} /> : '운지 없음'}</span>
@@ -123,6 +123,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
               ))}
             </div>
             <p class="group-label">기초 코드 · 처음 배우는 순서</p>
+            <p class="strip-hint" data-testid="finger-legend">점 안 숫자는 누를 손가락입니다. <b>1</b> 검지 · <b>2</b> 중지 · <b>3</b> 약지 · <b>4</b> 새끼</p>
             {BASIC_STAGES.map((st, si) => (
               <div key={st.title} class="stage">
                 <div class="stage-row">
@@ -138,7 +139,7 @@ export function ChordListScreen({ settings, query, onQuery, onRoot, onChord, scr
                     const k = isKnown(n);
                     return (
                       <button type="button" key={n} class={`ch-card${k ? ' known' : ''}`} data-testid={`chord-card-${n}`} aria-label={`${displayName(n)} 코드, 난이도 ${DIFFICULTY_LABELS[shape?.difficulty ?? 0] ?? ''}${k ? ', 할 줄 앎' : ''}`} onClick={() => onChord(n)}>
-                        <ChordDiagram name={displayName(n)} shape={shape} size={62} lefty={lefty} />
+                        <ChordDiagram name={displayName(n)} shape={shape} size={68} lefty={lefty} />
                         <ChordText display={displayName(n)} />
                         {shape ? <DifficultyLabel level={shape.difficulty} /> : null}
                         {k ? <KnownMark /> : null}

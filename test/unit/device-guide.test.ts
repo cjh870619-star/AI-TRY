@@ -87,7 +87,7 @@ describe('기기별 문구(D2)', () => {
   });
   it('악보 보내기: 갤럭시는 공유 메뉴 → Wassup Ukulele', () => {
     expect(sendSheetHowTo(IOS)).toContain('우쿨렐레로 보내기');
-    expect(sendSheetHowTo(SAMSUNG)).toContain("'공유' → 'Wassup Ukulele'");
+    expect(sendSheetHowTo(SAMSUNG)).toContain("'공유' → '와썹 우쿨렐레'");
   });
   it('갤럭시 문구에는 아이폰 전용 표현이 없다', () => {
     for (const p of [CHROME, SAMSUNG]) {

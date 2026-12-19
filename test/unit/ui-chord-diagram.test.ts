@@ -19,15 +19,15 @@ describe('ChordDiagram', () => {
     });
   }
 
-  it('4 strings, 5 frets, nut, finger numbers', () => {
+  it('4 strings, 4 frets(작은 그림, 12. 19. 점 키움), nut, finger numbers', () => {
     const { svg } = svgOf('G7');
     expect(svg.querySelectorAll('line.st').length).toBe(4);
-    expect(svg.querySelectorAll('line.fr').length).toBe(5);
+    expect(svg.querySelectorAll('line.fr').length).toBe(4);
     expect(svg.querySelectorAll('line.nut').length).toBe(1);
     expect([...svg.querySelectorAll('text.fn')].map((t) => t.textContent)).toEqual(['2', '1', '3']);
     expect(svg.querySelectorAll('circle.open').length).toBe(1); // G string open
     expect(svg.getAttribute('role')).toBe('img');
-    expect(svg.getAttribute('aria-label')).toBe('G7 운지: G 줄 개방, C 줄 2프렛, E 줄 1프렛, A 줄 2프렛');
+    expect(svg.getAttribute('aria-label')).toBe('G7 운지: G 줄 개방, C 줄 2프렛 2번 중지, E 줄 1프렛 1번 검지, A 줄 2프렛 3번 약지');
   });
 
   it('barre drawn once across strings (Bb)', () => {
@@ -57,7 +57,7 @@ describe('ChordDiagram', () => {
   it('unknown chord renders a "운지 없음" box', () => {
     const html = renderToString(h(ChordDiagram, { name: 'Gadd11', shape: undefined, size: 62 }));
     expect(html).toContain('운지 없음');
-    expect(diagramLabel('F', bestShape('F')!)).toBe('F 운지: G 줄 2프렛, C 줄 개방, E 줄 1프렛, A 줄 개방');
+    expect(diagramLabel('F', bestShape('F')!)).toBe('F 운지: G 줄 2프렛 2번 중지, C 줄 개방, E 줄 1프렛 1번 검지, A 줄 개방');
   });
 });
 

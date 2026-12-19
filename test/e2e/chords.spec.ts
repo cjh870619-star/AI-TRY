@@ -202,7 +202,8 @@ test('곡 화면 운지 띠 → 상세(뒤로 = 곡 제목) → 곡 화면', asy
   const title = (await page.getByTestId('song-title').textContent())!;
   const first = page.getByTestId('strip').locator('button.fig-btn').first();
   const chord = (await first.getAttribute('data-chord'))!;
-  await expect(page.locator('.strip-hint')).toHaveText('운지 그림을 누르면 잡는 법을 봅니다.');
+  await expect(page.locator('.strip-hint')).toContainText('그림을 누르면 잡는 법을 봅니다.');
+  await expect(page.locator('.strip-hint')).toContainText('1 검지 · 2 중지 · 3 약지 · 4 새끼');
   await shot(page, '13_song_strip_link');
   await first.click();
   await expect(page.getByTestId('chord-detail')).toHaveAttribute('data-chord', chord);

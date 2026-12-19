@@ -17,6 +17,7 @@ import { CATALOG, catalogSongId, receiveCatalogSong } from '../catalog/index.ts'
 import { captureUtm, chooseAnalytics, setAnalytics, track, trackOpen } from '../analytics/index.ts';
 import { ANALYTICS_KEY, UNSET, normalizeAnalytics, songTag, type AnalyticsRecord } from '../analytics/track.ts';
 import { AnalyticsConsent, consentAllowed } from './AnalyticsConsent.tsx';
+import { AboutScreen } from './AboutScreen.tsx';
 import { PrivacyScreen } from './PrivacyScreen.tsx';
 import { BackupSection, saveFile } from './BackupSection.tsx';
 import { backupFileName, makeBackup, parseBackup, restoreBackup, type Backup, type RestoreContext } from '../store/backup.ts';
@@ -63,7 +64,9 @@ import { drillPartner, markAllKnown, normalizeKnown, toggleKnown, chordKey } fro
 import type { LearnModule } from './learn/contract.ts';
 import { OnboardingBar, OnboardingOffer, type BarMode } from './onboarding/OnboardingBar.tsx';
 import { FirstRunNotice } from './FirstRunNotice.tsx';
+import { InAppNotice } from './InAppNotice.tsx';
 import { deviceHint, FIRST_RUN_NOTICE_KEY, isNoticeDismissed } from './first-run-notice.ts';
+import { inAppBrowser } from './device.ts';
 import {
   ONBOARDING_KEY, FIRST_SONG_ID, addInTune, extraPlayedFrom, guideMatches, nextGuide, normalizeOnboarding, onboardingRecord, startDecision,
   tuningChange, finishOnPlay, skipState, markStartedOnSettings,
@@ -113,6 +116,7 @@ type Screen =
   | { kind: 'practice'; id: string; from?: 'history' | 'learn' | 'catalog' | 'lesson' | 'stage' }
   | { kind: 'record' }
   | { kind: 'licenses' }
+  | { kind: 'about' }
   /** D11 개인정보·이용 안내(back = 돌아갈 화면) */
   | { kind: 'privacy'; back: Screen; backLabel: string; backTab: Tab }
   /** 코드 탭(13c): 근음별 전체 / 상세(back = 돌아갈 화면, backLabel = 뒤로 단추 글자) / 확인 */
@@ -376,7 +380,9 @@ export function App() {
   /** 추천안 1차: 수업 묶음 링크(#lesson=). 해시를 지우고, 없는 곡 받기 곡은 앱 안 파일에서 받아 넣고, 묶음을 저장해 보여 준다 */
   async function openLessonHash() {
     const h = location.hash;
-    try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* 무시 */ }
+    // R12(12. 19. 홍보 검수): 카카오톡 등 앱 안 브라우저에서는 주소의 #lesson=을 남긴다.
+    // 지우면 '사파리/크롬에서 열기'나 카톡 메뉴의 '다른 브라우저로 열기'가 묶음 없는 주소를 넘긴다(같은 묶음은 다시 열어도 하나로 합쳐짐)
+    if (!inAppBrowser(navigator.userAgent)) { try { history.replaceState(history.state, '', location.pathname + location.search); } catch { /* 무시 */ } }
     // 연습 중이면 끝난 뒤 연다
     if (BUSY_SCREENS.has(screenRef.current.kind)) { pendingLesson.current = h; return; }
     await openLesson(h);
@@ -411,7 +417,8 @@ export function App() {
     const old = cur.find((x) => x.id === id);
     const same = old && old.date === event.date;
     const ev: StageEvent = { id, title: event.title, date: event.date, songIds: l.songIds, at: old?.at ?? Date.now(), lessonId: l.id,
-      ...(old?.showLeft ? { showLeft: true } : {}), ...(same && old?.doneSeen ? { doneSeen: true } : {}) };
+      ...(old?.showLeft ? { showLeft: true } : {}), ...(same && old?.doneSeen ? { doneSeen: true } : {}),
+      ...(old?.time ? { time: old.time } : {}), ...(old?.place ? { place: old.place } : {}) };
     const next = upsertStage(cur, ev);
     await st.setSetting(STAGE_KEY, next);
     setStages(next);
@@ -823,6 +830,14 @@ export function App() {
     ];
     body = <LessonScreen key={screen.initial ?? 'list'} lessons={lessons} songs={lessonSongs} initial={screen.initial}
       onBack={() => { setTab('library'); setScreen({ kind: 'tab' }); }}
+      onPasteLink={(h) => {
+        if (isLessonHash(h)) { void openLesson(h); return true; }
+        if (isImportHash(h)) {
+          void runReceive(async () => { await settingsLoaded.current!.done; return receiveFromHash({ location: { hash: h, pathname: '', search: '' }, history: { replaceState() {} }, personalImport: personalRef.current }); });
+          return true;
+        }
+        return false;
+      }}
       onOpenSong={async (id, lid) => {
         lastLesson.current = lid;
         // 곡 받기 곡을 아직 안 받았으면(내가 만든 묶음) 앱 안 파일에서 받아 넣고 연다
@@ -842,6 +857,8 @@ export function App() {
   } else if (screen.kind === 'privacy') {
     const cur = screen;
     body = <PrivacyScreen backLabel={cur.backLabel} onClose={() => { setTab(cur.backTab); setScreen(cur.back); }} />;
+  } else if (screen.kind === 'about') {
+    body = <AboutScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'licenses') {
     body = <LicensesScreen onClose={() => { setTab('settings'); setScreen({ kind: 'tab' }); }} />;
   } else if (screen.kind === 'record') {
@@ -896,6 +913,7 @@ export function App() {
             onClearCalibrations={() => guard(async (st) => { for (const c of await st.listCalibrations()) await st.deleteCalibration(c.id); setCals([]); })}
             onRecordMode={() => setScreen({ kind: 'record' })}
             onLicenses={() => setScreen({ kind: 'licenses' })}
+            onAbout={() => setScreen({ kind: 'about' })}
             onPrivacy={() => setScreen({ kind: 'privacy', back: { kind: 'tab' }, backLabel: '설정', backTab: 'settings' })}
             analytics={ready ? anRec.choice : undefined} onAnalytics={chooseStats}
             extra={ready ? <BackupSection prepare={prepareBackup} parse={(t) => parseBackup(t, RESTORE_CTX)} onRestore={importBackup} /> : undefined}
@@ -970,6 +988,7 @@ export function App() {
     <StyleContext.Provider value={theme.style}>
     <div class={`app${screen.kind === 'tab' ? ' with-tabs' : ''}${bar ? ' with-guide' : ''}`} data-ready={ready ? '1' : '0'} data-pending={pending}>
       <IconDefs />
+      <InAppNotice />
       {bar}
       {body}
       {reading ? (

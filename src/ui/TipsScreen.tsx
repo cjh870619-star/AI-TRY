@@ -4,6 +4,7 @@
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { Icon } from './Icons.tsx';
+import { track } from '../analytics/index.ts';
 import { strumPattern } from './strum.ts';
 import { AccompPlayer, clampTempo, type PositionInfo, type PlayerSnapshot } from '../accomp/index.ts';
 import { TIPS, TIP_GROUPS, type Tip, type TipBlock } from '../tips/tips-content.ts';
@@ -96,6 +97,16 @@ function TipBlockView({ b, tuning }: { b: TipBlock; tuning: Tuning }) {
   if ('p' in b) return <p class="tip-p">{b.p}</p>;
   if ('note' in b) return <p class="tip-note"><Icon id="i-help" />{b.note}</p>;
   if ('steps' in b) return <ul class="tip-steps">{b.steps.map((s, k) => <li key={k}>{s}</li>)}</ul>;
+  if ('links' in b) {
+    return (
+      <div class="tip-links">
+        {b.links.map((l) => (
+          <a key={l.id} class="btn block" href={l.href} target="_blank" rel="noopener noreferrer" data-testid={`tip-link-${l.id}`}
+            onClick={() => track('map-search-open')}>{l.label}</a>
+        ))}
+      </div>
+    );
+  }
   return <PatternDemo id={b.pattern} timeSig={b.timeSig} bpm={b.bpm} tuning={tuning} />;
 }
 

@@ -33,7 +33,7 @@ export function LicensesScreen({ onClose }: { onClose: () => void }) {
         <span class="appbar-gap" />
       </header>
       <div class="body">
-        <p class="muted">이 앱의 코드는 MIT 라이선스입니다. 기본곡은 저작권 만료곡(작자 미상 전래곡, 작사·작곡자 사후 70년 경과)과 새 창작곡만 담았습니다. 아래는 앱에 함께 들어 있는 오픈소스 패키지의 고지입니다.</p>
+        <p class="muted">이 앱의 코드는 MIT 라이선스입니다. 기본곡은 저작권 만료곡(작자 미상 전래곡, 작사·작곡자 사후 70년 경과)과 AI 도구와 함께 만든 창작곡만 담았습니다. 아래는 앱에 함께 들어 있는 오픈소스 패키지의 고지입니다.</p>
         {err ? <p class="foot-note">고지 파일을 읽지 못했습니다(개발 서버에서는 빌드 뒤에만 있음).</p> : null}
         {text ? (
           <div class="licenses" data-testid="licenses-text">

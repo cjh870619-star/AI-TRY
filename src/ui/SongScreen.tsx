@@ -150,17 +150,17 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
           {sheet.chords.map((c) => (onChord && c.shape ? (
             <button type="button" key={c.name} class={`fig-btn${c.easy ? ' easy' : ''}`} data-chord={c.name} data-testid={`strip-chord-${c.name}`}
               aria-label={`${c.display} 잡는 법 보기`} onClick={() => onChord(c.name)}>
-              <ChordDiagram name={c.display} shape={c.shape} size={62} lefty={lefty} />
+              <ChordDiagram name={c.display} shape={c.shape} size={68} lefty={lefty} />
               <ChordText display={c.display} />
             </button>
           ) : (
             <figure key={c.name} class={c.easy ? 'easy' : undefined} data-chord={c.name}>
-              <ChordDiagram name={c.display} shape={c.shape} size={62} lefty={lefty} />
+              <ChordDiagram name={c.display} shape={c.shape} size={68} lefty={lefty} />
               <figcaption><ChordText display={c.display} /></figcaption>
             </figure>
           )))}
         </div>
-        {onChord && sheet.chords.some((c) => c.shape) ? <p class="strip-hint">운지 그림을 누르면 잡는 법을 봅니다.</p> : null}
+        {onChord && sheet.chords.some((c) => c.shape) ? <p class="strip-hint" data-testid="finger-legend">점 안 숫자는 누를 손가락입니다. <b>1</b> 검지 · <b>2</b> 중지 · <b>3</b> 약지 · <b>4</b> 새끼. 그림을 누르면 잡는 법을 봅니다.</p> : null}
 
         <div class="strum" aria-label={`스트로크 패턴 ${strum.name}`}>
           <span class="lbl">스트로크</span>
@@ -195,7 +195,7 @@ export function SongScreen({ song, settings, onBack, onView, onPractice, onChord
 
 /** 곡 출처·저작권: 한 줄 요약(누르면 펼침) → 작사·작곡·판정 근거·편곡 메모 */
 /** 기본곡 곡별 저작권 확인표(공개 저장소 main의 src/builtin/LICENSES.md) */
-const LICENSES_URL = 'https://github.com/cjh870619-star/AI-TRY/blob/main/src/builtin/LICENSES.md';
+const LICENSES_URL = 'https://github.com/cjh870619-star/WassupUkulele/blob/main/src/builtin/LICENSES.md';
 
 function CreditBox({ credit }: { credit: SongCredit }) {
   return (
@@ -205,7 +205,7 @@ function CreditBox({ credit }: { credit: SongCredit }) {
         <dl>
           {credit.lyricist ? <><dt>작사</dt><dd>{credit.lyricist}</dd></> : null}
           {credit.composer ? <><dt>작곡</dt><dd>{credit.composer}</dd></> : null}
-          <dt>판정</dt><dd>{credit.license === 'public-domain' ? '저작권 만료' : '이 앱 창작'}</dd>
+          <dt>판정</dt><dd>{credit.license === 'public-domain' ? '저작권 만료' : 'AI 도구와 함께 만든 창작곡'}</dd>
         </dl>
         <p class="sb-basis">{credit.basis}</p>
         {credit.notes.length ? <ul>{credit.notes.map((n, i) => <li key={i}>{n}</li>)}</ul> : null}

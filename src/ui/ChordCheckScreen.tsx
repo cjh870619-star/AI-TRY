@@ -209,8 +209,8 @@ export function ChordCheckScreen({ name, shapeIndex, settings, calibration, init
                       {view.sub ? <p class="sub" data-testid="check-sub">{view.sub}</p> : null}
                       {view.similar ? (
                         <div class="similar">
-                          <div><span class="lbl">잡을 코드</span><ChordText display={disp} /><ChordDiagram name={disp} shape={shape} size={62} lefty={lefty} /></div>
-                          <div><span class="lbl">들린 소리</span><ChordText display={displayName(view.similar)} /><ChordDiagram name={displayName(view.similar)} shape={nearestShape(view.similar, shape.frets)} size={62} lefty={lefty} /></div>
+                          <div><span class="lbl">잡을 코드</span><ChordText display={disp} /><ChordDiagram name={disp} shape={shape} size={68} lefty={lefty} /></div>
+                          <div><span class="lbl">들린 소리</span><ChordText display={displayName(view.similar)} /><ChordDiagram name={displayName(view.similar)} shape={nearestShape(view.similar, shape.frets)} size={68} lefty={lefty} /></div>
                         </div>
                       ) : null}
                       <div class="strs" aria-label="줄별 결과">
