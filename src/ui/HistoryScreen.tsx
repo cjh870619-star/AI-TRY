@@ -10,6 +10,7 @@ import { Icon } from './Icons.tsx';
 import { displayName } from './chords-model.ts';
 import { GOAL_CHOICES, goalView, type PracticeGoal } from '../practice/practice-goal.ts';
 import { Seg } from './Common.tsx';
+import { FINISH_MATCH_MIN, finishedSongs } from '../practice/song-history.ts';
 import {
   durationLabel, hasEstimate, last7Days, localClock, recentItems, totalDays, weakChords, weakStrings, weekStreak, weekSummary, type Clock, type RecentItem,
 } from './history-model.ts';
@@ -67,6 +68,7 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
     const weak = weakChords(sessions, t, ck);
     const strings = weakStrings(sessions, t, ck);
     const items = recentItems(sessions, songs, ck);
+    const finished = finishedSongs(sessions).map((f) => ({ ...f, title: songs.find((x) => x.id === f.songId)?.title ?? null })).filter((f) => f.title !== null);
     content = (
       <>
         {onGoal ? <GoalCard sessions={sessions} goal={goal ?? null} onGoal={onGoal} now={t} clock={ck} /> : null}
@@ -93,6 +95,20 @@ export function HistoryScreen({ sessions, songs, onBack, onOpenSong, onOpenDrill
           </div>
         </div>
         {total.days ? <p class="hist-total" data-testid="history-total">우쿨렐레와 함께한 날 총 <b class="num">{total.days}일</b> · {total.since}부터</p> : null}
+
+        <details class="sec-card hist-finished" data-testid="history-finished">
+          <summary>끝까지 쳐 본 곡 <b class="num">{finished.length}곡</b></summary>
+          {finished.length ? (
+            <ul>
+              {finished.map((f) => (
+                <li key={f.songId}><button type="button" data-testid="history-finished-item" onClick={() => onOpenSong(f.songId)}>
+                  <span>{f.title}</span><small>{(() => { const p = ck.parts(f.firstAt); return `${p.y}. ${p.mo}. ${p.d}.`; })()}</small>
+                </button></li>
+              ))}
+            </ul>
+          ) : <p class="muted">아직 없습니다.</p>}
+          <p class="foot-note">코드 {Math.round(FINISH_MATCH_MIN * 100)}% 이상으로 처음부터 끝까지 친 곡(구간 반복 제외)</p>
+        </details>
 
         <section class="sec-card">
           <h2>최근 7일</h2>

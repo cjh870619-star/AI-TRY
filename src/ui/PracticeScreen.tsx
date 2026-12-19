@@ -12,7 +12,7 @@ import { TIMING_TOL_MS } from '../dsp/eval/timing.ts';
 import { parseChordPro, bestShape } from '../music/index.ts';
 import { karaokeView, type KaraokeLine, type KaraokeView } from '../practice/karaoke.ts';
 import { practiceFeedback } from '../practice/feedback.ts';
-import { previousOf, songRecordOf } from '../practice/song-history.ts';
+import { isFirstFinish, previousOf, songRecordOf } from '../practice/song-history.ts';
 import type { TimeSig } from '../accomp/patterns.ts';
 import { PracticeRunner } from '../practice/runner.ts';
 import { barVerdicts, bpmRange, buildPracticeEvents, timingOnlyAt, CHORD_JUDGE_MAX_BPM, summarizeJudgments, toStoredSession, type BarVerdict, type PracticePlan } from '../practice/model.ts';
@@ -108,6 +108,10 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
   const [prep, setPrep] = useState<{ bar: number; tempo: number; left: number; back: Phase; plan: PracticePlan | RangePlan } | null>(null);
   const prepCtx = useRef<AudioContext | null>(null);
   const evalTracked = useRef('');
+  /** 리텐션 1차 ⑥: 마지막 멈춤이 '끝까지 감'인지, 첫 완주 알림을 띄운 연습 id */
+  const endedRef = useRef(false);
+  const finishFor = useRef('');
+  const [firstFinish, setFirstFinish] = useState(false);
   const prepBack = useRef<Phase | null>(null);
   const startBack = useRef<Phase>('setup');
 
@@ -247,7 +251,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     setRunBpm(tempo);
     setPlan(p);
     if (bar === 0) {
-      setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false);
+      setAll([]); sessionId.current = newId(); startedAt.current = Date.now(); setSaved(false); setFirstFinish(false);
       playedSec.current = 0; rangeUsed.current = rng;
     }
     else setAll((prev) => prev.filter((j) => j.beat < p.offsetBeats));
@@ -301,6 +305,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
     const { list } = await r.finish();
     runner.current = null;
     merge(list, offsetRef.current);
+    endedRef.current = why === 'end';
     setPhase(why === 'pause' ? 'paused' : 'result');
   }
 
@@ -313,7 +318,12 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
       id: sessionId.current, songId: song.id, startedAt: startedAt.current, bpm, calibrationId: calUsed.current || 'default',
       tuning: settings.tuning, judgments: all,
     });
-    void onSave(songRecord(s, playedSec.current, rangeUsed.current)).then(() => setSaved(true), () => setSaved(false));
+    const rec = songRecord(s, playedSec.current, rangeUsed.current, endedRef.current);
+    // 리텐션 1차 ⑥: 그 곡을 처음 끝까지 쳤으면 결과 맨 위에 한 번(같은 연습을 다시 저장해도 처음 판단 유지)
+    if (finishFor.current !== sessionId.current && isFirstFinish(rec, history)) {
+      finishFor.current = sessionId.current; setFirstFinish(true); track('song-complete-first');
+    }
+    void onSave(rec).then(() => setSaved(true), () => setSaved(false));
   }, [phase, all]);
 
   // ---------- 준비 ----------
@@ -508,6 +518,7 @@ export function PracticeScreen({ song, settings, calibration, onBack, onCalibrat
             </Banner>
           ) : null}
           <h1 class="song-title">연습 결과</h1>
+          {firstFinish ? <p class="res-finish" data-testid="res-first-finish">🌺 '{song.title}' 처음으로 끝까지 쳤습니다. '끝까지 쳐 본 곡'에 넣었습니다.</p> : null}
           {(() => {
             const prev = previousOf(history, song.id, startedAt.current);
             const tOnly = timingOnlyAt(runBpm);

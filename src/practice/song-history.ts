@@ -35,3 +35,25 @@ export function songRecordOf(list: readonly PracticeSession[] | null | undefined
   }
   return { nth: n + 1, best };
 }
+
+/** 리텐션 1차 ⑥ 기준: 코드 맞음 70% 이상(배우기 길 LEARN_MATCH_MIN과 같은 값) */
+export const FINISH_MATCH_MIN = 0.7;
+
+/** 끝까지 쳐 본 연습인지: 곡 전체 연습(구간·전환·따라 치기 아님) + 끝까지 감(completed) + 코드 70% 이상 */
+export function isFinish(x: PracticeSession): boolean {
+  if (x.kind === 'drill' || x.kind === 'play' || x.range || x.completed !== true) return false;
+  const r = x.summary?.chordMatchRate;
+  return typeof r === 'number' && Number.isFinite(r) && r >= FINISH_MATCH_MIN;
+}
+
+/** 끝까지 쳐 본 곡: 곡마다 처음 넘은 날(오래된 것부터) */
+export function finishedSongs(list: readonly PracticeSession[]): { songId: string; firstAt: number }[] {
+  const first = new Map<string, number>();
+  for (const x of list) if (isFinish(x)) first.set(x.songId, Math.min(first.get(x.songId) ?? Infinity, x.startedAt));
+  return [...first.entries()].map(([songId, firstAt]) => ({ songId, firstAt })).sort((a, b) => a.firstAt - b.firstAt);
+}
+
+/** 이번 기록이 그 곡의 첫 '끝까지 쳐 본' 연습인지(같은 id의 이전 저장본은 무시) */
+export function isFirstFinish(rec: PracticeSession, list: readonly PracticeSession[] | null | undefined): boolean {
+  return isFinish(rec) && !(list ?? []).some((x) => x.id !== rec.id && x.songId === rec.songId && isFinish(x));
+}

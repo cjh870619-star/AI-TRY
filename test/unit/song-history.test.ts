@@ -1,6 +1,7 @@
 // 리텐션 1차 ③⑤: 같은 곡 지난 기록 기준(전환·구간·따라 치기 제외)
 import { describe, it, expect } from 'vitest';
-import { previousOf, songRecordOf } from '../../src/practice/song-history.ts';
+import { finishedSongs, isFirstFinish, previousOf, songRecordOf } from '../../src/practice/song-history.ts';
+import { songRecord } from '../../src/practice/range.ts';
 import type { PracticeSession } from '../../src/store/types.ts';
 
 const s = (id: string, at: number, extra: Partial<PracticeSession> = {}, cr = 0.5): PracticeSession => ({
@@ -20,4 +21,24 @@ describe('같은 곡 지난 기록', () => {
   });
   it('박자만 판정이면 박자 기준', () => expect(songRecordOf(list, 'a', 300, true).best).toMatchObject({ label: '박자', pct: 70 }));
   it('첫 연습', () => expect(songRecordOf([], 'a', 300)).toEqual({ nth: 1, best: null }));
+});
+
+describe('끝까지 쳐 본 곡(⑥)', () => {
+  const f = (id: string, at: number, extra: Partial<PracticeSession> = {}, cr = 0.8) => s(id, at, { completed: true, ...extra }, cr);
+  it('끝까지 + 코드 70% 이상만, 곡마다 처음 날', () => {
+    const l = [f('1', 300), f('2', 100), f('low', 50, {}, 0.69), s('notEnd', 40, {}, 0.9), f('rng', 30, { range: [1, 2] }), f('play', 20, { kind: 'play' }), f('b', 200, { songId: 'b' })];
+    expect(finishedSongs(l)).toEqual([{ songId: 'a', firstAt: 100 }, { songId: 'b', firstAt: 200 }]);
+  });
+  it('첫 완주 판단: 같은 id 재저장은 무시, 다른 완주가 있으면 아님', () => {
+    const rec = f('n', 500);
+    expect(isFirstFinish(rec, [rec])).toBe(true);
+    expect(isFirstFinish(rec, [rec, f('old', 100)])).toBe(false);
+    expect(isFirstFinish(rec, [f('old', 100, { songId: 'b' })])).toBe(true);
+    expect(isFirstFinish(s('x', 1, {}, 0.9), [])).toBe(false);
+  });
+  it('songRecord: 끝까지 간 곡 전체 연습만 completed, 구간 반복은 아님', () => {
+    expect(songRecord(s('a', 1), 30, null, true).completed).toBe(true);
+    expect(songRecord(s('a', 1), 30, [1, 2], true).completed).toBeUndefined();
+    expect(songRecord(s('a', 1), 30, null, false).completed).toBeUndefined();
+  });
 });
